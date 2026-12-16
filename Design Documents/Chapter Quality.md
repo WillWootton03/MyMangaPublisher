@@ -6,7 +6,7 @@ Score player chapters at release. [Rival publishers](Publishers.md#rival-series-
 
 1. Weight the six skills using the genre table. For Seinen, Story 80, Dialogue 70, Art 40, Characters 50, Paneling 30 and Worldbuilding 20 give an effective skill of 68.
 2. Convert effective skill to points per step. Count each main skill below 15 and each secondary skill below 10. Deduct 10% of base points per shortfall in one combined penalty.
-3. Multiply the adjusted points per step by scheduled steps and [arc fit](Story%20Arcs.md#calculating-fit). Lock this chapter base at the start of the arc. Skill gains affect the next arc.
+3. Multiply the adjusted points per step by scheduled steps and [arc fit](Story%20Arcs.md#calculating-fit). Lock this base for the arc. Gains in the mangaka’s six production skills affect the next arc.
 4. Apply pace and [chapter modifiers](#modifiers-and-diminishing-returns). Limit raw points to 130% of the locked arc base, then apply diminishing returns.
 5. Divide credited points by the cycle maximum, multiply by 100, clamp to 0–100 and round once to a whole score. Give each published chapter equal weight in arc and series averages.
 
@@ -79,7 +79,7 @@ All three retain diminishing returns and the final 100 ceiling.
 | Effective editor skill | -15% at 0, no change at 50, +15% at 100 |
 | Random swing | Plus or minus 5% by default |
 
-**80 · Stress (A, testing).** Add the stress penalty once to the other chapter modifiers. At 50 stress the modifier is −10%, and at 80 it is −16%. Keep fractional stress. At 100 the [mandatory hiatus](Mangaka.md#pace-stress-and-moods) takes priority over production.
+**80 · Stress (A, testing).** Apply the penalty once using fractional stress. Stress of 50 gives −10% and 80 gives −16%. Reaching 100 during production still allows a scheduled release that week. The [mandatory hiatus](Mangaka.md#pace-stress-and-moods) begins the following week.
 
 **Alternative C (inactive).** If low stress hurts production too much, test no penalty through 50 stress. Above 50, subtract 0.4 percentage points per excess point, reaching 20% at 100. Replace A with C for that test.
 
@@ -137,7 +137,7 @@ The prototype has one combined target per release cycle. A future model could as
 
 ## Mangaka skill XP
 
-**Prototype B.** For serialized manga, award 100 base XP per scheduled production week at publication. A one-shot earns a fixed **600 base XP** once on publication, including the same 70/30 skill split. Postponements add no XP.
+**Prototype B.** Award serialized manga 100 base XP per scheduled production week, paid on publication. A one-shot earns **600 base XP** once on publication. Both use the 70/30 split. Postponements add no XP.
 
 | Schedule | Base XP per release | Releases per uninterrupted 48-week year | Annual base XP |
 | --- | ---: | ---: | ---: |
@@ -155,7 +155,7 @@ Split the chapter pool before applying growth modifiers. Allocate 70% using the 
 | Secondary | Worldbuilding, Art | 7.5% | 10.25% | 10.25 |
 | Minor | Paneling, Dialogue | 2.5% | 6.75% | 6.75 |
 
-The six shares total 100% before modifiers. For each skill, add the passion, genre preference and Mentoring percentages before applying the [relation and learning trait multipliers](Mangaka.md#growth). Respect each hidden skill cap. Award [mangaka genre XP](Mangaka.md#genres) separately at publication.
+The six shares total 100% before modifiers. Apply the [growth formula](Mangaka.md#growth) separately to each skill up to its hidden cap. Award [mangaka genre XP](Mangaka.md#genres) separately at publication.
 
 ## Balancing reference
 

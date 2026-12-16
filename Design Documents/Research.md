@@ -4,7 +4,7 @@ Researchers pool their work on permanent unlocks and annual market reports.
 
 ## Researchers
 
-- Research is available from the start. In the [tutorial](Game%20Modes%20and%20Tutorial.md#scripted-superhero-pitch), Mission 13 supplies the first researcher. Only Superhero research runs at double speed. Its price and deadline stay the same.
+- Research is available from the start. In the [scripted Superhero sequence](Game%20Modes%20and%20Tutorial.md#scripted-superhero-pitch), Mission 13 supplies the first researcher. Only that tutorial project receives double progress. Its price and deadline stay the same.
 - Each researcher needs a complete workstation in a [research room](Offices.md#research-rooms). Pay, XP, stress, mood and traits follow [Employees](Employees.md).
 - Research skill ranges from 1 to 100. Each work step generates skill × 0.1 research points (RP) before modifiers. At skill 70, ten steps generate 70 RP per week.
 - Each research room has one team and one project slot. Teams can work separately or pool RP across rooms. Apply each room’s furnishing bonuses before pooling. Charge once per project and count each researcher once per step.

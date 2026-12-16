@@ -30,13 +30,13 @@ Save the payoff and gift together. This gift requires no repayment and uses no l
 
 ### Monthly operating profit
 
-**84 - Option A (prototype).** At the end of each four-week month, use actual ledger entries for that month.
+**84 · Option A (prototype).** Sum actual ledger entries for the four weeks in the report. Using the final week alone would miss changes in staffing or contracts.
 
 **Operating profit = manga sales revenue − employee wages − mangaka installments − rent − marketing costs.**
 
-Count each charge once, including marketing advances in the month paid. Use the four weeks of recorded costs, since staffing and contracts can change during the month. Keep marketing separate from the [weekly operating expense cache](#weekly-operating-expenses) used for borrowing.
+Count each charge once. Include [marketing advances](Marketing.md#campaigns) in the month paid, even if publication slips into another month. Exclude marketing from the [weekly expense cache](#weekly-operating-expenses) used for borrowing.
 
-Exclude research, construction, furnishings, recruitment fees, loan proceeds, loan principal and interest payments, and gifts. These still affect cash. A positive result completes Mission 16. Breaking even does not qualify.
+Only the listed transactions count. Research, construction, furnishings, recruitment fees, loan proceeds, principal and interest payments, and gifts affect cash but fall outside this calculation. Mission 16 requires a result above $0. Breaking even does not qualify.
 
 For example, $20,000 in sales less $5,000 in wages, $6,000 in mangaka payments and $1,920 in rent leaves **$7,080** before any marketing charges. Spending $10,000 on research and borrowing $25,000 leave that profit unchanged.
 

@@ -123,9 +123,9 @@ Award XP for work performed. Moving an editor into research grants no XP until t
 | Contribute research points to a project | Research | 1 per 10 RP contributed |
 | Promote a chapter | Creativity, Budgeting and Targeting | 5 each × [campaign size multiplier](Marketing.md#marketers) |
 
-**82 - Option B (testing).** Count each assigned mangaka once per week of active production. Skip fully paused weeks. Publication gives no extra Mentoring or Morale XP. Before modifiers, four active weeks on a monthly chapter or one-shot give 20 XP in each skill. One title in continuous production gives 240 XP in each skill over 48 weeks on any release schedule.
+**82 · Weekly support (B, testing).** Count each assigned mangaka once per active week. Skip fully paused weeks. Publication adds no extra Mentoring or Morale XP. Before modifiers, four active weeks on a monthly chapter or one-shot give 20 XP in each skill. One title active for all 48 weeks gives 240 in each at any release frequency.
 
-For example, completing a chapter gives 5 XP each to Story, Art Direction and Scheduling. With no previous remainder, the 15 departmental XP give 1 overall XP and carry 5 toward the next point. Publishing adds 5 separate genre XP.
+**Example without modifiers or prior XP carryover.** Chapter completion alone gives 5 XP each to Story, Art Direction and Scheduling. Those 15 departmental XP grant 1 overall XP with 5 carried forward. If the editor also supported one mangaka that week, add 5 Mentoring and 5 Morale XP. The week then totals 25 departmental XP, or 2 overall XP with 5 carried forward. The 5 [genre XP](#genre-expertise-xp) stay separate.
 
 ### Genre expertise XP
 
@@ -213,7 +213,7 @@ Stress runs 0 to 100. It rises from unmet office needs, overload and an Upset mo
 
 ## Relation
 
-For editors, the employee–publisher relation is called the editor–publisher relation. It grows faster with the Loyal trait and falls with unmet office needs and refused raises. See [Relationships](Relationships.md).
+For editors, this score is the editor–publisher relation. Loyal increases gains. Unmet office needs and refused raises reduce the score. See [relation changes](Relationships.md#employeepublisher-relation).
 
 See [rival staffing](Publishers.md#ai-publishers) for simplified employee simulation.
 

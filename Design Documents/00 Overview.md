@@ -58,6 +58,6 @@ When condensing these documents, remove repetition and material that clearly fal
 
 ## Review queue
 
-All active prototype questions through group 84 are resolved.
+The current prototype review is complete through question 86.
 
 Group 74 remains deferred until [office placement testing](Offices.md#office-build-checklist). [Deferred ideas](Ideas%20for%20Development.md#open-questions) stay outside this review.

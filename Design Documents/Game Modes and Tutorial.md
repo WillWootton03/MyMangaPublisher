@@ -36,7 +36,7 @@ See [difficulty presets](Settings.md#difficulty-presets) for research output, wo
 
 Your uncle lends the entire opening balance once. Repay the full amount in 120 monthly installments over 10 years at 0% interest on every difficulty, including Custom. Only the starting loan gets these terms. The [family bailout](Finances%20and%20Economy.md#family-bailout) creates a separate, interest-bearing loan.
 
-Once the starting loan is fully repaid, your uncle gives you a [payoff gift](Finances%20and%20Economy.md#starting-loan-payoff-gift). Pay once, even if the player repays early before Mission 18 unlocks. Custom allows ×0.50 to ×2.00 on the $10,000 base gift. The first one-shot gift is separate.
+Repaying the starting loan triggers the one-time [payoff gift](Finances%20and%20Economy.md#starting-loan-payoff-gift), even before Mission 18 unlocks. Custom allows ×0.50 to ×2.00 on the $10,000 base. This gift is separate from the first one-shot gift.
 
 ## Tutorial and demo
 
@@ -87,7 +87,7 @@ Only Missions 9 and 11 guarantee a signing. Use [normal scoring](Contracts.md#ac
 2. After two failed offers, guide the third offer before submission. If an earlier submission would trigger the −100 walk-away rule, intervene before resolving it and guide that offer instead. Never add a fourth attempt.
 3. Lock the sliders at terms worth 100 points after all penalties. Explain the changes, show **100% acceptance**, disable **Decline** and wait for **Accept**. The guided offer uses the current attempt and prevents a walk-away penalty.
 
-After Mission 9, begin the [four-week one-shot production cycle](Contracts.md#one-shot-timing). After Mission 11, keep the game paused and open Mission 12 immediately.
+After Mission 9, begin the [four-week one-shot production cycle](Contracts.md#one-shot-timing). For Mission 11, follow the [scripted Superhero sequence](#scripted-superhero-pitch).
 
 ### First one-shot gift
 

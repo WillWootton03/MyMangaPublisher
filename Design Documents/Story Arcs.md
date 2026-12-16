@@ -38,7 +38,7 @@ The ideal length is the rounded midpoint. Allow 20% of the difference between en
 | Tournament | 48 to 69 (up to 17.25 months) | 36 to 52 (up to 26 months) | 24 to 35 (up to 35 months) |
 | War | 70 to 100 (up to 25 months) | 53 to 75 (up to 37.5 months) | 35 to 50 (up to 50 months) |
 
-**Genre arcs.** [Research](Research.md#story-arc-research) unlocks each genre’s two arcs in the order shown. Use them only in that genre. Genre fit is always Good. Topic fit still varies. Repetition penalties are higher than for base arcs.
+**Genre arcs.** Unlock each pair in the order shown. These arcs are exclusive to their genre, so genre fit is always Good. Topic fit varies, and repetition penalties exceed those for base arcs.
 
 | Genre | Arc | What happens | Chapters | Best | No penalty |
 | --- | --- | --- | --- | --- | --- |
@@ -95,7 +95,7 @@ Rate three pairs together. Compare the arc with the topic, the genre with the to
 | -2 | 66% |
 | -3 | 60% |
 
-**Two topics (placeholder).** Each topic scores +1 (Good), 0 (neutral) or -1 (Poor), and the two are added. Only +2 counts as Good and only -2 as Poor. Everything else is neutral. With one topic, its own rating applies.
+**Two topics (placeholder).** Add the two ratings for each pairing. A sum of +2 is Good, −2 is Poor and all other sums are neutral. With one topic, use its rating directly.
 
 ## Fit tables
 

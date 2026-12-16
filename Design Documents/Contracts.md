@@ -57,7 +57,7 @@ For example, if chapter 150 ends the agreement and the mangaka proposes 15 more 
 
 **Active coverage.** A whole-title deal includes the Conclusion. If an existing contract covers the start of the Conclusion, use that coverage first. Ending the series while still under contract is [cancellation](#renewals-rival-bids-and-cancellation).
 
-**Expiry during the Conclusion.** Only when coverage runs out during an unfinished Conclusion does the agreement extend automatically. Cover only the work still needed at the existing rate. Ending the series before the final release requires cancellation. This rule does not apply to the Beginning or regular arcs.
+**Expiry during the Conclusion.** Automatically extend coverage at the existing rate only for the remaining work in a Conclusion already underway. Ending it early requires cancellation. Beginning and regular arcs use [normal renewal](#renewals-rival-bids-and-cancellation).
 
 **Per chapter.** Pay weekly through the final chapter. Remove any unused chapters when the story ends without a premium, cancellation fee or relation penalty.
 
@@ -281,7 +281,7 @@ At Negotiation 100, prefill the exact requested terms. The planned story length 
 
 - **Mid-arc expiry.** The Beginning or a regular arc may start with partial coverage. Renew at expiry to preserve length, fit and progress. Otherwise mark the title Discontinued. An unfinished arc earns no completion bonus or Conclusion notice.
 - **Salary expiry mid-chapter (Option A).** Outside an unfinished [Conclusion](#conclusion-arc-coverage), if the salary term expires without renewal, stop production immediately. Pay through the last covered week, discard the unfinished chapter and mark the series Discontinued. Apply the [30% discontinuation loss](Fans.md#tracking-publisher-fans-by-title) once to the remaining publisher fans credited to that title. No early termination fee or cancellation relation penalty applies.
-  - For example, if coverage ends after week two of a four-week chapter, the publisher pays for two weeks. The unfinished chapter generates no release, sales or publication XP. Previously published chapters remain in the catalog.
+  - If coverage ends after two active weeks of a four-week chapter, pay for two weeks. The editor keeps [support XP](Employees.md#task-based-skill-xp) earned for those weeks. The unfinished chapter earns no sales or publication XP. Earlier chapters stay in the catalog.
 - **Renewal.** Recalculate the ask from current skills, fans and last manga quality. Apply the [renewal modifier](Relationships.md#renewal-acceptance). Automatic extensions during an unfinished Conclusion skip negotiation.
 - **Advance offers.** Check [rival interest](#rival-bid-chances) once when a whole-title deal enters the Conclusion or a fixed term enters its last 10%. If a rival bids, open week one immediately and let the current publisher respond. With no bids, follow normal expiry or renewal rules and skip the stress break.
 - **Keeping a mangaka.** The current publisher may counter at any relation score. Use the same [bid ranking](#ranking-competing-offers) for everyone. Apply normal relation gains for completed contracts and signed renewals. Uncontested renewals follow the [renewal rules](Relationships.md#renewal-acceptance).

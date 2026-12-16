@@ -37,9 +37,11 @@ With both pools available and no overrides, 100 successful pitches have the foll
 
 ### Weighted pitch selection
 
-**83 - Monthly projection (testing).** Before signing, use the [monthly scoring cycle](Chapter%20Quality.md#production-schedules) for every pitch (four weeks, 40 work steps, 350-point target). Use the same projection when rivals evaluate declined pitches. Score published chapters using the signed schedule. One-shots remain monthly.
+**83 · Monthly projection (testing).** Project every first chapter on the [monthly cycle](Chapter%20Quality.md#production-schedules) of four weeks, 40 work steps and a 350-point target. Use this cycle for pitch selection and rival evaluations of declined pitches. At release, use the schedule in the signed contract. One-shots remain monthly.
 
-**Balance risk.** Monthly projections can overestimate quality on faster schedules. At effective skill 75 and 80% fit, the unmodified monthly score of 69 clears the prestige 5 cutoff of 65. Biweekly (57) and weekly (55) fall short. During testing, compare projections with actual first chapters by signed schedule and track how often a rival signs a title that falls below its cutoff.
+**86 · Stress in pitch projections (A, testing).** Editors and rivals assume zero stress when projecting quality. Keep the mangaka’s actual stress for eligibility and chapter production. In the example below, the projection stays at 69 even at 50 stress. A monthly chapter produced at that stress scores 62 with all other modifiers at zero.
+
+**Balance risk.** At effective skill 75 and 80% fit, the unmodified monthly score of 69 clears the [prestige 5 cutoff](#declined-pitches) of 65. Scores of 57 every two weeks and 55 weekly fall short. Compare projections with released scores by schedule. For declined pitches acquired by rivals, track how often actual quality falls below the cutoff.
 
 1. Choose the genre once and keep the primary topic’s known or unknown status fixed for this search. All candidates must satisfy those choices and the active filters. This preserves the probabilities above even when the editor compares several ideas.
 2. Calculate **Effective Scouting = 0.70 × Scouting + 0.30 × expertise in the selected genre**. Use the unrounded value to determine how many ideas the editor can evaluate. Talent Scout adds two.
@@ -77,12 +79,12 @@ Skills use the [employee progression rules](Employees.md#skills-and-levels).
 | Story | Feedback on plot, pacing and characters. Contributes 35% of effective editor skill |
 | Art Direction | Feedback on layouts and panels. Contributes 35% of effective editor skill |
 | Scheduling | Reduces delays and deadline stress |
-| Mentoring | How fast their mangaka grow |
+| Mentoring | Increases [mangaka production skill XP](Mangaka.md#growth). The editor earns [support XP](Employees.md#task-based-skill-xp) each active week. |
 | Morale | Reduces burnout and increases positive editor–mangaka relation gains by 0.5% per Morale point |
 | Negotiation | Cheaper contracts, smaller raise demands and more accurate [pay and duration estimates](Contracts.md#estimate-accuracy). Maximum error falls from ±50% at skill 0 to zero at 100. |
 | Management | Develops through work with editors and mangaka. A [future delegation option](Ideas%20for%20Development.md#senior-editor-delegation) would use this skill to unlock more demanding responsibilities. |
 
-Each genre has a 1–100 expertise rating. The editor earns [genre XP](Employees.md#genre-expertise-xp) only on publication in that genre. It supplies the remaining 30% of [effective editor skill](Chapter%20Quality.md#modifiers-and-diminishing-returns).
+Each genre has a 1–100 expertise rating and supplies 30% of [effective editor skill](Chapter%20Quality.md#modifiers-and-diminishing-returns). The editor earns [genre XP](Employees.md#genre-expertise-xp) only when a chapter in that genre is published.
 
 ## Scouting forecasts
 
@@ -148,7 +150,7 @@ When an editor retires, resigns, is dismissed, leaves for another publisher or s
 - **Auto-hiring on for this team.** Automatically recruit and assign a replacement for uncovered work using normal hiring rules. Recheck outstanding vacancies before hiring so the team avoids duplicate hires.
 - **Auto-hiring off for this team.** Send a nonblocking message naming the unavailable editor and affected manga. Include actions to reassign or hire. Send the same message if recruitment fails.
 
-**Production.** Only titles without a working editor wait for coverage. Keep them Ongoing and preserve chapter and arc progress. During leave, a substitute or the original editor’s return can restore coverage. Resume when all causes of the pause have cleared. Shift the release by the production time missed, defer unpaid [production installments](Contracts.md#weekly-installments) and continue salary under active agreements. The [paused manga indicator](Manga.md#paused-manga-indicator) applies even during automatic hiring.
+**Production.** Keep uncovered titles Ongoing and preserve chapter and arc progress. A substitute or the returning editor can restore coverage. Resume once all causes of the pause clear. Shift release by the time missed and follow the [postponement payment rules](Contracts.md#weekly-installments). The [paused manga indicator](Manga.md#paused-manga-indicator) applies during automatic hiring too.
 
 ## Traits
 

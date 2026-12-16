@@ -192,7 +192,7 @@ The last chapter of every completed arc earns **both** conversions, even when it
 
 Track groups from the first release. Use aggregate counts without individual profiles.
 
-- **Series fans.** Allocate new followers to groups once. Keep the groups of readers drawn from an existing audience. Readers who already follow the publisher can follow the series without earning the publisher another fan.
+- **Series fans.** Assign each new follower once using the [demographic rules](#audience-distribution-by-genre). Existing publisher fans can follow a series without counting as new publisher fans.
 - **Publisher conversions.** Allocate each [chapter and arc conversion](#publisher-fan-conversion) proportionally across eligible groups. Distribute rounding remainders to preserve each total.
 - **Source tracking.** Within each publisher group, record the contribution from each active title separately from starting and independent gains. A new conversion raises the group and its source count by the same amount. Reduce both when fans leave.
 - **Ending a series.** Allocate the loss proportionally among that title’s remaining contributions, preserving whole totals. Other titles, independent publisher fans, series readership records and the mangaka’s following are unaffected. See [archiving](#archiving-a-title) for the order of operations.
@@ -213,7 +213,7 @@ For Completed, Canceled and Discontinued titles, finalize once in this order.
 
 1. Settle any final chapter and completed arc conversions. Apply the ending penalty once to the remaining publisher fans credited to this title.
 2. Leave retained fans in their current publisher groups. Merge their source counts into a shared balance for archived titles without adding those fans again. Preserve any annual totals needed for awards separately.
-3. Save only one integer for this title's fan data, the lifetime series fans generated. Release its demographic counters, publisher attribution and arc counters. Remove any per-title attribution from the publisher as well. Never regenerate these counters on load.
+3. Save one lifetime fan count for the title. Release its demographic and arc counters and clear its attribution records on both the title and publisher. Never recreate these counters on load.
 
 Archived titles show lifetime fan gains only. Detailed audience filters remain available for active series and the publisher. Aggregate counts track gains, so a reader who leaves and returns can contribute more than once.
 

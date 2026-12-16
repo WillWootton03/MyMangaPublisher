@@ -39,7 +39,7 @@ Apply each group’s rate once to its eligible base sales and new fan gains. Pre
 There are two campaign types, each in small, medium and big sizes.
 
 - **Launch (prototype A).** Creativity adjusts the popularity bonus and Budgeting adjusts its cost. Targeting applies only to running campaigns. Pay once before chapter one. Add the launch bonus once to [starting popularity](Manga.md#popularity) after personal fans, Legend status and Crowd Pleaser.
-- **Running boost.** Pay for the first promoted chapter at activation. Delays preserve this advance until release. Apply the boost on release and charge once per later promoted release. After activation, skip charges in weeks without a promoted release.
+- **Running boost.** Pay for the first promoted chapter at activation. Keep the advance through delays and apply the boost on release. Charge once on each later promoted release.
 - **Cancellation.** Stop future boosts and payments immediately. All prior charges, including an unused advance, are nonrefundable.
 - **Limits.** Allow one launch and one running boost per manga. Campaigns cannot backfire.
 

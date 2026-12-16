@@ -59,7 +59,7 @@ A mangaka publishes one perfect one-shot and reaches 10% of the leading sales an
 
 ### Specialist scores
 
-For each title, accumulate [Art and Characters scores](Chapter%20Quality.md#art-and-characters-scores) and a shared chapter count for the year. Include rival titles. Preserve the totals through saves and title closure. At the ceremony, divide each sum by the count for eligible titles, score the awards and reset the totals. Keep only overall quality in permanent chapter history.
+At each release, add the title’s [Art and Characters scores](Chapter%20Quality.md#art-and-characters-scores) to separate annual totals and increment one shared chapter count. Include rivals. Preserve all three values through saves and title closure. At the ceremony, divide each eligible title’s totals by its chapter count, score the awards and reset the annual figures. Permanent chapter history retains only overall quality.
 
 ## Rewards besides prestige
 
@@ -104,7 +104,7 @@ For example, one publisher has two manga with two wins and one win respectively.
 
 ## Computing cost
 
-For 120 titles (84 weekly, 24 every two weeks and 12 monthly), the [schedule](Calendar%20and%20Reporting.md#release-schedules) yields 4,752 chapters per year, or 99 per week. Profile scoring in Unity. Accumulate the required specialist scores on release. If needed, update the other totals on release too. Normalize, weight, rank and reset in December.
+For 120 titles (84 weekly, 24 every two weeks and 12 monthly), the [schedule](Calendar%20and%20Reporting.md#release-schedules) yields 4,752 chapters per year, or 99 per week. Profile scoring in Unity. If needed, accumulate other measures alongside specialist scores at release. Normalize, weight, rank and reset in December.
 
 ## Related documents
 

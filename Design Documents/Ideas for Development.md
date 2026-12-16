@@ -206,7 +206,7 @@ After testing the [prototype one-shot rules](Story%20Arcs.md#length-and-selectio
 
 ## Editor–mangaka relation and XP
 
-**Prototype A.** Both people gain 0.2% extra XP per point of editor–mangaka relation for work they do together. Multiply each eligible XP gain once by 1 + 0.002 × R, where R is this pair's relation. At 50, 100 base XP becomes 110 for each person earning that amount. Apply the bonus only to XP attributable to this pair. Keep fractional XP. Morale affects how fast the relation grows.
+**Prototype A.** Use the [collaboration formula](Relationships.md#editormangaka-relation-and-xp) only for work this pair does together. Each relation point adds 0.2% to both partners’ eligible XP. At relation 50, 100 XP × (1 + 0.002 × 50) gives 110 for either partner. Keep fractions. Morale affects how quickly the relation grows.
 
 **Alternatives for later testing.** Select only one model at a time. B gives unfamiliar pairs a penalty, with a percentage change of 0.4 × R − 10. C rewards long partnerships with a percentage change of 0.005 × R².
 

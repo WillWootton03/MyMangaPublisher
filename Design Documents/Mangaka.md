@@ -9,7 +9,7 @@ A mangaka works on one title at a time. Skills and preferences affect production
 | 6 skills | 0–100 each | Genre weights determine each skill’s contribution |
 | Potential cap | Hidden per skill | Draw between starting skill and the tag maximum. The maxima are 100 for Burning Passion, 90 for Passion, 80 for Neutral, 70 for Dislike and 60 for Hate. Show [Scouting estimates](Editors.md#scouting-forecasts). |
 | Inspiration, Motivation, Creativity | 0–100 | Each changes [chapter points](Chapter%20Quality.md#chapter-modifier-values) by 1% per 5 points away from 50 |
-| Stress | 0–100 | [Linear production penalty](Chapter%20Quality.md#chapter-modifier-values) of 0.2 percentage points per stress point. At 100, burnout halts production |
+| Stress | 0–100 | [Linear production penalty](Chapter%20Quality.md#chapter-modifier-values) of 0.2 percentage points per stress point. At 100, finish the current production week before the hiatus |
 | Personal fans | 0 or more | A share of new series fans also follow the mangaka, based on [series quality](Fans.md#mangaka-fans). This following carries across publishers and determines the contract fan tier. |
 | Age | 18-35 at generation | Informs career progression and retirement |
 
@@ -60,11 +60,15 @@ Keep this separate from the [asking tier](Contracts.md#what-the-mangaka-requests
 
 Higher publisher prestige attracts better candidates. Direct [editors](Editors.md#pitches) toward desired skills and passions or inspect established mangaka in the [Top 50](Publishers.md#top-50-and-recruitment).
 
-Dynamic worlds generate all mangaka. In historical worlds, fictional counterparts have a fixed debut year, skills, tags, caps and preferred genres. Projected first-chapter quality and the mangaka’s personal fan count influence which publisher receives a pitch. An editor must have a free slot during the debut year. If the player declines or never receives the pitch that year, the mangaka joins a rival.
+Dynamic worlds generate all mangaka. In historical worlds, fictional counterparts have a fixed debut year, skills, tags, caps and preferred genres. [Projected first-chapter quality](Editors.md#weighted-pitch-selection) and the mangaka’s personal fan count influence which publisher receives a pitch. An editor must have a free slot during the debut year. If the player declines or never receives the pitch that year, the mangaka joins a rival.
 
 ## Growth
 
-**81 · Option A (prototype).** For each [production skill’s chapter XP share](Chapter%20Quality.md#mangaka-skill-xp), add the signed percentages for passion, genre preference and Mentoring (+3% per 10 points above 50). Apply the sum to the base share once. Multiply by the [editor–mangaka relation bonus](Relationships.md#editormangaka-relation-and-xp), then apply the learning trait once, last. Keep fractional XP and respect the hidden skill cap. Genre XP is separate.
+**81 · Option A (prototype).** Start with each [production skill’s chapter XP share](Chapter%20Quality.md#mangaka-skill-xp). Add the signed bonuses for passion, genre preference and Mentoring (+3% per 10 points above 50). Use decimal rates in the formula.
+
+**Skill XP = base share × (1 + passion + genre preference + Mentoring) × [relation multiplier](Relationships.md#editormangaka-relation-and-xp) × learning trait multiplier.**
+
+Apply each factor once, with the learning trait last. Keep fractional XP and respect the hidden skill cap. [Genre XP](#genres) is separate.
 
 For example, 100 Story XP with Burning Passion (+25%), a preferred genre (+15%) and Mentoring 70 (+6%) gives 146 XP. Relation 50 raises it to 160.60 XP. Gifted brings the final gain to **200.75 XP**.
 
@@ -110,7 +114,7 @@ Projected levels at 240 base XP per year in a single genre, with no breaks or mo
 
 **Prototype A.** Add 0.15 percentage points per level in the manga’s genre before the production cap. Use the level before chapter XP. Level 1 adds 0.15% and level 100 adds 15%.
 
-For every genre, expertise also reduces stress generated during normal production by 0.15% per level. Multiply the base stress gain by 1 − 0.0015 × level before other stress modifiers. Leave recovery unchanged. At level 50 a weekly chapter generates 3 × 0.925 = 2.775 stress before other modifiers.
+For normal production, multiply base stress gain by **1 − 0.0015 × genre level** before other stress modifiers. At level 50, a weekly chapter adds 3 × 0.925 = 2.775 stress. This 0.15% reduction per level affects new stress only. Recovery and the [production penalty for current stress](Chapter%20Quality.md#chapter-modifier-values) use their own rules.
 
 | Genre level | Chapter production | Stress gain |
 | ---: | ---: | ---: |
@@ -216,7 +220,7 @@ At high stress, the player or mangaka can change pace.
 | Forced burnout hiatus | 0% | −7 |
 
 - **Weekly stress.** Apply one activity rate per week across ten work steps. Use the normal weekly rate for the active schedule before stress modifiers. Recovery replaces the normal release rate. Keep stress between 0 and 100.
-- **Burnout.** At 100 stress, a forced hiatus takes priority over all other activities until stress reaches 30 or below. At the test rate, recovery from 100 to 30 takes 10 weeks. A voluntary break reduces stress by the same 70 points in 7 weeks if taken before burnout.
+- **85 · Burnout (A, testing).** If stress reaches 100 during production, finish that week. If the chapter is complete, publish it and resolve sales, fans, XP and any completion rewards before the hiatus. Otherwise preserve progress. For example, a monthly chapter pauses after week 2 if burnout occurs then, but publishes if burnout occurs in week 4. Starting the following week, the mandatory hiatus takes priority until stress falls to 30 or below. At the test rate, recovery from 100 to 30 takes 10 weeks. A voluntary break reduces stress by the same 70 points in 7 weeks if taken before burnout.
 - **Moods** drift slowly back toward 50. Inspiration rises with preferred genres and good-fit arcs and falls with disliked genres. Motivation rises with sales, popularity and pay and falls after a refused raise. Creativity falls when arc types repeat and recovers during breaks.
 - **Between series.** Salary continues. At stress below 20 the mangaka has [priority for the next successful pitch](Editors.md#pitches). Otherwise they keep resting.
 

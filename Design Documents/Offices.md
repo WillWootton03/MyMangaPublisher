@@ -73,7 +73,7 @@ A functional room needs walls, a door, at least 3 × 3 tiles and space for all r
 | Library | 1 bookshelf and 1 reading chair | Add a reading table or lamp | Improves editor skill XP. |
 | Reception | 1 reception desk and 1 desk chair | Add waiting chairs or a company logo sign | Increases the chance of a rare walk-in candidate. |
 
-**Staff capacity.** Each complete workstation in a functional office or research room supports one employee. A workstation needs a desk, chair and computer. [Marketers](#marketers-in-offices) also need a phone and the current decade’s fax equivalent. Room size sets no additional staffing limit.
+**Staff capacity.** Each complete workstation in a functional office or research room supports one employee. A workstation needs a desk, chair and computer. See [marketer equipment](#marketers-in-offices) for additional requirements. Room size sets no further staffing limit.
 
 *Future idea.* Test a [maximum worker count based on room size](Ideas%20for%20Development.md#room-size-and-staffing) alongside workstation capacity.
 
@@ -87,7 +87,7 @@ If even one place is missing, apply the [unmet need penalty](Employees.md#office
 
 ## Research rooms
 
-Each functional research room houses one team of researchers. Once unlocked, select [Research Market Trends](Research.md#annual-market-trend-research) in the room to assign its team to the current year’s report. A complete workstation costs $880 at the current item prices ($300 desk, $80 chair and $500 computer). Each station adds one place for a researcher, even after the productivity bonus reaches its cap.
+Each functional research room houses one team and can host [annual trend research](Research.md#annual-market-trend-research) once unlocked. Each complete workstation costs $880 ($300 desk, $80 chair and $500 computer) and seats another researcher even after the productivity bonus reaches its cap.
 
 | Furnishing | Bonus to the room’s research points (RP) | Maximum per room |
 | --- | --- | ---: |

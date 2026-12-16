@@ -25,7 +25,7 @@ The calculation affects the market only. Follow [Fans](Fans.md#starting-fans-and
 
 ## Trend selection by world setting
 
-Use the [world setting](Game%20Modes%20and%20Tutorial.md) independently of the economy setting. Apply exactly one major trend and one different minor trend per year.
+Choose one major genre and one different minor genre each year. The [world setting](Game%20Modes%20and%20Tutorial.md) controls selection independently of the economy.
 
 - **Dynamic.** Randomly choose two distinct genres for the first year only. After that, use the simulated annual ranking every year, including decade boundaries. For example, the 1989 results determine the 1990 trends.
 - **Historical.** Use the preset in 1980 and at each decade boundary. For example, the 1990 preset overrides the 1989 ranking. Sales in 1990 then determine the 1991 trends. Research reveals the active pair.

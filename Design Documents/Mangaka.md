@@ -9,7 +9,7 @@ A mangaka works on one title at a time. Skills and preferences affect production
 | 6 skills | 0–100 each | Genre weights determine each skill’s contribution |
 | Potential cap | Hidden per skill | Draw between starting skill and the tag maximum. The maxima are 100 for Burning Passion, 90 for Passion, 80 for Neutral, 70 for Dislike and 60 for Hate. Show [Scouting estimates](Editors.md#scouting-forecasts). |
 | Inspiration, Motivation, Creativity | 0–100 | Each changes [chapter points](Chapter%20Quality.md#chapter-modifier-values) by 1% per 5 points away from 50 |
-| Stress | 0–100 | Reduces chapter points by up to 20% at 100 |
+| Stress | 0–100 | [Linear production penalty](Chapter%20Quality.md#chapter-modifier-values) of 0.2 percentage points per stress point. At 100, burnout halts production |
 | Personal fans | 0 or more | A share of new series fans also follow the mangaka, based on [series quality](Fans.md#mangaka-fans). This following carries across publishers and determines the contract fan tier. |
 | Age | 18-35 at generation | Informs career progression and retirement |
 
@@ -64,7 +64,9 @@ Dynamic worlds generate all mangaka. In historical worlds, fictional counterpart
 
 ## Growth
 
-Start with each skill’s [chapter XP share](Chapter%20Quality.md#mangaka-skill-xp). Apply its passion tag, Mentoring (+3% per 10 points above 50), [collaboration bonus](Relationships.md#editormangaka-relation-and-xp) and genre preference. Apply the learning trait once, last.
+**81 · Option A (prototype).** For each [production skill’s chapter XP share](Chapter%20Quality.md#mangaka-skill-xp), add the signed percentages for passion, genre preference and Mentoring (+3% per 10 points above 50). Apply the sum to the base share once. Multiply by the [editor–mangaka relation bonus](Relationships.md#editormangaka-relation-and-xp), then apply the learning trait once, last. Keep fractional XP and respect the hidden skill cap. Genre XP is separate.
+
+For example, 100 Story XP with Burning Passion (+25%), a preferred genre (+15%) and Mentoring 70 (+6%) gives 146 XP. Relation 50 raises it to 160.60 XP. Gifted brings the final gain to **200.75 XP**.
 
 The next point costs **max(10, current skill × 10) XP** up to the hidden cap. Both 0 → 1 and 1 → 2 cost 10 XP. From 2 → 3, the cost is 20 XP.
 
@@ -85,7 +87,7 @@ Keep genre XP separate from [editor expertise](Employees.md#genre-expertise-xp) 
 
 ### Genre expertise leveling
 
-**Prototype A.** Each genre starts at level 1 and caps at 100. The next level costs the current level in XP. After each release, subtract the cost and advance one level as often as the balance allows. Carry unused XP forward in that genre. For example, 5 XP at level 1 pays 1 XP and then 2 XP, leaving level 3 with 2 XP toward level 4.
+**Prototype A.** Each genre caps at level 100. The next level costs the current level in XP. After each release, subtract the cost and advance one level as often as the balance allows. Carry unused XP forward in that genre. For example, 5 XP at level 1 pays 1 XP and then 2 XP, leaving level 3 with 2 XP toward level 4.
 
 **Balance options.** If expertise grows too quickly, increase the level cost multiplier while keeping the XP awards per release unchanged. Apply only one formula at a time.
 

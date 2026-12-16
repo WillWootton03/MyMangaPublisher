@@ -10,7 +10,7 @@ The prototype covers the Japan-only [Campaign](00%20Overview.md#the-campaign). T
 - **Company.** Choose a name, logo and two distinct genres for the [specialty bonuses](Fans.md#publisher-fans). Set [starting topics](Research.md#starting-knowledge) before generating the [830 publisher fans](Fans.md#starting-topic-distribution).
 - **Start.** Begin at prestige 1 in the uncle’s [Tier 1 building](Offices.md#starting-layout) with one manually managed [team](Teams.md#tutorial-and-demo), no employees and no signed mangaka. Choose one of [three editors](Editors.md#campaign-start) for the first hire.
 - **Prestige bands.** Use the default split for the ranking test. An alternative setup control is under consideration ([Prestige](Prestige%20and%20Progression.md)).
-- **Difficulty.** Select Easy, Normal, Hard or Custom. World generation is independent of difficulty.
+- **Difficulty.** Select [Easy, Normal, Hard or Custom](Settings.md#difficulty-presets). World generation is independent of difficulty.
 
 ## Difficulty
 
@@ -25,26 +25,26 @@ On Normal, [starting office rent](Offices.md#starting-layout) is $480 per week o
 | Loan slots after all three research upgrades | 6 | 5 | 4 |
 | Starting [base per bank loan](Finances%20and%20Economy.md#bank-borrowing-limit) | $31,250 | $25,000 | $18,750 |
 | Contract and rental costs | ×0.75 | ×1 | ×1.25 |
-| Sales and new fans | ×1.25 | ×1 | ×0.75 |
+| Copies sold and new fans | ×1.25 | ×1 | ×0.75 |
 | Bailout loan annual interest | 3.75% a year | 5% a year | 6.25% a year |
 | Bailout loan term | 7 years | 5 years | 3 years |
 | Starting loan terms | 0% for 10 years | 0% for 10 years | 0% for 10 years |
+
+See [difficulty presets](Settings.md#difficulty-presets) for research output, work stress, skill XP and Custom slider ranges.
 
 ## The uncle's loan
 
 Your uncle lends the entire opening balance once. Repay the full amount in 120 monthly installments over 10 years at 0% interest on every difficulty, including Custom. Only the starting loan gets these terms. The [family bailout](Finances%20and%20Economy.md#family-bailout) creates a separate, interest-bearing loan.
 
-Once the starting loan is fully repaid, your uncle gives you a [payoff gift](Finances%20and%20Economy.md#starting-loan-payoff-gift). Early repayment qualifies even before Mission 18 unlocks. Custom allows ×0.50 to ×2.00 on the $10,000 base gift. The first one-shot gift is separate.
+Once the starting loan is fully repaid, your uncle gives you a [payoff gift](Finances%20and%20Economy.md#starting-loan-payoff-gift). Pay once, even if the player repays early before Mission 18 unlocks. Custom allows ×0.50 to ×2.00 on the $10,000 base gift. The first one-shot gift is separate.
 
 ## Tutorial and demo
 
 **Campaign.** Players can toggle the tutorial before starting a new Campaign. It defaults to on until first completion, then defaults to off.
 
-**Demo.** Play only the tutorial. It is always enabled.
-
 The tutorial ends when all missions are complete, the player fails the mandatory research setup or the 1990s begin, whichever comes first. Complete all 22 for an achievement.
 
-**Demo limits.** Use Normal difficulty, a Dynamic world and four AI publishers. Lock the main genre to Shonen and the secondary to Kodomo. Start with Fantasy, Mecha and Monster / Kaiju. Superhero is the only researchable topic. The demo also includes Per chapter contracts in the Business branch. Disable marketing.
+**Demo.** The tutorial is mandatory and is the only playable mode. Use Normal difficulty, a Dynamic world and four AI publishers. Lock the main genre to Shonen and the secondary to Kodomo. Start with Fantasy, Mecha and Monster / Kaiju. Superhero is the only researchable topic. The demo also includes per-chapter contracts in the Business branch. Disable marketing.
 
 ### Stage progression
 
@@ -71,7 +71,7 @@ Complete every required mission in a stage to unlock the next. Optional room imp
 | 13 | Hire the required researcher with 50 Research skill and place them in the research room | 1 |
 | 14 | Start [Superhero research](Research.md) immediately and complete it within two weeks | 1 |
 | 15 | Open the latest monthly report while this mission is active | 1 |
-| 16 | Make the company profitable in a monthly report | 2 |
+| 16 | Show [monthly operating profit](Finances%20and%20Economy.md#monthly-operating-profit) above $0 in a monthly report | 2 |
 | 17 | Publish the Superhero one-shot signed in Mission 11 | 2 |
 | 18 | Repay your uncle's starting loan in full | 2 |
 | 19 | Reach 10,000 publisher fans (playtesting target) | 3 |
@@ -87,7 +87,7 @@ Only Missions 9 and 11 guarantee a signing. Use [normal scoring](Contracts.md#ac
 2. After two failed offers, guide the third offer before submission. If an earlier submission would trigger the −100 walk-away rule, intervene before resolving it and guide that offer instead. Never add a fourth attempt.
 3. Lock the sliders at terms worth 100 points after all penalties. Explain the changes, show **100% acceptance**, disable **Decline** and wait for **Accept**. The guided offer uses the current attempt and prevents a walk-away penalty.
 
-After Mission 9, begin the [four-week one-shot production cycle](Contracts.md#one-shot-timing). Mission 10 completes on actual release. After Mission 11, keep the game paused and open Mission 12 immediately.
+After Mission 9, begin the [four-week one-shot production cycle](Contracts.md#one-shot-timing). After Mission 11, keep the game paused and open Mission 12 immediately.
 
 ### First one-shot gift
 
@@ -97,7 +97,7 @@ On the first one-shot’s release, complete Mission 10 and credit **$11,000** on
 
 Save the gift and Mission 10 completion together to prevent repeat payments. The gift is unrestricted, requires no repayment, uses no loan slot and leaves the family bailout available.
 
-The research project and one workstation cost $10,880, leaving $120 of the gift before construction and hiring expenses. If the player cannot afford a required step during the paused setup in Missions 12–14, the tutorial fails. Award no second payment or tutorial completion achievement. Tutorial failure alone does not trigger [bankruptcy](Finances%20and%20Economy.md#bankruptcy).
+Superhero research and one workstation cost $10,880, leaving $120 of the gift before construction and hiring expenses. If the player cannot afford a required step during the paused setup in Missions 12–14, the tutorial fails. Do not repeat the gift or grant a tutorial completion achievement. Tutorial failure alone does not trigger [bankruptcy](Finances%20and%20Economy.md#bankruptcy).
 
 *For later tests, see [the deadline pause and shortfall loan](Ideas%20for%20Development.md#tutorial-funding-alternatives).*
 

@@ -22,7 +22,7 @@ Choose a generated or historical world and a separate economic setting. Pitches,
 
 | Look up | Design documents |
 | --- | --- |
-| Campaign setup and time | [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Calendar and Reporting](Calendar%20and%20Reporting.md) |
+| Campaign setup and time | [Settings and presets](Settings.md) · [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Calendar and Reporting](Calendar%20and%20Reporting.md) |
 | People and progression | [Employees](Employees.md) · [Editors](Editors.md) · [Teams](Teams.md) · [Mangaka](Mangaka.md) · [Relationships](Relationships.md) |
 | Publishing a series | [Manga](Manga.md) · [Story Arcs](Story%20Arcs.md) · [Chapter Quality](Chapter%20Quality.md) · [Contracts](Contracts.md) |
 | Audience and revenue | [Fans](Fans.md) · [Trends](Trends.md) · [Sales](Sales.md) · [Marketing](Marketing.md) |
@@ -58,8 +58,6 @@ When condensing these documents, remove repetition and material that clearly fal
 
 ## Review queue
 
-All active prototype questions through group 79 are resolved. Group 74 remains deferred until office construction testing.
+All active prototype questions through group 84 are resolved.
 
-[Office asset values](Offices.md#office-build-checklist) can wait for placement tests. [Deferred ideas](Ideas%20for%20Development.md#open-questions) stay outside this review.
-
-Next review: collect configurable gameplay and balancing values from all design documents in [Settings](Settings.md).
+Group 74 remains deferred until [office placement testing](Offices.md#office-build-checklist). [Deferred ideas](Ideas%20for%20Development.md#open-questions) stay outside this review.

@@ -36,7 +36,7 @@ The player begins at prestige 1. Update tiers only at year end. Test annual rank
 
 ### Option A — Step ladder (fallback)
 
-Points start at 0 and are ranked only against publishers at the same prestige. The top 10% at each prestige move up one and the bottom 10% of the prestige above move down one, at least one each way, but only if the one moving up outscored the one moving down.
+Start each publisher at 0 points and rank publishers within each tier. At each boundary, compare the top 10% of the lower tier with the bottom 10% of the higher tier, considering at least one publisher on each side. Swap a pair by one tier only if the lower-tier publisher outscores the higher-tier publisher.
 
 ### Option B — Annual ranking (prototype)
 

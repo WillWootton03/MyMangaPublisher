@@ -173,7 +173,7 @@ The last chapter of every completed arc earns **both** conversions, even when it
 
 1. **Chapter conversion.** Apply the chapter rate to new series fans gained from this release. Use the individual chapter score even when it differs from the series average.
 2. **Arc completion.** Multiply actual new series fans across the arc, including the last chapter, by the final arc quality’s bonus rate. Pay this in addition to the chapter conversion and reset the arc count. Unfinished arcs and one-shots earn no arc bonus. A one-shot scoring 85 with 1,000 eligible new fans earns 100 publisher fans.
-3. **Attribution.** Credit both gains to the originating series. Use the remaining contribution to calculate any cancellation or discontinuation loss.
+3. **Attribution.** Credit both gains to the [originating series](#tracking-publisher-fans-by-title).
 
 | Quality | Chapter conversion, using chapter quality | Completion bonus, using arc quality |
 | --- | ---: | ---: |
@@ -193,9 +193,9 @@ The last chapter of every completed arc earns **both** conversions, even when it
 Track groups from the first release. Use aggregate counts without individual profiles.
 
 - **Series fans.** Allocate new followers to groups once. Keep the groups of readers drawn from an existing audience. Readers who already follow the publisher can follow the series without earning the publisher another fan.
-- **Publisher conversions.** Calculate the chapter conversion and completed arc bonus separately. Apply each once. The closing chapter counts toward both. Allocate proportionally across eligible groups and distribute rounding remainders so each total is preserved.
+- **Publisher conversions.** Allocate each [chapter and arc conversion](#publisher-fan-conversion) proportionally across eligible groups. Distribute rounding remainders to preserve each total.
 - **Source tracking.** Within each publisher group, record the contribution from each active title separately from starting and independent gains. A new conversion raises the group and its source count by the same amount. Reduce both when fans leave.
-- **Ending a series.** Apply the loss once to the remaining publisher contribution from that title. Allocate it proportionally among its groups, preserving whole totals. Leave other titles, independent publisher fans, series readership records and the mangaka's following untouched.
+- **Ending a series.** Allocate the loss proportionally among that title’s remaining contributions, preserving whole totals. Other titles, independent publisher fans, series readership records and the mangaka’s following are unaffected. See [archiving](#archiving-a-title) for the order of operations.
 
 | Final status | Share lost | Lost from 1,000 credited fans | Retained |
 | --- | ---: | ---: | ---: |

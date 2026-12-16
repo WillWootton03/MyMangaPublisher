@@ -40,7 +40,7 @@ These notifications use the event window. Their triggering rules belong to the l
 
 ### Series event selection
 
-**Prototype A.** Keep the weekly trigger at 2% per active series. For each triggered series, choose one eligible outcome using the weights below. These percentages describe the split when all outcomes qualify.
+**Prototype A.** For each triggered series, choose one eligible outcome. The table shows the distribution when all outcomes qualify.
 
 | Series event | Selection weight |
 | --- | ---: |
@@ -59,7 +59,7 @@ Remove ineligible outcomes before drawing. Divide each remaining weight by the s
 
 ### Increased illness risk
 
-**Option A.** Keep the weekly series event trigger at 2%. Apply the same illness rule when either condition is active.
+**Option A.** Change the share of illnesses within the event pool. The weekly trigger stays at 2% under either condition.
 
 - Refusing a break request increases risk for that manga for the next four weeks.
 - The [2020 historical event](#historical-timeline) triggers at year end. The increased illness risk lasts through January–June 2021, the first six months after the trigger.

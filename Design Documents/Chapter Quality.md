@@ -72,14 +72,18 @@ All three retain diminishing returns and the final 100 ceiling.
 
 | Modifier | Effect on points |
 | --- | --- |
-| Stress | Takes off up to 20% at maximum stress |
+| Stress | A (testing) subtracts 0.2 percentage points per stress point from chapter production, up to 20% at 100 stress. |
 | Inspiration | -10% at 0, no change at 50, +10% at 100 |
 | Motivation | -10% at 0, no change at 50, +10% at 100 |
 | Creativity | -10% at 0, no change at 50, +10% at 100 |
 | Effective editor skill | -15% at 0, no change at 50, +15% at 100 |
 | Random swing | Plus or minus 5% by default |
 
-Inspiration, motivation and creativity each move 1% for every 5 points away from 50.
+**80 · Stress (A, testing).** Add the stress penalty once to the other chapter modifiers. At 50 stress the modifier is −10%, and at 80 it is −16%. Keep fractional stress. At 100 the [mandatory hiatus](Mangaka.md#pace-stress-and-moods) takes priority over production.
+
+**Alternative C (inactive).** If low stress hurts production too much, test no penalty through 50 stress. Above 50, subtract 0.4 percentage points per excess point, reaching 20% at 100. Replace A with C for that test.
+
+For each of the three moods, every 5 points above or below 50 adds or subtracts 1 percentage point from the production modifier.
 
 **Editor influence (prototype).** Compute effective editor skill as 0.35 × Story + 0.35 × Art Direction + 0.30 × expertise in the series genre. Use the assigned editor’s ratings and keep fractional values. Add (effective editor skill − 50) × 0.3 percentage points to the chapter point modifiers, limited to ±15%. For example, Story 80, Art Direction 60 and genre expertise 70 give an effective 70 and a +6% modifier.
 
@@ -151,7 +155,7 @@ Split the chapter pool before applying growth modifiers. Allocate 70% using the 
 | Secondary | Worldbuilding, Art | 7.5% | 10.25% | 10.25 |
 | Minor | Paneling, Dialogue | 2.5% | 6.75% | 6.75 |
 
-The six shares total 100% before modifiers. Apply [mangaka growth rules](Mangaka.md#growth) to each share, including passion, mentoring, [editor–mangaka relation](Relationships.md) and genre preference. Apply the learning trait multiplier once, last. Respect each skill’s hidden cap. This split only governs the six production skills. Award [mangaka genre XP](Mangaka.md#genres) separately at publication.
+The six shares total 100% before modifiers. For each skill, add the passion, genre preference and Mentoring percentages before applying the [relation and learning trait multipliers](Mangaka.md#growth). Respect each hidden skill cap. Award [mangaka genre XP](Mangaka.md#genres) separately at publication.
 
 ## Balancing reference
 

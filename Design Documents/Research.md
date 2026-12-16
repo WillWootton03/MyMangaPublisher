@@ -53,6 +53,7 @@ A prestige-gated node can only be started at that level or higher. Research alre
 | Loan interest I to V | Business | One per decade | -5% of your loan interest rate each | By tier |
 | Contract costs I to V | Business | One per decade | -2% contract costs each | By tier |
 | Per chapter contracts | Business | After your first one-shot release | Unlock per-chapter contracts | 200 RP + $10,000 |
+| Per-arc contracts | Business | Prestige 2 | Unlock [one-arc agreements](Contracts.md#contract-types) | 500 RP + $25,000 |
 | Per time period contracts | Business | Prestige 3 | Unlocks the Per time period contract | 900 |
 | Per completed manga contracts | Business | Prestige 4 | Unlocks the Per completed manga contract | 1,400 |
 | Known genres only | Staff | Prestige 1 | Editors only pitch manga in genres you know | 200 |
@@ -66,13 +67,12 @@ A prestige-gated node can only be started at that level or higher. Research alre
 | Mangaka health I to V | Production | One per prestige level | -5% mangaka stress gain each | By tier |
 | Creative support I to V | Production | One per prestige level | +2 mangaka inspiration each | By tier |
 
-### Per-arc contracts and staff recruitment
+### Staff recruitment
 
 These projects use the standard cost for their required prestige tier. Recruitment upgrades must be completed in order. The minimum skill and trait filters unlock independently. The [candidate tier range](Employees.md#job-postings) is available from the start and follows current prestige.
 
 | Project | Branch | Requires | Effect | RP | Cash |
 | --- | --- | --- | --- | ---: | ---: |
-| Per-arc contracts | Business | Prestige 2 | Unlock [one-arc agreements](Contracts.md#contract-types) | 500 | $25,000 |
 | Recruitment I | Staff | Prestige 2 | Raise the [posting limit](Employees.md#job-postings) from 10 to 20 candidates | 500 | $25,000 |
 | Recruitment II | Staff | Prestige 3 and Recruitment I | Raise the limit to 30 candidates | 900 | $50,000 |
 | Recruitment III | Staff | Prestige 4 and Recruitment II | Raise the limit to 50 candidates | 1,400 | $100,000 |
@@ -95,14 +95,13 @@ For example, Tournament Arc Analysis I, II and III cost 1,400 RP in total. Progr
 
 ## Annual market trend research
 
-1. Research [Market Trend Analysis](#research-nodes) once in Business at prestige 1 or higher. This unlocks the room action. It does not reveal the trends.
+1. Research [Market Trend Analysis](#research-nodes) once in Business at prestige 1 or higher. Only this unlock appears in the tree. It enables the annual room action without revealing the trends.
 2. At the start of each year, clear the previous year’s discovery status. Select **Research Market Trends** in a functional research room and assign its team to the current year’s report. The player can start later in the year, including after buying the unlock. The action uses the room’s project slot.
 3. Contribute **800 RP** per publisher for that year using normal team output and room bonuses. Multiple teams can share one report. There is no separate cash fee for this action in the prototype. For example, a single researcher at skill 50 with no modifiers generates 50 RP per week, so 800 RP would take 16 weeks.
 4. Reveal the [current major and minor trends](Trends.md#current-design) together for the rest of that year. Research never changes the selected genres or their effects. Disable repeat research once complete. Save the report year and progress. For testing, unfinished progress expires at the year boundary.
 
 ## Systems outside the tree
 
-- The annual [Research Market Trends](#annual-market-trend-research) action runs in a research room. Only the initial unlock appears in the tree.
 - [Marketing channels](Marketing.md#channels-by-decade) unlock automatically by decade.
 - [Rival publishers](Publishers.md#ai-publishers) receive automatic unlocks.
 

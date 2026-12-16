@@ -73,7 +73,7 @@ A functional room needs walls, a door, at least 3 × 3 tiles and space for all r
 | Library | 1 bookshelf and 1 reading chair | Add a reading table or lamp | Improves editor skill XP. |
 | Reception | 1 reception desk and 1 desk chair | Add waiting chairs or a company logo sign | Increases the chance of a rare walk-in candidate. |
 
-**Staff capacity.** Each complete workstation in a functional office or research room supports one employee. A workstation needs a desk, chair and computer. Marketers also need a phone and fax. Room size sets no additional staffing limit.
+**Staff capacity.** Each complete workstation in a functional office or research room supports one employee. A workstation needs a desk, chair and computer. [Marketers](#marketers-in-offices) also need a phone and the current decade’s fax equivalent. Room size sets no additional staffing limit.
 
 *Future idea.* Test a [maximum worker count based on room size](Ideas%20for%20Development.md#room-size-and-staffing) alongside workstation capacity.
 
@@ -81,7 +81,7 @@ A functional room needs walls, a door, at least 3 × 3 tiles and space for all r
 
 **Meeting rooms.** The [team leadership rules](Teams.md#meeting-rooms) determine room requirements and penalties. The tutorial and demo have no team leads or meeting room requirements.
 
-**Staff needs.** Add up the capacity of service items in functional rooms across the office. Check the kitchen, dining hall and bathroom separately. Exclude employees with Brings Lunch, Eats at Desk and Iron Bladder from the respective demand counts. Mangaka work from home.
+**Staff needs.** Add up the capacity of service items in functional rooms across the office. Check the kitchen, dining hall and bathroom separately. Exclude employees with Brings Lunch, Eats at Desk and Iron Bladder from the respective demand counts.
 
 If even one place is missing, apply the [unmet need penalty](Employees.md#office-needs) once to everyone in that office, including employees exempt from demand. Remove it when capacity recovers.
 

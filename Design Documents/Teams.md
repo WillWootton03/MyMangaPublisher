@@ -37,6 +37,6 @@ Choose responsibilities individually for each team lead. Resolve delegated decis
 | Series | Select story arcs. Handle manga-related events. Cancel ongoing manga. |
 | Staffing | Assign editors to manga. Manage workloads. Hire editors. Fire editors. |
 
-**Editor replacement.** Set assignment and auto-hiring separately for each team. When assignment is delegated, the lead handles [editor vacancies](Editors.md#editor-unavailable) without pausing the game. If open slots run out, the team’s auto-hiring setting determines whether to recruit or notify the player. Manual teams, including the tutorial and demo, use the paused reassignment menu.
+**Editor replacement.** Set assignment and auto-hiring separately for each team. Delegated reassignment runs without pausing. If no slots remain, auto-hiring determines whether to recruit or notify the player. Manual teams use the paused menu. See [editor vacancies](Editors.md#editor-unavailable) for the full procedure.
 
 *Future idea.* Test [Management requirements by responsibility](Ideas%20for%20Development.md#senior-editor-delegation) for more demanding decisions.

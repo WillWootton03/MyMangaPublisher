@@ -35,9 +35,11 @@ Only Seinen, Josei and Gekiga allow the Ecchi / Erotic topic.
 
 ## From pitch to ending
 
-1. Accept an editor’s pitch to generate the hidden target and open [negotiations](Contracts.md#negotiation).
-2. At release, record quality and update popularity, [sales](Sales.md), [fans](Fans.md) and prestige. Use the [release schedule](Calendar%20and%20Reporting.md#release-schedules). A break, illness or burnout leaves a title Ongoing. Players may approve a break or adjust pace without an unrestricted pause.
-3. The last chapter of a serialized arc earns both [chapter conversion and the arc bonus](Fans.md#publisher-fan-conversion). A one-shot earns only chapter conversion. Resolve rewards before checking for an ending or renewal.
+1. Accept an editor’s pitch to set the [hidden target](#hidden-story-length-and-ending-notice) and open [negotiations](Contracts.md#negotiation).
+2. At release, record chapter quality and update popularity. For chapter one, count [initial followers](Fans.md#launches-gains-and-losses) before calculating [sales](Sales.md#base-purchases-per-release). Add [new fans](Fans.md) only after sales. Record XP and prestige for the release.
+3. Resolve [chapter conversion and the arc bonus](Fans.md#publisher-fan-conversion) before checking for an ending or renewal. A serialized arc’s final chapter earns both conversions. A one-shot earns only chapter conversion.
+
+Follow the [release schedule](Calendar%20and%20Reporting.md#release-schedules). Breaks, illness and burnout leave a title Ongoing. Players may approve breaks or adjust pace, but cannot pause production at will.
 
 | Permanent status | Trigger |
 | --- | --- |
@@ -70,7 +72,7 @@ Apply [contract consequences](Contracts.md#renewals-rival-bids-and-cancellation)
 
 **Visibility.** Always hide the target, roll, bracket and threshold. Show the announced Conclusion length and applicable terms. Never use the target to limit earlier offers.
 
-**Ending notice.** Check after resolving the final release of the Beginning arc and each regular arc. The first qualifying notice replaces the three proposals. Follow [contract coverage](Contracts.md#conclusion-arc-coverage). If coverage ends on this chapter, require Continue or Discontinue. Closing the window leaves the choice pending. Canceling a title never triggers a Conclusion.
+**Ending notice.** Check after resolving the final release of the Beginning arc and each regular arc. The first qualifying notice replaces the three proposals. Follow [contract coverage](Contracts.md#conclusion-arc-coverage). If coverage ends on that chapter, require Continue or Discontinue before proceeding. Canceling a title never triggers a Conclusion.
 
 | Decision | Rule |
 | --- | --- |
@@ -182,7 +184,7 @@ For weekly releases, completed arcs scoring 70, 60 and 60 from newest to oldest 
 
 ### Publication frequency
 
-Use these playtesting multipliers for both gains and losses, including the first arc. Multiply the change after the reader expectation adjustment, then cap the result at ±5 per chapter.
+Apply these test multipliers to gains and losses in every arc, including the first. The ±5 cap applies afterward.
 
 | Schedule | Multiplier | Gain starting at +2 | Loss starting at −2 |
 | --- | ---: | ---: | ---: |

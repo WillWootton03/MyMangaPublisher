@@ -104,7 +104,7 @@ For example, one publisher has two manga with two wins and one win respectively.
 
 ## Computing cost
 
-For 120 titles (84 weekly, 24 every two weeks and 12 monthly), the [schedule](Calendar%20and%20Reporting.md#release-schedules) yields 4,752 chapters per year, or 99 per week. Profile scoring in Unity. If needed, update totals on release and leave normalization, weighting, sorting and resets for December.
+For 120 titles (84 weekly, 24 every two weeks and 12 monthly), the [schedule](Calendar%20and%20Reporting.md#release-schedules) yields 4,752 chapters per year, or 99 per week. Profile scoring in Unity. Accumulate the required specialist scores on release. If needed, update the other totals on release too. Normalize, weight, rank and reset in December.
 
 ## Related documents
 

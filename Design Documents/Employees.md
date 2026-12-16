@@ -89,13 +89,13 @@ At 500 or more employees or after adding several roles, review [employee pool sc
 ### Dismissal and poaching
 
 - You can dismiss employees at any time without a fee.
-- **Poaching.** Other publishers can poach employees. If the employee–publisher relation is over 50, you can counter the offer. Otherwise they leave automatically.
+- **Poaching.** A [relation above 50](Relationships.md) lets the current publisher counter an accepted offer. Otherwise the employee leaves automatically.
 
 ## Skills and levels
 
 - **Skill XP.** Each skill runs 1 to 100, and the next point costs (current skill × 10) XP. Skills rise slowly through work.
 - **Overall level.** Levels range from 1 to 30. The next level costs current level × 10 overall XP.
-- **Overall XP.** Every 10 departmental skill XP also grant 1 overall XP. Keep the skill XP and carry remainders across roles. For example, 6 Story XP and 4 Scheduling XP grant 1 overall XP. Exclude [genre XP](#genre-expertise-xp). Test slot unlock times across roles.
+- **Overall XP.** Employees also earn 1 overall XP for every 10 departmental skill XP. Keep the skill XP and carry remainders across roles. For example, 6 Story XP and 4 Scheduling XP grant 1 overall XP. Exclude [genre XP](#genre-expertise-xp). Test slot unlock times across roles.
 
 | Level | Unlock |
 | --- | --- |
@@ -118,10 +118,14 @@ Award XP for work performed. Moving an editor into research grants no XP until t
 | Present a pitch, even if declined | Scouting | 10 per pitch presented |
 | Negotiate a contract | Negotiation | 10 per negotiation |
 | Complete a chapter as its editor | Story, Art Direction and Scheduling | 5 each |
-| Support a mangaka | Mentoring and Morale | 5 each |
+| Support an assigned mangaka during active production | Mentoring and Morale | 5 each per mangaka per active production week |
 | Manage employees | Management | 2 per employee managed per week |
 | Contribute research points to a project | Research | 1 per 10 RP contributed |
 | Promote a chapter | Creativity, Budgeting and Targeting | 5 each × [campaign size multiplier](Marketing.md#marketers) |
+
+**82 - Option B (testing).** Count each assigned mangaka once per week of active production. Skip fully paused weeks. Publication gives no extra Mentoring or Morale XP. Before modifiers, four active weeks on a monthly chapter or one-shot give 20 XP in each skill. One title in continuous production gives 240 XP in each skill over 48 weeks on any release schedule.
+
+For example, completing a chapter gives 5 XP each to Story, Art Direction and Scheduling. With no previous remainder, the 15 departmental XP give 1 overall XP and carry 5 toward the next point. Publishing adds 5 separate genre XP.
 
 ### Genre expertise XP
 
@@ -130,8 +134,6 @@ On publication, give the editor **5 genre XP** in the title’s genre. Track eac
 **Expertise progression (prototype).** The next point costs current genre expertise × [editor genre XP cost multiplier](Settings.md#editor-genre-expertise). Start with ×5 for testing. Deduct the cost, raise expertise by one and recalculate the cost. Carry unused XP within the same genre. Stop at expertise 100. This setting applies only to editors.
 
 At expertise 10, the next point costs 50 XP. Ten releases at 5 XP each raise expertise to 11. The next point costs 55 XP.
-
-For example, completing a chapter gives 5 XP each to Story, Art Direction and Scheduling. With no previous remainder, the 15 departmental XP give 1 overall XP and carry 5 toward the next point. Publishing adds 5 separate genre XP.
 
 ## Employee aging
 

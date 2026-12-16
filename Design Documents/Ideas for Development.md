@@ -19,7 +19,7 @@ Ways to sway the yearly awards, which for now come only from the year's work.
 
 ## More things that change with difficulty
 
-Current difficulty settings cover starting cash, costs, loans, sales and fan gains. Future versions could vary rival aggression and release delays.
+The [current difficulty presets](Settings.md#difficulty-presets) cover the starting loan, costs, borrowing, sales, fan gains, research output, stress and skill XP. Future versions could vary rival aggression and release delays.
 
 - Test rival bids and poaching at 1.25 times the Normal frequency on Hard and 0.75 times on Easy.
 

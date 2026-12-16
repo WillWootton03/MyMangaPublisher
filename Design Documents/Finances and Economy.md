@@ -28,6 +28,18 @@ After the final scheduled payment or an early payoff reduces the starting loan b
 
 Save the payoff and gift together. This gift requires no repayment and uses no loan slot. It is independent of the tutorial and the $11,000 first one-shot gift. Partial payments, bank loans, the bailout and later mission completion never trigger another gift.
 
+### Monthly operating profit
+
+**84 - Option A (prototype).** At the end of each four-week month, use actual ledger entries for that month.
+
+**Operating profit = manga sales revenue − employee wages − mangaka installments − rent − marketing costs.**
+
+Count each charge once, including marketing advances in the month paid. Use the four weeks of recorded costs, since staffing and contracts can change during the month. Keep marketing separate from the [weekly operating expense cache](#weekly-operating-expenses) used for borrowing.
+
+Exclude research, construction, furnishings, recruitment fees, loan proceeds, loan principal and interest payments, and gifts. These still affect cash. A positive result completes Mission 16. Breaking even does not qualify.
+
+For example, $20,000 in sales less $5,000 in wages, $6,000 in mangaka payments and $1,920 in rent leaves **$7,080** before any marketing charges. Spending $10,000 on research and borrowing $25,000 leave that profit unchanged.
+
 ### Weekly operating expenses
 
 **Cached weekly total = weekly employee wages + weekly rent + mangaka installments due this week.** Use monthly rent ÷ 4 where needed. Keep other ledger items separate. Read this total directly whenever the budget is displayed.
@@ -95,11 +107,11 @@ Exclude revenue, loan installments, construction, lease fees, furnishings, marke
 | 2 years | 96 | 24 | Research at prestige 2 |
 | 5 years | 240 | 60 | Research at prestige 4 |
 
-**79B · Option D for prototype testing.** Calculate the limit separately for each bank loan at application.
+**79B · Option D for prototype testing.** Use the following inputs at application time.
 
 **Maximum principal = researched base limit + ([weekly operating expenses](#weekly-operating-expenses) × loan term in game weeks) + 100% of [owned item resale value](Offices.md#current-design).**
 
-Use current weekly employee wages, rent and mangaka installments. Hold that weekly figure constant over the term. Add resale value once after applying Loan Size research to the base. Exclude cash. [Option C](#bank-interest-surcharge) governs interest separately. The [bailout](#family-bailout) still forecasts actual commitments over 12 weeks.
+Use the [cached weekly total](#weekly-operating-expenses) for employee wages, rent and mangaka installments. Hold that weekly figure constant over the term. Add resale value once after applying Loan Size research to the base. Exclude cash. [Option C](#bank-interest-surcharge) governs interest separately. The [bailout](#family-bailout) still forecasts actual commitments over 12 weeks.
 
 The table assumes Normal difficulty, an unlocked term and zero resale value. Add the publisher’s current item resale value to the applicable cell.
 
@@ -135,9 +147,9 @@ Difficulty sets the starting limit. Prestige unlocks [Business research](Researc
 | Normal | 2 | 3 | 4 | 5 |
 | Hard | 1 | 2 | 3 | 4 |
 
-The original family loan uses one slot. Easy starts with two free slots, Normal with one and Hard with none. On Hard, repay the family loan or complete Loan Slots I before ordinary borrowing.
+The starting loan uses one slot. Easy starts with two free slots, Normal with one and Hard with none. On Hard, repay the family loan or complete Loan Slots I before ordinary borrowing.
 
-Each active loan uses one slot until repaid. Display active loans / normal limit. Regular borrowing requires a free slot.
+Display active loans / normal limit. Each loan occupies a slot until repaid.
 
 The one-time bailout always goes through. Close the bank loans it pays off, then issue the new family loan even if all remaining slots are occupied. Allow temporary excess usage without raising the normal limit. For example, if the original family loan occupies the only slot, usage becomes **2/1**. When either family loan ends, usage returns to **1/1**. Ordinary borrowing becomes available again when usage falls below the limit.
 

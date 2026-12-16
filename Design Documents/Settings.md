@@ -138,11 +138,11 @@ Rules in [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Researc
 | End conditions | Finish 22 missions, fail mandatory setup or reach 1990 | Unlock achievement only for completion. Bankruptcy is separate. |
 | First two signings | Missions 9 and 11, up to 3 attempts | Guide the last attempt to 100 points. Intervene before a −100 walk-away. Require manual acceptance. |
 | First publication gift | $11,000 once after Mission 10 | Unrestricted and separate from loans. Protect against reload duplication. |
-| Starting loan payoff gift | $10,000 × difficulty multiplier | Pay once on full repayment, including early payoff. Independent of tutorial progress. Exclude bank and bailout loans. |
 | Superhero pitch | Next week, forced known genre and unknown topic | Pause for research room, equipped workstation and guaranteed Research 50 hire. Skip hiring delay. |
 | Superhero project | 100 RP, $10,000, 2× RP generation | Deadline 2 weeks. Only this project receives the bonus. Start the four production weeks after unlocking the topic. |
 | Report objective | Reopen the latest report during Mission 15 | Earlier views do not count. Preserve early publication credit for Mission 17. |
 | Company goals | 10,000 publisher fans, prestige 2, repay the starting loan, profitable month and relocation | Keep requirements reachable when overriding starts or progression. |
+| Mission 16 | [monthly operating profit](Finances%20and%20Economy.md#monthly-operating-profit) above $0 | Use four weeks of manga sales less wages, mangaka installments, rent and marketing. Exclude financing, gifts and expansion costs. |
 | Concurrent production | 2 editors and 2 active titles, at least one per-chapter series | Mission 21 includes research, signing and first publication. Credit tasks already completed. |
 
 ### Optional achievement thresholds
@@ -230,7 +230,7 @@ Rules in [Employees](Employees.md) · [Editors](Editors.md) · [Marketing](Marke
 | Present a pitch, even if declined | Scouting | 10 per pitch presented |
 | Negotiate a contract | Negotiation | 10 per negotiation |
 | Complete a chapter as its editor | Story, Art Direction and Scheduling | 5 each |
-| Support a mangaka | Mentoring and Morale | 5 each |
+| Support an assigned mangaka during active production | Mentoring and Morale | 5 each per mangaka per active production week |
 | Manage employees | Management | 2 per employee managed per week |
 | Contribute research points to a project | Research | 1 per 10 RP contributed |
 | Promote a chapter | Creativity, Budgeting and Targeting | 5 each × [campaign size multiplier](Marketing.md#marketers) |
@@ -305,6 +305,7 @@ Rules in [Editors](Editors.md) · [Employees](Employees.md) · [Publishers](Publ
 | Known genre and topic | 80% genre, 70% primary topic, independent | Preserve the roll across competing ideas. Tutorial opening and normal demo pitches require both known. |
 | Deadlines | Unknown topic 2 weeks, unknown genre 4 weeks | Clocks start together on acceptance. Parallel research allowed. Missed deadline cancels agreement. |
 | Effective Scouting | 70% Scouting + 30% matching expertise | Use unrounded score. Compare projected first-chapter quality. Present one best idea. |
+| Pitch projection schedule | Monthly for all pitches (40 steps, 350-point target) | Use for editor selection and rival checks on declined pitches. [Watch for overestimates](Editors.md#weighted-pitch-selection) on faster signed schedules. |
 | Scouting uncertainty | Draw lower and upper endpoints independently | Always contain the true rating. Clamp to valid 0 or 1 minimum and 100 maximum. Prototype Top 50 displays exact current skills. |
 | Editor loss | Manual pause or delegated reassignment | Preserve paused chapter progress. After more than one game week show a warning. No unsupported title produces work. |
 
@@ -400,7 +401,7 @@ One title in the same genre produces 48 releases × 5 base XP = 240 XP. Assume z
 | --- | --- |
 | Production penalty per assigned title | min(50, 2.5 × n × (n + 1)) percentage points |
 | Weekly stress added to the editor | n × (n + 3) ÷ 2 |
-| Workload Planning reduction | Multiply both amounts by 1 − 0.10 × completed levels (0–5). Apply after the production cap. |
+| Workload Planning reduction | Multiply both amounts by 1 − 0.10 × completed levels (0–5). Apply after the 50% overload penalty cap. |
 
 Beyond four extra titles, continue the stress progression while the production penalty stays capped. Retain fractional stress and use the normal employee stress limit of 100. Research leaves the flat mood and relation effects unchanged.
 
@@ -454,7 +455,7 @@ Rules in [Mangaka](Mangaka.md) · [Chapter Quality](Chapter%20Quality.md) · [Re
 | Mentoring | +3% per 10 points above 50 | Apply to individual production skill XP with passion, preference and collaboration. |
 | Genre progression | Level 1, zero earned XP in each genre. Maximum 100. | Next level costs current level ×1. Keep ×2 and ×10 as slower options. Carry surplus XP. Apply to player and rival releases. |
 | Genre production | +0.15 percentage points per level | Use expertise before the chapter’s XP. Adjust stress generated by ×(1 − 0.0015 × level). Recovery unchanged. |
-| Preferred and disliked genres | 1 preferred, 1 disliked, 4 neutral | Use Burning Passion and Hate. Main matches first, secondary if none. Preserve distinct choices. Preference modifies skill XP only, plus Inspiration effects. |
+| Preferred and disliked genres | 1 preferred, 1 disliked, 4 neutral | Use Burning Passion and Hate. Main matches first, secondary if none. Preserve distinct choices. Preference affects production skill XP and Inspiration. Genre XP stays unchanged. |
 | Moods | Inspiration, Motivation and Creativity 0–100 | Drift toward 50. Drift speed and individual event adjustments are unset. |
 | Stress | 0–100. Burnout at 100 until 30 or less | Use one activity per week. Preserve fractional stress. Salary continues between series. Resume pitch priority below 20. |
 | Career | Temporary illness retains the agreement | Use the employee aging table on each skill. Active contracts prevent retirement. |
@@ -1033,11 +1034,12 @@ Rules in [Chapter Quality](Chapter%20Quality.md) · [Mangaka](Mangaka.md) · [Ed
 | Low skill penalty | −10% per main skill below 15 or secondary below 10 | Combine once. Multiply by scheduled steps and arc fit. Lock base at arc start. |
 | Raw production cap | 130% of locked base | Apply pace and additive modifiers before cap. Apply diminishing returns before dividing by the cycle target. Round the final 0–100 score once. |
 | Editor influence | 35% Story + 35% Art Direction + 30% matching expertise | Subtract 50 and multiply by 0.3 percentage points. Clamp at ±15%. Apply overload separately. |
-| Mood contribution | 1 percentage point per 5 points away from 50 | Inspiration, Motivation and Creativity each vary independently. Stress penalty reaches −20%. |
+| Mood contribution | 1 percentage point per 5 points away from 50 | Inspiration, Motivation and Creativity each vary independently. |
+| Mangaka stress penalty | A (testing) −0.2 × stress in percentage points | [Alternative C](Chapter%20Quality.md#chapter-modifier-values) uses −0.4 × max(0, stress − 50) instead. Both cap at −20%. Burnout takes priority. |
 | Random variation | Default ±5%, selectable 0–10% | Separate from rival production swings. |
 | Specialist scores | 70% current Art or Characters skill + 30% overall score | Use pre-XP ratings. Save annual fractional sums and chapter count for awards. |
 | Base production skill XP | 100 per scheduled week at publication, 600 per one-shot | Delays add no XP. Split 70% using genre weights, 30% equally among all six skills. |
-| Growth order | Per-skill share × applicable growth modifiers | Include passions, Mentoring, collaboration and genre preference. Apply learning trait once, last. Respect caps. |
+| Growth order | A · Base skill share × (1 + passion + genre preference + Mentoring) × relation multiplier × learning trait multiplier | Use signed decimal bonuses. Apply each factor once, preserve fractions and respect [skill caps](Mangaka.md#growth). |
 
 ### Skill assignments by genre
 
@@ -1062,7 +1064,7 @@ Rules in [Chapter Quality](Chapter%20Quality.md) · [Mangaka](Mangaka.md) · [Ed
 
 | Modifier | Effect on points |
 | --- | --- |
-| Stress | Takes off up to 20% at maximum stress |
+| Stress | A (testing) subtracts 0.2 percentage points per stress point from chapter production, up to 20% at 100 stress. |
 | Inspiration | -10% at 0, no change at 50, +10% at 100 |
 | Motivation | -10% at 0, no change at 50, +10% at 100 |
 | Creativity | -10% at 0, no change at 50, +10% at 100 |
@@ -1444,6 +1446,7 @@ Rules in [Research](Research.md) · [Offices](Offices.md) · [Game Modes and Tut
 | Loan interest I to V | Business | One per decade | -5% of your loan interest rate each | By tier |
 | Contract costs I to V | Business | One per decade | -2% contract costs each | By tier |
 | Per chapter contracts | Business | After your first one-shot release | Unlock per-chapter contracts | 200 RP + $10,000 |
+| Per-arc contracts | Business | Prestige 2 | Unlock [one-arc agreements](Contracts.md#contract-types) | 500 RP + $25,000 |
 | Per time period contracts | Business | Prestige 3 | Unlocks the Per time period contract | 900 |
 | Per completed manga contracts | Business | Prestige 4 | Unlocks the Per completed manga contract | 1,400 |
 | Known genres only | Staff | Prestige 1 | Editors only pitch manga in genres you know | 200 |
@@ -1457,11 +1460,10 @@ Rules in [Research](Research.md) · [Offices](Offices.md) · [Game Modes and Tut
 | Mangaka health I to V | Production | One per prestige level | -5% mangaka stress gain each | By tier |
 | Creative support I to V | Production | One per prestige level | +2 mangaka inspiration each | By tier |
 
-### Recruitment and per-arc unlocks
+### Recruitment unlocks
 
 | Project | Branch | Requires | Effect | RP | Cash |
 | --- | --- | --- | --- | ---: | ---: |
-| Per-arc contracts | Business | Prestige 2 | Unlock [one-arc agreements](Contracts.md#contract-types) | 500 | $25,000 |
 | Recruitment I | Staff | Prestige 2 | Raise the [posting limit](Employees.md#job-postings) from 10 to 20 candidates | 500 | $25,000 |
 | Recruitment II | Staff | Prestige 3 and Recruitment I | Raise the limit to 30 candidates | 900 | $50,000 |
 | Recruitment III | Staff | Prestige 4 and Recruitment II | Raise the limit to 50 candidates | 1,400 | $100,000 |
@@ -1575,6 +1577,7 @@ Rules in [Finances and Economy](Finances%20and%20Economy.md) · [Game Modes and 
 | --- | --- | --- |
 | Weekly operating cost | Staff wages + weekly rent + active mangaka installments | Cache per publisher. Use a list of active contracts. Exclude debt payments and one-off spending. |
 | Starting loan | Your uncle lends the full opening balance | One slot. Only this loan has 0% interest for 10 years. Repay the full principal over 120 months. |
+| Starting loan payoff gift | $10,000 × [payoff gift multiplier](#difficulty-presets) | Pay once on full repayment, including early payoff. Independent of tutorial progress. Exclude bank and bailout loans. |
 | Loan slots | Starting count by difficulty, 3 upgrades of +1 | Each active loan takes one. Free the slot on payoff. Ordinary borrowing requires a free slot. |
 | Maximum per bank loan | Option D · starting base × 2 to the power of completed Loan Size upgrades + weekly costs × term weeks + 100% of item resale value | Three upgrades double the base only. Exclude cash. Apply limit individually. Do not subtract existing debt from this limit. |
 | Loan term | 1 year initially. Research 2 years at prestige 2 and 5 years at prestige 4. | Terms are repayment periods. Calculate 48, 96 and 240 weeks at the current calendar. |
@@ -1723,7 +1726,7 @@ Choose **Easy**, **Normal**, **Hard** or **Custom**. The demo uses Normal, the b
 
 The starting loan from your uncle funds the opening balance once and uses one loan slot. Only this loan has 0% interest over 10 years, including in Custom. Divide the starting loan by 120 to calculate the monthly repayment. Show it in Finances. Weekly office rent is a separate expense based on floor area, rent per tile and the rent multiplier.
 
-- Load a preset, then apply individual overrides. Overriding a difficulty setting switches the label to Custom. Changing world generation leaves the difficulty selection alone. All unlisted controls retain their Normal values. World size, rival capacity, starting fans and event probabilities are independent of difficulty.
+- Overriding a difficulty setting switches the preset to Custom. Unlisted controls retain their Normal values. World generation is independent of difficulty. Adjusting world size, rival capacity, starting fans or event probabilities leaves the selected difficulty unchanged.
 - Apply player modifiers once. The proposed scope leaves rivals at Normal. Apply the bank multiplier to the base rate before the debt surcharge. Use the listed loan amounts directly. Calculate the maximum loan slots from starting slots and completed upgrades.
 - Scale copies before rounding and calculate revenue from those copies. Scale newly acquired fans once before the cap. Do not repeat the multiplier on conversions or scale existing fans. For example, $480 weekly rent becomes $360 on Easy or $600 on Hard.
 - The RP modifier changes research output. RP requirements stay fixed. Scale positive work stress separately from recovery. Apply the XP modifier once to directly earned skill XP, excluding genre expertise and derived overall XP. These three controls can each be reset to ×1.

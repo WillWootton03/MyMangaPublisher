@@ -18,14 +18,13 @@ Open the compact **Top 50** dropdown from the menu. Default to calendar-year cop
 | 1 | Small cover thumbnail | Sample title | Mangaka name | 825,000 | 104 | 87/100 |
 
 - **Select the title** to open the manga profile. Show the cover, publisher, genre, topics, publication status, release schedule, sales compared with the same period last year and [chapter history](Manga.md#chapter-history). Keep the latest published chapter and its saved score visible during delays.
-- **Select the mangaka** to open their profile even while they are signed elsewhere. Show their current publisher, contract type, remaining commitment and agreed compensation with its payment unit. Show remaining weeks or chapters for fixed terms. For one-arc or one-title deals, show the contractual endpoint without revealing hidden story length. If unsigned, clear the previous contract details. During a [recruitment stress break](Mangaka.md#getting-mangaka), show the return date and disable offers for all publishers. Otherwise show “Available” when eligible.
-- **Current skills**\* — Show all six current skill ratings exactly during prototype testing. Hidden potential caps remain private.
+- **Select the mangaka** to open their profile. Show their current publisher, contract type, remaining commitment and agreed compensation with its payment unit. Show remaining weeks or chapters for fixed terms. For one-arc or one-title deals, show the contractual endpoint without revealing hidden story length. If unsigned, clear the previous contract details. During a [recruitment stress break](Mangaka.md#getting-mangaka), show the return date and disable offers for all publishers. Otherwise show “Available” when eligible.
+- **Current skills.** During prototype testing, show all six current skill ratings exactly. Keep potential caps hidden.
+- **Full game.** Require an editor’s [scouting report](Editors.md#scouting-forecasts) to show estimated skill ranges. Without a report the profile shows no skill ratings.
 
-\* **Full game.** Send an editor to scout the mangaka before revealing current skill estimates. Use the editor’s [Scouting forecasts](Editors.md#scouting-forecasts) to display a range for each skill. Viewing a profile alone reveals no skill ratings.
+Keep profiles visible while a mangaka is signed elsewhere. Disable offers throughout the term, including its final 10% and any renewal.
 
-Keep the profile visible while the mangaka is signed elsewhere. Disable offers through the full term, including the final 10% and any renewal. Explain the restriction and recheck before submission.
-
-For an unsigned mangaka, enable direct offers only after a previous signing with the player and a [positive relation](Contracts.md#player-initiated-recruitment). Explain any restriction on the profile.
+For unsigned mangaka, use the [player approach rule](Contracts.md#player-initiated-recruitment). Explain restrictions on the profile and recheck eligibility before submission.
 
 Approaching an eligible free mangaka for new work opens [weekly bidding](Contracts.md#weekly-bidding). Existing titles remain with their publisher and follow the [series ending rules](Manga.md#from-pitch-to-ending). Rehiring a mangaka never revives or transfers an old series. Editors still handle new pitches.
 
@@ -49,7 +48,7 @@ In a historical world use fictional counterparts of real publishers. Otherwise g
 - **Editors only.** Rival publishers hire editors from the [shared pool](Employees.md#hiring-firing-and-poaching) after the player picks a starting editor. Reserve 30% of starting funds for first-year editor salaries. Hire the best affordable editors within both budget and headcount limits. A limit does not guarantee a full roster.
 - **Monthly pitches.** Each rival editor uses the [monthly pitch check and selection rules](Editors.md#pitches). A rival can receive original pitches even if the player never declines one. A full editor has no monthly pitch chance. Apply the [declined pitch thresholds](Editors.md#declined-pitches) only to work passed over by the player.
 - **Production.** Assign one editor per running title. Check actual [available slots](#editor-slot-reservations) before pursuing work. An unfilled job provides no manga slots.
-- **Other departments.** Rivals hire no marketers or researchers in the prototype. Unemployed candidates still follow the [12-month replacement rule](Employees.md#tracking-unemployment). Rivals receive automatic research unlocks.
+- **Other departments.** Rivals hire no marketers or researchers in the prototype. Unemployed candidates still follow the [12-month replacement rule](Employees.md#tracking-unemployment).
 - **Resizing.** Apply the editor limit immediately when prestige changes. Move to the corresponding office tier over the following months.
 - **New titles.** Most rival titles should come from editor pitches, including eligible pitches declined elsewhere. Review the share of new titles from pitches versus targeted recruitment during testing. All rival styles follow the [selective bidding rules](Contracts.md#rival-bid-chances). The current publisher can respond to an advance offer for its own mangaka.
 - **Styles.** Safe publishers favor proven genres and rarely poach. Trend chasers react quickly to market shifts. Talent hunters bid more aggressively for eligible mangaka. See [weekly bid increases by style](Contracts.md#rival-spending-by-personality-option-c). Niche publishers specialize in one or two genres and retain staff.
@@ -110,7 +109,7 @@ When a prestige 1 rival closes under the [bankruptcy rules](Finances%20and%20Eco
 Use the [chapter production schedule](Chapter%20Quality.md#production-schedules) to generate one baseline per arc and one saved score per release.
 
 1. **Arc baseline.** Multiply points per work step by the scheduled chapter steps and arc fit. Compare the result with the cycle maximum. Apply a random swing of up to ±10% to represent mood, editor input and stress.
-2. **Chapters.** At each release, multiply the fixed arc baseline by an independent random factor from 0.90 to 1.10. Clamp to 0–100 and round once to a whole number. Save this score for sales, fan calculations, prestige, awards and chapter history. Never reroll on load or reuse the previous chapter as the baseline. Rivals skip detailed stress, pacing and other chapter modifiers.
+2. **Chapters.** At each release, multiply the fixed arc baseline by an independent random factor from 0.90 to 1.10. Clamp to 0–100 and round once to a whole number. Save this score for sales, fan calculations, prestige, awards and chapter history. Never reroll on load or reuse the previous chapter as the baseline. Rivals normally skip detailed stress, pacing and other chapter modifiers. The [temporary overload rules](#temporary-overload-after-relegation) still apply after relegation.
 3. **Arc length.** Each rival arc gets a generated chapter count within its range for the cycle, so its length is known when it starts. A skilled editor usually lands it inside the no-penalty range. A weak editor is more likely to land outside it, which lowers arc fit as usual.
 4. **Quality averages.** Update the arc and series totals and counts at publication. Use the unrounded mean of published chapter scores for each arc or series, including the closing chapter. The baseline serves only to generate scores.
 5. **Genre XP.** Each simulated publication grants the mangaka [genre XP](Mangaka.md#genres) once in the published genre. Generating the arc baseline grants none.

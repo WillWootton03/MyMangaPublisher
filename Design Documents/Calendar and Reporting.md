@@ -10,9 +10,9 @@ One week takes 10–15 seconds at 1× speed. Players can pause or select 1×, 2�
 
 | Interval | Scheduled work |
 | --- | --- |
-| Release | Record [chapter quality](Chapter%20Quality.md), [sales](Sales.md), [fan changes](Fans.md) and XP. At arc completion, also resolve the [arc and ending rules](Manga.md). |
+| Release | Record [chapter quality](Chapter%20Quality.md), popularity, [sales](Sales.md), [fan changes](Fans.md) and XP. At arc completion, also resolve the [arc and ending rules](Manga.md#from-pitch-to-ending). |
 | Weekly | Update staff and mangaka state, check events, post income and costs, and check cash. |
-| Monthly | Check [candidate expiry](Employees.md#tracking-unemployment), roll [pitches](Editors.md#pitches), apply fan drift, collect loan payments and issue the report. |
+| Monthly | Check [candidate expiry](Employees.md#tracking-unemployment), roll [pitches](Editors.md#pitches), and apply fan drift. Collect [loan payments](Finances%20and%20Economy.md#ledger-and-starting-cash) before closing the month and issuing the report. |
 | Yearly | Close December, calculate [fan points](Prestige%20and%20Progression.md#annual-fan-points), hold [awards](Awards.md) and apply any decade rewards. Rank publishers, update prestige and save closing fan totals. Choose [trends](Trends.md) and [world events](Events.md#world-events) for the next playable year. |
 | Every ten years | Review performance and update presentation, market assumptions and available equipment. |
 
@@ -32,7 +32,7 @@ A monthly chapter uses four consecutive production weeks. There are no automatic
 
 | Report | When | Contents |
 | --- | --- | --- |
-| Monthly | After each fourth week | Income and costs by category, cash, debt, market share pie chart, prestige ladder and the player’s five best-selling manga |
+| Monthly | After each fourth week | Income and costs by category, [monthly operating profit](Finances%20and%20Economy.md#monthly-operating-profit), cash, debt, market share pie chart, prestige ladder and the player’s five best-selling manga |
 | Year-end news | After annual results | Promotions, relegations and a reminder to [research the new trends](Research.md#annual-market-trend-research) without revealing them |
 | Decade review | Start of 1990, 2000, 2010 and 2020, then end of 2029 | Previous decade’s sales, fans, prestige, best manga and mangaka, awards, opening and closing publisher rankings |
 

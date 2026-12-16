@@ -5,14 +5,14 @@ Editors scout new mangaka, assess pitches and guide each assigned series.
 ## Core rules
 
 - [Employees](Employees.md) covers hiring, the shared pool, pay, levels, XP, needs, stress and traits. Editors have eight role skills plus separate genre expertise.
-- Assign one editor per manga. One work slot covers one title.
+- Assign one editor to each manga. See [workload](#workload) for title limits.
 - Any editor appointed to lead an [editing team](Teams.md#team-leadership) becomes its senior editor. Teams can operate without a lead.
 
 ## Working relations
 
-The founder works off-map and manages editors directly in the prototype. The game pauses for decisions the player handles personally. [Relationships](Relationships.md) governs staff counteroffers and collaboration XP.
+The founder works off-map and manages editors directly in the prototype. Pause for manual decisions. Later, the player can [delegate individual decisions](Teams.md#delegation) to a team lead.
 
-*After the prototype, the player can [delegate individual decisions](Teams.md#delegation) to an appointed team lead.*
+See [Relationships](Relationships.md) for staff counteroffers and collaboration XP.
 
 ## Pitches
 
@@ -36,6 +36,10 @@ With both pools available and no overrides, 100 successful pitches have the foll
 | Unknown | Unknown | 6% | Both |
 
 ### Weighted pitch selection
+
+**83 - Monthly projection (testing).** Before signing, use the [monthly scoring cycle](Chapter%20Quality.md#production-schedules) for every pitch (four weeks, 40 work steps, 350-point target). Use the same projection when rivals evaluate declined pitches. Score published chapters using the signed schedule. One-shots remain monthly.
+
+**Balance risk.** Monthly projections can overestimate quality on faster schedules. At effective skill 75 and 80% fit, the unmodified monthly score of 69 clears the prestige 5 cutoff of 65. Biweekly (57) and weekly (55) fall short. During testing, compare projections with actual first chapters by signed schedule and track how often a rival signs a title that falls below its cutoff.
 
 1. Choose the genre once and keep the primary topic’s known or unknown status fixed for this search. All candidates must satisfy those choices and the active filters. This preserves the probabilities above even when the editor compares several ideas.
 2. Calculate **Effective Scouting = 0.70 × Scouting + 0.30 × expertise in the selected genre**. Use the unrounded value to determine how many ideas the editor can evaluate. Talent Scout adds two.
@@ -78,7 +82,7 @@ Skills use the [employee progression rules](Employees.md#skills-and-levels).
 | Negotiation | Cheaper contracts, smaller raise demands and more accurate [pay and duration estimates](Contracts.md#estimate-accuracy). Maximum error falls from ±50% at skill 0 to zero at 100. |
 | Management | Develops through work with editors and mangaka. A [future delegation option](Ideas%20for%20Development.md#senior-editor-delegation) would use this skill to unlock more demanding responsibilities. |
 
-Each genre has a 1–100 expertise rating. It increases only when the editor publishes a chapter in that genre. It supplies the remaining 30% of [effective editor skill](Chapter%20Quality.md#modifiers-and-diminishing-returns).
+Each genre has a 1–100 expertise rating. The editor earns [genre XP](Employees.md#genre-expertise-xp) only on publication in that genre. It supplies the remaining 30% of [effective editor skill](Chapter%20Quality.md#modifiers-and-diminishing-returns).
 
 ## Scouting forecasts
 
@@ -108,7 +112,7 @@ The range always includes T. If both endpoints match, display a single value. Fo
 
 ## Workload
 
-One active manga uses one slot. [Overall level](Employees.md#skills-and-levels) grants one slot at 1–4, two at 5–14, three at 15–24 and four at 25–30. Workaholic protects one extra player assignment. Overload lowers quality on every assigned series and raises weekly stress. Rivals can overload only [after relegation](Publishers.md#temporary-overload-after-relegation).
+One active manga uses one slot. [Overall level](Employees.md#skills-and-levels) grants one slot at 1–4, two at 5–14, three at 15–24 and four at 25–30. Rivals can overload only [after relegation](Publishers.md#temporary-overload-after-relegation).
 
 ### Editor overload
 
@@ -123,7 +127,11 @@ One active manga uses one slot. [Overall level](Employees.md#skills-and-levels) 
 | 4 | −50% | +14 |
 | 5 | −50% | +20 |
 
-Use the [testing formulas](Settings.md#editor-overload). Cap the production penalty at 50% before applying Workload Planning. Add the resulting negative modifier once per title to [chapter production](Chapter%20Quality.md#modifiers-and-diminishing-returns). Add stress once per editor per week, regardless of release frequency. Apply the same production and stress rules during [temporary rival overload](Publishers.md#temporary-overload-after-relegation).
+Apply these [testing formulas](Settings.md#editor-overload) to player editors and during [temporary rival overload](Publishers.md#temporary-overload-after-relegation).
+
+- Subtract **min(50, 2.5 × n × (n + 1))** percentage points from [chapter production](Chapter%20Quality.md#modifiers-and-diminishing-returns) once per assigned title.
+- Add **n × (n + 3) ÷ 2** stress once per editor per week, regardless of release frequency. Stress continues to rise beyond four extra titles.
+- After capping the production penalty at 50%, multiply both penalties by **1 − 0.10 × Workload Planning level** (0–5). Keep fractional stress up to the normal limit of 100.
 
 For player staff, any unprotected overload also reduces the [mood target](Employees.md#mood) by 10 and costs [1 employee–publisher relation point](Relationships.md#employeepublisher-relation) per week. Both remain flat. At zero overload, stop applying these effects.
 

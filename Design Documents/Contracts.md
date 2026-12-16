@@ -46,7 +46,7 @@ For example, a 30-chapter arc at a standard rate of $2,000 per chapter has a bas
 
 ### Conclusion arc coverage
 
-After the last chapter and its arc rewards, show the [ending notice](Manga.md#hidden-story-length-and-ending-notice). The notice offers only the Conclusion and grants no automatic extension.
+Show the [ending notice](Manga.md#hidden-story-length-and-ending-notice) only after the qualifying arc’s final chapter and rewards. It offers the Conclusion as the sole next arc. The notice itself never extends a contract.
 
 **Expiry at the boundary (Option C).** If the last covered chapter triggers the notice, show the length, cost and two choices before production. Closing the window leaves the decision pending.
 
@@ -198,7 +198,7 @@ These examples assume a $20,000 ask, matching duration and no relation modifier.
 | Above 0 and below 100 | Roll once using the score as the percentage chance of acceptance. On failure, allow another offer. | Decline and close negotiations without a roll |
 | 100 or higher | Sign immediately | Sign immediately |
 
-For direct negotiations, explain the 100-point requirement before offer three. Negative scores and a third offer below 100 have a 0% chance. A failed negotiation creates no contract or early termination fee. Outbound recruitment uses the [weekly acceptance bands](#weekly-acceptance-check) instead.
+Explain before the third direct offer that it must reach 100 points. Failed negotiations create no contract or early termination fee. Outbound recruitment uses the [weekly acceptance bands](#weekly-acceptance-check).
 
 ### First-offer reference
 
@@ -245,7 +245,7 @@ On failure, show all applicable reasons together. Compare the submitted terms wi
 | Secondary type | “I’d prefer a per-chapter agreement, but I’d consider a one-shot.” |
 | Other type | “I’m looking for a per-chapter agreement or a one-shot.” |
 
-Name the rolled preferences in feedback. Extra pay helps acceptance. Before the final direct offer, explain the 100-point requirement.
+Name the rolled preferences in feedback and explain how extra pay affects acceptance.
 
 **Worked example.** With the primary type, a $14,400 opening offer for 80 chapters against a $20,000 and 100-chapter request has an adjusted ask of $16,000. It earns 80 pay points and loses 5 for length. The first offer has 75 points and a 75% chance. If declined, show both low pay and too few chapters. A second offer of $21,500 for 100 chapters earns 115 pay points minus 15 for the prior attempt, guaranteeing acceptance.
 

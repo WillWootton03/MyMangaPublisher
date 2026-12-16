@@ -17,10 +17,10 @@ These notifications use the event window. Their triggering rules belong to the l
 | Burnout hiatus (stress hits 100) | [Mangaka](Mangaka.md), [Employees](Employees.md) |
 | Raise requests | [Contracts](Contracts.md#costs-and-raises), [Employees](Employees.md#salary-and-raises) |
 | Poaching offers and counter-offers | [Employees](Employees.md) |
-| AI publisher bids near contract end | [Contracts](Contracts.md) |
+| Advance offers at the start of the Conclusion for whole-title deals or the final 10% of fixed terms, rebids and weekly recruitment offers | [Contracts](Contracts.md#renewals-rival-bids-and-cancellation) |
 | One-shot to series prompt | [Contracts](Contracts.md) |
 | Parody mangaka arrival (Historical world) | [Mangaka](Mangaka.md) |
-| Yearly trend change and year-end news report | [Trends](Trends.md) |
+| Annual trend selection and research reminder | [Trends](Trends.md) |
 | Bankruptcy warning, loans, uncle bailout | [Finances](Finances%20and%20Economy.md) |
 
 ## Individual events
@@ -37,7 +37,42 @@ These notifications use the event window. Their triggering rules belong to the l
 | Marketing high | A marketer | +2.5% marketing productivity for four weeks. |
 | Marketing slump | A marketer | −5% marketing productivity for four weeks. |
 
-**Event chain.** Refusing a break request doubles that manga's illness chance for the next 4 weeks. More chains can come later.
+### Series event selection
+
+**Prototype A.** Keep the weekly trigger at 2% per active series. For each triggered series, choose one eligible outcome using the weights below. These percentages describe the split when all outcomes qualify.
+
+| Series event | Selection weight |
+| --- | ---: |
+| Break request | 25% |
+| Writer’s block | 20% |
+| Illness lasting 1 week | 15% |
+| Illness lasting 2 weeks | 7% |
+| Illness lasting 4 weeks | 3% |
+| Editor eureka | 15% |
+| Editor slump | 15% |
+| Total | 100% |
+
+Remove ineligible outcomes before drawing. Divide each remaining weight by the sum of eligible weights. If only the break request is unavailable, the total weight is 75. Illness then accounts for 25/75 of triggered events. Choosing an illness row also selects its duration. Use the triggering series for an editor outcome drawn here.
+
+**Alternative C for later testing.** If needed, increase the relative weights of negative outcomes as stress rises. Keep the base weights above for prototype testing.
+
+### Increased illness risk
+
+**Option A.** Keep the weekly series event trigger at 2%. Apply the same illness rule when either condition is active.
+
+- Refusing a break request increases risk for that manga for the next four weeks.
+- The historical 2020 pandemic increases risk for the first six months of that year.
+
+For testing, overlapping effects count once at 2×. Each timer runs independently. Return to normal when both expire.
+
+After removing ineligible outcomes, find the normal share of triggered events that would be illnesses. Double that share, up to 100%. Split the illness share among eligible durations in their original proportions (15:7:3 when all qualify). Divide the remaining probability among eligible non-illness outcomes in proportion to their original weights. Keep full precision until the draw.
+
+| Eligible outcomes | Normal illness share | Increased illness share | Remaining share for other events |
+| --- | ---: | ---: | ---: |
+| All | 25% | 50% | 50% |
+| All except break requests | 25/75 = ⅓ | ⅔ | ⅓ |
+
+With all outcomes eligible, the 50% illness share gives 30% for one week, 14% for two weeks and 6% for four weeks. The weekly chance of triggering an illness before the three-event limit rises from 0.5% to 1%. Other world events leave this calculation unchanged.
 
 ## World events
 
@@ -87,9 +122,15 @@ Make one additional shared year-end check in a Dynamic economy. [Trends](Trends.
 | Elderly men | 27 | 28 |
 | Elderly women | 29 | 30 |
 
-Use the target plus Boost or Problem as the placeholder name. Research Boost adds 10% RP. Research Problem reduces RP. Audience effects change new series and publisher fan gains for [matching readers](Fans.md#reader-market). Existing fans and sales are unaffected.
+Use the target plus Boost or Problem as the placeholder name. Each selected event lasts six months (24 game weeks) from January through June following the roll. These are prototype values.
 
-For example, roll 7 boosts new fans among all adults. Roll 25 boosts only adult women. A 10% boost turns 100 matching new fans into 110. Apply the selected effect once, even when a reader belongs to several groups.
+| Roll | Target | Boost | Problem |
+| --- | --- | ---: | ---: |
+| 1–2 | Research points generated | +10% | −10% |
+| 3–14 | New fans in one age group or one gender | +10% | −10% |
+| 15–30 | New fans in one age and gender combination | +15% | −15% |
+
+For example, roll 7 boosts new fans among all adults by 10%. Roll 25 boosts only adult women by 15%. Roll 30 reduces gains among elderly women by 15%. Apply the selected event once to matching [fan gains](Fans.md#trend-and-readership-modifiers). Existing fans and sales are unaffected. The annual trend bonus runs separately and adds no outcomes to this pool.
 
 ### Historical timeline
 
@@ -108,9 +149,3 @@ In a Historical economy, each event triggers once at the end of its listed year.
 ## Related documents
 
 [Employees](Employees.md), [Mangaka](Mangaka.md), [Trends](Trends.md), [Calendar and Reporting](Calendar%20and%20Reporting.md)
-
-## Open questions
-
-**69A.** What size and duration should the Research Problem and audience Boosts and Problems use? How long should the +10% Research Boost last?
-
-**69B.** How should a triggered series event be split among eligible outcomes, including the 1-, 2- and 4-week illness lengths? How should doubled illness odds affect that selection?

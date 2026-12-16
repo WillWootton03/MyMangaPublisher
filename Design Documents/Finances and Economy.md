@@ -7,18 +7,27 @@ Track publisher cash weekly. A bank loan or one-time family bailout can help the
 | Flow | What | Rules live in |
 | --- | --- | --- |
 | In | Revenue from each new chapter | [Sales](Sales.md) |
+| In | One-time $11,000 tutorial gift, recorded separately from sales and borrowing | [Mission 10](Game%20Modes%20and%20Tutorial.md#first-one-shot-gift) |
 | Out | Salaries for editors, marketers and researchers, paid weekly | [Employees](Employees.md) |
 | Out | Mangaka contracts | [Contracts](Contracts.md) |
 | Out | Rent, lease fees, construction and furnishings | [Offices](Offices.md) |
 | Out | Launch campaigns and ongoing promotion | [Marketing](Marketing.md) |
 | Out | Research nodes (cash price each) | [Research](Research.md) |
-| Out | Job postings | [Employees](Employees.md) |
+| Out | Job postings, paid when the search starts | [Recruitment fees](Employees.md#job-postings) |
 | In | Item resale proceeds and loans | [Offices](Offices.md) and this document |
 | Out | Loan payments | This document |
 
 ## Ledger and starting cash
 
 Money updates weekly. Close the books and issue the report every four [game weeks](Calendar%20and%20Reporting.md#the-simulation-clock). Collect 12 monthly loan payments per full year of repayment. Starting cash and the difficulty multipliers live in [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md).
+
+### Weekly operating expenses
+
+**Cached weekly total = employee wages + weekly rent + mangaka installments due this week.** Use monthly rent ÷ 4 where needed. Keep other ledger items separate. Read this total directly whenever the budget is displayed.
+
+- On signing, add the [agreement](Contracts.md#weekly-installments) to the publisher’s active list and add its first scheduled installment when due. On an early ending, remove the agreement and subtract any pending installment. A change in pay, schedule, wages or rent updates the total immediately by the difference.
+- Post the weekly charge once. In one pass, advance the contracts, remove expired agreements and prepare next week’s total. Rebuild the total from the current records after loading a save.
+- For a [family bailout](#family-bailout), scan the active list once to forecast the covered installments. Multiplying the current total by 12 would count expired contracts.
 
 ## Lifelines
 
@@ -39,9 +48,25 @@ Money updates weekly. Close the books and issue the report every four [game week
 
 Once per Campaign, the uncle pays the bank directly to clear all outstanding bank loans. The player keeps the office and receives a separate cash reserve for operating expenses. Both amounts are repayable.
 
-1. Divide operating expenses in the last completed monthly report by four to get weekly operating expenses. Use expenses before revenue. Exclude loan repayments to avoid counting debt service twice.
-2. Multiply that weekly average by **12 weeks** (playtesting value) to calculate the cash reserve.
-3. Add the bank payoff and the cash reserve to get the bailout amount. Only the reserve enters company cash.
+**Prototype C.** When the player accepts the bailout, calculate the next 12 game weeks of commitments once, starting with the next unpaid week. Use the current ledger and signed terms, including in the first month. Save the result. Later changes never resize the loan.
+
+**Cash reserve = 12 × (current weekly employee wages + monthly rent ÷ 4) + projected mangaka payments**
+
+Use all [employees](Employees.md#salary-and-raises) on payroll. If [rent](Offices.md) is already weekly, use it directly. Use the actual agreed rates, with discounts and difficulty applied only once. Keep salaried mangaka out of employee wages and include them in the following calculation.
+
+For each [active agreement](Contracts.md#contract-types), count only unpaid obligations due within the window. Use the remaining weekly installments, including known delays. Respect remaining coverage and assume no new contracts, optional renewals or unannounced delays.
+
+| Agreement | Amount to include |
+| --- | --- |
+| One-shot | Remaining installments due in the window, at most four |
+| Per chapter | Weekly installments through the last covered chapter |
+| Per arc | Weekly installments through the current arc’s end |
+| Per time period | Weekly salary × covered weeks, up to 12, including paid time between titles |
+| Per completed manga | Weekly installments through the forecast window or announced ending, whichever comes first. Keep the hidden target private. |
+
+Exclude revenue, loan installments, construction, lease fees, furnishings, marketing, research and other spending. Settle each outstanding bank balance directly once under the fee-free early repayment rule. Exclude future interest and both family loans from the bank payoff.
+
+**New family loan principal = cash reserve + bank payoff.** Credit only the reserve to company cash.
 
 **Separate family loan.** Finance the entire bailout under the selected [difficulty’s family terms](Game%20Modes%20and%20Tutorial.md#difficulty). Calculate payments from the new principal. Keep any existing family loan’s balance, rate, payment and payoff date unchanged. Collect both independently.
 
@@ -63,14 +88,29 @@ The one-time bailout always goes through. Close the bank loans it pays off, then
 
 ### Bailout example
 
-Last month covered four weeks and cost $12,000 to operate. The weekly average of $3,000 gives a 12-week cash reserve of $36,000. With a $64,000 bank payoff, the new family loan is $100,000. Only $36,000 enters company cash.
+On Normal, the starting office costs $1,920 per month or $480 per week. Weekly employee wages are $2,520. Assume the publisher has enough bank capacity for the example balances.
 
-| Original loan before bailout | Original loan after bailout | Separate bailout loan | Total family debt |
-| --- | ---: | ---: | ---: |
-| Repaid | $0 | $100,000 | $100,000 |
-| $15,000 due over 12 months | $15,000 due over the same 12 months | $100,000 | $115,000 |
+| Next 12 weeks | Calculation | Reserve |
+| --- | --- | ---: |
+| Employees and rent | 12 × ($2,520 + $480) | $36,000 |
+| One-shot | 4 weeks × $2,000 | $8,000 |
+| Per chapter | 12 of 30 remaining weeks × $1,000 | $12,000 |
+| Per arc | 8 weeks × $950 | $7,600 |
+| Per time period | 8 remaining weeks × $1,000 | $8,000 |
+| Per completed manga | 12 weeks × $900 | $10,800 |
+| **Cash reserve** | $36,000 + $46,400 | **$82,400** |
 
-On Normal, the new $100,000 loan runs for five years at 5%. In the second case, the player makes both payments for the first 12 months and only the bailout payment for the remaining 48 months.
+A $64,000 bank payoff brings the separate family loan to **$146,400**. The bank receives $64,000 and company cash rises by $82,400. With no mangaka payments, the same example would give a $36,000 reserve and a $100,000 loan.
+
+Use the [monthly payment formula](#bank-loan-payments-and-rate-changes) at the fixed family rate. Bank surcharges, bank research and temporary bank events do not apply. Hold principal constant below to compare difficulty terms. Calculate with full precision and round only for display.
+
+| Difficulty | Annual rate | Months | Monthly payment | Total interest | Total repaid |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Easy | 3.75% | 84 | $1,984.31 | $20,282.02 | $166,682.02 |
+| Normal | 5% | 60 | $2,762.75 | $19,364.92 | $165,764.92 |
+| Hard | 6.25% | 36 | $4,470.37 | $14,533.46 | $160,933.46 |
+
+**Overlap on Normal.** After 48 scheduled payments on the original $50,000 family loan, $11,021.95 in principal remains. Total family debt immediately after the bailout is $157,421.95. Pay $943.56 plus $2,762.75 per month for the next 12 months, then only $2,762.75 for the final 48 months. If the original loan was already repaid, only the new payment applies. The 12-week reserve excludes these payments.
 
 ### Bank interest surcharge
 
@@ -93,7 +133,7 @@ At signing, lock the decade’s difficulty-adjusted base rate plus the current d
 - **Monthly payments.** At signing and whenever the effective rate changes, calculate the payment needed to repay the outstanding principal over the remaining months. Keep the original payoff date. Each payment covers that month's interest first, then reduces principal. Past payments stay unchanged.
 - **Total repayment.** Add payments already made to the remaining scheduled payments. Update this projection when the rate changes, accounting for known event end dates. Future unannounced events and research can change the total again.
 
-For the prototype, use monthly amortization. With balance B, monthly rate r (effective annual loan rate expressed as a decimal divided by 12) and n remaining payments, the monthly payment is B × r ÷ (1 − (1 + r)^(−n)). At zero interest, use B ÷ n.
+For the prototype, use monthly amortization. With balance B, monthly rate r (applicable nominal annual rate expressed as a decimal divided by 12) and n remaining payments, the monthly payment is B × r ÷ (1 − (1 + r)^(−n)). At zero interest, use B ÷ n.
 
 #### Example with a temporary two-point increase
 
@@ -116,7 +156,3 @@ After four consecutive negative weeks without recovery, the company fails. A bai
 ## Related documents
 
 [Sales](Sales.md), [Calendar and Reporting](Calendar%20and%20Reporting.md), [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md), [Offices](Offices.md)
-
-## Open questions
-
-**70.** If the player requests the bailout before the first monthly report, which expenses determine the 12-week reserve?

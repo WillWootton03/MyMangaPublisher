@@ -1,6 +1,6 @@
 # My Manga Publisher
 
-At 25, you lose your job as a mangaka in Tokyo and return to rural Japan without savings. Your uncle lends you the starting cash and rents you his old office. You become the founder and senior editor of a manga publisher.
+At 25, you lose your job as a mangaka in Tokyo and return to rural Japan without savings. Your uncle lends you the starting cash and rents you his old office. You found a manga publishing company and manage its editors yourself.
 
 > **Playtesting rule for all documents.** Treat every number as a test value until explicitly confirmed. Approving a mechanic leaves its values open for tuning.
 
@@ -12,7 +12,7 @@ Choose a generated or historical world and a separate economic setting. Pitches,
 
 ## What the player does
 
-1. Hire editors and direct their scouting. Build a specialty or cover several audiences. You handle senior editor decisions during the prototype.
+1. Hire editors and direct their scouting. Build a specialty or cover several audiences. Start with one team under your direct supervision. In the full game, promote an editor to team lead to delegate decisions.
 2. Review pitches and browse Japan’s 50 best-selling manga. Approach available creators, agree on terms and assign an editor to each title.
 3. Guide each series by choosing arcs and managing workload. A promising debut might mean stretching your best editor too thin.
 4. Publish chapters. Track quality, popularity, sales and fans. Decide which contracts to renew and how to handle a series that ends early.
@@ -23,7 +23,7 @@ Choose a generated or historical world and a separate economic setting. Pitches,
 | Look up | Design documents |
 | --- | --- |
 | Campaign setup and time | [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Calendar and Reporting](Calendar%20and%20Reporting.md) |
-| People and progression | [Employees](Employees.md) · [Editors](Editors.md) · [Mangaka](Mangaka.md) · [Relationships](Relationships.md) |
+| People and progression | [Employees](Employees.md) · [Editors](Editors.md) · [Teams](Teams.md) · [Mangaka](Mangaka.md) · [Relationships](Relationships.md) |
 | Publishing a series | [Manga](Manga.md) · [Story Arcs](Story%20Arcs.md) · [Chapter Quality](Chapter%20Quality.md) · [Contracts](Contracts.md) |
 | Audience and revenue | [Fans](Fans.md) · [Trends](Trends.md) · [Sales](Sales.md) · [Marketing](Marketing.md) |
 | Company operations | [Offices](Offices.md) · [Research](Research.md) · [Finances and Economy](Finances%20and%20Economy.md) |
@@ -54,25 +54,4 @@ Watch for excessive pauses, crowded menus and release schedules that leave littl
 
 ## Review queue
 
-Each link opens the questions at the end of the relevant document. [Deferred ideas](Ideas%20for%20Development.md#open-questions) stay outside this review.
-
-| Group | Document | Decisions |
-| --- | --- | --- |
-| 56 | [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md#open-questions) | Required contracts and research costs |
-| 57 | [Offices](Offices.md#open-questions) | Meeting rooms and workstation capacity |
-| 58 | [Research](Research.md#open-questions) | Unlocks and project costs |
-| 59 | [Editors](Editors.md#open-questions) | Candidate expertise and pitch quality |
-| 60 | [Employees](Employees.md#open-questions) | Role changes, task XP and posting fees |
-| 61 | [Contracts](Contracts.md#open-questions) | Pricing, duration and expiry |
-| 62 | [Manga](Manga.md#open-questions) | Conclusion length and launch popularity |
-| 63 | [Story Arcs](Story%20Arcs.md#open-questions) | Conclusion fit |
-| 64 | [Chapter Quality](Chapter%20Quality.md#open-questions) | Scoring limits and base XP |
-| 65 | [Mangaka](Mangaka.md#open-questions) | Reputation and decade honors |
-| 66 | [Fans](Fans.md#open-questions) | Market size, audience and Legend losses |
-| 67 | [Sales](Sales.md#open-questions) | Market Sense |
-| 68 | [Marketing](Marketing.md#open-questions) | Crossover targeting |
-| 69 | [Events](Events.md#open-questions) | Event strength, duration and odds |
-| 70 | [Finances and Economy](Finances%20and%20Economy.md#open-questions) | First-month bailout |
-| 71 | [Publishers](Publishers.md#open-questions) | Rival recruitment and budgets |
-| 72 | [Awards](Awards.md#open-questions) | Repeat wins and fan scoring |
-| 73 | [Prestige and Progression](Prestige%20and%20Progression.md#open-questions) | Annual fan points |
+All 73 review groups are complete. [Deferred ideas](Ideas%20for%20Development.md#open-questions) remain outside this prototype review.

@@ -17,21 +17,45 @@ Employees age, may lose skill and eventually retire. Mangaka work under separate
 | Part | Range | Notes |
 | --- | --- | --- |
 | Name | | Random |
-| Skills | 1 to 100 each | The skill list depends on the type |
+| Skills | 1 to 100 each | 12 role skills across three departments |
 | Overall level | 1 to 30 | Unlocks work slots |
 | Traits | 1 to 3 | Rolled at creation. No new traits from levels for now |
-| Salary | | Set by skills and overall level |
+| Salary | | Set by the highest departmental average and overall level |
 | Employee–publisher relation | 0–100 | Starts at 50. Determines eligibility for counteroffers |
 | Mood | 0 to 100 | Sets productivity |
 | Stress | 0 to 100 | |
 
+### Starting skills and transfers
+
+Every employee has skills in Editing, Marketing and Research. Apply the usual starting rules for their original department, including the three [starting editors](Editors.md#campaign-start) and the tutorial researcher with Research 50. At creation, independently roll each skill in the other two departments from 1 through 20 inclusive. Apply the same rule to replacement candidates.
+
+Changing roles preserves all skill ratings, accumulated skill XP, overall level and progress toward the next level. Never reroll skills on transfer or return. The employee develops the skills used in their new work.
+
 ## Hiring, firing and poaching
 
-Each role has a shared pool of candidates generated at game start. The player and rival publishers recruit from the same pools. Higher company prestige attracts better candidates. A reception area increases the chance of a rare star walk-in ([Offices](Offices.md)).
+Each role has a shared pool of candidates generated at game start. The player and rival publishers recruit from the same pools. Higher company prestige attracts stronger candidates. Each [editor’s candidate tier](Editors.md#starting-genre-expertise) is set before recruitment and stays with the editor. A reception area increases the chance of a rare star walk-in ([Offices](Offices.md)).
 
 ### Job postings
 
-Choose a role and a candidate limit. Pay the quoted base fee plus the charge for the number requested. After 1–2 weeks return up to that many available matches. A request for 20 costs the same whether 20, 8 or 0 match. A shortage never generates extra candidates.
+Choose the role and number of candidates requested. The search bar includes minimum and maximum candidate tier selectors from the start. No research is required for either selector.
+
+- Include both endpoints. Set the minimum and maximum to the same value for an exact-tier search.
+- At submission, require **1 ≤ minimum tier ≤ maximum tier ≤ current publisher prestige**. Recheck saved searches before charging. If a range is no longer valid, ask the player to revise it.
+- After a fall from prestige 5 to 3, only tiers 1–3 are searchable. Regaining prestige restores access to the corresponding tiers. Completed recruitment research still determines the number of candidates the player can request.
+
+**Posting fee = $250 + ($50 × candidates requested) + one surcharge for the selected maximum tier.**
+
+Charge the full quote at submission. After 1–2 weeks, return up to the requested number of available matches within the chosen range. A shortage never triggers extra candidate generation or a refund. Unlocked skill and trait filters add no fee.
+
+| Maximum tier selected | Surcharge per posting | Total for 10 requested | Total for 50 requested |
+| --- | ---: | ---: | ---: |
+| 1 | $100 | $850 | $2,850 |
+| 2 | $300 | $1,050 | $3,050 |
+| 3 | $500 | $1,250 | $3,250 |
+| 4 | $1,000 | $1,750 | $3,750 |
+| 5 | $5,000 | $5,750 | $7,750 |
+
+For example, a prestige 5 publisher requesting 10 candidates in tiers 2–3 pays $250 + $500 + $500 = **$1,250**. Searching only tier 3 costs the same. The 50-candidate column requires Recruitment III.
 
 | Staff research completed | Maximum candidates per posting |
 | --- | --- |
@@ -59,7 +83,7 @@ At 500 or more employees or after adding several roles, review [employee pool sc
 
 - **Skill XP.** Each skill runs 1 to 100, and the next point costs (current skill × 10) XP. Skills rise slowly through work.
 - **Overall level.** Levels range from 1 to 30. The next level costs current level × 10 overall XP.
-- **Overall XP.** Every 10 skill XP also grant 1 overall XP. Keep the skill XP and carry remainders across tasks and roles. For example, 6 Story XP plus 4 Scheduling XP grant 1 overall XP. Compare slot unlock times across roles when testing this ratio.
+- **Overall XP.** Every 10 XP earned across the 12 departmental skills also grant 1 overall XP. Exclude [genre expertise XP](#genre-expertise-xp). Keep the skill XP and carry remainders across tasks and roles. For example, 6 Story XP plus 4 Scheduling XP grant 1 overall XP. Compare slot unlock times across roles when testing this ratio.
 
 | Level | Unlock |
 | --- | --- |
@@ -77,18 +101,21 @@ An editor slot covers one series. A marketer slot covers one campaign. Researche
 
 Award XP for work performed. Moving an editor into research grants no XP until they contribute to a project. Staff can change roles and develop new skills.
 
-| Work performed | Skill or expertise developed |
-| --- | --- |
-| Find a new manga pitch | Scouting |
-| Negotiate a contract | Negotiation |
-| Complete a chapter as its editor | Story, Art Direction and Scheduling |
-| Publish a chapter as its editor | Expertise in that manga's genre |
-| Support a mangaka | Mentoring and Morale |
-| Manage employees | Management |
-| Contribute research points to a project | Research |
-| Promote a chapter | Creativity, Budgeting and Targeting, scaled by [campaign size](Marketing.md) |
+| Work performed | Departmental skill | Base XP for testing |
+| --- | --- | ---: |
+| Present a pitch, even if declined | Scouting | 10 per pitch presented |
+| Negotiate a contract | Negotiation | 10 per negotiation |
+| Complete a chapter as its editor | Story, Art Direction and Scheduling | 5 each |
+| Support a mangaka | Mentoring and Morale | 5 each |
+| Manage employees | Management | 2 per employee managed per week |
+| Contribute research points to a project | Research | 1 per 10 RP contributed |
+| Promote a chapter | Creativity, Budgeting and Targeting | 5 each × [campaign size multiplier](Marketing.md#marketers) |
 
-An editor can earn Scouting XP from finding a pitch even if the publisher declines it. Genre expertise increases only when a chapter the editor worked on is published.
+### Genre expertise XP
+
+When a chapter is published, its editor receives **5 genre XP** in that title’s genre. Track it separately for each genre. It contributes zero to departmental skill XP, overall XP and the remainder carried toward the next overall XP point.
+
+For example, completing a chapter gives 5 XP each to Story, Art Direction and Scheduling. With no previous remainder, the 15 departmental XP give 1 overall XP and carry 5 toward the next point. Publishing adds 5 separate genre XP.
 
 ## Employee aging
 
@@ -119,7 +146,19 @@ Only age affects the probability. Employees still working at 69 years and six mo
 
 ## Salary and raises
 
-Yearly salary = average skill × $500 + overall level × $500, paid weekly at 1/48 of annual salary (placeholder). A starting editor (six skills at 10 and three at 30, level 1) costs about $8,833 a year. Employees ask for a raise when they level up and may quit if refused.
+Calculate a separate average for each department using the employee’s current skill ratings. Keep full precision until the final payment calculation.
+
+| Department | Skills included | Calculation |
+| --- | --- | --- |
+| [Editing](Editors.md#skills) | Scouting, Story, Art Direction, Scheduling, Mentoring, Morale, Negotiation and Management | Sum ÷ 8 |
+| [Marketing](Marketing.md#marketers) | Creativity, Budgeting and Targeting | Sum ÷ 3 |
+| [Research](Research.md#researchers) | Research | Research rating |
+
+**Annual salary = $500 × (highest departmental average + overall level)**
+
+Compare all three averages regardless of the employee’s assignment. Genre expertise is separate from the eight Editing skills and does not enter the salary calculation. Pay 1/48 of the annual salary each week. A transfer alone leaves pay unchanged. Employees ask for a raise when they level up and may quit if refused.
+
+**Example.** A level 1 starting editor has five Editing skills at 10 and three at 30, giving an average of 140 ÷ 8 = 17.5. If Marketing averages 12 and Research is 8, Editing sets annual pay at $9,250. If Research is 18 instead, it sets annual pay at $9,500 even while the employee works in Editing.
 
 ## Office needs
 
@@ -176,11 +215,3 @@ Any employee type can roll these traits. See the individual roles for their othe
 ## Related documents
 
 [Editors](Editors.md), [Marketing](Marketing.md), [Research](Research.md), [Offices](Offices.md), [Relationships](Relationships.md)
-
-## Open questions
-
-**60A.** When an employee changes roles, how do new skills start and which skills determine pay?
-
-**60B.** How much skill XP does each task grant? What earns Market Sense XP, and does genre expertise count toward the 10:1 overall XP conversion?
-
-**60C.** What base fee and per-candidate charge should apply to a job posting?

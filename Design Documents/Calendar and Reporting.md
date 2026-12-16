@@ -33,8 +33,10 @@ A monthly chapter uses four consecutive production weeks. There are no automatic
 | Report | When | Contents |
 | --- | --- | --- |
 | Monthly | After each fourth week | Income and costs by category, cash, debt, market share pie chart, prestige ladder and the player’s five best-selling manga |
-| Year-end news | After annual results | Trend changes, promotions and relegations |
+| Year-end news | After annual results | Promotions, relegations and a reminder to [research the new trends](Research.md#annual-market-trend-research) without revealing them |
 | Decade review | Start of 1990, 2000, 2010 and 2020, then end of 2029 | Previous decade’s sales, fans, prestige, best manga and mangaka, awards, opening and closing publisher rankings |
+
+At each decade end, apply [publisher decade rewards](Mangaka.md#publisher-decade-rewards) after the December awards and before the annual prestige ranking. The review reports these results without awarding them again.
 
 ## Campaign ending
 

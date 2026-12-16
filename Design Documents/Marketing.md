@@ -10,23 +10,52 @@ Use the [employee rules](Employees.md) for pay, hiring, workload and progression
 | --- | --- | --- | --- | --- |
 | Creativity | Boost size | +0.5% boost | -20% | +25% |
 | Budgeting | Campaign cost | -0.2% cost | +8% | -10% |
-| Targeting | Boost share for other genres | +0.5 percentage points | 30% | 75% |
+| Targeting | Share of the boost for crossover demographics | +0.5 percentage points | 30% | 75% |
 
-- **XP.** A promoted chapter gives all three skills base XP for a small campaign, double for medium and triple for big. Use the standard [overall XP conversion](Employees.md#skills-and-levels).
+- **XP.** Each promoted chapter gives Creativity, Budgeting and Targeting the [base award](Employees.md#task-based-skill-xp) multiplied by campaign size. Small (1×), medium (2×) and big (3×) campaigns grant 5, 10 and 15 XP per skill respectively. Use the standard [overall XP conversion](Employees.md#skills-and-levels).
 - **Slots.** One slot covers one campaign. Overload weakens all of the marketer’s campaigns.
 
-**Targeting.** At skill 50, other genres receive half the campaign boost. At skill 10, they receive 30%, so a 20% increase in the target genre gives other genres 6%.
+### Demographic targeting
+
+**Prototype A.** For running campaigns, use the title’s [target age and gender groups](Fans.md#audience-by-target-group). Each matching group receives the full campaign boost. All other groups are crossover readers, even when they follow this same title. Keep all eight groups separate.
+
+**Crossover share = 0.50 + 0.005 × (Targeting − 50)**
+
+Multiply the full campaign boost by this share for crossover groups only. At Targeting 10, 50 and 100, a 20% boost gives crossover readers 6%, 10% and 15% respectively.
+
+| Shonen campaign at Targeting 50 | Male | Female |
+| --- | ---: | ---: |
+| Children | +20% | +10% |
+| Teens | +20% | +10% |
+| Adults | +10% | +10% |
+| Elderly | +10% | +10% |
+
+Apply each group’s rate once to its eligible base sales and new fan gains. Preserve existing demographic counts. When new fans have no recorded source group, use the [genre distribution](Fans.md#audience-distribution-by-genre) before applying the boost. Sum unrounded results. Keep the original casual audience and fan ceiling. A group with no base activity gets no extra sales or fans.
 
 ## Campaigns
 
-**Rival campaigns.** Automate title, size and marketer selection within the rival’s budget and available slots. Use the same skill, cost and release rules.
+**Rival campaigns.** [Rivals](Publishers.md#ai-publishers) hire editors only in the prototype. Marketer-run campaigns are limited to the player.
 
-There are two campaign types, each in small, medium and big sizes. Fans in the target genre receive the full effect. Fans in other genres receive the share set by Targeting.
+There are two campaign types, each in small, medium and big sizes.
 
-- **Launch.** Pay once before chapter one. Add [starting popularity](Manga.md#popularity) to the hype from the creator’s reputation.
+- **Launch (prototype A).** Creativity adjusts the popularity bonus and Budgeting adjusts its cost. Targeting applies only to running campaigns. Pay once before chapter one. Add the launch bonus once to [starting popularity](Manga.md#popularity) after personal fans, Legend status and Crowd Pleaser.
 - **Running boost.** Pay for the first promoted chapter at activation. Carry that payment through delays. Apply the boost on release and charge once for each subsequent promoted chapter. A week without a release incurs no further charge.
 - **Cancellation.** Stop future boosts and payments immediately. All prior charges, including an unused advance, are nonrefundable.
 - **Limits.** Allow one launch and one running boost per manga. Campaigns cannot backfire.
+
+### Launch Targeting alternative for later testing
+
+**Option B (inactive).** If Targeting should also affect launch campaigns, multiply the popularity bonus after Creativity by **1 + 0.002 × Targeting**. Apply this once to the launch bonus alone. Keep Budgeting and running campaigns unchanged.
+
+| Targeting | Prototype A | Option B |
+| ---: | ---: | ---: |
+| 1 | +10.00 | +10.02 |
+| 25 | +10.00 | +10.50 |
+| 50 | +10.00 | +11.00 |
+| 75 | +10.00 | +11.50 |
+| 100 | +10.00 | +12.00 |
+
+Both columns assume a launch bonus of 10 popularity after Creativity.
 
 ## Channels by decade
 
@@ -63,7 +92,3 @@ New channels unlock automatically each decade. Each generation adds 25% of the o
 ## Related documents
 
 [Employees](Employees.md), [Offices](Offices.md), [Sales](Sales.md), [Fans](Fans.md)
-
-## Open questions
-
-**68.** How should Targeting identify crossover readers when all series fans are recorded under the title’s genre? Should Targeting affect only running campaigns, given that launch popularity is a single value?

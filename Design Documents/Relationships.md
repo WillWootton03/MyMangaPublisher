@@ -7,16 +7,20 @@ Track three independent relations. Name each score after the two parties. For an
 | Relation | Minimum | Starting score | Maximum |
 | --- | ---: | ---: | ---: |
 | Employee–publisher relation | 0 | 50 | 100 |
-| Mangaka–publisher relation | 0 | 30 | 100 |
+| Mangaka–publisher relation | 0 | 0 before the first signing | 100 |
 | Editor–mangaka relation | 0 | 0 | 100 |
 
-Initialize each pair once, before applying any changes. Keep existing scores through renewals and repeat assignments. Clamp each updated score to 0–100. Use the editor–mangaka relation for collaboration and the appropriate relation with the publisher for counteroffers.
+**Prototype A.** Only the first signed contract establishes a mangaka–publisher relation. Until then, treat the pair as unrecorded with an effective score of zero. Viewing a profile, scouting, receiving a pitch or accepting it for negotiation leaves the relation unchanged. The [player approach check](Contracts.md#player-initiated-recruitment) requires a prior signing and a current score above zero.
+
+Initialize each pair once, before applying any changes. Keep existing scores through renewals and repeat assignments. Clamp each updated score to 0–100. Use the editor–mangaka relation for collaboration and the employee–publisher relation for staff counteroffers.
+
+For [tied recruitment bids](Contracts.md#ranking-competing-offers), use the existing relation with each tied publisher before awarding signing gains. A recorded score of zero is a valid score. Do not create a relation just to resolve a tie.
 
 ## Relation changes
 
 Use the employee–publisher relation for staff counteroffers, the mangaka–publisher relation for contract bids and renewals, and the editor–mangaka relation for collaboration XP.
 
-Only a relation **above 50** permits a counteroffer. The [acceptance score](Contracts.md#acceptance-score) applies to an individual offer. Reaching −100 ends negotiations and costs 10 mangaka–publisher relation points. A failed third offer above −100 carries no relation penalty.
+An employee–publisher relation **above 50** is required for staff counteroffers. The current publisher can [rebid for a mangaka](Contracts.md#renewals-rival-bids-and-cancellation) at any relation score. The [acceptance score](Contracts.md#acceptance-score) applies to an individual offer. Reaching −100 ends negotiations and costs 10 mangaka–publisher relation points. A failed third offer above −100 carries no relation penalty.
 
 Use these values for prototype testing. Apply each trigger once per affected relation, even when another document describes the same event. Preserve fractional points.
 
@@ -36,6 +40,9 @@ Use these values for prototype testing. Apply each trigger once per affected rel
 
 | Trigger | Change |
 | --- | ---: |
+| Commit to a new manga with no prior signing or a current score of 0 | +30 |
+| Commit to a new manga with a positive score | +10 |
+| Decline a pitch from a creator previously signed by this publisher | −10, minimum 0 |
 | Successfully complete a contract | +5 |
 | Renew a contract | +3 |
 | Sign above the asking price | +1 per full 5% above the ask, up to +10 before modifiers |
@@ -45,8 +52,15 @@ Use these values for prototype testing. Apply each trigger once per affected rel
 | Refuse a requested break | −10 |
 | Refuse a requested raise | −10 |
 | Negotiation reaches −100 acceptance | −10 |
-| Publisher terminates the contract early | −20 |
+| Publisher breaks an active contract | −30 |
+| Publisher cancels a serialized manga before its Conclusion arc starts | Additional −20 |
 | Allow the contract to expire normally | 0 |
+
+Apply one new-title gain at signing, using the score before any signing bonuses. If an existing salary contract already covers the new manga, apply the gain when the publisher accepts the work. Renewing the same title uses the renewal rule alone. The [positive gain modifiers](#positive-gain-modifiers) and above-ask bonus still apply.
+
+Apply the decline penalty once per rejected pitch. With no previous signing, leave the pair unrecorded. A score of 6 drops to 0. The player can still receive a pitch at zero and regain 30 base points by signing the new work. A failed negotiation after accepting a pitch is separate from declining it.
+
+Canceling a series mid-contract before its Conclusion costs 50 points in total, floored at zero. Once the Conclusion starts, breaking the contract costs 30 points. One-shots have no Conclusion arc and incur only the contract penalty. Discontinuation at expiry triggers neither penalty.
 
 Expiration alone adds no change. Award the completion bonus for fulfilling the agreed work and the renewal bonus for signing a renewal. An automatic Conclusion adjustment does not count as a renewal.
 
@@ -63,6 +77,8 @@ Expiration alone adds no change. Award the completion bonus for fulfilling the a
 | Miss a publication deadline | −2 |
 | Mangaka enters burnout | −5 |
 | Publisher cancels the manga | −10 |
+
+One-shots earn the normal chapter gains and +10 for completing the manga. Skip the +3 for completing a story arc.
 
 Distinct milestones can occur together. A chapter rated 80 that completes an ordinary arc earns 0.25 + 0.25 + 3 = 3.5 editor–mangaka relation points before Morale. Discontinuation does not trigger the cancellation penalty.
 
@@ -111,7 +127,7 @@ For a negotiated renewal with the current publisher, use the current mangaka–p
 | 70 to under 90 | +10 |
 | 90 to 100 | +15 |
 
-For example, an offer worth 90 points before the modifier becomes 65 at relation 15 and 100 at relation 75. Apply the +3 renewal gain only after signing. Initial signings and automatic Conclusion coverage adjustments skip this check. The separate counteroffer rule still requires a score strictly above 50.
+For example, an offer worth 90 points before the modifier becomes 65 at relation 15 and 100 at relation 75. Apply the +3 renewal gain only after signing. Initial signings and automatic Conclusion coverage adjustments skip this check.
 
 ## Related documents
 

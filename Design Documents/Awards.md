@@ -24,6 +24,21 @@ Pause in the last week of December for a skippable one-minute ceremony. Show nom
 | Publisher, Mangaka and Manga of the Year | 50% | 35% | 15% |
 | Best New Series and each genre award | 35% | 25% | 40% |
 
+### Annual fan gains
+
+**Option A — prototype.** For awards that score fan gains, use each nominee’s own new fans during the award year. Count new series fans for a manga, new [mangaka fans](Fans.md#mangaka-fans) for a mangaka and new publisher fans for a publisher. Count each gain once. Keep the existing award weights and normalization.
+
+**Option B — balance alternative.** If testing favors scoring the combined reach of a nominee’s work, replace the mangaka and publisher figures with the sum of new series fans earned on their releases that year. Use that sum alone. Individual manga scoring stays the same.
+
+For example, two series by the same mangaka at one publisher gain 100,000 and 50,000 fans. The mangaka gains 30,000 followers and the publisher gains 15,000.
+
+| Nominee | A · Own gains | B · Combined series gains |
+| --- | ---: | ---: |
+| First manga | 100,000 | 100,000 |
+| Second manga | 50,000 | 50,000 |
+| Mangaka | 30,000 | 150,000 |
+| Publisher | 15,000 | 150,000 |
+
 ## Eligibility and nominations
 
 - A series competes only in its [editorial genre](Manga.md#series-data), regardless of its readers’ demographics.
@@ -63,14 +78,24 @@ Add 15 popularity for the first qualifying win and 7.5 per additional win that D
 
 A title at 60 wins Manga of the Year and its creator wins Mangaka of the Year. Its popularity rises to 82.5 and stays there when the temporary bonuses expire, unless another event or release changes it.
 
+### Recruitment eligibility
+
+A December award for a mangaka or their work qualifies the creator for [AI recruitment](Contracts.md#rival-bid-chances) from January through June of the following year (six months, 24 game weeks). Multiple wins share one cutoff. Nominations and Publisher of the Year do not qualify. Starting July week 1, rivals need another qualifying reason to bid. This window is separate from the sales and fan bonuses below.
+
 ### Series awards
 
-For **four elapsed weeks** after the ceremony, regardless of release schedule, apply the following bonuses to new activity.
+For **four elapsed weeks** after the ceremony, count series awards separately for each manga and publisher. The first win adds **10%** and each additional win adds **5 percentage points**. Apply the combined bonus once. Every win shares the same expiry date regardless of release schedule.
 
-| Recipient | Bonus | If the winning series has ended |
+| Qualifying wins | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bonus | 0% | +10% | +15% | +20% | +25% | +30% |
+
+| Recipient | Wins counted | Effect |
 | --- | --- | --- |
-| Winning manga | +10% copies sold and +10% new series fans | No more releases. Unused bonuses expire. |
-| Publisher | +10% new publisher fans across all audiences | Keeps the full window. For example, 10,000 new fans become 11,000. |
+| Winning manga | Its own series awards | Boost copies sold and new series fans on each release. Unused bonuses expire if the series ends. |
+| Publisher | Series awards across its catalogue | Boost new publisher fans across all audiences for the full window, including when a winning title has ended. |
+
+For example, one publisher has two manga with two wins and one win respectively. The manga receive +15% and +10% each. The publisher has three wins, so 10,000 new publisher fans become 12,000. The separate rewards below stay unchanged.
 
 ### Creator and publisher awards
 
@@ -84,9 +109,3 @@ For 120 active manga, 84 weekly, 24 every two weeks and 12 monthly, the [annual 
 ## Related documents
 
 [Chapter Quality](Chapter%20Quality.md), [Prestige and Progression](Prestige%20and%20Progression.md), [Ideas for Development](Ideas%20for%20Development.md)
-
-## Open questions
-
-**72A.** If a series or publisher wins several awards, do the four-week sales and fan bonuses stack or apply once per recipient?
-
-**72B.** When an award uses fans gained, does it count the nominee’s own new fans, or new series fans summed across the nominee’s work?

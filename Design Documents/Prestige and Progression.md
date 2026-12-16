@@ -9,11 +9,26 @@ Annual performance determines a publisher’s prestige level from 1 to 5. Presti
 | Chapter quality above 70 | +1 per point above 70, per chapter |
 | Chapter quality below 40 | -1 per point below 40, per chapter |
 | Sales | +1 per $10,000 |
-| Fans gained | +1 per 1,000 |
-| Fans lost | -1 per 500 |
+| Net annual fans gained | +1 per 1,000 |
+| Net annual fans lost | -1 per 500 |
 | Awards | [10–50 points per win](Awards.md#awards) |
+| [Top three manga of the decade](Mangaka.md#publisher-decade-rewards) | 250, 150 or 100 by rank. Count the best placement in full and each additional placement at 50%. |
 
 Use each [saved chapter score](Manga.md#chapter-history) once for player and rival titles. Count fans across all genres and age groups. Reset points annually.
+
+### Annual fan points
+
+Each publisher saves one additional integer, `LastYearFans`, holding its previous year-end fan total. Initialize it to the publisher’s starting fan count when the company enters the game.
+
+1. After the last week of December, before the ceremony, calculate **net fan change = current publisher fans − LastYearFans**. Use this difference once for annual fan points and as the fan growth tiebreaker. All gameplay changes during the year count, including bonuses earned on releases.
+2. Award 1 point per 1,000 net fans gained or deduct 1 point per 500 net fans lost. No change earns zero.
+3. After the Publisher of the Year reward and any promotion or relegation adjustment, copy the final publisher fan count into `LastYearFans`. This keeps those direct adjustments out of both years’ fan points. A future [company history menu](Ideas%20for%20Development.md#company-history-menu) can archive this same closing total each year.
+
+| Last year’s fans | Fans before ceremony | Net change | Fan points |
+| ---: | ---: | ---: | ---: |
+| 100,000 | 180,000 | +80,000 | +80 |
+| 100,000 | 100,000 | 0 | 0 |
+| 100,000 | 90,000 | −10,000 | −20 |
 
 ## Prestige ladder
 
@@ -71,17 +86,17 @@ Count the player and four to ten rivals. Multiply each band percentage by the to
 
 - Announce promotions and relegations in [year-end news](Calendar%20and%20Reporting.md#reports), including a year with no changes.
 - Promotion adds 2.5% to publisher fans once. Relegation removes 2.5%.
-- The monthly report shows your points so far, your rank, and the promotion and relegation lines.
+- The monthly report shows your points so far, your rank, and the promotion and relegation lines. Mark fan points as pending until the annual calculation.
 
 ## What prestige affects
 
 | Area | Effect | Rule lives in |
 | --- | --- | --- |
-| Editor candidates | Better hiring pools at higher prestige | [Editors](Editors.md) |
+| Recruitment | Current prestige caps the highest searchable candidate tier. Relegation lowers this cap immediately for new postings. | [Employees](Employees.md#job-postings) |
 | Mangaka candidates | Starting skill bands by prestige | [Mangaka](Mangaka.md) |
-| Turned-down pitches | AI publisher picks one up if it clears a bar for its prestige | [Editors](Editors.md) |
-| Contract bids | AI bid chance +5% per AI publisher prestige | [Contracts](Contracts.md) |
-| AI publisher setup | Starting prestige, budget and staff | [Publishers](Publishers.md) |
+| Turned-down pitches | Rival prestige sets the minimum projected quality for considering a declined pitch | [Editors](Editors.md#declined-pitches) |
+| Contract bids | Prestige determines eligibility and the [acceptance modifier](Contracts.md#weekly-bidding) of −20, 0 or +20 points. Eligible rivals also gain 5 percentage points of interest per prestige tier. | [Contracts](Contracts.md#weekly-bidding) |
+| Rival staffing | Limit of 10 editors per current prestige tier. Dismiss only the excess, starting with the lowest average across the eight Editing skills. | [Publishers](Publishers.md#rival-editor-limits) |
 | Offices | Office tier N unlocks at prestige N | [Offices](Offices.md) |
 | Research | Prestige-gated nodes. Research done stays if you drop | [Research](Research.md) |
 
@@ -90,7 +105,3 @@ Employee levels and mangaka skills progress independently of publisher prestige.
 ## Related documents
 
 [Awards](Awards.md), [Publishers](Publishers.md), [Research](Research.md)
-
-## Open questions
-
-**73.** Which gains and losses count for annual fan points, and do ceremony rewards and the one-time 2.5% movement adjustment contribute?

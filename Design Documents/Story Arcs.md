@@ -6,13 +6,13 @@ A serialized manga opens with a Beginning arc. At each transition, check for a [
 
 **Beginning arc.** Use 5–10 chapters on a weekly schedule. Scale for other schedules as below. Score genre and topic only, with both arc ratings set to zero.
 
-**One-shots**\* use the Beginning arc fit calculation for their single chapter. Set both arc-related ratings to zero and use the genre and topic rating, including the normal two-topic rule. Good gives 86% fit, neutral 80% and poor 73%. Skip length and repetition penalties. A later [serialization](Contracts.md#one-shot-catalog-and-serialization) opens with its own Beginning arc and fresh repetition history.
+**One-shots**\* use the Beginning arc fit calculation for their single chapter. Set both arc-related ratings to zero and use the genre and topic rating, including the normal two-topic rule. Good gives 86% fit, neutral 80% and poor 73%. Skip length and repetition penalties. Publishing a one-shot completes the chapter and manga. Keep their usual rewards, including [chapter fan conversion](Fans.md#publisher-fan-conversion) and [manga completion relation points](Relationships.md#editormangaka-relation). Using Beginning for fit grants no arc completion rewards. A later [serialization](Contracts.md#one-shot-catalog-and-serialization) opens with its own Beginning arc and fresh repetition history.
 
 \* **Future idea.** Consider a [dedicated One-Shot arc](Ideas%20for%20Development.md#dedicated-one-shot-arc) with its own compatibility rules after testing the prototype.
 
 **Short contracts.** [Partial coverage](Contracts.md#renewals-rival-bids-and-cancellation) never shortens an arc. A three-chapter contract for a seven-chapter opening leaves four chapters to cover at renewal.
 
-**Conclusion arc.** The [ending notice](Manga.md#hidden-story-length-and-ending-notice) selects this final arc automatically. Check [coverage](Contracts.md#automatic-conclusion-arc) before production. Never scale the 10% allowance by release frequency or offer Conclusion during cancellation or regular selection.
+**Conclusion arc.** Use the Beginning rules for [fit](#calculating-fit). Set both arc-related ratings to zero and apply the normal two-topic rule when needed. Genre and topic alone determine fit (Good 86%, neutral 80%, Poor 73%). Skip length and repetition penalties. The [ending notice](Manga.md#hidden-story-length-and-ending-notice) offers only this final arc. If the contract expires at the boundary, wait for the [player’s decision and coverage](Contracts.md#conclusion-arc-coverage) before production. Never scale the fixed 10% length by release frequency or offer Conclusion during cancellation or regular selection.
 
 **Regular arcs.** Six base arcs are available from the start. Each genre adds two researchable arcs. Choose and lock a chapter count within the schedule-adjusted range. Each regular arc has its own [Analysis I–III track](Research.md#story-arc-research).
 
@@ -229,9 +229,3 @@ A dash means neutral. N/A excludes the combination entirely.
 ## Related documents
 
 [Manga](Manga.md), [Chapter Quality](Chapter%20Quality.md), [Research](Research.md)
-
-## Open questions
-
-**63A.** How should Conclusion fit be scored when it has no selectable type or Analysis track? Should it follow Beginning rules, inherit the previous arc’s fit or use its own rating?
-
-**63B.** Does a one-shot use Beginning only for fit, or also earn an arc completion bonus and arc relation points when it publishes?

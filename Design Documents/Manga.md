@@ -42,7 +42,7 @@ Only Seinen, Josei and Gekiga allow the Ecchi / Erotic topic.
 | Permanent status | Trigger |
 | --- | --- |
 | Completed | Publish the one-shot or the final chapter of the Conclusion arc. |
-| Canceled | The publisher terminates the active contract early. Poor sales alone never end a series. |
+| Canceled | The publisher terminates the active contract early. Apply the [contract and pre-Conclusion penalties](Relationships.md#mangakapublisher-relation) as applicable. Poor sales alone never end a series. |
 | Discontinued | Coverage expires before completion without renewal. |
 
 Apply [contract consequences](Contracts.md#renewals-rival-bids-and-cancellation) and [archive fan data](Fans.md#archiving-a-title) once. Closed titles cannot resume.
@@ -51,7 +51,7 @@ Apply [contract consequences](Contracts.md#renewals-rival-bids-and-cancellation)
 
 **Pitch decision.** Show Accept and Decline in the pitch window. Generate the private target once, on first acceptance before negotiation. Declining makes no roll. Hiring, signing, renewal and loading a save never reroll it.
 
-**One-shots.** Deliver one chapter. Keep the private target for a possible [linked serialization](Contracts.md#one-shot-catalog-and-serialization).
+**One-shots.** Publish one chapter after [four full production weeks](Contracts.md#one-shot-timing), plus any postponements. Keep the private target for a possible [linked serialization](Contracts.md#one-shot-catalog-and-serialization).
 
 **Playtesting distribution.** Draw a uniformly random integer from 1 to 1,000, then draw a uniformly random whole chapter count within the selected range. All endpoints are inclusive. Expected counts are long-run averages.
 
@@ -70,29 +70,31 @@ Apply [contract consequences](Contracts.md#renewals-rival-bids-and-cancellation)
 
 **Visibility.** Always hide the target, roll, bracket and threshold. Show the announced Conclusion length and applicable terms. Never use the target to limit earlier offers.
 
-**Ending notice.** Check after resolving the final release of the Beginning arc and each regular arc. The first qualifying notice replaces the three proposals. Follow [contract coverage](Contracts.md#automatic-conclusion-arc). Closing the notice has no effect on the series. Canceling a title never triggers a Conclusion.
+**Ending notice.** Check after resolving the final release of the Beginning arc and each regular arc. The first qualifying notice replaces the three proposals. Follow [contract coverage](Contracts.md#conclusion-arc-coverage). If coverage ends on this chapter, require Continue or Discontinue. Closing the window leaves the choice pending. Canceling a title never triggers a Conclusion.
 
 | Decision | Rule |
 | --- | --- |
 | Earliest qualifying chapter | 90% of the hidden target, rounded up to a whole chapter |
 | Trigger | First arc ending at or beyond that chapter, even past the target |
-| Conclusion length | Up to 10% of the original target in additional chapters, measured from the completed arc |
-| Rounding for testing | Round the maximum down to whole chapters, with a minimum of one |
-| Outcome | Proceed to the Conclusion under the applicable contract rules. Mark the series Completed on its final release. |
+| Conclusion length | Prototype A uses a fixed 10% of the original hidden target. Add these chapters after the qualifying arc ends |
+| Rounding for testing | Round down to whole chapters, with a minimum of one |
+| Outcome | If coverage is secured, begin the Conclusion. Otherwise discontinue at expiry. Mark the series Completed on its final release. |
 
-**Design example with a hidden target of 150.** Each row is a separate scenario. The earliest eligible chapter is 135. The mangaka may request up to 15 more chapters even when the preceding arc ran past 150.
+**Design example with a hidden target of 150.** Each row is a separate scenario. The earliest eligible chapter is 135. The Conclusion lasts 15 chapters even if the preceding arc ran past 150.
 
-| Arc ends at chapter | Next step | Latest finish |
+| Arc ends at chapter | Next step | Final chapter if continued |
 | ---: | --- | ---: |
 | 120 | Choose a regular arc | — |
 | 130 | Choose a regular arc | — |
 | 134 | Choose a regular arc | — |
-| 135 | Announce and begin the Conclusion arc | 150 |
-| 145 | Announce and begin the Conclusion arc | 160 |
-| 150 | Announce and begin the Conclusion arc | 165 |
-| 190 | Announce and begin the Conclusion arc | 205 |
+| 135 | Announce a 15-chapter Conclusion | 150 |
+| 145 | Announce a 15-chapter Conclusion | 160 |
+| 150 | Announce a 15-chapter Conclusion | 165 |
+| 190 | Announce a 15-chapter Conclusion | 205 |
 
 An arc running from chapter 131 through 190 crosses both 135 and 150 without interruption. Announce the ending at 190. Never run this check again for the Conclusion.
+
+**Alternative C for later testing.** If fixed endings feel predictable, draw a whole chapter count once at the notice between 5% of the hidden target rounded up and 10% rounded down, inclusive. Keep the result. A target of 150 gives 8–15 chapters.
 
 ## Arc quality
 
@@ -110,7 +112,19 @@ If chapter 5 closes the arc, 77 becomes its final score. Use 77 for the [arc com
 
 ## Popularity
 
-Popularity starts at zero plus hype from the creator’s reputation and any launch promotion. Gains slow sharply above 90. Keep popularity between 0 and 100. Age alone never causes a decline. [Award wins](Awards.md#popularity-at-the-ceremony) can raise popularity immediately, up to the same cap. Each release uses the current score to [convert the remaining audience into fans](Fans.md#market-saturation).
+Before the first release, read the mangaka’s [personal fan count](Fans.md#mangaka-fans) once. Use the fan thresholds from [Contracts](Contracts.md#what-the-creator-requests) without averaging in the previous manga’s quality.
+
+| Personal fans | Base popularity |
+| --- | ---: |
+| 0–999 | 0 |
+| 1,000–9,999 | 5 |
+| 10,000–49,999 | 10 |
+| 50,000–199,999 | 15 |
+| 200,000+ | 20 |
+
+Add 15 for Legend status, 10 for the [Crowd Pleaser trait](Mangaka.md#traits) and the applicable [launch marketing bonus](Marketing.md). Apply each once and clamp the sum to 0–100. A Legend with 60,000 personal fans and Crowd Pleaser starts at 40 before marketing.
+
+After launch, changes to the mangaka’s fan count do not recalculate this starting score. Gains slow sharply above 90. Keep popularity between 0 and 100. Age alone never causes a decline. [Award wins](Awards.md#popularity-at-the-ceremony) can raise popularity immediately, up to the same cap. Each release uses the current score to [convert the remaining audience into fans](Fans.md#market-saturation).
 
 ### Base popularity curve for playtesting
 
@@ -211,9 +225,3 @@ At 100 chapters per title, 100 titles need 10,000 bytes and 10,000 titles need 1
 ## Related documents
 
 [Contracts](Contracts.md), [Mangaka](Mangaka.md), [Story Arcs](Story%20Arcs.md), [Chapter Quality](Chapter%20Quality.md), [Sales](Sales.md)
-
-## Open questions
-
-**62A.** Once the notice triggers, should the Conclusion always use the full 10% allowance, or should the game choose a shorter length within it?
-
-**62B.** How much starting popularity comes from the creator’s reputation, Legend status and the Crowd Pleaser or Unknown trait, before launch marketing?

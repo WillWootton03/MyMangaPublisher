@@ -6,7 +6,7 @@ Each new chapter earns one payout. Earlier chapters generate no further income. 
 
 ### Base purchases per release
 
-Use the series following before this release adds fans. Existing fans buy copies at a 70% rate for testing. Remaining audience = max(0, genre audience − existing series fans). Reserve the 130% crossover ceiling for [fan gains](Fans.md#market-saturation).
+Use the series following before this release adds fans. Existing fans buy copies at a 70% rate for testing. Remaining audience = max(0, [genre audience from the selected demographic groups](Fans.md#audience-by-target-group) − existing series fans). Reserve the 130% crossover ceiling for [fan gains](Fans.md#market-saturation).
 
 Let P be current manga popularity divided by 100 and Q be the released chapter’s overall quality divided by 100. The casual purchase rate starts at 2% for testing. Tune it independently of the fan acquisition rate.
 
@@ -36,10 +36,10 @@ Add fan purchases and casual purchases to get base copies sold. Casual purchases
 1. Calculate purchases by existing series fans.
 2. Calculate casual purchases using popularity and chapter quality.
 3. Add both purchase counts to obtain base copies. Keep fractions until step 8.
-4. Add [company specialty](Fans.md#publisher-fans), editor Market Sense, running campaigns and active award bonuses. Apply once to base copies. For targeted campaigns, calculate each audience separately and sum unrounded results. Launch hype already contributes through popularity.
+4. Add [company specialty](Fans.md#publisher-fans), running campaigns and active award bonuses. Apply once to base copies. For running campaigns, apply [demographic targeting](Marketing.md#demographic-targeting) to each group and sum unrounded results. Launch hype already contributes through popularity.
 5. Multiply by the applicable economic sales factor. A 10% recession uses 0.90. Follow [Events](Events.md) for the selected economy. Audience-only events do not directly change sales.
 6. Apply the [difficulty multiplier](Game%20Modes%20and%20Tutorial.md#difficulty) once.
-7. Apply the Legend multiplier. Use 1 for a standard mangaka. For a Legend use 5 at chapter quality 70 or higher and 0.5 below 70. See [Fans](Fans.md) for the separate penalty.
+7. Apply the Legend multiplier. Use 1 for a standard mangaka. For a Legend use 5 at chapter quality 70 or higher and 0.5 below 70. Apply the [Legend fan penalty](Fans.md#legend-fan-penalty) separately.
 8. Round once to whole copies sold.
 9. Multiply rounded copies by the era price and record revenue in the weekly ledger.
 
@@ -51,7 +51,7 @@ Add fan purchases and casual purchases to get base copies sold. Casual purchases
 | A — additive | 100,000 × (1 + 0.15 + 0.20 + 0.10 − 0.10) | 135,000 |
 | B — multiplicative | 100,000 × 1.15 × 1.20 × 1.10 × 0.90 | 136,620 |
 
-The example uses the primary genre, a 20% effective campaign boost, a 10% award bonus and a 10% recession. Market Sense contributes zero. Difficulty is Normal and the creator is a standard mangaka. Under C, sales reach 145,000 before the recession and fall by 14,500 copies. At the 1980 price, the release earns $195,750.
+The example uses the primary genre, a 20% effective campaign boost, a 10% award bonus and a 10% recession. Difficulty is Normal and the creator is a standard mangaka. Under C, sales reach 145,000 before the recession and fall by 14,500 copies. At the 1980 price, the release earns $195,750.
 
 | Year from | Price per copy |
 | --- | --- |
@@ -85,7 +85,3 @@ Market share = publisher copies ÷ copies sold by all publishers over the last 1
 ## Related documents
 
 [Fans](Fans.md), [Marketing](Marketing.md), [Publishers](Publishers.md), [Finances and Economy](Finances%20and%20Economy.md), [Trends](Trends.md)
-
-## Open questions
-
-**67.** How much does the assigned editor’s Market Sense add to sales, and how large is the temporary Trendsetter bonus when trends change?

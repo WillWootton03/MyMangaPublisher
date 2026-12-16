@@ -54,7 +54,7 @@ All [release schedules](Calendar%20and%20Reporting.md#release-schedules) have 48
 
 ## Modifiers and diminishing returns
 
-Add the effects of genre preference, traits, research, editor skill, moods, stress and random variation once. Apply the sum to production at the current pace. The prototype caps the result before diminishing returns. XP modifiers affect growth separately.
+Add the effects of [mangaka genre expertise](Mangaka.md#genre-expertise-and-production), traits, research, editor skill, moods, stress and random variation once. Apply the sum to production at the current pace. The prototype caps the result before diminishing returns. XP modifiers affect growth separately.
 
 ### Cap alternatives for later testing
 
@@ -85,7 +85,7 @@ Inspiration, motivation and creativity each move 1% for every 5 points away from
 
 Test low- and high-skill editors with the same strong mangaka before trying the [optional editor ceilings](Ideas%20for%20Development.md#editor-quality-ceilings).
 
-At effective skill 75, production is 7.5 points per step. With no skill penalties, ten steps at 80% fit give a base of 60. Three moods at 75 add 15% together. Editor skill 70 adds 6%. With no stress or random swing, 60 × 1.21 = 72.6. This stays below the first weekly diminishing-returns threshold of 88. The final weekly quality is 72.6 ÷ 110 × 100 = **66**.
+At effective skill 75, production is 7.5 points per step. With no skill penalties, ten steps at 80% fit give a base of 60. Three moods at 75 add 15% together. Editor skill 70 adds 6%. Level 1 genre expertise adds 0.15%. With no stress or random swing, 60 × 1.2115 = 72.69. This stays below the first weekly diminishing-returns threshold of 88. The final weekly quality is 72.69 ÷ 110 × 100 = **66**.
 
 **Random variation.** The player can set the swing from 0% to ±10%. The default is ±5%.
 
@@ -97,7 +97,7 @@ At effective skill 75, production is 7.5 points per step. With no skill penaltie
 | 80% to 90% | 2 |
 | 90% to 100% | 3 |
 
-**Upper limits with perfect skill and fit.** At 10 points per step and 100% fit, the current rules produce these ceilings before any future alternative is enabled.
+**Prototype A.** Keep the existing raw caps and scoring targets. At 10 points per step and 100% fit, the highest rounded chapter scores are 96 for weekly releases, 98 for releases every two weeks and 100 for monthly releases. These limits follow from the formula and require no additional cap.
 
 | Schedule | Locked base | Raw cap | Raw points needed for 100 | Best rounded score |
 | --- | ---: | ---: | ---: | ---: |
@@ -133,7 +133,15 @@ The prototype has one combined target per release cycle. A future model could as
 
 ## Mangaka skill XP
 
-For each published chapter, split the available base XP pool before applying growth modifiers. Allocate 70% using the [genre weights](#from-skills-to-points) and divide 30% equally across all six skills. Each skill receives a baseline of 5% even at skill level zero. Preserve fractional XP across chapters.
+**Prototype B.** For serialized manga, award 100 base XP per scheduled production week at publication. A one-shot earns a fixed **600 base XP** once on publication, including the same 70/30 skill split. Postponements add no XP.
+
+| Schedule | Base XP per release | Releases per uninterrupted 48-week year | Annual base XP |
+| --- | ---: | ---: | ---: |
+| Weekly | 100 | 48 | 4,800 |
+| Every two weeks | 200 | 24 | 4,800 |
+| Monthly | 400 | 12 | 4,800 |
+
+Split the chapter pool before applying growth modifiers. Allocate 70% using the [genre weights](#from-skills-to-points) and divide 30% equally across all six skills. Each skill receives a baseline of 5% even at skill level zero. Preserve fractional XP across chapters.
 
 **Base XP per skill = chapter XP pool × (0.70 × genre weight + 0.05)**
 
@@ -143,11 +151,11 @@ For each published chapter, split the available base XP pool before applying gro
 | Secondary | Worldbuilding, Art | 7.5% | 10.25% | 10.25 |
 | Minor | Paneling, Dialogue | 2.5% | 6.75% | 6.75 |
 
-The six shares total 100% before modifiers. Apply [mangaka growth rules](Mangaka.md#growth) to each share, including passion, mentoring, [editor–mangaka relation](Relationships.md) and genre preference. Apply the learning trait multiplier once, last. Respect each skill’s hidden cap. This split only governs XP allocation.
+The six shares total 100% before modifiers. Apply [mangaka growth rules](Mangaka.md#growth) to each share, including passion, mentoring, [editor–mangaka relation](Relationships.md) and genre preference. Apply the learning trait multiplier once, last. Respect each skill’s hidden cap. This split only governs the six production skills. Award [mangaka genre XP](Mangaka.md#genres) separately at publication.
 
 ## Balancing reference
 
-**Seinen examples.** Compare typical and maximum-modifier quality at 80% fit. Use the six values from each [Mangaka starting skill row](Mangaka.md#skills-and-passions) in column order, or 100, 90, 80, 80, 70, 60 for the maximum row. Assign them in the following order.
+**Seinen examples.** Compare typical and maximum-modifier quality at 80% fit. Use the midpoint of each [starting range](Mangaka.md#skills-and-passions) in table order, using the neutral midpoint twice. The fully developed cap examples use 100, 90, 80, 80, 70, 60. Assign them in the following order.
 
 - Seinen-shaped build — Story, Dialogue, Art, Characters, Paneling, Worldbuilding.
 - Kodomo-shaped build — Art, Characters, Story, Paneling, Dialogue, Worldbuilding.
@@ -156,26 +164,20 @@ Rates are shown before the combined minimum-skill penalty. Apply that penalty on
 
 | Mangaka | Effective skill | Points per step | Penalty | Weekly | Every two weeks | Monthly | Weekly gap |
 | --- | ---: | ---: | ---: | --- | --- | --- | ---: |
-| Seinen-shaped, prestige 2 | 27.125 | 2.7125 | 0% | 20 / 26 | 21 / 27 | 25 / 32 |  |
-| Kodomo-shaped, prestige 2 | 12.575 | 1.2575 | 20% | 7 / 10 | 8 / 10 | 9 / 12 | 13 |
-| Seinen-shaped, prestige 3 | 45.175 | 4.5175 | 0% | 33 / 43 | 34 / 45 | 41 / 54 |  |
-| Kodomo-shaped, prestige 3 | 27.125 | 2.7125 | 10% | 18 / 23 | 19 / 24 | 22 / 29 | 15 |
-| Seinen-shaped, prestige 4 | 63.5 | 6.35 | 0% | 46 / 60 | 48 / 63 | 58 / 75 |  |
-| Kodomo-shaped, prestige 4 | 46 | 4.6 | 0% | 33 / 43 | 35 / 46 | 42 / 55 | 13 |
-| Seinen-shaped, prestige 5 | 84.25 | 8.425 | 0% | 61 / 80 | 64 / 82 | 77 / 90 |  |
-| Kodomo-shaped, prestige 5 | 65.35 | 6.535 | 0% | 48 / 62 | 50 / 65 | 60 / 78 | 13 |
+| Seinen-shaped, prestige 2 | 26.375 | 2.6375 | 0% | 19 / 25 | 20 / 26 | 24 / 31 |  |
+| Kodomo-shaped, prestige 2 | 12.875 | 1.2875 | 10% | 8 / 11 | 9 / 11 | 11 / 14 | 11 |
+| Seinen-shaped, prestige 3 | 45.75 | 4.575 | 0% | 33 / 43 | 35 / 45 | 42 / 54 |  |
+| Kodomo-shaped, prestige 3 | 28.5 | 2.85 | 0% | 21 / 27 | 22 / 28 | 26 / 34 | 12 |
+| Seinen-shaped, prestige 4 | 64.25 | 6.425 | 0% | 47 / 61 | 49 / 64 | 59 / 76 |  |
+| Kodomo-shaped, prestige 4 | 44.25 | 4.425 | 0% | 32 / 42 | 34 / 44 | 40 / 53 | 15 |
+| Seinen-shaped, prestige 5 | 76.25 | 7.625 | 0% | 55 / 72 | 58 / 76 | 70 / 85 |  |
+| Kodomo-shaped, prestige 5 | 62.75 | 6.275 | 0% | 46 / 59 | 48 / 62 | 57 / 75 | 9 |
 | Seinen-shaped, max skills | 91.25 | 9.125 | 0% | 66 / 83 | 70 / 85 | 82 / 93 |  |
 | Kodomo-shaped, max skills | 77.75 | 7.775 | 0% | 57 / 74 | 59 / 77 | 71 / 86 | 9 |
 | Perfect (all 100) | 100 | 10 | 0% | 73 / 87 | 76 / 90 | 86 / 96 | |
 
-The typical weekly gap ranges from 13 to 15 points at prestige levels 2–5 and falls to 9 points at the example caps.
+The typical weekly gap ranges from 9 to 15 points at prestige levels 2–5 and is 9 points at the example caps.
 
 ## Related documents
 
 [Manga](Manga.md), [Mangaka](Mangaka.md), [Story Arcs](Story%20Arcs.md), [Editors](Editors.md)
-
-## Open questions
-
-**64A.** Should weekly and two-week releases keep their current ceilings of 96 and 98, or should perfect chapters on every schedule be able to reach 100?
-
-**64B.** How much base XP does one chapter provide before the 70/30 split, and should longer production cycles earn proportionally more XP?

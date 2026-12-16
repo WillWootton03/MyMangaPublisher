@@ -1,6 +1,6 @@
 # Employees
 
-Employees are the staff you hire into your office. These rules cover all roles. Each role has its own skill list and assignments. All values remain provisional until explicitly confirmed as final. See the [project-wide playtesting rule](00%20Overview.md).
+These rules apply to all office staff. See the [project-wide playtesting rule](00%20Overview.md) for provisional values.
 
 ## Employee types
 
@@ -27,9 +27,21 @@ Employees age, may lose skill and eventually retire. Mangaka work under separate
 
 ### Starting skills and transfers
 
-Every employee has skills in Editing, Marketing and Research. Apply the usual starting rules for their original department, including the three [starting editors](Editors.md#campaign-start) and the tutorial researcher with Research 50. At creation, independently roll each skill in the other two departments from 1 through 20 inclusive. Apply the same rule to replacement candidates.
+**Option C — prototype testing values.** For each ordinary candidate, including replacements, roll the starting overall level once and each primary department skill independently within the candidate’s tier. Use inclusive whole-number ranges. Overlapping levels allow candidates in different tiers to have similar experience.
 
-Changing roles preserves all skill ratings, accumulated skill XP, overall level and progress toward the next level. Never reroll skills on transfer or return. The employee develops the skills used in their new work.
+| Candidate tier | Each primary department skill | Starting overall level |
+| ---: | ---: | ---: |
+| 1 | 10–25 | 1–5 |
+| 2 | 25–40 | 1–10 |
+| 3 | 40–60 | 5–15 |
+| 4 | 60–80 | 10–25 |
+| 5 | 80–100 | 15–30 |
+
+All employees have 12 departmental skills. The primary department covers eight Editing skills, three Marketing skills or one Research skill. Roll each skill outside that department independently from 1 to 20. Generate [editor genre expertise](Editors.md#starting-genre-expertise) separately. Use the actual [overall level](#skills-and-levels) for work slots.
+
+Keep the special ratings for the [three starting editors](Editors.md#campaign-start) and the [Mission 13 researcher](Game%20Modes%20and%20Tutorial.md#scripted-superhero-pitch) with Research 50.
+
+Transfers and rehiring preserve all skills, XP, overall level and partial progress. Employees develop the skills they use.
 
 ## Hiring, firing and poaching
 
@@ -37,9 +49,9 @@ Each role has a shared pool of candidates generated at game start. The player an
 
 ### Job postings
 
-Choose the role and number of candidates requested. The search bar includes minimum and maximum candidate tier selectors from the start. No research is required for either selector.
+Choose a role, candidate count and inclusive tier range. Both tier selectors are available from the start.
 
-- Include both endpoints. Set the minimum and maximum to the same value for an exact-tier search.
+- Set both endpoints to the same value to search one tier.
 - At submission, require **1 ≤ minimum tier ≤ maximum tier ≤ current publisher prestige**. Recheck saved searches before charging. If a range is no longer valid, ask the player to revise it.
 - After a fall from prestige 5 to 3, only tiers 1–3 are searchable. Regaining prestige restores access to the corresponding tiers. Completed recruitment research still determines the number of candidates the player can request.
 
@@ -70,7 +82,7 @@ Minimum skill and specific trait filters each require separate [Staff research](
 
 Track the year and month each employee last left a job. For a candidate who has never worked, use their creation month as the start of unemployment. Hiring ends the current unemployment period. If the employee leaves again, start a fresh 12-month period.
 
-Once per game month, scan every employee record in the shared pools once. Skip employed staff. Replace each candidate who has been continuously unemployed for at least 12 months with a new candidate for the same role. A candidate who left in December 1980 is first eligible in December 1981. If hired in March 1981 and released in November 1981, they remain eligible for recruitment until the November 1982 refresh unless hired again.
+Each month, scan the shared pools once. Skip employed staff. Replace anyone unemployed for 12 consecutive months with a candidate in the same role. Someone leaving in December 1980 qualifies in December 1981. Rehiring them in March 1981 and releasing them in November moves replacement to November 1982.
 
 At 500 or more employees or after adding several roles, review [employee pool scaling](Ideas%20for%20Development.md#employee-pool-scaling) for the workload estimates and optional hash map approach.
 
@@ -83,7 +95,7 @@ At 500 or more employees or after adding several roles, review [employee pool sc
 
 - **Skill XP.** Each skill runs 1 to 100, and the next point costs (current skill × 10) XP. Skills rise slowly through work.
 - **Overall level.** Levels range from 1 to 30. The next level costs current level × 10 overall XP.
-- **Overall XP.** Every 10 XP earned across the 12 departmental skills also grant 1 overall XP. Exclude [genre expertise XP](#genre-expertise-xp). Keep the skill XP and carry remainders across tasks and roles. For example, 6 Story XP plus 4 Scheduling XP grant 1 overall XP. Compare slot unlock times across roles when testing this ratio.
+- **Overall XP.** Every 10 departmental skill XP also grant 1 overall XP. Keep the skill XP and carry remainders across roles. For example, 6 Story XP and 4 Scheduling XP grant 1 overall XP. Exclude [genre XP](#genre-expertise-xp). Test slot unlock times across roles.
 
 | Level | Unlock |
 | --- | --- |
@@ -113,7 +125,11 @@ Award XP for work performed. Moving an editor into research grants no XP until t
 
 ### Genre expertise XP
 
-When a chapter is published, its editor receives **5 genre XP** in that title’s genre. Track it separately for each genre. It contributes zero to departmental skill XP, overall XP and the remainder carried toward the next overall XP point.
+On publication, give the editor **5 genre XP** in the title’s genre. Track each genre separately from departmental and overall XP.
+
+**Expertise progression (prototype).** The next point costs current genre expertise × [editor genre XP cost multiplier](Settings.md#editor-genre-expertise). Start with ×5 for testing. Deduct the cost, raise expertise by one and recalculate the cost. Carry unused XP within the same genre. Stop at expertise 100. This setting applies only to editors.
+
+At expertise 10, the next point costs 50 XP. Ten releases at 5 XP each raise expertise to 11. The next point costs 55 XP.
 
 For example, completing a chapter gives 5 XP each to Story, Art Direction and Scheduling. With no previous remainder, the 15 departmental XP give 1 overall XP and carry 5 toward the next point. Publishing adds 5 separate genre XP.
 

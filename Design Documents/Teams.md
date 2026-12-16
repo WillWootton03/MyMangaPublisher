@@ -1,6 +1,6 @@
 # Editing teams
 
-The player starts with one editing team. It can have several editors and no senior editor. The player manages each editor directly until they choose to delegate.
+Start with one editing team. The player manages its editors directly. Delegation comes later.
 
 ## Tutorial and demo
 
@@ -8,7 +8,7 @@ Keep the starting team under manual control. The founder works off-map. Hiring e
 
 ## Team leadership
 
-In the full game, create teams to organize editors in the staff list. For example, twenty teams of one editor each can all remain under manual control. Grouping editors never appoints a lead or delegates decisions.
+In the full game, group editors in the staff list. Even twenty teams of one can remain under manual control. Creating a team leaves leadership and delegation unchanged.
 
 Appoint any [editor](Editors.md) as a team’s head to make them its **senior editor**. The same rule applies to the starting team and every team created later.
 
@@ -21,7 +21,7 @@ Appoint any [editor](Editors.md) as a team’s head to make them its **senior ed
 
 - No meeting room comes with the [starting building](Offices.md#starting-layout). The requirement begins on appointment, even before the player delegates the first task.
 - Assign one [functional room](Offices.md#rooms) with a meeting table to each team with a lead. A replacement lead uses the same room.
-- If the room is missing or loses its table, only that team’s senior editor receives the debuff. Clear it when the room becomes functional or the editor stops leading the team. With no lead, the player resumes manual control and the room requirement ends.
+- A missing room or table penalizes only the team lead. Clear the penalty when the room works again or the editor steps down. A team without a lead returns to manual control.
 - Research teams follow their own [research room rules](Offices.md#research-rooms).
 
 *Proposed test values only.* The missing-room penalty could reduce the senior editor’s productivity by 10% and add 2 stress per week. These values remain unconfirmed.
@@ -36,5 +36,7 @@ Choose responsibilities individually for each team lead. Resolve delegated decis
 | Contracts | Negotiate and sign contracts. Renew contracts. Approve mangaka raises. |
 | Series | Select story arcs. Handle manga-related events. Cancel ongoing manga. |
 | Staffing | Assign editors to manga. Manage workloads. Hire editors. Fire editors. |
+
+**Editor replacement.** Set assignment and auto-hiring separately for each team. When assignment is delegated, the lead handles [editor vacancies](Editors.md#editor-unavailable) without pausing the game. If open slots run out, the team’s auto-hiring setting determines whether to recruit or notify the player. Manual teams, including the tutorial and demo, use the paused reassignment menu.
 
 *Future idea.* Test [Management requirements by responsibility](Ideas%20for%20Development.md#senior-editor-delegation) for more demanding decisions.

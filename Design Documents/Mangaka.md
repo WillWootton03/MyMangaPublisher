@@ -10,7 +10,7 @@ A mangaka works on one title at a time. Skills and preferences affect production
 | Potential cap | Hidden per skill | Draw between starting skill and the tag maximum. The maxima are 100 for Burning Passion, 90 for Passion, 80 for Neutral, 70 for Dislike and 60 for Hate. Show [Scouting estimates](Editors.md#scouting-forecasts). |
 | Inspiration, Motivation, Creativity | 0–100 | Each changes [chapter points](Chapter%20Quality.md#chapter-modifier-values) by 1% per 5 points away from 50 |
 | Stress | 0–100 | Reduces chapter points by up to 20% at 100 |
-| Personal fans | 0 or more | A share of new series fans also follow the creator, based on [series quality](Fans.md#mangaka-fans). This following carries across publishers and determines the contract fan tier. |
+| Personal fans | 0 or more | A share of new series fans also follow the mangaka, based on [series quality](Fans.md#mangaka-fans). This following carries across publishers and determines the contract fan tier. |
 | Age | 18-35 at generation | Informs career progression and retirement |
 
 ## Skills and passions
@@ -40,7 +40,7 @@ The [previous ranges](Ideas%20for%20Development.md#wider-mangaka-starting-ranges
 
 ## Preferred publisher prestige
 
-**Prototype (A).** Use the highest of the creator’s six current skills to determine preferred publisher prestige for [competitive recruitment](Contracts.md#weekly-bidding). Use the ranges below for recruitment. A best skill of 20 maps to tier 1 and 21 maps to tier 2.
+**Prototype A.** For competitive recruitment, use the highest of the six current skills. A score of 20 maps to tier 1 and 21 maps to tier 2.
 
 | Best current skill | Preferred prestige |
 | --- | ---: |
@@ -50,17 +50,17 @@ The [previous ranges](Ideas%20for%20Development.md#wider-mangaka-starting-ranges
 | 61–80 | 4 |
 | 81–100 | 5 |
 
-**Alternative for testing (C).** If one exceptional skill pushes too many creators into higher tiers, test the average of their three highest current skills against the same upper limits. For example, scores of 90, 60 and 45 give an average of 65 (tier 4) versus a highest skill of 90 (tier 5).
+**Alternative for testing (C).** If one exceptional skill pushes too many mangaka into higher tiers, test the average of their three highest current skills against the same upper limits. For example, scores of 90, 60 and 45 give an average of 65 (tier 4) versus a highest skill of 90 (tier 5).
 
-Keep this separate from the [asking tier](Contracts.md#what-the-creator-requests), which uses fans and previous manga quality. Do not expose hidden skill caps.
+Keep this separate from the [asking tier](Contracts.md#what-the-mangaka-requests), which uses fans and previous manga quality. Do not expose hidden skill caps.
 
 ## Getting mangaka
 
 **Recruitment stress break.** After [weekly bidding](Contracts.md#weekly-acceptance-check) closes without a signing, the mangaka takes one month (four full game weeks) off. Block offers from every publisher during the break. When it ends, reopen recruitment with fresh attempts if the mangaka is still eligible.
 
-Higher publisher prestige attracts better candidates. Direct [editors](Editors.md#pitches) toward desired skills and passions or inspect established creators in the [Top 50](Publishers.md#top-50-and-recruitment).
+Higher publisher prestige attracts better candidates. Direct [editors](Editors.md#pitches) toward desired skills and passions or inspect established mangaka in the [Top 50](Publishers.md#top-50-and-recruitment).
 
-Dynamic worlds generate all mangaka. In historical worlds, fictional counterparts have a fixed debut year, skills, tags, caps and preferred genres. Projected first-chapter quality and the mangaka’s personal fan count influence which publisher receives a pitch. An editor must have a free slot during the debut year. If the player declines or never receives the pitch that year, the creator joins a rival.
+Dynamic worlds generate all mangaka. In historical worlds, fictional counterparts have a fixed debut year, skills, tags, caps and preferred genres. Projected first-chapter quality and the mangaka’s personal fan count influence which publisher receives a pitch. An editor must have a free slot during the debut year. If the player declines or never receives the pitch that year, the mangaka joins a rival.
 
 ## Growth
 
@@ -70,7 +70,7 @@ The next point costs **max(10, current skill × 10) XP** up to the hidden cap. B
 
 ## Genres
 
-**Genre experience.** Track XP separately for each genre. Every debut mangaka starts at level 1 with 0 earned XP in each of the six genres, regardless of prestige, preferences or passion assignments. This applies to player and rival publishers alike. For both player and AI publishers, award genre XP once on publication of a chapter, including a one-shot, in that title’s genre only. Use the rival’s simulated release for AI titles. A pitch, signing, arc setup, postponement, break or idle week grants none. Retain progress across titles and publishers.
+**Genre experience.** Every debut mangaka starts at level 1 and 0 earned XP in all six genres. On each player or rival release, award XP once in the published genre. Include one-shots. No other activity grants genre XP. Keep progress across titles and publishers, including after [weekly bidding](Contracts.md#weekly-bidding).
 
 **Prototype B — base genre XP per release.** Use the scheduled interval. Postponements grant no extra XP. Each uninterrupted 48-week year of serialization in one genre grants 240 base XP in that genre.
 
@@ -81,7 +81,7 @@ The next point costs **max(10, current skill × 10) XP** up to the hidden cap. B
 | Monthly | 20 | 12 |
 | One-shot | 30 once on publication | — |
 
-Genre XP is separate from the six skill shares and [editor expertise](Employees.md#genre-expertise-xp). Genre preference does not modify genre XP.
+Keep genre XP separate from [editor expertise](Employees.md#genre-expertise-xp) and the six skill shares. Genre preference leaves genre XP unchanged.
 
 ### Genre expertise leveling
 
@@ -106,7 +106,7 @@ Projected levels at 240 base XP per year in a single genre, with no breaks or mo
 
 ### Genre expertise and production
 
-**Prototype A.** For the manga’s genre, add 0.15 percentage points per expertise level to the chapter production modifier. Level 1 gives +0.15% and level 100 gives +15%. Apply once before the production cap, using the level before this chapter awards XP. This replaces the flat preference bonus or penalty to production.
+**Prototype A.** Add 0.15 percentage points per level in the manga’s genre before the production cap. Use the level before chapter XP. Level 1 adds 0.15% and level 100 adds 15%.
 
 For every genre, expertise also reduces stress generated during normal production by 0.15% per level. Multiply the base stress gain by 1 − 0.0015 × level before other stress modifiers. Leave recovery unchanged. At level 50 a weekly chapter generates 3 × 0.925 = 2.775 stress before other modifiers.
 
@@ -172,7 +172,7 @@ At creation, a mangaka receives one trait (50%), two (35%) or three (15%). Oppos
 | Versatile | Disliked-genre penalty halved | Picky | Disliked-genre penalty doubled |
 | Ambitious | Prefers shorter contracts to renegotiate sooner | — | — |
 
-**Learning traits.** For prototype testing, a mangaka can have at most one of Gifted, Prodigy and Slow Learner. Apply its multiplier once to each XP gain after other modifiers. An adjusted gain of 100 XP becomes 125 for Gifted, 200 for Prodigy or 75 for Slow Learner. Starting skills and hidden potential caps stay unchanged. No learning trait grants Legend status or guarantees a breakout creator each decade.
+**Learning traits.** Allow at most one of Gifted, Prodigy and Slow Learner. Apply the multiplier once, last. An adjusted gain of 100 XP becomes 125, 200 or 75 respectively. Starting skills and caps stay unchanged. Legend status must be earned.
 
 ### Contract duration ranges
 
@@ -216,12 +216,12 @@ At high stress, the player or mangaka can change pace.
 - **Weekly stress.** Apply one activity rate per week across ten work steps. Use the normal weekly rate for the active schedule before stress modifiers. Recovery replaces the normal release rate. Keep stress between 0 and 100.
 - **Burnout.** At 100 stress, a forced hiatus takes priority over all other activities until stress reaches 30 or below. At the test rate, recovery from 100 to 30 takes 10 weeks. A voluntary break reduces stress by the same 70 points in 7 weeks if taken before burnout.
 - **Moods** drift slowly back toward 50. Inspiration rises with preferred genres and good-fit arcs and falls with disliked genres. Motivation rises with sales, popularity and pay and falls after a refused raise. Creativity falls when arc types repeat and recovers during breaks.
-- **Between series.** Salary continues. At stress below 20 the creator has [priority for the next successful pitch](Editors.md#pitches). Otherwise they keep resting.
+- **Between series.** Salary continues. At stress below 20 the mangaka has [priority for the next successful pitch](Editors.md#pitches). Otherwise they keep resting.
 
 ## Raises, poaching and retiring
 
 - Honor active contracts through temporary illness or injury. See [Contracts](Contracts.md#costs-and-raises) for pay increases and [rival bids](Contracts.md#renewals-rival-bids-and-cancellation).
-- The usual retirement window is 55–70. A contracted mangaka postpones retirement until the agreement ends. Only uncontracted creators can retire.
+- The usual retirement window is 55–70. A contracted mangaka postpones retirement until the agreement ends. Only uncontracted mangaka can retire.
 
 ### Age-related skill decline
 
@@ -229,7 +229,7 @@ Use the [annual loss table](Employees.md#employee-aging) separately for each of 
 
 ## Legends
 
-At the end of each decade, rank series by copies sold during that decade. For prototype testing, honor the three best-selling titles. Each distinct mangaka behind those titles earns Legend status once. If one mangaka holds two places, both titles count and fourth place stays fourth. A decade can therefore recognize one to three distinct mangaka. Their publishers receive fans and prestige. Never assign Legend status at generation.
+At decade end, rank titles by copies sold in that decade. Award Legend status once to each distinct mangaka behind the top three. Multiple titles by one mangaka keep their places. One to three mangaka can qualify. Publishers earn the rewards below.
 
 Legends receive +15 [starting popularity](Manga.md#popularity) for each new manga, are harder to poach and command [ten times normal pay](Contracts.md). See [Sales](Sales.md) and [Fans](Fans.md) for the effects of chapter quality on releases by Legends.
 

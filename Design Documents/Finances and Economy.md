@@ -8,6 +8,7 @@ Track publisher cash weekly. A bank loan or one-time family bailout can help the
 | --- | --- | --- |
 | In | Revenue from each new chapter | [Sales](Sales.md) |
 | In | One-time $11,000 tutorial gift, recorded separately from sales and borrowing | [Mission 10](Game%20Modes%20and%20Tutorial.md#first-one-shot-gift) |
+| In | One-time gift after full repayment of the starting loan | [Starting loan payoff gift](#starting-loan-payoff-gift) |
 | Out | Salaries for editors, marketers and researchers, paid weekly | [Employees](Employees.md) |
 | Out | Mangaka contracts | [Contracts](Contracts.md) |
 | Out | Rent, lease fees, construction and furnishings | [Offices](Offices.md) |
@@ -19,11 +20,17 @@ Track publisher cash weekly. A bank loan or one-time family bailout can help the
 
 ## Ledger and starting cash
 
-Money updates weekly. Close the books and issue the report every four [game weeks](Calendar%20and%20Reporting.md#the-simulation-clock). Collect 12 monthly loan payments per full year of repayment. Starting cash and the difficulty multipliers live in [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md).
+Post cash flows weekly. Close each [four-week month](Calendar%20and%20Reporting.md#the-simulation-clock) after collecting any monthly loan payments, then issue the report. Each full repayment year has 12 payments. See [difficulty](Game%20Modes%20and%20Tutorial.md#difficulty) for starting loan amounts and multipliers.
+
+### Starting loan payoff gift
+
+After the final scheduled payment or an early payoff reduces the starting loan balance to zero, credit **$10,000 × the payoff gift multiplier** once. Use ×1.25 on Easy, ×1 on Normal, ×0.75 on Hard or ×0.50–×2.00 on Custom. Apply the multiplier only once. The player must cover the final payment before receiving the gift.
+
+Save the payoff and gift together. This gift requires no repayment and uses no loan slot. It is independent of the tutorial and the $11,000 first one-shot gift. Partial payments, bank loans, the bailout and later mission completion never trigger another gift.
 
 ### Weekly operating expenses
 
-**Cached weekly total = employee wages + weekly rent + mangaka installments due this week.** Use monthly rent ÷ 4 where needed. Keep other ledger items separate. Read this total directly whenever the budget is displayed.
+**Cached weekly total = weekly employee wages + weekly rent + mangaka installments due this week.** Use monthly rent ÷ 4 where needed. Keep other ledger items separate. Read this total directly whenever the budget is displayed.
 
 - On signing, add the [agreement](Contracts.md#weekly-installments) to the publisher’s active list and add its first scheduled installment when due. On an early ending, remove the agreement and subtract any pending installment. A change in pay, schedule, wages or rent updates the total immediately by the difference.
 - Post the weekly charge once. In one pass, advance the contracts, remove expired agreements and prepare next week’s total. Rebuild the total from the current records after loading a save.
@@ -31,10 +38,10 @@ Money updates weekly. Close the books and issue the report every four [game week
 
 ## Lifelines
 
-- **Bank loans.** Use [difficulty](Game%20Modes%20and%20Tutorial.md#difficulty) for the starting loan limit. [Business research](Research.md#research-nodes) can raise it. Only the player may borrow. Choose 1, 2 or 5 years with equal monthly payments between [rate changes](#bank-loan-payments-and-rate-changes).
+- **Bank loans.** Only the player can borrow. Each new loan needs a free [slot](#loan-slots) and has its own [borrowing limit](#bank-borrowing-limit). Existing balances affect the interest surcharge. Monthly payments stay equal between [rate changes](#bank-loan-payments-and-rate-changes).
 - **Early repayment.** Pay down 5%, 10%, 50% or 100% of any remaining loan balance without a fee.
-- **Bank interest.** The table includes difficulty. Add the [surcharge](#bank-interest-surcharge) once. Assets equal cash plus [item resale value](Offices.md). Exclude both family loans from bank debt.
-- **Family loans.** Track the original loan and any bailout separately from bank loans.
+- **Bank interest.** The table includes difficulty. Add the [surcharge](#bank-interest-surcharge) once. Use the adjusted assets below for the surcharge only. Exclude both family loans from bank debt.
+- **Family loans.** At Campaign start, credit the starting loan to cash once and record an equal debt to the uncle. Only this loan has 0% interest for 10 years. Divide principal by 120 for the monthly payment. Keep full precision and settle any rounding remainder with the last payment. Track the bailout and bank loans separately.
 
 | Decade | Easy base rate | Normal base rate | Hard base rate |
 | --- | --- | --- | --- |
@@ -54,7 +61,7 @@ Once per Campaign, the uncle pays the bank directly to clear all outstanding ban
 
 Use all [employees](Employees.md#salary-and-raises) on payroll. If [rent](Offices.md) is already weekly, use it directly. Use the actual agreed rates, with discounts and difficulty applied only once. Keep salaried mangaka out of employee wages and include them in the following calculation.
 
-For each [active agreement](Contracts.md#contract-types), count only unpaid obligations due within the window. Use the remaining weekly installments, including known delays. Respect remaining coverage and assume no new contracts, optional renewals or unannounced delays.
+For each [active agreement](Contracts.md#weekly-installments), count unpaid installments due within the window. Include known delays and respect expiry. Exclude prospective contracts, optional renewals and unannounced delays.
 
 | Agreement | Amount to include |
 | --- | --- |
@@ -68,7 +75,55 @@ Exclude revenue, loan installments, construction, lease fees, furnishings, marke
 
 **New family loan principal = cash reserve + bank payoff.** Credit only the reserve to company cash.
 
-**Separate family loan.** Finance the entire bailout under the selected [difficulty’s family terms](Game%20Modes%20and%20Tutorial.md#difficulty). Calculate payments from the new principal. Keep any existing family loan’s balance, rate, payment and payoff date unchanged. Collect both independently.
+**Separate family loan.** Finance the entire bailout under the selected [difficulty’s bailout terms](Game%20Modes%20and%20Tutorial.md#difficulty). Calculate payments from the new principal. Keep any existing family loan’s balance, rate, payment and payoff date unchanged. Collect both independently.
+
+### Bank borrowing limit
+
+**79 · Option A.** Apply the limit separately to each new bank loan. Existing loans occupy slots without reducing the next loan’s maximum. The player may borrow less. The family loans keep their own rules.
+
+[Business research](Research.md#research-nodes) unlocks longer terms separately from the three Loan Size upgrades. Each Loan Size upgrade doubles only the [difficulty base](Game%20Modes%20and%20Tutorial.md#difficulty).
+
+| Difficulty | Starting base | Loan Size I | Loan Size II | Loan Size III |
+| --- | ---: | ---: | ---: | ---: |
+| Easy | $31,250 | $62,500 | $125,000 | $250,000 |
+| Normal | $25,000 | $50,000 | $100,000 | $200,000 |
+| Hard | $18,750 | $37,500 | $75,000 | $150,000 |
+
+| Term | Weeks of expenses | Monthly payments | Availability |
+| --- | ---: | ---: | --- |
+| 1 year | 48 | 12 | From the start |
+| 2 years | 96 | 24 | Research at prestige 2 |
+| 5 years | 240 | 60 | Research at prestige 4 |
+
+**79B · Option D for prototype testing.** Calculate the limit separately for each bank loan at application.
+
+**Maximum principal = researched base limit + ([weekly operating expenses](#weekly-operating-expenses) × loan term in game weeks) + 100% of [owned item resale value](Offices.md#current-design).**
+
+Use current weekly employee wages, rent and mangaka installments. Hold that weekly figure constant over the term. Add resale value once after applying Loan Size research to the base. Exclude cash. [Option C](#bank-interest-surcharge) governs interest separately. The [bailout](#family-bailout) still forecasts actual commitments over 12 weeks.
+
+The table assumes Normal difficulty, an unlocked term and zero resale value. Add the publisher’s current item resale value to the applicable cell.
+
+| Weekly expenses | Term | Starting base | Loan Size I | Loan Size II | Loan Size III |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| $0 | 1 year | $25,000 | $50,000 | $100,000 | $200,000 |
+| $0 | 2 years | $25,000 | $50,000 | $100,000 | $200,000 |
+| $0 | 5 years | $25,000 | $50,000 | $100,000 | $200,000 |
+| $480 | 1 year | $48,040 | $73,040 | $123,040 | $223,040 |
+| $480 | 2 years | $71,080 | $96,080 | $146,080 | $246,080 |
+| $480 | 5 years | $140,200 | $165,200 | $215,200 | $315,200 |
+| $1,000 | 1 year | $73,000 | $98,000 | $148,000 | $248,000 |
+| $1,000 | 2 years | $121,000 | $146,000 | $196,000 | $296,000 |
+| $1,000 | 5 years | $265,000 | $290,000 | $340,000 | $440,000 |
+| $3,000 | 1 year | $169,000 | $194,000 | $244,000 | $344,000 |
+| $3,000 | 2 years | $313,000 | $338,000 | $388,000 | $488,000 |
+| $3,000 | 5 years | $745,000 | $770,000 | $820,000 | $920,000 |
+| $8,850 | 1 year | $449,800 | $474,800 | $524,800 | $624,800 |
+| $8,850 | 2 years | $874,600 | $899,600 | $949,600 | $1,049,600 |
+| $8,850 | 5 years | $2,149,000 | $2,174,000 | $2,224,000 | $2,324,000 |
+
+With a $25,000 base, $1,000 in weekly expenses and $10,000 in resale value, the one-year limit is $25,000 + ($1,000 × 48) + $10,000 = **$83,000**.
+
+At Loan Size III on Normal, $10,000 in weekly expenses and $200,000 in resale value give a five-year limit of $200,000 + ($10,000 × 240) + $200,000 = **$2,800,000 per loan**. Five free slots allow **$14,000,000** in total if these inputs stay constant. Flag repeated use of the same resale value and temporarily inflated expenses for balance testing.
 
 ### Loan slots
 
@@ -80,9 +135,9 @@ Difficulty sets the starting limit. Prestige unlocks [Business research](Researc
 | Normal | 2 | 3 | 4 | 5 |
 | Hard | 1 | 2 | 3 | 4 |
 
-The starting family loan occupies one slot. This leaves two free slots on Easy, one on Normal and none on Hard. On Hard, the player must repay the starting loan or complete a slot upgrade before taking a regular bank loan. The emergency bailout remains available.
+The original family loan uses one slot. Easy starts with two free slots, Normal with one and Hard with none. On Hard, repay the family loan or complete Loan Slots I before ordinary borrowing.
 
-Each active bank or family loan uses one slot. Show usage as active loans / normal limit. Ordinary borrowing requires a free slot. When a loan is paid off, release its slot.
+Each active loan uses one slot until repaid. Display active loans / normal limit. Regular borrowing requires a free slot.
 
 The one-time bailout always goes through. Close the bank loans it pays off, then issue the new family loan even if all remaining slots are occupied. Allow temporary excess usage without raising the normal limit. For example, if the original family loan occupies the only slot, usage becomes **2/1**. When either family loan ends, usage returns to **1/1**. Ordinary borrowing becomes available again when usage falls below the limit.
 
@@ -102,7 +157,7 @@ On Normal, the starting office costs $1,920 per month or $480 per week. Weekly e
 
 A $64,000 bank payoff brings the separate family loan to **$146,400**. The bank receives $64,000 and company cash rises by $82,400. With no mangaka payments, the same example would give a $36,000 reserve and a $100,000 loan.
 
-Use the [monthly payment formula](#bank-loan-payments-and-rate-changes) at the fixed family rate. Bank surcharges, bank research and temporary bank events do not apply. Hold principal constant below to compare difficulty terms. Calculate with full precision and round only for display.
+Use the [monthly payment formula](#bank-loan-payments-and-rate-changes) at the fixed bailout rate. Bank surcharges, bank research and temporary bank events do not apply. Hold principal constant below to compare difficulty terms. Calculate with full precision and round only for display.
 
 | Difficulty | Annual rate | Months | Monthly payment | Total interest | Total repaid |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -110,19 +165,37 @@ Use the [monthly payment formula](#bank-loan-payments-and-rate-changes) at the f
 | Normal | 5% | 60 | $2,762.75 | $19,364.92 | $165,764.92 |
 | Hard | 6.25% | 36 | $4,470.37 | $14,533.46 | $160,933.46 |
 
-**Overlap on Normal.** After 48 scheduled payments on the original $50,000 family loan, $11,021.95 in principal remains. Total family debt immediately after the bailout is $157,421.95. Pay $943.56 plus $2,762.75 per month for the next 12 months, then only $2,762.75 for the final 48 months. If the original loan was already repaid, only the new payment applies. The 12-week reserve excludes these payments.
+**Overlap on Normal.** After 48 scheduled payments on the original $50,000 family loan, $30,000 in principal remains over 72 months. Total family debt immediately after the bailout is $176,400. Pay approximately $416.67 on the starting loan and $2,762.75 on the bailout each month for 60 months. Then pay only the starting loan for the remaining 12 months. If the original loan was already repaid, only the new payment applies. The 12-week reserve excludes these payments.
 
 ### Bank interest surcharge
 
-Add the debt surcharge to the base rate. The surcharge is capped at 20 percentage points for playtesting. Check these conditions in order so the calculation never divides by zero.
+**79C · Option C for prototype testing.** Immediately before issuing each bank loan, use the outstanding principal on existing bank loans. Exclude family loans. Calculate adjusted assets for this surcharge only. Leave company cash, the borrowing limit and the bailout calculation unchanged.
 
-| Outstanding bank debt | Assets | Surcharge in percentage points |
-| --- | --- | --- |
+**Adjusted assets = [owned item resale value](Offices.md) + max(0, cash − outstanding bank principal)**
+
+Add the surcharge once to the decade’s difficulty-adjusted base rate. Only the surcharge is capped at 20 percentage points. Check these conditions in order.
+
+| Outstanding bank principal | Adjusted assets | Surcharge in percentage points |
+| --- | --- | ---: |
 | None | Any amount | 0 |
 | Positive | Zero or negative | 20 |
-| Positive | Positive | min(20, 10 × bank debt ÷ assets) |
+| Positive | Positive | min(20, 10 × bank principal ÷ adjusted assets) |
 
-For example, at a 5% base rate with $10,000 of bank debt, $10,000 in assets gives a 15% rate. At $5,000 in assets or less, the rate reaches 25% before other modifiers. Zero or negative assets alone do not disqualify the player from borrowing.
+At a 5% base rate, $10,000 of bank debt and $10,000 of adjusted assets give a 15% annual rate. At $5,000 of adjusted assets or less, the rate reaches 25% before other modifiers. Zero adjusted assets alone do not disqualify the player.
+
+#### Potential exploit to test — borrowing in quick succession
+
+The previous formula counted all cash. Players could lower later interest rates by retaining earlier loan proceeds until the last application. Option C offsets those proceeds with the matching bank principal. Verify that issuing a loan increases cash and bank debt together before the next quote.
+
+**Regression test.** Start with zero cash, zero debt, $200,000 in resale value and five free slots. Use five hypothetical $2.8 million loans over 60 months at the 1980s Normal base rate of 3%. Hold resale value constant. Assume no interest research, events, fees or payments between applications.
+
+| Scenario | Annual rates on loans 1–5 | Total repaid |
+| --- | --- | ---: |
+| Previous formula, keep the proceeds | 3%, 12.33%, 12.66%, 12.77%, 12.82% | $18,187,085 |
+| Option C, keep the proceeds | 3%, 23%, 23%, 23%, 23% | $21,962,737 |
+| Option C, spend each loan before the next application | 3%, 23%, 23%, 23%, 23% | $21,962,737 |
+
+Use full precision for payments. Also test whether buying resellable items with borrowed cash makes further borrowing too cheap. This comparison holds item value fixed.
 
 ### Bank loan payments and rate changes
 

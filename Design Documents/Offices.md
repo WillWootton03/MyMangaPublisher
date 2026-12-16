@@ -4,7 +4,7 @@ Prestige unlocks five tiers of office buildings in Japan. The player builds room
 
 ## Current design
 
-- Start in the uncle’s Tier 1 building. Prestige N unlocks tier N, up to a Tokyo high-rise at tier 5. Players can stay in a smaller office.
+- Begin in the uncle’s Tier 1 building. Each prestige tier unlocks the matching office tier, up to a Tokyo high-rise at tier 5. Moving is optional.
 - Generate listings at game start. Tier 1 has fixed dimensions. Tiers 2–5 vary in size and floor count.
 - **Lease and rent.** For testing, calculate the upfront lease fee using the destination office's weekly rent. The starting office and moves to a lower tier have no lease fee. Moving within a tier costs two weeks of rent. Moving up costs four weeks of rent. Weekly rent equals total area times $0.60 per tile before difficulty adjustments. A 64,000-tile building costs $38,400 a week on Normal.
 - **Moving items.** When you move to any office, you choose to keep all items (they go to an inventory in the build menu) or sell all items. Selling an item, at any time, returns 60% of its purchase price.
@@ -26,7 +26,7 @@ Generate three buildings per tier. Every Tier 1 building has two 20 × 20 floors
 
 ### Starting layout
 
-Use the same Tier 1 dimensions for every start. Apply the [tutorial setting](Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) only when furnishing the starting building.
+The [tutorial setting](Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) determines the initial furnishings. All starts use the Tier 1 dimensions above.
 
 | Start | Rooms and furnishings |
 | --- | --- |
@@ -59,7 +59,7 @@ Each floor has a tile grid. Item dimensions are listed in tiles in the asset tab
 
 ## Rooms
 
-Each room needs walls, a door and at least 3 × 3 tiles. Allow enough space to fit its required items. A room becomes usable when it meets the minimum furnishing requirements below. The [tutorial](Game%20Modes%20and%20Tutorial.md#room-objectives) uses the same checklist. Optional items never block room completion.
+A functional room needs walls, a door, at least 3 × 3 tiles and space for all required items. Use the same checklist for [tutorial objectives](Game%20Modes%20and%20Tutorial.md#room-objectives). Optional items never block completion.
 
 | Room | Minimum furnishings | Optional objectives | Purpose |
 | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ Each room needs walls, a door and at least 3 × 3 tiles. Allow enough space to f
 | Library | 1 bookshelf and 1 reading chair | Add a reading table or lamp | Improves editor skill XP. |
 | Reception | 1 reception desk and 1 desk chair | Add waiting chairs or a company logo sign | Increases the chance of a rare walk-in candidate. |
 
-**Staffing capacity.** Each complete workstation that fits in a functional office or research room supports one employee. Each requires one desk, one chair and one computer. Marketers also need a phone and fax at their station. Room area sets no separate worker limit in the prototype.
+**Staff capacity.** Each complete workstation in a functional office or research room supports one employee. A workstation needs a desk, chair and computer. Marketers also need a phone and fax. Room size sets no additional staffing limit.
 
 *Future idea.* Test a [maximum worker count based on room size](Ideas%20for%20Development.md#room-size-and-staffing) alongside workstation capacity.
 
@@ -94,7 +94,7 @@ Each functional research room houses one team of researchers. Once unlocked, sel
 | Reference bookshelf | +5% each for the first two | +10% |
 | Complete workstation beyond the first | +5% when the second station is installed | +5% |
 
-Add the two bonuses for a maximum of **+15% per room**. Additional bookshelves and workstations can be placed freely. Count installations, regardless of how many stations are occupied. The optional whiteboard has no assigned bonus yet.
+Add both bonuses up to **+15% per room**. Count installed stations, even if vacant. Extra shelves and stations are allowed. The whiteboard has no assigned bonus yet.
 
 For example, a room with four complete workstations and three reference bookshelves seats four researchers. If they produce 200 RP in a week before furnishings, the room contributes 230 RP to the [project](Research.md#researchers).
 
@@ -117,7 +117,7 @@ Objects the player can place, by room. "Serves" is how many staff the item cover
 | Research room | Desk | 1 × 2 | | $300 | One per researcher |
 | Research room | Computer | On a desk | | $500 | One per researcher. By decade |
 | Research room | Chair | 1 × 1 | | $80 | One per researcher |
-| Research room | Whiteboard | Wall | | TBD | Optional productivity bonus |
+| Research room | Whiteboard | Wall | | TBD | Optional. No RP bonus in this test. |
 | Research room | Reference bookshelf | 1 × 2 | | $300 | +5% team RP each, up to two per room |
 | Meeting room | Meeting table | 2 × 4 | | $600 | Required |
 | Meeting room | Meeting chair | 1 × 1 | | $50 | |
@@ -153,8 +153,12 @@ Objects the player can place, by room. "Serves" is how many staff the item cover
 | Building | Stairs | 2 × 4 | | $2,000 | |
 | Building | Elevator | 2 × 2 | | $10,000 | |
 
-All sizes, "Serves" values and costs are placeholders until playtesting. Items that serve more staff cost more.
+Treat sizes, service capacities and prices as playtest values.
 
 ## Related documents
 
 [Employees](Employees.md), [Finances and Economy](Finances%20and%20Economy.md), [Research](Research.md)
+
+## Office build checklist
+
+**74A · Parked until placement testing.** Set the dining set footprint before testing Mission 6. Price the whiteboard, reading chair and reception chair. Set the arcade machine’s price and footprint. Keep the [asset table](#assets) as the source for these values. None affects the four-editor publishing test.

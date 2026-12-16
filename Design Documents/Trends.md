@@ -5,7 +5,7 @@ Trends expand genre audiences for [sales](Sales.md#base-purchases-per-release) a
 ## Current design
 
 - **One year per trend.** The major genre adds 25% to its baseline audience and the minor genre adds 10%. No other genre loses readers. Only genres trend in the prototype.
-- **Fan generation.** Both the major and minor genre give +10% to new fans for titles in that genre for the full trend year, including before discovery. Apply this [fan modifier](Fans.md#trend-and-readership-modifiers) once to every age and gender group, including crossover readers. It does not require a world event or directly multiply sales.
+- **Fan generation.** Both trends grant [10% extra new fans](Fans.md#trend-and-readership-modifiers) once per release across every demographic, including crossover readers. The bonus applies before discovery and independently of world events. It has no direct sales multiplier.
 - **Annual ranking.** Sum that year’s copies sold across publishers by genre. Count the outgoing major genre at 75% and minor at 90% to offset their boosts. Rank the adjusted totals. Genres may repeat or switch positions.
 - **Overrides.** Use the [world setting](#trend-selection-by-world-setting) for the opening year and historical decade resets.
 - **Ties.** Compare adjusted copies sold without rounding. Break ties by higher annual fan growth, then higher average chapter quality, then more chapters published during the year. If still tied, draw randomly once and retain the result for the annual report. Use this order for both positions.
@@ -28,7 +28,7 @@ The calculation affects the market only. Follow [Fans](Fans.md#starting-fans-and
 Use the [world setting](Game%20Modes%20and%20Tutorial.md) independently of the economy setting. Apply exactly one major trend and one different minor trend per year.
 
 - **Dynamic.** Randomly choose two distinct genres for the first year only. After that, use the simulated annual ranking every year, including decade boundaries. For example, the 1989 results determine the 1990 trends.
-- **Historical.** Use the table for the opening year and each decade boundary. In those years the preset replaces the simulated selection for that year only. The 1990 preset overrides the 1989 ranking, then the 1990 sales determine the 1991 trends. The research report reveals the pair that actually applies.
+- **Historical.** Use the preset in 1980 and at each decade boundary. For example, the 1990 preset overrides the 1989 ranking. Sales in 1990 then determine the 1991 trends. Research reveals the active pair.
 
 ### Historical presets for playtesting
 

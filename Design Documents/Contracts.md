@@ -4,7 +4,7 @@ A contract defines pay, publication schedule and duration. The player begins wit
 
 ## Contract types
 
-Base annual value = mean of the six creator skills × $1,000. Use the [scheduled release count](Calendar%20and%20Reporting.md#release-schedules) when pricing chapters. Round only for display.
+Base annual value = mean of the mangaka’s six skills × $1,000. Use the [scheduled release count](Calendar%20and%20Reporting.md#release-schedules) when pricing chapters. Round only for display.
 
 | Type | Agreed at signing | Pay | Ends |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Base annual value = mean of the six creator skills × $1,000. Use the [scheduled
 | 70 | $70K | $1,458 | $2,917 | $5,833 | $11,667 |
 
 - **Per chapter.** A player can offer more chapters than the hidden target. On completion, pay for delivered work only. Unused chapters carry no fee or relation penalty. This waiver applies only to per-chapter agreements.
-- **Salary.** Pay through the end of the term, even between series. A rested creator has [pitch priority](Editors.md#pitches). Starting a new title leaves the salary term intact.
+- **Salary.** Pay through the end of the term, even between series. A rested mangaka has [pitch priority](Editors.md#pitches). Starting a new title leaves the salary term intact.
 
 ### Weekly installments
 
@@ -32,9 +32,9 @@ The [publisher’s weekly budget](Finances%20and%20Economy.md#weekly-operating-e
 
 ### One-shot timing
 
-A one-shot contract covers one production month. Always use the [monthly schedule](Calendar%20and%20Reporting.md#release-schedules) of four full game weeks (40 work steps). The player cannot select a faster schedule or negotiate the duration. Release the single chapter at the end of the fourth production week unless postponed. A calendar month boundary never shortens the cycle.
+A one-shot takes one [production month](Calendar%20and%20Reporting.md#release-schedules) of four weeks (40 steps). Its schedule and length are fixed.
 
-Count from the start of production, after any required research. A postponement moves the release date and keeps the agreement active until publication. For example, a one-week postponement makes the release five weeks after production began.
+Start production after required research. Release at the end of the fourth production week. A one-week postponement moves publication to week five and keeps the agreement active.
 
 ### Per-arc compensation
 
@@ -46,14 +46,14 @@ For example, a 30-chapter arc at a standard rate of $2,000 per chapter has a bas
 
 ### Conclusion arc coverage
 
-Resolve the last chapter and its arc rewards, then show the [ending notice](Manga.md#hidden-story-length-and-ending-notice). The notice identifies the only possible final arc. It never extends a contract by itself.
+After the last chapter and its arc rewards, show the [ending notice](Manga.md#hidden-story-length-and-ending-notice). The notice offers only the Conclusion and grants no automatic extension.
 
 **Expiry at the boundary (Option C).** If the last covered chapter triggers the notice, show the length, cost and two choices before production. Closing the window leaves the decision pending.
 
 - **Continue.** For chapter or salary deals, confirm coverage for the Conclusion at the existing rate. For a per-arc deal, negotiate the final arc. Start production only once covered.
 - **Discontinue.** Let the agreement expire. Mark the series Discontinued and apply the [fan loss](Fans.md#archiving-a-title) once. No termination fee or cancellation relation penalty applies. A failed per-arc negotiation has the same outcome.
 
-For example, if chapter 150 ends the agreement and the creator proposes 15 more chapters at $2,000 each, the player can approve $30,000 of work or stop at chapter 150.
+For example, if chapter 150 ends the agreement and the mangaka proposes 15 more chapters at $2,000 each, the player can approve $30,000 of work or stop at chapter 150.
 
 **Active coverage.** A whole-title deal includes the Conclusion. If an existing contract covers the start of the Conclusion, use that coverage first. Ending the series while still under contract is [cancellation](#renewals-rival-bids-and-cancellation).
 
@@ -71,7 +71,7 @@ If coverage expired before the qualifying arc ended, use [normal renewal](#renew
 
 #### Salary coverage during the Conclusion arc
 
-**Salary.** If salary coverage expires during the unfinished Conclusion, extend it through the final release. Keep a longer term intact. The player can choose a later end date without delaying the arc. Pay the existing salary through that date with no additional per-chapter charge.
+**Salary.** Extend an expiring term through the final release only if the Conclusion is underway. Preserve any longer term. The player may choose a later end date. Continue the existing salary without a per-chapter charge.
 
 | Schedule | Time to publish 15 more chapters | Already covered | Automatic extension |
 | --- | ---: | ---: | ---: |
@@ -79,15 +79,15 @@ If coverage expired before the qualifying arc ended, use [normal renewal](#renew
 | Every two weeks | 30 weeks | 5 weeks | 25 weeks |
 | Monthly | 15 months (60 weeks) | 5 months (20 weeks) | 10 months (40 weeks) |
 
-Use actual release dates when the salary term and publication cycle use different units. Each monthly release cycle spans four [game weeks](Calendar%20and%20Reporting.md#release-schedules).
+Use the actual release dates and [four-week months](Calendar%20and%20Reporting.md#release-schedules).
 
 ## One-shot catalog and serialization
 
 Notify the player and permanently list a one-shot when it earns quality 60+ or ranks in the top quarter of that month’s releases by sales. The catalog remains available even before series contracts unlock.
 
-Once a suitable contract is unlocked, offer it to the original creator if available and eligible under the [player approach rule](#player-initiated-recruitment). A rival contract temporarily blocks the offer. The one-shot stays listed. Signing creates a linked series with the [original private target](Manga.md#hidden-story-length-and-ending-notice). The one-shot remains closed.
+Once a suitable contract is unlocked, offer it to the original mangaka if available and eligible under the [player approach rule](#player-initiated-recruitment). A rival contract temporarily blocks the offer. The one-shot stays listed. Signing creates a linked series with the [original private target](Manga.md#hidden-story-length-and-ending-notice). The one-shot remains closed.
 
-## What the creator requests
+## What the mangaka requests
 
 Find the tier for [personal fans](Fans.md#mangaka-fans) and for the last manga’s quality. Average the two tiers and round down. Use tier 1 for a debut. Legends follow the same rule before the price multiplier.
 
@@ -103,15 +103,15 @@ Roll the primary choice once per negotiation. The other listed type becomes seco
 
 ### Requested duration
 
-For a new series, use the private chapter target from [Manga](Manga.md#hidden-story-length-and-ending-notice). At renewal, use the remaining planned work. A locked arc can run past the target. Use the scheduled arc work still to be delivered if the target has already passed. Once the Conclusion is announced, its actual schedule governs the minimum salary extension.
+For a new series, use the [private chapter target](Manga.md#hidden-story-length-and-ending-notice). At renewal, use the remaining plan. If a locked arc has already passed the target, use its remaining chapters. Once announced, the Conclusion schedule sets the minimum salary extension.
 
 Combine the [duration traits](Mangaka.md#contract-duration-ranges) before the draw. Without a matching trait use 70–130%. Keep full precision until the final count.
 
-Draw one percentage uniformly within the resulting range per negotiation. Multiply by the remaining chapters for a per-chapter offer or by the projected weeks from signing through the final release for a salary offer. Use actual scheduled dates for monthly releases. Round up to at least one whole chapter or week. Keep the roll and planned story length private. The range guides the request and does not limit the publisher’s offer.
+Roll one percentage uniformly per negotiation. Multiply by remaining chapters for chapter deals or projected weeks through the final release for salary deals. Round up to a whole chapter or week, minimum one. Hide the roll and target. The publisher may offer terms outside this range.
 
 | Agreement | Projected work | Base request | If the story finishes early |
 | --- | --- | --- | --- |
-| Per chapter | 200 chapters | 140–260 chapters | Close the contract and pay only for delivered chapters |
+| Per chapter | 200 chapters | 140–260 chapters | Stop installments after the final chapter. Waive unused chapters. |
 | Salary, weekly release | 200 chapters over 200 weeks | 140–260 weeks | Salary continues through the agreed term |
 | Salary, every two weeks | 200 chapters over 400 weeks | 280–520 weeks | Salary continues through the agreed term |
 
@@ -138,9 +138,9 @@ Opening or editing a draft costs no turn. Keep the draft, request and estimates 
 
 ### Duration penalty
 
-For either a shorter or longer offer, deduct 0.25 acceptance points per percentage point away from the requested length. Calculate the relative difference using the requested length as the denominator.
+Shorter and longer offers incur the same penalty for an equal percentage difference. Deduct 0.25 acceptance points per percentage point.
 
-**Penalty = 25 × |offered length − requested length| ÷ requested length**
+**Penalty = 25 × absolute difference in length ÷ requested length**
 
 Compare chapter counts for per-chapter offers and weeks for salary offers. Use the request for the offered contract type. A one-shot, single arc or single title has no adjustable duration and no duration penalty. Preserve fractional points until the outcome is decided.
 
@@ -155,7 +155,7 @@ Compare chapter counts for per-chapter offers and weeks for salary offers. Use t
 
 ### Proportional compensation (Option A)
 
-For per-chapter and salary offers, keep the requested rate fixed. Use chapters or salary weeks respectively. Derive the adjusted ask from the original request for the offered type each time, applying any editor discount once. Fixed-scope contracts keep their normal ask.
+For chapter and salary offers, preserve the original requested rate per chapter or week. Recalculate from the original discounted ask on each edit. Fixed-scope contracts keep their ask.
 
 **Adjusted ask = original total ask × offered length ÷ requested length**
 
@@ -175,7 +175,7 @@ At the requested rate, $50,000 for 50 chapters and $150,000 for 150 chapters bot
 
 **Tutorial exception.** In [Missions 9 and 11](Game%20Modes%20and%20Tutorial.md#guided-one-shot-negotiations), guide the player to a guaranteed offer before the negotiation can close unsuccessfully. Keep normal scoring and the three-offer limit.
 
-For an incoming pitch, use up to three direct offers. Recruiting a specific available creator instead uses [weekly bidding](#weekly-bidding). Start at zero. Each submission uses one turn, including unchanged resubmissions. Save the preference roll, offers used, last score and result. Never reroll a submitted offer.
+Allow three direct offers per incoming pitch. Use [weekly bidding](#weekly-bidding) for targeted recruitment. Start at zero. Every submission uses one turn, even if unchanged. Save the preference roll, attempts, score and outcome to prevent rerolls.
 
 For negotiated renewals only, check the [mangaka–publisher relation](Relationships.md#renewal-acceptance) before accepting offers. At zero, refuse renewal immediately without using a turn. Initial contracts and automatic Conclusion adjustments skip the renewal modifier. A player who initiates recruitment must still pass the [approach check](#player-initiated-recruitment).
 
@@ -189,7 +189,7 @@ For negotiated renewals only, check the [mangaka–publisher relation](Relations
 | 2 of 3 | −15 | $21,500 | $24,000 | $28,000 |
 | 3 of 3 | −30 | $23,000 | $25,500 | $29,500 |
 
-All pay reference tables assume no duration penalty and a zero relation modifier. The amounts above assume a $20,000 ask. Each unsuccessful round raises the amount needed for guaranteed acceptance by 7.5% of the adjusted ask when the terms stay the same. Prior attempts never change the requested rate.
+These examples assume a $20,000 ask, matching duration and no relation modifier. Each failed round raises the guaranteed signing price by 7.5% of the adjusted ask. The requested rate stays fixed.
 
 | Direct negotiation score | Offers 1 and 2 | Offer 3 |
 | --- | --- | --- |
@@ -245,7 +245,7 @@ On failure, show all applicable reasons together. Compare the submitted terms wi
 | Secondary type | “I’d prefer a per-chapter agreement, but I’d consider a one-shot.” |
 | Other type | “I’m looking for a per-chapter agreement or a one-shot.” |
 
-Use the actual rolled preferences in the dialogue. Extra pay helps acceptance. Never label it a failure. Show the next turn deduction when another offer is available. On the last direct offer explain that at least 100 points were required.
+Name the rolled preferences in feedback. Extra pay helps acceptance. Before the final direct offer, explain the 100-point requirement.
 
 **Worked example.** With the primary type, a $14,400 opening offer for 80 chapters against a $20,000 and 100-chapter request has an adjusted ask of $16,000. It earns 80 pay points and loses 5 for length. The first offer has 75 points and a 75% chance. If declined, show both low pay and too few chapters. A second offer of $21,500 for 100 chapters earns 115 pay points minus 15 for the prior attempt, guaranteeing acceptance.
 
@@ -280,11 +280,13 @@ At Negotiation 100, prefill the exact requested terms. The planned story length 
 ## Renewals, rival bids and cancellation
 
 - **Mid-arc expiry.** The Beginning or a regular arc may start with partial coverage. Renew at expiry to preserve length, fit and progress. Otherwise mark the title Discontinued. An unfinished arc earns no completion bonus or Conclusion notice.
+- **Salary expiry mid-chapter (Option A).** Outside an unfinished [Conclusion](#conclusion-arc-coverage), if the salary term expires without renewal, stop production immediately. Pay through the last covered week, discard the unfinished chapter and mark the series Discontinued. Apply the [30% discontinuation loss](Fans.md#tracking-publisher-fans-by-title) once to the remaining publisher fans credited to that title. No early termination fee or cancellation relation penalty applies.
+  - For example, if coverage ends after week two of a four-week chapter, the publisher pays for two weeks. The unfinished chapter generates no release, sales or publication XP. Previously published chapters remain in the catalog.
 - **Renewal.** Recalculate the ask from current skills, fans and last manga quality. Apply the [renewal modifier](Relationships.md#renewal-acceptance). Automatic extensions during an unfinished Conclusion skip negotiation.
-- **Advance offers.** For a whole-title contract, check for rival offers once when the Conclusion arc begins. If any arrive, start week 1 of the three-week contest immediately and let the current publisher respond that week. For a fixed term, check once on entering its final 10%. Show any offers for future work to the current publisher immediately. If no rival bids, keep the usual contract ending or renewal process. No contest or stress break starts from an empty interest check.
-- **Keeping a creator.** For every contract type, the current publisher can respond to competing offers by submitting its own bid regardless of relation. Use the same [bid ranking](#ranking-competing-offers) for everyone. The current publisher has no automatic right to retain the creator. Keep normal relation gains for completed contracts and signed renewals. Ordinary renewals without competition retain their [existing rules](Relationships.md#renewal-acceptance).
-- **Timing.** Advance bids cover future work only. A winning advance bid secures the next agreement and keeps the winning publisher’s editor slot reserved until the new work starts. Finish the active agreement, including the Conclusion, before a new publisher can sign. Recheck availability, budget and editor capacity before signing. The player may [approach a rival’s creator](Publishers.md#top-50-and-recruitment) only after expiry without renewal.
-- **Early termination.** Only the publisher may cancel. Charge 20% of remaining value. Deduct 30 [mangaka–publisher relation points](Relationships.md#mangakapublisher-relation) for breaking the contract and another 20 if the publisher cancels a series before its Conclusion arc begins. Completion, expiry and [rival bankruptcy](Publishers.md#rival-bankruptcy) carry no early termination fee.
+- **Advance offers.** Check [rival interest](#rival-bid-chances) once when a whole-title deal enters the Conclusion or a fixed term enters its last 10%. If a rival bids, open week one immediately and let the current publisher respond. With no bids, follow normal expiry or renewal rules and skip the stress break.
+- **Keeping a mangaka.** The current publisher may counter at any relation score. Use the same [bid ranking](#ranking-competing-offers) for everyone. Apply normal relation gains for completed contracts and signed renewals. Uncontested renewals follow the [renewal rules](Relationships.md#renewal-acceptance).
+- **Timing.** Advance bids reserve future work and an editor slot. Finish the current agreement, including any required Conclusion coverage. Recheck availability, budget and capacity before signing. A player may [approach a rival’s mangaka](Publishers.md#top-50-and-recruitment) only after expiry without renewal.
+- **Early termination.** Only the publisher may cancel. Charge 20% of the unpaid contract value. Exclude installments already paid. Deduct 30 [mangaka–publisher relation points](Relationships.md#mangakapublisher-relation) for breaking the contract and another 20 if the publisher cancels a series before its Conclusion arc begins. Completion, expiry and [rival bankruptcy](Publishers.md#rival-bankruptcy) carry no early termination fee.
 - **Per completed manga.** For early cancellation, remaining value covers only unpaid installments in the current arc. Exclude future arcs and the hidden chapter target. With 20 chapters left in the arc at $2,000 each, the fee is 20% × 20 × $2,000 = **$8,000**.
 - **Illness and retirement.** Illness delays work without ending the contract. Even during a four-week illness, a publisher that cancels owes the full 20% fee. A mangaka can retire only when no contract is active.
 
@@ -292,13 +294,13 @@ At Negotiation 100, prefill the exact requested terms. The planned story length 
 
 The player can approach an available mangaka only if they previously signed a contract together and still have a [mangaka–publisher relation](Relationships.md#starting-values-and-limits) **strictly above 0**. Check before opening negotiations and again before submitting an offer. A missing relation or a score of 0 blocks the approach without spending an attempt. Prestige cannot bypass this rule.
 
-Apply this check to the Top 50, creator profiles, the one-shot catalog and any other player-initiated approach. An incoming pitch can lead to a first signing or rebuild a zero score. Apply the [new-title gain](Relationships.md#mangakapublisher-relation) once the work is under contract. Responding to a competing offer as the current publisher follows its own rules. Ordinary negotiated renewals still require a positive relation.
+Apply this check to the Top 50, mangaka profiles, the one-shot catalog and any other player-initiated approach. An incoming pitch can lead to a first signing or rebuild a zero score. Apply the [new-title gain](Relationships.md#mangakapublisher-relation) once the work is under contract. Responding to a competing offer as the current publisher follows its own rules. Ordinary negotiated renewals still require a positive relation.
 
 ### Weekly bidding
 
 Use weekly bidding for [advance offers](#renewals-rival-bids-and-cancellation) and for direct recruitment of an available mangaka through the Top 50, a list or another approach. Allow the player and interested rivals one offer each per week for up to three weeks. Before entering, a rival must [reserve an editor slot](Publishers.md#editor-slot-reservations) for the proposed work. Resolve competing offers together. A winning bid ends the contest immediately. After three failed offers, lock the bidder out for this opportunity, even if it changes editors. An offer at −100 eliminates that bidder immediately. Incoming pitches use three turns regardless of who receives the pitch. An ordinary renewal does not open a weekly contest by itself.
 
-**Eligibility and prestige.** Compare current company prestige with [preferred publisher prestige](Mangaka.md#preferred-publisher-prestige). An AI publisher cannot target a creator above its prestige. For competitive bids, add the following modifier once after scoring terms and prior submissions. Treat the lower tier as a player-only case for testing.
+**Eligibility and prestige.** Compare current company prestige with [preferred publisher prestige](Mangaka.md#preferred-publisher-prestige). An AI publisher cannot target a mangaka above its prestige. For competitive bids, add the following modifier once after scoring terms and prior submissions. Treat the lower tier as a player-only case for testing.
 
 | Publisher compared with preferred tier | AI can enter | Points |
 | --- | --- | ---: |
@@ -323,7 +325,7 @@ Apply each increase to the original opening offer, subject to the publisher’s 
 
 1. Compare the final, unrounded acceptance points of all eligible bids together. The highest score of at least 70 advances to the weekly acceptance check. Rank all offers before signing. If bids score 110 and 140, the 140 wins automatically regardless of submission order.
 2. For an exact tie at the top, compare the mangaka’s existing [mangaka–publisher relation](Relationships.md#starting-values-and-limits) with each tied bidder. The highest relation wins. Use the scores before signing. Compensation already affects acceptance and gets no separate tiebreak.
-3. If the best relation is tied, draw uniformly among those still tied. If no comparable relation history exists, draw among the tied top bids. Save the result so reloading never repeats the draw.
+3. If relation scores also tie or no comparable history exists, draw uniformly among the remaining leaders. Save the result.
 
 For example, with bids of 140, 140 and 110, compare relations only for the two bids at 140. A relation of 65 beats 45. Equal relations give each of those two publishers a 50% chance.
 
@@ -349,11 +351,11 @@ Rivals fill most openings through [pitches](Publishers.md#ai-publishers). An AI 
 
 | Qualification | Test |
 | --- | --- |
-| Established creator | The mangaka’s [asking tier](#what-the-creator-requests) is 4 or 5. |
+| Established mangaka | The mangaka’s [asking tier](#what-the-mangaka-requests) is 4 or 5. |
 | Bestselling title | At least one of their titles ranks 1–10 in Japan by [calendar-year copies sold to date](Sales.md#top-50-rankings), regardless of the player’s selected sort. |
-| Recent award | The mangaka or their work won a [qualifying December award](Awards.md#recruitment-eligibility). This qualifies the creator from January through June of the following year only. |
+| Recent award | The mangaka or their work won a [qualifying December award](Awards.md#recruitment-eligibility). This qualifies the mangaka from January through June of the following year only. |
 
-From July week 1, an AI publisher may submit a new or revised offer only if the creator qualifies by asking tier or sales. Honor any winning bid already secured. These conditions only determine who can attract AI bids. They leave incoming pitches and player recruitment unchanged. Use the creator’s actual asking tier, project and usual contract preferences, pay and duration rules. A tier 2 creator with a top-ten title still requests tier 2 terms. Meeting multiple conditions gives no additional rolls or bonuses.
+From July week 1, new and revised AI offers require the asking tier or sales qualification. Honor previously won bids. These tests govern rival interest only. A tier 2 mangaka with a top-ten title still requests tier 2 terms. Multiple qualifications grant one roll.
 
 For each opportunity, check prestige, budget and available editor slots before rolling interest once per eligible rival. Use the same check for advance offers and direct recruitment. Carry existing offers forward without rolling interest again. No rival is guaranteed to bid. Interest chance = 10% × asking tier + 5% × rival prestige. The asking tier and preferred publisher prestige can differ. Only actual bids enter the acceptance check.
 

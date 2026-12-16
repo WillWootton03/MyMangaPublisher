@@ -1,6 +1,6 @@
 # Ideas for Development
 
-Keep these proposals for review after the prototype, tutorial and demo. Where a table includes the current rule, it serves as a comparison for later tests.
+Review these proposals after the prototype, tutorial and demo. Tables include current rules for comparison only.
 
 ## Anime adaptations
 
@@ -14,7 +14,7 @@ A hit manga can get an anime, which boosts its sales and fans.
 
 Ways to sway the yearly awards, which for now come only from the year's work.
 
-- A publisher could pay to promote a series or creator for a small score bonus.
+- A publisher could pay to promote a series or mangaka for a small score bonus.
 - A scandal could lower a nominee’s score or disqualify the nominee.
 
 ## More things that change with difficulty
@@ -143,7 +143,7 @@ If the [fixed 10% Conclusion](Manga.md#hidden-story-length-and-ending-notice) fe
 
 ## Ordinary renewal after an ending notice
 
-After the prototype, consider letting the publisher offer an ordinary contract to continue the series when a mangaka announces the ending. Decide how the creator responds and when another notice can occur. At expiry the prototype offers only [Continue with the Conclusion or Discontinue](Contracts.md#conclusion-arc-coverage).
+After the prototype, consider letting the publisher offer an ordinary contract to continue the series when a mangaka announces the ending. Decide how the mangaka responds and when another notice can occur. At expiry the prototype offers only [Continue with the Conclusion or Discontinue](Contracts.md#conclusion-arc-coverage).
 
 ## Room size and staffing
 
@@ -155,7 +155,7 @@ After the prototype, consider showing the founder as a character in the [office]
 
 ## Company history menu
 
-**Deferred until after prototyping.** Let the player revisit every completed year of the campaign. Show each year’s figures alongside the previous year, with increases and decreases in both numbers and percentages where meaningful.
+**Deferred.** Compare completed Campaign years side by side. Show absolute changes and percentages when the earlier value is positive.
 
 | Measure | What the player can compare |
 | --- | --- |
@@ -164,7 +164,7 @@ After the prototype, consider showing the founder as a character in the [office]
 | Manga contracts | New contracts signed during the year and active contracts at year-end |
 | Company size | Year-end employee count, editing teams and office tier |
 
-A future implementation could archive one summary per year. The prototype keeps only [last year’s fan total](Prestige%20and%20Progression.md#annual-fan-points) for prestige scoring. No history menu or multi-year archive is required yet.
+Archive one summary per year in a future build. The prototype needs only [last year’s fan total](Prestige%20and%20Progression.md#annual-fan-points) for prestige.
 
 ## Alternative prestige system
 
@@ -174,15 +174,15 @@ Consider letting players adjust the annual ranking percentages at setup. Keep th
 
 ## Preferred publisher prestige
 
-If specialists qualify for higher tiers too often, test the average of the three highest current skills (C) using the [existing prestige thresholds](Mangaka.md#preferred-publisher-prestige). Compare the number of eligible publishers per creator against the prototype’s highest-skill rule (A).
+If specialists qualify for higher tiers too often, test the average of the three highest current skills (C) using the [existing prestige thresholds](Mangaka.md#preferred-publisher-prestige). Compare the number of eligible publishers per mangaka against the prototype’s highest-skill rule (A).
 
 ## Editor introductions
 
-**Option C for future testing.** Let a successful editor introduction establish a [mangaka–publisher relation](Relationships.md#starting-values-and-limits) before the first contract. Test whether this gives the player a practical way to pursue unfamiliar creators while keeping pitches the main source of new talent. The prototype requires a signed contract.
+**Option C for future testing.** Let a successful editor introduction establish a [mangaka–publisher relation](Relationships.md#starting-values-and-limits) before the first contract. Test whether this gives the player a practical way to pursue unfamiliar mangaka while keeping pitches the main source of new talent. The prototype requires a signed contract.
 
 ## Top 50 recruitment shortlist
 
-Future option C. Let the player register interest in a creator at any time and receive a notification when the final 10% of their contract begins. Allow advance negotiations during that window for work starting after expiry. The prototype keeps [recruitment](Publishers.md#top-50-and-recruitment) closed until the creator is free.
+Future option C. Let the player register interest in a mangaka at any time and receive a notification when the final 10% of their contract begins. Allow advance negotiations during that window for work starting after expiry. The prototype keeps [recruitment](Publishers.md#top-50-and-recruitment) closed until the mangaka is free.
 
 ## Editor quality ceilings
 
@@ -193,12 +193,12 @@ Keep these alternatives for later testing if the [prototype modifier](Chapter%20
 
 ## Skill targets and annual totals
 
-Consider this alternative after testing the [70/30 specialist scores](Chapter%20Quality.md#art-and-characters-scores). It would measure the work produced in each skill independently of the XP distributed to the creator.
+Consider this alternative after testing the [70/30 specialist scores](Chapter%20Quality.md#art-and-characters-scores). It would measure the work produced in each skill independently of the XP distributed to the mangaka.
 
 1. For each genre and release cycle, set a target for each of the six skills. One possible starting point is the cycle maximum multiplied by the genre weight. A weekly Shonen chapter has 110 available credited points. Story and Characters would each target 44, Worldbuilding and Art 8.25 each, and Paneling and Dialogue 2.75 each.
 2. Calculate actual contributions independently for each skill. For example, test evaluating each skill on the points curve with the chapter’s production conditions, then weighting the credited result by that skill’s genre share. Splitting the same combined result by those weights would give every skill an identical percentage of its target.
 3. Score a skill as 100 × earned points divided by its target, capped at 100. Earning 6.6 of 8.25 Art points gives 80. Decide in testing whether all six targets must be met for overall quality 100.
-4. Add earned points and available targets to annual totals for both the title and its creator at release. A creator’s totals span all their titles that year. Keep Art, Story and the other four skills separate. Compare raw totals, which reward volume, with the percentage of available points earned, which accounts for different chapter counts, genres and schedules. Test both on weekly and monthly series before changing awards.
+4. Add earned points and available targets to annual totals for both the title and its mangaka at release. A mangaka’s totals span all their titles that year. Keep Art, Story and the other four skills separate. Compare raw totals, which reward volume, with the percentage of available points earned, which accounts for different chapter counts, genres and schedules. Test both on weekly and monthly series before changing awards.
 
 ## Dedicated One-Shot arc
 

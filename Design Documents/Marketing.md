@@ -12,12 +12,12 @@ Use the [employee rules](Employees.md) for pay, hiring, workload and progression
 | Budgeting | Campaign cost | -0.2% cost | +8% | -10% |
 | Targeting | Share of the boost for crossover demographics | +0.5 percentage points | 30% | 75% |
 
-- **XP.** Each promoted chapter gives Creativity, Budgeting and Targeting the [base award](Employees.md#task-based-skill-xp) multiplied by campaign size. Small (1×), medium (2×) and big (3×) campaigns grant 5, 10 and 15 XP per skill respectively. Use the standard [overall XP conversion](Employees.md#skills-and-levels).
+- **XP.** Per promoted chapter, each of the three skills earns [5 base XP](Employees.md#task-based-skill-xp) for small campaigns, 10 for medium (2×) or 15 for big (3×). Apply the [overall XP conversion](Employees.md#skills-and-levels).
 - **Slots.** One slot covers one campaign. Overload weakens all of the marketer’s campaigns.
 
 ### Demographic targeting
 
-**Prototype A.** For running campaigns, use the title’s [target age and gender groups](Fans.md#audience-by-target-group). Each matching group receives the full campaign boost. All other groups are crossover readers, even when they follow this same title. Keep all eight groups separate.
+**Prototype A.** Running campaigns give the full boost to the [target age and gender groups](Fans.md#audience-by-target-group). Treat other groups as crossover readers, including existing fans. Keep all eight groups separate.
 
 **Crossover share = 0.50 + 0.005 × (Targeting − 50)**
 
@@ -39,7 +39,7 @@ Apply each group’s rate once to its eligible base sales and new fan gains. Pre
 There are two campaign types, each in small, medium and big sizes.
 
 - **Launch (prototype A).** Creativity adjusts the popularity bonus and Budgeting adjusts its cost. Targeting applies only to running campaigns. Pay once before chapter one. Add the launch bonus once to [starting popularity](Manga.md#popularity) after personal fans, Legend status and Crowd Pleaser.
-- **Running boost.** Pay for the first promoted chapter at activation. Carry that payment through delays. Apply the boost on release and charge once for each subsequent promoted chapter. A week without a release incurs no further charge.
+- **Running boost.** Pay for the first promoted chapter at activation. Delays preserve the advance. Apply the boost on release and charge once per later promoted release. Skip charges in weeks without a release.
 - **Cancellation.** Stop future boosts and payments immediately. All prior charges, including an unused advance, are nonrefundable.
 - **Limits.** Allow one launch and one running boost per manga. Campaigns cannot backfire.
 
@@ -69,7 +69,7 @@ New channels unlock automatically each decade. Each generation adds 25% of the o
 | 2010s | Social media, themed cafés |
 | 2020s | Streaming, influencers |
 
-**Launch** (starting popularity, cost paid once. +1 / +2 / +3 popularity per decade)
+**Launch campaigns.** Pay once for starting popularity. Each decade adds 1, 2 or 3 points by size.
 
 | Channel era | Small | Medium | Big |
 | --- | --- | --- | --- |
@@ -79,7 +79,7 @@ New channels unlock automatically each decade. Each generation adds 25% of the o
 | 2010s | +8, $7,000 | +16, $17,500 | +24, $35,000 |
 | 2020s | +9, $8,000 | +18, $20,000 | +27, $40,000 |
 
-**Running boost** (extra new fans and sales for that chapter, cost per chapter. +1% / +3% / +5% per decade)
+**Running campaigns.** Pay per promoted release. Each decade adds 1, 3 or 5 percentage points to sales and new fan gains by size.
 
 | Channel era | Small | Medium | Big |
 | --- | --- | --- | --- |

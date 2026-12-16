@@ -10,7 +10,7 @@ Track the publisher’s own followers by genre, topic, age group and gender. App
 
 Use the [six genres and 24 topics](Manga.md#series-data). A genre subtotal and a topic subtotal can include the same reader. Sum the matching groups once.
 
-For initial playtesting, the player starts with **830 publisher fans** across six genres. Topic and demographic breakdowns divide these counts without adding fans.
+The player starts with **830 publisher fans**. Divide these totals among topics and demographic groups.
 
 | Genre | Fans per genre | Total fans |
 | --- | ---: | ---: |
@@ -23,7 +23,7 @@ For initial playtesting, the player starts with **830 publisher fans** across si
 
 Generate starting fans only after the two genres and [three starting topics](Research.md#starting-knowledge) are set.
 
-Use those same three topics across all six genres. Within each genre, give each researched topic 20% of its fans. Divide the remaining 40% as evenly as possible among the other 21 topics. Preserve each genre total when rounding to whole fans. This allocation runs once at setup. Later research leaves existing fans in their groups.
+Within each genre, assign 20% to each of the three starting topics. Divide the remaining 40% as evenly as possible across the other 21. Preserve whole genre totals. Later research leaves existing fans in their original groups.
 
 | Genre | Fans per researched topic | All three researched topics | Other 21 topics combined | Total |
 | --- | ---: | ---: | ---: | ---: |
@@ -59,7 +59,7 @@ Every new follower counts once under the title's genre. A single topic receives 
 
 ## Audience filters
 
-Choose one active series or the publisher's own following. Filter by any combination of gender, age group, genre and topic. An omitted filter includes every value in that category. Selecting multiple values within a category includes any of them. Across categories, a group must match every selected filter. Sum each matching counter once.
+Select an active series or the publisher. Within each filter accept any selected value. Across gender, age, genre and topic require all selected filters. An empty filter includes every value. Sum each matching counter once.
 
 For example, suppose a publisher has the following male readers among its teens and adults. Each row shows an independent query. The Fantasy column includes every genre.
 
@@ -77,7 +77,7 @@ An active title has one genre, so it needs only 8 or 16 demographic counters per
 
 ## Launches, gains and losses
 
-- **Chapter one.** Draw 10% of publisher fans in the matching genre and age group and 2% from other genres. Following another title never creates an extra publisher fan.
+- **Chapter one (Option A).** Before calculating [first-release sales](Sales.md#base-purchases-per-release), draw 10% of publisher fans in the matching genre and age group and 2% from other genres. Add these followers to the series once, including for a one-shot. They count as existing series fans for the first purchase calculation. Exclude them from both chapter and arc publisher conversions because they already follow the publisher.
 - **Active series.** [Popularity](Manga.md#popularity) drives the acquisition rate. Quality can affect both popularity and fan losses.
 - **Inactive audiences.** Lose 1% per month in each genre and age group with no active series.
 - **Series endings.** Apply the [loss for the final status](#tracking-publisher-fans-by-title) once.
@@ -86,7 +86,7 @@ An active title has one genre, so it needs only 8 or 16 demographic counters per
 
 ### Audience by target group
 
-**Option A — active prototype.** For launch and later releases, start with the current [genre readership in each demographic](Trends.md#starting-market-shares), including active trends once. Keep all eight age and gender groups separate. For each [genre target](Manga.md#series-data), include the entire genre readership of every matching group whose ages overlap the target. Sum each included group once. Keep the individual counts available for targeting and reporting.
+**Option A — prototype.** Use the [genre readership](Trends.md#starting-market-shares) after applying trends once. For every matching gender, include the whole age group if its ages overlap the [genre target](Manga.md#series-data). Count each group once and keep the eight counts for targeting and reports.
 
 | Genre | Target | Male groups included | Female groups included |
 | --- | --- | --- | --- |
@@ -116,7 +116,7 @@ For example, if the other six groups contribute another 4,000 Shonen readers, Op
 
 ### Market saturation
 
-Use current popularity, including [award gains](Awards.md#popularity-at-the-ceremony). The maximum conversion rate is **2% per release** for testing.
+Use current popularity, including [award gains](Awards.md#popularity-at-the-ceremony). The prototype’s maximum base conversion is **2% per release**.
 
 1. Set the audience ceiling to 130% of the [selected genre audience](#audience-by-target-group) to allow for crossover readers.
 2. Subtract the current series fan count from that ceiling. Use zero if the result is negative.
@@ -165,14 +165,14 @@ Apply the following rate once to new series fans on this release using the unrou
 | 80 to below 90 | 30% |
 | 90 and above | 35% |
 
-For example, at series quality 85, a release that gains 1,000 fans adds 300 to the mangaka's personal following. All 1,000 remain series fans. This calculation leaves publisher fans unchanged. The mangaka keeps their following across series and publishers. [Contracts](Contracts.md#what-the-creator-requests) uses this personal total to determine the fan tier.
+For example, at series quality 85, a release that gains 1,000 fans adds 300 to the mangaka's personal following. All 1,000 remain series fans. This calculation leaves publisher fans unchanged. The mangaka keeps their following across series and publishers. [Contracts](Contracts.md#what-the-mangaka-requests) uses this personal total to determine the fan tier.
 
 ## Publisher fan conversion
 
 The last chapter of every completed arc earns **both** conversions, even when it ends the series.
 
 1. **Chapter conversion.** Apply the chapter rate to new series fans gained from this release. Use the individual chapter score even when it differs from the series average.
-2. **Arc completion.** Track all new series fans gained during the current arc, including those from its final chapter. When the arc ends, multiply that total by the bonus rate for the completed arc's quality. Award the bonus once and start the next arc's count at zero. The chapter conversion still counts in full. An unfinished arc earns no completion bonus. A one-shot earns chapter conversion only. At quality 85, 1,000 new series fans yield 100 publisher fans with no additional arc bonus.
+2. **Arc completion.** Multiply actual new series fans across the arc, including the last chapter, by the final arc quality’s bonus rate. Pay this in addition to the chapter conversion and reset the arc count. Unfinished arcs and one-shots earn no arc bonus. A one-shot scoring 85 with 1,000 eligible new fans earns 100 publisher fans.
 3. **Attribution.** Credit both gains to the originating series. Use the remaining contribution to calculate any cancellation or discontinuation loss.
 
 | Quality | Chapter conversion, using chapter quality | Completion bonus, using arc quality |
@@ -195,7 +195,7 @@ Track groups from the first release. Use aggregate counts without individual pro
 - **Series fans.** Allocate new followers to groups once. Keep the groups of readers drawn from an existing audience. Readers who already follow the publisher can follow the series without earning the publisher another fan.
 - **Publisher conversions.** Calculate the chapter conversion and completed arc bonus separately. Apply each once. The closing chapter counts toward both. Allocate proportionally across eligible groups and distribute rounding remainders so each total is preserved.
 - **Source tracking.** Within each publisher group, record the contribution from each active title separately from starting and independent gains. A new conversion raises the group and its source count by the same amount. Reduce both when fans leave.
-- **Ending a series.** Apply the loss once to the remaining publisher contribution from that title. Allocate it proportionally among its groups, preserving whole totals. Leave other titles, independent publisher fans, series readership records and the creator's following untouched.
+- **Ending a series.** Apply the loss once to the remaining publisher contribution from that title. Allocate it proportionally among its groups, preserving whole totals. Leave other titles, independent publisher fans, series readership records and the mangaka's following untouched.
 
 | Final status | Share lost | Lost from 1,000 credited fans | Retained |
 | --- | ---: | ---: | ---: |
@@ -207,7 +207,7 @@ For example, a Shonen chapter scoring 85 attracts 1,000 eligible new fans, inclu
 
 ### Archiving a title
 
-While a title is active, keep a running count of lifetime series fans gained. Count each positive series gain once. Losses affect the current following but do not reduce this historical total. Publisher and creator conversions do not add to it.
+Track lifetime series gains while active. Add positive gains once. Losses reduce the current following only. Publisher and mangaka conversions leave the series total unchanged.
 
 For Completed, Canceled and Discontinued titles, finalize once in this order.
 

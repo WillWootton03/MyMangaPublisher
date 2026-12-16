@@ -4,13 +4,13 @@ The prototype covers the Japan-only [Campaign](00%20Overview.md#the-campaign). T
 
 ## New-game setup
 
-- **World setting.** Dynamic generates manga, mangaka and publishers. Historical introduces fictional counterparts of real titles, creators and publishers at their historical times.
+- **World setting.** Dynamic generates manga, mangaka and publishers. Historical introduces fictional counterparts of real titles, mangaka and publishers at their historical times.
 - **Economy.** Choose Historical for scheduled economic events or Dynamic for random market booms and recessions. Either economy works with either world setting in Campaign. The two systems never run together ([Events](Events.md#world-events)).
 - **AI publishers.** 4 to 10 rivals, for 5 to 11 publishers including the player ([Publishers](Publishers.md)).
-- **Company.** Pick a name, preset logo, main genre and secondary genre. Apply the [genre bonuses](Fans.md#publisher-fans). Select [three starting topics](Research.md#starting-knowledge) before generating the [830 starting fans](Fans.md#starting-topic-distribution).
-- **Start.** Begin at prestige 1 in the uncle’s [Tier 1 building](Offices.md#starting-layout). With the tutorial on, one furnished office is ready for use. With it off, both floors are empty. The founder manages one [editing team](Teams.md#tutorial-and-demo) directly. It starts without a team lead and needs no meeting room. Start without signed mangaka or hired staff and choose one of [three starting editors](Editors.md#campaign-start) for the first hire.
+- **Company.** Choose a name, logo and two distinct genres for the [specialty bonuses](Fans.md#publisher-fans). Set [starting topics](Research.md#starting-knowledge) before generating the [830 publisher fans](Fans.md#starting-topic-distribution).
+- **Start.** Begin at prestige 1 in the uncle’s [Tier 1 building](Offices.md#starting-layout) with one manually managed [team](Teams.md#tutorial-and-demo), no employees and no signed mangaka. Choose one of [three editors](Editors.md#campaign-start) for the first hire.
 - **Prestige bands.** Use the default split for the ranking test. An alternative setup control is under consideration ([Prestige](Prestige%20and%20Progression.md)).
-- **Difficulty.** Select Easy, Normal or Hard for the starting loan and modifiers below.
+- **Difficulty.** Select Easy, Normal, Hard or Custom. World generation is independent of difficulty.
 
 ## Difficulty
 
@@ -18,26 +18,29 @@ On Normal, [starting office rent](Offices.md#starting-layout) is $480 per week o
 
 | Setting | Easy | Normal | Hard |
 | --- | --- | --- | --- |
-| Starting cash | $62,500 | $50,000 | $37,500 |
+| Starting loan from your uncle | $62,500 | $50,000 | $37,500 |
+| Starting loan payoff gift | ×1.25 ($12,500) | ×1 ($10,000) | ×0.75 ($7,500) |
 | Bank interest multiplier | ×0.75 | ×1 | ×1.25 |
 | Starting [loan slots](Finances%20and%20Economy.md#loan-slots), including the family loan | 3 | 2 | 1 |
 | Loan slots after all three research upgrades | 6 | 5 | 4 |
-| Initial bank limit | $31,250 | $25,000 | $18,750 |
+| Starting [base per bank loan](Finances%20and%20Economy.md#bank-borrowing-limit) | $31,250 | $25,000 | $18,750 |
 | Contract and rental costs | ×0.75 | ×1 | ×1.25 |
 | Sales and new fans | ×1.25 | ×1 | ×0.75 |
-| Uncle's loan interest (Campaign) | 3.75% a year | 5% a year | 6.25% a year |
-| Uncle's loan length (Campaign) | 7 years | 5 years | 3 years |
-| Uncle's loan monthly payment (Campaign) | $847 | $944 | $1,145 |
+| Bailout loan annual interest | 3.75% a year | 5% a year | 6.25% a year |
+| Bailout loan term | 7 years | 5 years | 3 years |
+| Starting loan terms | 0% for 10 years | 0% for 10 years | 0% for 10 years |
 
 ## The uncle's loan
 
-The starting cash is a loan from your uncle. Interest compounds monthly. The table shows monthly payments rounded to the nearest dollar. The [family bailout](Finances%20and%20Economy.md#family-bailout) creates a separate loan.
+Your uncle lends the entire opening balance once. Repay the full amount in 120 monthly installments over 10 years at 0% interest on every difficulty, including Custom. Only the starting loan gets these terms. The [family bailout](Finances%20and%20Economy.md#family-bailout) creates a separate, interest-bearing loan.
+
+Once the starting loan is fully repaid, your uncle gives you a [payoff gift](Finances%20and%20Economy.md#starting-loan-payoff-gift). Early repayment qualifies even before Mission 18 unlocks. Custom allows ×0.50 to ×2.00 on the $10,000 base gift. The first one-shot gift is separate.
 
 ## Tutorial and demo
 
 **Campaign.** Players can toggle the tutorial before starting a new Campaign. It defaults to on until first completion, then defaults to off.
 
-**Demo.** The 22 tutorial missions are the only playable mode. The tutorial is always on and cannot be disabled.
+**Demo.** Play only the tutorial. It is always enabled.
 
 The tutorial ends when all missions are complete, the player fails the mandatory research setup or the 1990s begin, whichever comes first. Complete all 22 for an achievement.
 
@@ -70,7 +73,7 @@ Complete every required mission in a stage to unlock the next. Optional room imp
 | 15 | Open the latest monthly report while this mission is active | 1 |
 | 16 | Make the company profitable in a monthly report | 2 |
 | 17 | Publish the Superhero one-shot signed in Mission 11 | 2 |
-| 18 | Pay back your uncle's loan | 2 |
+| 18 | Repay your uncle's starting loan in full | 2 |
 | 19 | Reach 10,000 publisher fans (playtesting target) | 3 |
 | 20 | Reach prestige 2 | 3 |
 | 21 | Start a serialized manga and run two titles at once | 3 |
@@ -78,21 +81,21 @@ Complete every required mission in a stage to unlock the next. Optional room imp
 
 ### Guided one-shot negotiations
 
-Only Missions 9 and 11 guarantee a signed one-shot. Keep the [three-offer limit and acceptance formula](Contracts.md#acceptance-score). Guide the player through the creator’s preferences, compensation and feedback.
+Only Missions 9 and 11 guarantee a signing. Use [normal scoring](Contracts.md#acceptance-score) and at most three offers.
 
 1. Let the player negotiate normally on the first two offers. If either succeeds, complete the signing step immediately.
 2. After two failed offers, guide the third offer before submission. If an earlier submission would trigger the −100 walk-away rule, intervene before resolving it and guide that offer instead. Never add a fourth attempt.
-3. Set and lock the sliders at terms that score 100 after all applicable penalties, including prior offers. Show **100% acceptance** and explain what changed. Disable **Decline** and leave **Accept** enabled. Wait for the player to click **Accept** to sign. The guided offer uses the current attempt and prevents a walk-away penalty.
+3. Lock the sliders at terms worth 100 points after all penalties. Explain the changes, show **100% acceptance**, disable **Decline** and wait for **Accept**. The guided offer uses the current attempt and prevents a walk-away penalty.
 
 After Mission 9, begin the [four-week one-shot production cycle](Contracts.md#one-shot-timing). Mission 10 completes on actual release. After Mission 11, keep the game paused and open Mission 12 immediately.
 
 ### First one-shot gift
 
-Immediately after the first one-shot publishes and Mission 10 completes, add **$11,000** to company cash. Award it once per tutorial run, including the demo, regardless of cash on hand. Show the uncle’s message before the following week’s Superhero pitch.
+On the first one-shot’s release, complete Mission 10 and credit **$11,000** once, regardless of cash on hand. Show the uncle’s message before next week’s Superhero pitch.
 
 > Congratulations on publishing your first one-shot! Here’s a little gift from me to you. I hope it helps with your next project.
 
-Record the gift and Mission 10 completion together so reloading a save cannot pay it twice. The gift is unrestricted and never needs repayment. It uses no loan slot and leaves the family bailout available.
+Save the gift and Mission 10 completion together to prevent repeat payments. The gift is unrestricted, requires no repayment, uses no loan slot and leaves the family bailout available.
 
 The research project and one workstation cost $10,880, leaving $120 of the gift before construction and hiring expenses. If the player cannot afford a required step during the paused setup in Missions 12–14, the tutorial fails. Award no second payment or tutorial completion achievement. Tutorial failure alone does not trigger [bankruptcy](Finances%20and%20Economy.md#bankruptcy).
 
@@ -125,7 +128,7 @@ Credit any of these five steps completed before Stage 3 opened. All five are req
 
 Build Food Facilities groups two required missions. Complete the kitchen (5) before the dining hall (6).
 
-Use the [room table](Offices.md#rooms) for all building missions, including future library and reception objectives. Credit work already done when the mission opens. In the tutorial and demo, Mission 2 completes immediately if the starting office is intact. If it has been dismantled, show only the missing requirements as unfinished. No separate rebuilding mission is needed.
+Use the [room checklist](Offices.md#rooms) for all building missions, including future library and reception objectives. Credit existing work immediately. Mission 2 checks the supplied office and asks only for missing requirements if the player dismantled it.
 
 1. Check enclosure, door, room type and minimum size.
 2. Show one checkbox per required placement. A bundled dining set counts once. The room becomes functional and the mission completes as soon as all requirements are met.

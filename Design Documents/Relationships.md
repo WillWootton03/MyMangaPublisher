@@ -12,13 +12,13 @@ Track three independent relations. Name each score after the two parties. For an
 
 **Prototype A.** Only the first signed contract establishes a mangaka–publisher relation. Until then, treat the pair as unrecorded with an effective score of zero. Viewing a profile, scouting, receiving a pitch or accepting it for negotiation leaves the relation unchanged. The [player approach check](Contracts.md#player-initiated-recruitment) requires a prior signing and a current score above zero.
 
-Initialize each pair once, before applying any changes. Keep existing scores through renewals and repeat assignments. Clamp each updated score to 0–100. Use the editor–mangaka relation for collaboration and the employee–publisher relation for staff counteroffers.
+Initialize each pair once. Keep scores through renewals and repeat assignments. Clamp every update to 0–100.
 
 For [tied recruitment bids](Contracts.md#ranking-competing-offers), use the existing relation with each tied publisher before awarding signing gains. A recorded score of zero is a valid score. Do not create a relation just to resolve a tie.
 
 ## Relation changes
 
-Use the employee–publisher relation for staff counteroffers, the mangaka–publisher relation for contract bids and renewals, and the editor–mangaka relation for collaboration XP.
+Use the correct pair below for each decision. A change to one pair leaves the others unchanged.
 
 An employee–publisher relation **above 50** is required for staff counteroffers. The current publisher can [rebid for a mangaka](Contracts.md#renewals-rival-bids-and-cancellation) at any relation score. The [acceptance score](Contracts.md#acceptance-score) applies to an individual offer. Reaching −100 ends negotiations and costs 10 mangaka–publisher relation points. A failed third offer above −100 carries no relation penalty.
 
@@ -42,13 +42,13 @@ Use these values for prototype testing. Apply each trigger once per affected rel
 | --- | ---: |
 | Commit to a new manga with no prior signing or a current score of 0 | +30 |
 | Commit to a new manga with a positive score | +10 |
-| Decline a pitch from a creator previously signed by this publisher | −10, minimum 0 |
+| Decline a pitch from a mangaka previously signed by this publisher | −10, minimum 0 |
 | Successfully complete a contract | +5 |
 | Renew a contract | +3 |
 | Sign above the asking price | +1 per full 5% above the ask, up to +10 before modifiers |
 | Approve a requested raise | +5 |
 | Grant a requested break | +5 |
-| Win a creator award | +10 |
+| Win a mangaka award | +10 |
 | Refuse a requested break | −10 |
 | Refuse a requested raise | −10 |
 | Negotiation reaches −100 acceptance | −10 |
@@ -58,7 +58,7 @@ Use these values for prototype testing. Apply each trigger once per affected rel
 
 Apply one new-title gain at signing, using the score before any signing bonuses. If an existing salary contract already covers the new manga, apply the gain when the publisher accepts the work. Renewing the same title uses the renewal rule alone. The [positive gain modifiers](#positive-gain-modifiers) and above-ask bonus still apply.
 
-Apply the decline penalty once per rejected pitch. With no previous signing, leave the pair unrecorded. A score of 6 drops to 0. The player can still receive a pitch at zero and regain 30 base points by signing the new work. A failed negotiation after accepting a pitch is separate from declining it.
+A rejection reduces a previous signing’s relation once, so 6 falls to 0. With no prior signing, leave the pair unrecorded. A new pitch at zero can restore 30 base points on signing. A failed negotiation after pitch acceptance is a separate outcome.
 
 Canceling a series mid-contract before its Conclusion costs 50 points in total, floored at zero. Once the Conclusion starts, breaking the contract costs 30 points. One-shots have no Conclusion arc and incur only the contract penalty. Discontinuation at expiry triggers neither penalty.
 
@@ -94,7 +94,7 @@ Apply modifiers only to gains. Morale 60 increases the 3.5-point gain above by 3
 
 ## Editor–mangaka relation and XP
 
-**Prototype A.** Both people gain 0.2% extra XP per point of editor–mangaka relation for work they do together. Multiply each eligible XP gain once by 1 + 0.002 × R, where R is this pair's relation. At 50, 100 base XP becomes 110 for each person earning that amount. Apply the bonus only to XP attributable to this pair. Keep fractional XP. Morale affects how fast the relation grows.
+**Prototype A.** Multiply each person’s XP from work with this partner by 1 + 0.002 × their relation (+0.2% per point). A score of 50 turns 100 XP into 110 for each. Preserve fractions. Morale affects how quickly the relation grows.
 
 **Alternatives for later testing.** Select only one model at a time. B gives unfamiliar pairs a penalty, with a percentage change of 0.4 × R − 10. C rewards long partnerships with a percentage change of 0.005 × R².
 

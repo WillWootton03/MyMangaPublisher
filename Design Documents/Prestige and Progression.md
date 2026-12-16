@@ -18,11 +18,11 @@ Use each [saved chapter score](Manga.md#chapter-history) once for player and riv
 
 ### Annual fan points
 
-Each publisher saves one additional integer, `LastYearFans`, holding its previous year-end fan total. Initialize it to the publisher’s starting fan count when the company enters the game.
+Each publisher saves one integer for this calculation, `LastYearFans`. Initialize it to the publisher’s opening fan count.
 
-1. After the last week of December, before the ceremony, calculate **net fan change = current publisher fans − LastYearFans**. Use this difference once for annual fan points and as the fan growth tiebreaker. All gameplay changes during the year count, including bonuses earned on releases.
+1. After December closes, before awards, calculate **net change = current publisher fans − LastYearFans**. Use it for annual fan points and the fan growth tiebreaker. Include bonuses earned on releases.
 2. Award 1 point per 1,000 net fans gained or deduct 1 point per 500 net fans lost. No change earns zero.
-3. After the Publisher of the Year reward and any promotion or relegation adjustment, copy the final publisher fan count into `LastYearFans`. This keeps those direct adjustments out of both years’ fan points. A future [company history menu](Ideas%20for%20Development.md#company-history-menu) can archive this same closing total each year.
+3. After ceremony rewards, [decade rewards](Mangaka.md#publisher-decade-rewards) and promotion or relegation, save the closing total in `LastYearFans`. Direct year-end adjustments earn no fan points in either year. A future [history menu](Ideas%20for%20Development.md#company-history-menu) can archive this value.
 
 | Last year’s fans | Fans before ceremony | Net change | Fan points |
 | ---: | ---: | ---: | ---: |
@@ -40,7 +40,7 @@ Points start at 0 and are ranked only against publishers at the same prestige. T
 
 ### Option B — Annual ranking (prototype)
 
-1. At the start of each year, reset every publisher's annual score to 100 × its current prestige tier. Award this amount once, including in the first year. Add the year's performance points to this starting score.
+1. Begin every year, including the first, with 100 × current prestige tier in points. Add that year’s performance points.
 2. At year end, rank all publishers together by points, highest first. Break ties by higher annual sales, then greater annual fan growth, then higher average chapter quality for the year. Resolve any remaining tie by random draw once for that ranking.
 3. Assign ranked publishers to target bands 5 through 1 in proportions of 10%, 15%, 30%, 25% and 20%. Use the [allocation rule](#allocating-target-positions) below. A configurable split remains a [future option](Ideas%20for%20Development.md#alternative-prestige-system).
 4. Move each publisher toward its assigned band by at most two tiers in either direction.

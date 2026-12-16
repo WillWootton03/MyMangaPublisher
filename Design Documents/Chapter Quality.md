@@ -4,9 +4,9 @@ Score player chapters at release. [Rival publishers](Publishers.md#rival-series-
 
 ## From skills to points
 
-1. Weight the creator’s six skills using the genre table. Each of the two main skills contributes 40%, each secondary skill 7.5% and each minor skill 2.5%. For Seinen, Story 80, Dialogue 70, Art 40, Characters 50, Paneling 30 and Worldbuilding 20 give an effective skill of 68.
-2. Calculate points per work step using the formula below. Each main skill below 15 and each secondary skill below 10 costs 10% of the points.
-3. Multiply points per step by the scheduled steps and arc fit. Lock this base when the arc starts. Skill gains affect the next arc. See [Story Arcs](Story%20Arcs.md) for fit, length and repetition.
+1. Weight the six skills using the genre table. For Seinen, Story 80, Dialogue 70, Art 40, Characters 50, Paneling 30 and Worldbuilding 20 give an effective skill of 68.
+2. Convert effective skill to points per step. Count each main skill below 15 and each secondary skill below 10. Deduct 10% of base points per shortfall in one combined penalty.
+3. Multiply the adjusted points per step by scheduled steps and [arc fit](Story%20Arcs.md#calculating-fit). Lock this chapter base at the start of the arc. Skill gains affect the next arc.
 4. Apply pace and [chapter modifiers](#modifiers-and-diminishing-returns). Limit raw points to 130% of the locked arc base, then apply diminishing returns.
 5. Divide credited points by the cycle maximum, multiply by 100, clamp to 0–100 and round once to a whole score. Give each published chapter equal weight in arc and series averages.
 
@@ -34,7 +34,7 @@ Both formulas give 1 at skill 10. The 0.5 minimum applies before skill penalties
 
 ## Production schedules
 
-All [release schedules](Calendar%20and%20Reporting.md#release-schedules) have 480 work steps per uninterrupted year. Each has its own scoring target.
+Each uninterrupted [release schedule](Calendar%20and%20Reporting.md#release-schedules) uses 480 steps per year. Scoring targets differ by cycle.
 
 | Cycle | Work steps per chapter | Max points |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ All [release schedules](Calendar%20and%20Reporting.md#release-schedules) have 48
 | Every two weeks | 20 | 210 |
 | Monthly | 40 | 350 |
 
-**Sample quality by cycle.** Chapter quality with 80% arc fit, shown as typical (no modifiers) / best case (modifiers reach 130% of the base), after weighting.
+**Sample quality at 80% fit.** Each schedule shows the unmodified score and the score at the 130% production cap.
 
 | Effective skill | Points per work step | Weekly | Every two weeks | Monthly |
 | --- | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ All [release schedules](Calendar%20and%20Reporting.md#release-schedules) have 48
 
 ## Modifiers and diminishing returns
 
-Add the effects of [mangaka genre expertise](Mangaka.md#genre-expertise-and-production), traits, research, editor skill, moods, stress and random variation once. Apply the sum to production at the current pace. The prototype caps the result before diminishing returns. XP modifiers affect growth separately.
+Add [genre expertise](Mangaka.md#genre-expertise-and-production), traits, research, editor skill, [editor overload](Editors.md#editor-overload), moods, stress and random variation once. Apply their sum to paced production before the cap. Calculate XP separately.
 
 ### Cap alternatives for later testing
 
@@ -97,7 +97,7 @@ At effective skill 75, production is 7.5 points per step. With no skill penaltie
 | 80% to 90% | 2 |
 | 90% to 100% | 3 |
 
-**Prototype A.** Keep the existing raw caps and scoring targets. At 10 points per step and 100% fit, the highest rounded chapter scores are 96 for weekly releases, 98 for releases every two weeks and 100 for monthly releases. These limits follow from the formula and require no additional cap.
+**Prototype A.** At 10 points per step and 100% fit, the current formulas produce these limits without a separate score cap.
 
 | Schedule | Locked base | Raw cap | Raw points needed for 100 | Best rounded score |
 | --- | ---: | ---: | ---: | ---: |
@@ -118,7 +118,7 @@ At effective skill 75, production is 7.5 points per step. With no skill penaltie
 
 ## Art and Characters scores
 
-For each player or rival chapter, calculate these two scores at publication using the mangaka’s current skills before awarding chapter XP. Use the saved overall chapter quality. Neither score changes the chapter’s overall quality or XP allocation.
+Use the final chapter quality and the mangaka’s skills immediately before chapter XP for player and rival releases. These award scores leave quality and XP unchanged.
 
 | Prototype score | Formula | Example with overall quality 80 |
 | --- | --- | --- |

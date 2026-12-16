@@ -1,12 +1,12 @@
 # Events
 
-Pause for decisions, show the consequences of two or three choices and resume after the response. Announce automatic effects without a choice. Apply each effect once in the system that owns the affected value.
+Pause for player decisions, show the consequences of two or three choices and resume after the response. Announce automatic effects without a choice. Apply each effect once in the system that owns the affected value.
 
 ## How often events happen
 
-Roll independently each week for every active series (2%), active research project (2%) and editor or marketer (0.5% each). The staffing rate assumes a company of about 80 employees.
+For the player, roll independently each week per active series (2%), active research project (2%), editor (0.5%) and marketer (0.5%). The staffing rate assumes about 80 employees.
 
-Run up to three random events. If more trigger, select three uniformly without replacement and discard the rest. Scripted events, mandatory notices and year-end world events are separate.
+Resolve up to three random events per week. If more trigger, select three uniformly without replacement. Exclude scripted events, mandatory notices and year-end world events from the limit.
 
 ## Which rules trigger notifications
 
@@ -15,6 +15,7 @@ These notifications use the event window. Their triggering rules belong to the l
 | Pop-up | Rules live in |
 | --- | --- |
 | Burnout hiatus (stress hits 100) | [Mangaka](Mangaka.md), [Employees](Employees.md) |
+| Assigned editor leaves or starts mandatory leave. Pause only for manual assignments. Delegated teams handle vacancies automatically. | [Editors](Editors.md#editor-unavailable) |
 | Raise requests | [Contracts](Contracts.md#costs-and-raises), [Employees](Employees.md#salary-and-raises) |
 | Poaching offers and counter-offers | [Employees](Employees.md) |
 | Advance offers at the start of the Conclusion for whole-title deals or the final 10% of fixed terms, rebids and weekly recruitment offers | [Contracts](Contracts.md#renewals-rival-bids-and-cancellation) |
@@ -61,7 +62,7 @@ Remove ineligible outcomes before drawing. Divide each remaining weight by the s
 **Option A.** Keep the weekly series event trigger at 2%. Apply the same illness rule when either condition is active.
 
 - Refusing a break request increases risk for that manga for the next four weeks.
-- The historical 2020 pandemic increases risk for the first six months of that year.
+- The [2020 historical event](#historical-timeline) triggers at year end. The increased illness risk lasts through January–June 2021, the first six months after the trigger.
 
 For testing, overlapping effects count once at 2×. Each timer runs independently. Return to normal when both expire.
 
@@ -99,10 +100,10 @@ Roll one whole number from 1 to 100 at year end for all publishers. Both endpoin
 
 ### Dynamic research and readership events
 
-Make one additional shared year-end check in a Dynamic economy. [Trends](Trends.md) handles genre changes separately.
+In a Dynamic economy, make one additional shared year-end check. [Trends](Trends.md) handles genre changes separately.
 
-1. **Check whether an event occurs.** Use a 15% annual chance for the entire pool (playtesting value). Roll one whole number from 1 through 100. On 1–15, choose one event. On 16–100, stop without an event. Adding outcomes never increases this chance.
-2. **Choose one outcome.** Give every eligible Boost and Problem equal probability. With all 30 outcomes eligible, roll a whole number from 1 through 30 using the table below. If fewer are eligible, choose uniformly from those remaining. Skip the draw if none qualify.
+1. **Occurrence.** Roll 1–100 once for the whole pool. On 1–15 choose an event. On 16–100 stop. The 15% chance stays fixed as the pool grows.
+2. **Selection.** Choose uniformly among eligible boosts and problems. Use the 1–30 table when all qualify. Skip the draw if none qualify.
 
 | Target | Boost roll | Problem roll |
 | --- | ---: | ---: |

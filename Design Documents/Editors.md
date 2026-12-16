@@ -1,6 +1,6 @@
 # Editors
 
-Editors scout new creators, assess pitches and guide each assigned series.
+Editors scout new mangaka, assess pitches and guide each assigned series.
 
 ## Core rules
 
@@ -10,7 +10,7 @@ Editors scout new creators, assess pitches and guide each assigned series.
 
 ## Working relations
 
-The founder works off-map and manages editors directly in the prototype. The game pauses for pitches, contracts and events. [Relationships](Relationships.md) governs staff counteroffers and collaboration XP.
+The founder works off-map and manages editors directly in the prototype. The game pauses for decisions the player handles personally. [Relationships](Relationships.md) governs staff counteroffers and collaboration XP.
 
 *After the prototype, the player can [delegate individual decisions](Teams.md#delegation) to an appointed team lead.*
 
@@ -18,11 +18,11 @@ The founder works off-map and manages editors directly in the prototype. The gam
 
 The [scripted Superhero pitch](Game%20Modes%20and%20Tutorial.md#scripted-superhero-pitch) bypasses the monthly roll and known-topic filters once.
 
-- **Frequency.** Roll once per editor per month. Chance = free manga slots ÷ total slots. With three slots, the chance is 100%, 67%, 33% or 0% as each fills. Overloaded editors have no free slots. Only select a creator after a successful roll. For rivals, subtract [reserved slots](Publishers.md#editor-slot-reservations) before rolling.
+- **Frequency.** Roll once per editor each month. Chance = free slots ÷ total slots. With three slots, the chance falls from 100% to about 67%, 33% and finally 0% as assignments fill. Count [rival reservations](Publishers.md#editor-slot-reservations) as occupied. Full or overloaded editors cannot roll.
 - **Quality.** After a successful roll, use [weighted pitch selection](#weighted-pitch-selection) to choose the single pitch the player sees. Scouting and Talent Scout leave the monthly odds unchanged.
-- **Returning creators.** For each successful regular pitch, first check for a mangaka between series with an active time-period contract and stress below 20. Use a qualifying creator if available. Otherwise draw from the available mangaka pool. Becoming eligible does not generate an extra pitch. See [Mangaka](Mangaka.md).
-- **Search filters.** Direct editors or senior editors toward a genre, topic, minimum skill or particular passion. The Top 50 gives you a separate route to established creators.
-- **Pitch pool.** After a successful monthly roll, roll once for a known genre (80%) and independently for a known primary topic (70%). Known means unlocked by the publisher, including starting knowledge. Apply scouting preferences within each eligible pool. If a pool is empty, use the other eligible pool.
+- **Returning mangaka.** After a successful roll, give priority to a [salaried mangaka](Mangaka.md#pace-stress-and-moods) between series with stress below 20. Otherwise use the available pool. A returning mangaka receives no extra pitch.
+- **Search filters.** Direct editors or senior editors toward a genre, topic, minimum skill or particular passion. The Top 50 gives you a separate route to established mangaka.
+- **Pitch pool.** Roll independently for a known genre (80%) and known primary topic (70%). Known includes starting and researched content. Apply scouting preferences within the chosen pools. If a pool is empty, use the other eligible pool.
 - **Overrides.** The two [research filters](Research.md#research-nodes) independently force known genres or known topics. Require both for the first tutorial pitch and all ordinary demo pitches.
 - **Research deadlines.** From acceptance, allow two weeks for an unknown topic and four for an unknown genre. Both clocks start together. [Separate teams](Research.md#researchers) can work in parallel. Wait for all unlocks before publication. Missing either deadline triggers [contract cancellation](Contracts.md#renewals-rival-bids-and-cancellation).
 
@@ -39,8 +39,8 @@ With both pools available and no overrides, 100 successful pitches have the foll
 
 1. Choose the genre once and keep the primary topic’s known or unknown status fixed for this search. All candidates must satisfy those choices and the active filters. This preserves the probabilities above even when the editor compares several ideas.
 2. Calculate **Effective Scouting = 0.70 × Scouting + 0.30 × expertise in the selected genre**. Use the unrounded value to determine how many ideas the editor can evaluate. Talent Scout adds two.
-3. Compare eligible ideas by projected first-chapter quality. When a returning creator has priority, compare that creator’s ideas. Otherwise use available mangaka. If fewer ideas qualify than the limit, compare those available.
-4. Present only the highest-rated pitch. The other ideas do not count as player rejections. Scouting adds no points to the published chapter or the creator’s skills. Generate the [private chapter target](Manga.md#hidden-story-length-and-ending-notice) only when the player accepts the pitch.
+3. Compare the eligible ideas by projected first-chapter quality, up to the limit below. When a returning mangaka has priority, compare only their ideas.
+4. Present only the highest-rated pitch. The other ideas do not count as player rejections. Scouting adds no points to the published chapter or the mangaka’s skills. Generate the [private chapter target](Manga.md#hidden-story-length-and-ending-notice) only when the player accepts the pitch.
 
 | Effective Scouting | Ideas evaluated | With Talent Scout |
 | --- | ---: | ---: |
@@ -54,7 +54,7 @@ For example, 80 Scouting and 90 Shonen expertise give 83 Effective Scouting. Wit
 
 ### Declined pitches
 
-A pitch the player declines leaves their inbox. Apply the [pitch rejection penalty](Relationships.md#mangakapublisher-relation) once if the publisher has signed the creator before. A rival may pick it up if the creator is available and the projected first-chapter quality meets the rival’s minimum. Use Option A for prototype testing. A score equal to the minimum qualifies.
+A declined pitch leaves the inbox. Apply the [rejection penalty](Relationships.md#mangakapublisher-relation) once for a previously signed mangaka. Rivals can pursue an available mangaka if projected first-chapter quality meets or exceeds their threshold. Test A first.
 
 | Minimum projected first-chapter quality | Prestige 1 | Prestige 2 | Prestige 3 | Prestige 4 | Prestige 5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -108,7 +108,39 @@ The range always includes T. If both endpoints match, display a single value. Fo
 
 ## Workload
 
-One active manga uses one slot. [Overall level](Employees.md#skills-and-levels) gives 1 slot at levels 1–4, 2 at 5–14, 3 at 15–24 and 4 at 25–30. Workaholic lets a player’s editor handle one additional title without penalty. Overload lowers quality across all assigned series and raises weekly stress. Rival editors follow the standard limits except during [temporary overload after relegation](Publishers.md#temporary-overload-after-relegation).
+One active manga uses one slot. [Overall level](Employees.md#skills-and-levels) grants one slot at 1–4, two at 5–14, three at 15–24 and four at 25–30. Workaholic protects one extra player assignment. Overload lowers quality on every assigned series and raises weekly stress. Rivals can overload only [after relegation](Publishers.md#temporary-overload-after-relegation).
+
+### Editor overload
+
+**Option C · prototype.** Count unprotected extra titles as **n = max(0, assigned titles − normal slots − Workaholic allowance)**. Workaholic protects one extra assignment. Recalculate when assignments or capacity change. Protected assignments do not create new pitch slots.
+
+| Extra titles after allowance | Chapter production modifier on every assigned title | Added editor stress per week |
+| ---: | ---: | ---: |
+| 0 | 0% | 0 |
+| 1 | −5% | +2 |
+| 2 | −15% | +5 |
+| 3 | −30% | +9 |
+| 4 | −50% | +14 |
+| 5 | −50% | +20 |
+
+Use the [testing formulas](Settings.md#editor-overload). Cap the production penalty at 50% before applying Workload Planning. Add the resulting negative modifier once per title to [chapter production](Chapter%20Quality.md#modifiers-and-diminishing-returns). Add stress once per editor per week, regardless of release frequency. Apply the same production and stress rules during [temporary rival overload](Publishers.md#temporary-overload-after-relegation).
+
+For player staff, any unprotected overload also reduces the [mood target](Employees.md#mood) by 10 and costs [1 employee–publisher relation point](Relationships.md#employeepublisher-relation) per week. Both remain flat. At zero overload, stop applying these effects.
+
+Example: an editor with two normal slots, Workaholic and five titles has two unprotected extras. Workload Planning II reduces the 15% production penalty to 12% on all five titles and the weekly stress increase from 5 to 4.
+
+### Editor unavailable
+
+When an editor retires, resigns, is dismissed, leaves for another publisher or starts [mandatory burnout leave](Employees.md#stress), check [assignment and hiring permissions](Teams.md#delegation) for each affected team.
+
+**Manual assignment.** Pause the game and show one notice naming the editor, explaining what happened and listing affected manga. For example, “Aiko Tanaka has retired. River Lights needs a new editor.” Let the player assign replacements directly from the notice. Refresh open slots after each assignment and link to [hiring](Employees.md#job-postings) if needed. Closing the notice lets time advance while vacancies remain.
+
+**Delegated assignment.** Keep the game running. The team lead fills open slots immediately. If every title gets coverage, production continues without interruption.
+
+- **Auto-hiring on for this team.** Automatically recruit and assign a replacement for uncovered work using normal hiring rules. Recheck outstanding vacancies before hiring so the team avoids duplicate hires.
+- **Auto-hiring off for this team.** Send a nonblocking message naming the unavailable editor and affected manga. Include actions to reassign or hire. Send the same message if recruitment fails.
+
+**Production.** Only titles without a working editor wait for coverage. Keep them Ongoing and preserve chapter and arc progress. During leave, a substitute or the original editor’s return can restore coverage. Resume when all causes of the pause have cleared. Shift the release by the production time missed, defer unpaid [production installments](Contracts.md#weekly-installments) and continue salary under active agreements. The [paused manga indicator](Manga.md#paused-manga-indicator) applies even during automatic hiring.
 
 ## Traits
 

@@ -9,14 +9,14 @@ Each series has one editor and one mangaka. Use [Story Arcs](Story%20Arcs.md) fo
 | Title | Auto-generated from genre and topic, with a randomize button. You can also type your own. Parody manga use slightly altered real titles |
 | Genre | One of six reader categories. Decides which arc types are available |
 | Topics | Choose a primary topic. [Secondary topic research](Research.md#research-nodes) allows a second on new titles. Lock both at creation. Their order sets the [fan split](Fans.md#allocating-new-series-fans). |
-| Overall quality | Mean of all published chapter scores. Used for [creator fan conversion](Fans.md#mangaka-fans). [Sales](Sales.md#base-purchases-per-release) uses the current chapter’s score. |
+| Overall quality | Mean of all published chapter scores. Used for [mangaka fan conversion](Fans.md#mangaka-fans). [Sales](Sales.md#base-purchases-per-release) uses the current chapter’s score. |
 | Popularity | 0 to 100. Drives how many new fans the manga brings in. Arc quality determines the change each release. Gains slow sharply above 90. |
 | Fan base | Active series retain demographic counts. Finished titles retain one lifetime fan count. |
 | Publication cycle | Weekly, every two weeks or monthly, set by contract |
 | Staff | One assigned editor per manga. Overload affects every title that editor manages. |
 | Status | Ongoing, Completed, Canceled or Discontinued |
 
-**Genres.** Genre and topic are the two main tags on a manga. These six labels are the game’s editorial categories. Each genre has a target audience and its own [annual award](Awards.md#awards). Readers in every [fan age group](Fans.md) can enjoy any genre.
+**Genres.** These six editorial categories each have a target audience and an annual award. [Fan age groups](Fans.md#reader-market) can span genre boundaries. Any reader may follow any genre.
 
 | Genre | Target audience | Examples |
 | --- | --- | --- |
@@ -36,8 +36,8 @@ Only Seinen, Josei and Gekiga allow the Ecchi / Erotic topic.
 ## From pitch to ending
 
 1. Accept an editor’s pitch to generate the hidden target and open [negotiations](Contracts.md#negotiation).
-2. Each release updates history, popularity, fans, sales and prestige. A break, illness or burnout leaves the title Ongoing. Players can approve requested breaks or adjust pace. There is no unrestricted pause per title.
-3. The last chapter of an arc earns **both** its regular [chapter conversion and arc bonus](Fans.md#publisher-fan-conversion). Then check for an ending notice before offering another arc or renewal.
+2. At release, record quality and update popularity, [sales](Sales.md), [fans](Fans.md) and prestige. Use the [release schedule](Calendar%20and%20Reporting.md#release-schedules). A break, illness or burnout leaves a title Ongoing. Players may approve a break or adjust pace without an unrestricted pause.
+3. The last chapter of a serialized arc earns both [chapter conversion and the arc bonus](Fans.md#publisher-fan-conversion). A one-shot earns only chapter conversion. Resolve rewards before checking for an ending or renewal.
 
 | Permanent status | Trigger |
 | --- | --- |
@@ -49,7 +49,7 @@ Apply [contract consequences](Contracts.md#renewals-rival-bids-and-cancellation)
 
 ### Hidden story length and ending notice
 
-**Pitch decision.** Show Accept and Decline in the pitch window. Generate the private target once, on first acceptance before negotiation. Declining makes no roll. Hiring, signing, renewal and loading a save never reroll it.
+**Pitch decision.** Generate the private target only on first acceptance, before negotiation. Declining makes no roll. Signing, renewal and loading a save preserve the target.
 
 **One-shots.** Publish one chapter after [four full production weeks](Contracts.md#one-shot-timing), plus any postponements. Keep the private target for a possible [linked serialization](Contracts.md#one-shot-catalog-and-serialization).
 
@@ -98,7 +98,7 @@ An arc running from chapter 131 through 190 crosses both 135 and 150 without int
 
 ## Arc quality
 
-After each release, divide the sum of the published [chapter quality scores](Chapter%20Quality.md) in the current arc by the number of chapters published in that arc. Each chapter counts equally. Start a fresh total and count for every arc. Until the first chapter is published, the arc has no score.
+Arc quality is the sum of published chapter scores in this arc divided by their count. Reset both at each new arc. The arc has no score until its first release.
 
 | Chapter in this arc | Chapter quality | Running arc quality |
 | --- | ---: | ---: |
@@ -112,7 +112,7 @@ If chapter 5 closes the arc, 77 becomes its final score. Use 77 for the [arc com
 
 ## Popularity
 
-Before the first release, read the mangaka’s [personal fan count](Fans.md#mangaka-fans) once. Use the fan thresholds from [Contracts](Contracts.md#what-the-creator-requests) without averaging in the previous manga’s quality.
+Before the first release, read the mangaka’s [personal fan count](Fans.md#mangaka-fans) once. Use the fan thresholds from [Contracts](Contracts.md#what-the-mangaka-requests) without averaging in the previous manga’s quality.
 
 | Personal fans | Base popularity |
 | --- | ---: |
@@ -124,7 +124,7 @@ Before the first release, read the mangaka’s [personal fan count](Fans.md#mang
 
 Add 15 for Legend status, 10 for the [Crowd Pleaser trait](Mangaka.md#traits) and the applicable [launch marketing bonus](Marketing.md). Apply each once and clamp the sum to 0–100. A Legend with 60,000 personal fans and Crowd Pleaser starts at 40 before marketing.
 
-After launch, changes to the mangaka’s fan count do not recalculate this starting score. Gains slow sharply above 90. Keep popularity between 0 and 100. Age alone never causes a decline. [Award wins](Awards.md#popularity-at-the-ceremony) can raise popularity immediately, up to the same cap. Each release uses the current score to [convert the remaining audience into fans](Fans.md#market-saturation).
+Changes to personal fans never reset a title’s popularity. Each release updates popularity on the 0–100 scale and uses it for [fan growth](Fans.md#market-saturation). Gains slow above 90. Age has no direct effect. [Awards](Awards.md#popularity-at-the-ceremony) can raise popularity immediately.
 
 ### Base popularity curve for playtesting
 
@@ -208,15 +208,21 @@ After a gain, set the score to 100 if it reaches at least 99.95. Otherwise retai
 
 ## World setting
 
-Dynamic worlds generate all titles. Historical worlds introduce about 100–200 fictional counterparts of real manga alongside generated titles. Follow [historical creator recruitment](Mangaka.md#getting-mangaka) for their debuts.
+Dynamic worlds generate all titles. Historical worlds introduce about 100–200 fictional counterparts of real manga alongside generated titles. Follow [historical mangaka recruitment](Mangaka.md#getting-mangaka) for their debuts.
 
 ## Player interface and saves
 
 Show pitches in the inbox and series in the catalog with 2D ink covers. Display [estimated arc fit](Editors.md#scouting-forecasts), such as “Tournament 54–68%.” After [fan archival](Fans.md#archiving-a-title), retain identity, status and award records. Store title components in spreadsheets or JSON.
 
+### Paused manga indicator
+
+For every player title, track uninterrupted time with production paused, whatever the cause or delegation setting. As soon as any title has been paused for **more than one game week**, show a blinking red dot beside **Paused manga** with the number of overdue titles. The indicator never pauses the game.
+
+Select the indicator to see the titles, time paused, reasons and available actions, including [editor reassignment](Editors.md#editor-unavailable). Keep the warning visible after viewing it. Remove a title when production resumes or it closes. Hide the indicator when no overdue titles remain. Count elapsed simulation time only. An ordinary gap between scheduled releases does not count.
+
 ### Chapter history
 
-Open any player or rival title in the catalogue to review chapter numbers and final overall quality scores in publication order. Keep the history available after completion, cancellation or discontinuation. Archiving fan data leaves the scores intact.
+Keep the ordered chapter numbers and overall scores of every player and rival title available in the catalog after any ending.
 
 For the prototype, append one byte per published chapter (0–100) to an ordered list per title. Derive the chapter number from its position. Use the existing arc boundaries and running totals for summaries. Load the selected title’s history on demand. Reopening a title never recalculates its scores.
 

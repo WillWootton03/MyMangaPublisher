@@ -1,89 +1,130 @@
-# My Manga Publisher: Game Modes and Tutorial
+# Game Modes and Tutorial
 
-Dec 14, 2026 · @Will
-
-My Manga Publisher is an endless simulation sandbox with no goals and no win condition: you play until you quit or go bankrupt. This doc covers game modes, new-game setup, difficulty, the tutorial (which is also the demo) and achievements. All numbers are placeholders until playtesting. [Full overview](https://claude.ai/artifact/HP7X9EZHkQpJcvQNCTuEmU).
-
-## Game modes
-
-Both modes start in 1980 and run as long as you like. The tutorial and the loan are Campaign only.
-
-|  | Campaign | Sandbox |
-| --- | --- | --- |
-| Starting cash | A loan from your uncle | Your own; amount is a custom setting |
-| Uncle bailout | Once ([Finances](https://claude.ai/artifact/Djidb4KSFD8WUgM8iDVeLR)) | None |
-| Custom settings | None | Starting cash, number of AI publishers, start year |
-| Tutorial missions | Yes, unless turned off | None; picking Sandbox shows "No tutorial is available in this game mode" |
+The prototype covers the Japan-only [Campaign](00%20Overview.md#the-campaign). The five-year story, tutorial and optional achievements have separate completion conditions. [Sandbox](Ideas%20for%20Development.md#deferred-game-modes-and-markets) is deferred.
 
 ## New-game setup
 
-- **World setting:** Dynamic (everything generated) or Real-life based (parody manga, mangaka and publishers at their historical time).
-- **AI publishers:** 2 to 10 ([Publishers](https://claude.ai/artifact/FzBf2hWPuRPSDxnChAwJB7)).
-- **Company:** name, preset logo, a main genre (+15% sales and fans gained) and a secondary genre (+5%). Starting fans are 500 in the main genre, 250 in the secondary and 20 in each other genre (1,190 total), split by the 1980 age-group market ([Fans](https://claude.ai/artifact/9z7fQx4H3ejPsUKn13kWUF)).
-- **Start:** prestige 1, the uncle's office, one editor picked from 3 ([Editors](https://claude.ai/artifact/3ktgYu3mHnVNQZiraxmTp8)), no mangaka.
-- **Prestige band splits:** fixed in the base game, changeable before the game starts ([Prestige](https://claude.ai/artifact/V8iBZhdQAy4ysBvWRVDoQW)).
-- **Difficulty:** see below.
+- **World setting.** Dynamic generates manga, mangaka and publishers. Historical introduces fictional counterparts of real titles, creators and publishers at their historical times.
+- **Economy.** Choose Historical for scheduled economic events or Dynamic for random market booms and recessions. Either economy works with either world setting in Campaign. The two systems never run together ([Events](Events.md#world-events)).
+- **AI publishers.** 4 to 10 rivals, for 5 to 11 publishers including the player ([Publishers](Publishers.md)).
+- **Company.** Pick a name, preset logo, main genre and secondary genre. Apply the [genre bonuses](Fans.md#publisher-fans). Select [three starting topics](Research.md#starting-knowledge) before generating the [830 starting fans](Fans.md#starting-topic-distribution).
+- **Start.** Begin at prestige 1 in the uncle’s office. The founder acts as senior editor. Start without signed mangaka or hired staff and choose one of [three starting editors](Editors.md#campaign-start) for the first hire.
+- **Prestige bands.** Use the default split for the ranking test. An alternative setup control is under consideration ([Prestige](Prestige%20and%20Progression.md)).
+- **Difficulty.** Select Easy, Normal or Hard for the starting loan and modifiers below.
 
 ## Difficulty
 
-For the prototype, Easy, Normal and Hard change only the values below. Normal's $50,000 covers furnishing and about a year of early costs (about $800 a week for rent, one editor and one mangaka).
+At $800 per week, a full year costs $38,400. On Normal, that leaves $11,600 of starting cash before furnishing, research and loan payments.
 
 | Setting | Easy | Normal | Hard |
 | --- | --- | --- | --- |
 | Starting cash | $62,500 | $50,000 | $37,500 |
-| Costs: contracts, rent | x0.75 | x1 | x1.25 |
-| Sales and new fans | x1.25 | x1 | x0.75 |
+| Bank interest multiplier | ×0.75 | ×1 | ×1.25 |
+| Starting [loan slots](Finances%20and%20Economy.md#loan-slots), including the family loan | 3 | 2 | 1 |
+| Loan slots after all three research upgrades | 6 | 5 | 4 |
+| Initial bank limit | $31,250 | $25,000 | $18,750 |
+| Contract and rental costs | ×0.75 | ×1 | ×1.25 |
+| Sales and new fans | ×1.25 | ×1 | ×0.75 |
 | Uncle's loan interest (Campaign) | 3.75% a year | 5% a year | 6.25% a year |
 | Uncle's loan length (Campaign) | 7 years | 5 years | 3 years |
 | Uncle's loan monthly payment (Campaign) | $847 | $944 | $1,145 |
 
-## Campaign: the uncle's loan
+## The uncle's loan
 
-You are fired from your job as a mangaka in Tokyo and lose all your money. You move home, your uncle offers you his old office, and you start a manga publishing company. All of your starting cash is his loan, paid back monthly and compounded monthly, with rate and length set by difficulty (table above).
+The starting cash is a loan from your uncle. Interest compounds monthly. The table shows monthly payments rounded to the nearest dollar. The [family bailout](Finances%20and%20Economy.md#family-bailout) creates a separate loan.
 
-## Tutorial missions (the demo)
+## Tutorial and demo
 
-The tutorial is your uncle's missions and is also the game's demo. It runs in every new Campaign unless you turn it off at setup; it is off by default once finished, and you can turn it back on. It ends when every mission is done or after 10 in-game years (the decade change), whichever comes first. Finishing every mission gives an achievement. Stage 1 runs step by step; stages 2 and 3 in any order. Later tutorials (such as moving into a new building) come after the demo.
+Your uncle’s 22 missions double as the demo. The tutorial defaults to on until you complete it, then defaults to off. You can change that setting before a new Campaign. The missions end on completion or at the 1990 decade change, whichever comes first. Complete all 22 for an achievement.
 
-**Demo limits:** difficulty is always Normal; Dynamic world with 4 AI publishers; genres are locked to Shonen (main) and Kodomo (secondary); starting topics are Fantasy, Mecha and Monster / Kaiju, with every other topic grayed out except Superheroes, the one topic you can research; no marketing.
+**Demo limits.** Use Normal difficulty, a Dynamic world and four AI publishers. Lock the main genre to Shonen and the secondary to Kodomo. Start with Fantasy, Mecha and Monster / Kaiju. Superhero is the only researchable topic. The demo also includes Per chapter contracts in the Business branch. Disable marketing.
 
-| # | Mission | Stage |
+### Stage progression
+
+Complete every required mission in a stage to unlock the next. Optional room improvements never block progress.
+
+- **Learn the basics (1–15).** Start at Mission 1 and unlock one mission at a time.
+- **Get on your feet (16–18).** Complete all three in any order.
+- **Grow the company (19–22).** Complete all four in any order to finish the tutorial.
+
+| # | Required mission | Stage |
 | --- | --- | --- |
-| 1 | Set up the company: name and logo | 1: Learn the basics |
-| 2 | Build an office room ([Offices](https://claude.ai/artifact/EkZqk232qyLHcBRYNqv59L)) | 1: Learn the basics |
-| 3 | Hire your first editor | 1: Learn the basics |
-| 4 | Place your editor's desk | 1: Learn the basics |
-| 5 | Build a staff room | 1: Learn the basics |
-| 6 | Build a kitchen | 1: Learn the basics |
-| 7 | Build a bathroom | 1: Learn the basics |
-| 8 | Accept your editor's first pitch | 1: Learn the basics |
-| 9 | Sign the mangaka's contract ([Contracts](https://claude.ai/artifact/SH2FTbtnZnMaJKEqDSDKxw)) | 1: Learn the basics |
-| 10 | Release chapter 1 ([Manga](https://claude.ai/artifact/9SbF9R4u3h3RPpytgYtBbK)) | 1: Learn the basics |
-| 11 | Build a research room | 1: Learn the basics |
-| 12 | Finish your first research: the Superheroes topic ([Research](https://claude.ai/artifact/X4xRXDqDgb9y52Ep2LcDtN)) | 1: Learn the basics |
-| 13 | Read your first monthly report | 1: Learn the basics |
-| 14 | Make the company profitable: a monthly report with more money in than out | 2: Get on your feet |
-| 15 | Hire a second editor and run 2 manga at once | 2: Get on your feet |
-| 16 | Create a manga with your new topic: the editor's next pitch is a Superheroes manga | 2: Get on your feet |
-| 17 | Reach 5,000 publisher fans | 2: Get on your feet |
-| 18 | Pay back your uncle's loan | 2: Get on your feet |
-| 19 | Reach prestige 2 | 3: Move out |
-| 20 | Move out of the uncle's office into one of your own | 3: Move out |
+| 1 | Choose a company name and logo | 1 |
+| 2 | Build an office and place a desk, chair and computer | 1 |
+| 3 | Hire your first editor. Explain the [meeting room requirement](Offices.md#rooms). | 1 |
+| 4 | Build a staff room and place a couch and one Enrichment item | 1 |
+| 5 | Build a kitchen and place a fridge and microwave | 1 |
+| 6 | Build a dining hall and place a dining table with its included chairs | 1 |
+| 7 | Build a bathroom and place a toilet, shower and sink | 1 |
+| 8 | Accept the first pitch using a known genre and topic | 1 |
+| 9 | Sign a one-shot contract with the mangaka ([Contracts](Contracts.md)) | 1 |
+| 10 | Publish the first one-shot ([Manga](Manga.md)) | 1 |
+| 11 | The week after the first release, accept the Superhero pitch and sign the one-shot contract | 1 |
+| 12 | Build a research room and place a desk, chair and computer | 1 |
+| 13 | Hire the required researcher with 50 Research skill and place them in the research room | 1 |
+| 14 | Start [Superhero research](Research.md) immediately and complete it within two weeks | 1 |
+| 15 | Open the latest monthly report while this mission is active | 1 |
+| 16 | Make the company profitable in a monthly report | 2 |
+| 17 | Publish the Superhero one-shot signed in Mission 11 | 2 |
+| 18 | Pay back your uncle's loan | 2 |
+| 19 | Reach 10,000 publisher fans (playtesting target) | 3 |
+| 20 | Reach prestige 2 | 3 |
+| 21 | Start a serialized manga and run two titles at once | 3 |
+| 22 | Move out of the uncle's office into one of your own | 3 |
+
+### Scripted Superhero pitch
+
+1. **Pitch first.** The week after the first one-shot is published, pause the game and present a guaranteed Superhero one-shot in a known genre. Reserve the next pitch for this event so no ordinary pitch intervenes. Keep Superhero unresearched until this lesson. The player must accept the pitch and sign the contract. Show the two-week deadline on acceptance.
+2. **Build while paused.** Immediately open Mission 12 after signing. Keep the simulation and deadline paused while the player constructs and equips the research room. All required items must be in place. Optional upgrades never delay hiring.
+3. **Hire and place the researcher.** As soon as Mission 12 is complete, automatically open the hiring window with one guaranteed researcher at Research skill 50. The player must hire this candidate and place them in the equipped room. Skip the usual hiring wait.
+4. **Start research immediately.** Once the researcher is in place, open the Superhero project and require the player to start it. Resume the simulation only after research begins. The full two-week deadline remains available. Production begins when research finishes.
+5. **Half-time tutorial project.** Double research progress for this project only. At baseline, 50 Research × 0.1 × 2 gives 10 points per work step. The 100-point topic takes 10 steps (one week) instead of 20 (two weeks). Other projects use normal speed.
+
+- **Publication.** Mission 17 tracks the same one-shot. Do not generate another scripted pitch. Credit the release when Stage 2 opens if the player already published it.
+- **Other demo pitches.** Use only known genres and topics. The scripted Superhero pitch is the sole exception for an unresearched topic. Pitches requiring research unavailable in the demo never appear.
+
+**Mission 15.** Open the latest [monthly report](Calendar%20and%20Reporting.md#reports) while the mission is active. Reopen it even if already viewed or on screen. If none exists, wait for the first report.
+
+### Mission 21 — Start a serialized manga
+
+Credit any of these five steps completed before Stage 3 opened. All five are required. The other Stage 3 missions remain available.
+
+- [ ] **Research a contract type.** Publishing the first one-shot makes [Per chapter contracts](Research.md#research-nodes) available under Business. Complete the 200-point research project to unlock the contract.
+- [ ] **Sign a new contract.** Choose a new pitch or an eligible one-shot from the [catalog](Contracts.md#one-shot-catalog-and-serialization). Negotiate a fee per chapter, schedule and chapter count, then sign a per-chapter contract.
+- [ ] **Publish the first chapter** under that contract.
+- [ ] **Hire a second editor.** Prepare a second complete workstation. This step can be done earlier.
+- [ ] **Run two manga at once.** Have two titles in active production at the same time, including a series under a per-chapter contract. The titles can release on different schedules.
+
+### Room objectives
+
+Build Food Facilities groups two required missions. Complete the kitchen (5) before the dining hall (6).
+
+Use the [room table](Offices.md#rooms) for all building missions, including future library, reception and meeting room objectives. Credit work already done when the mission opens.
+
+1. Check enclosure, door, room type and minimum size.
+2. Show one checkbox per required placement. A bundled dining set counts once. The room becomes functional and the mission completes as soon as all requirements are met.
+3. List optional upgrades separately with their benefits. Neither upgrading nor assigning an editor is required for room completion.
 
 ## Achievements
 
-Achievements mark milestones and never end the game.
+Track all seven achievements automatically. Players can earn them without selecting a goal at setup. None gates Campaign progress or ends play.
 
 | Achievement | Target |
 | --- | --- |
 | Dominate | Biggest market share for 12 months in a row |
-| Wealth | $10M in cash and assets |
+| Wealth | Reach $10M in total assets, including cash, at least once |
 | Prestige | Reach prestige 5 |
 | Prestigious manga | 5 finished series with overall quality 80+ |
 | Prestigious mangaka | 5 signed mangaka at once with average skill 80+ |
-| Award winner | Win any award ([Awards](https://claude.ai/artifact/CK1pf2YqWG5efcdVWHbd1h)) |
-| Tutorial complete | Finish every tutorial mission |
+| Award winner | Win any award ([Awards](Awards.md)) |
+| Tutorial complete | Finish all 22 required tutorial missions |
 
-## Questions to explore
+## Related documents
 
-None open right now.
+[00 Overview](00%20Overview.md), [Editors](Editors.md), [Offices](Offices.md), [Research](Research.md), [Finances and Economy](Finances%20and%20Economy.md)
+
+## Open questions
+
+**56A.** If the player reaches −100 acceptance or exhausts all three offers in Mission 9 or 11, how can they still sign the required one-shot?
+
+**56B.** What happens if the player cannot afford the research room, researcher or $10,000 Superhero project while the game is paused in Missions 12–14?

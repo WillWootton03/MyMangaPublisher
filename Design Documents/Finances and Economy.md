@@ -1,32 +1,31 @@
-# My Manga Publisher: Finances and Economy
+# Finances and Economy
 
-Dec 14, 2026 · @Someone
-
-Every publisher earns from chapter sales and pays weekly costs. Four weeks of negative cash means bankruptcy, and loans (plus the uncle in Campaign) are the lifelines. All numbers are placeholders until playtesting. [Full overview](https://claude.ai/artifact/HP7X9EZHkQpJcvQNCTuEmU).
+Track publisher cash weekly. A bank loan or one-time family bailout can help the player avoid bankruptcy.
 
 ## Money in and out
 
 | Flow | What | Rules live in |
 | --- | --- | --- |
-| In | Chapter sales at $1.50 a copy in the 1980s, +$0.25 each decade. Each manga earns only from its newest chapter, and income stops at series end (no back catalogue) | [Manga](https://claude.ai/artifact/9SbF9R4u3h3RPpytgYtBbK) |
-| Out | Salaries for editors, marketers and researchers, paid weekly | [Employees](https://claude.ai/artifact/Rca5qLSty8P7Au24tBzw6E) |
-| Out | Mangaka contracts | [Contracts](https://claude.ai/artifact/SH2FTbtnZnMaJKEqDSDKxw) |
-| Out | Weekly rent, plus a lease fee to move up a tier | [Offices](https://claude.ai/artifact/EkZqk232qyLHcBRYNqv59L) |
-| Out | Marketing campaigns, paid per chapter | [Marketing](https://claude.ai/artifact/BretLYe8ujokTCEn1bscS9) |
-| Out | Research nodes (cash price each) | [Research](https://claude.ai/artifact/X4xRXDqDgb9y52Ep2LcDtN) |
-| Out | Loan payments | This doc |
+| In | Revenue from each new chapter | [Sales](Sales.md) |
+| Out | Salaries for editors, marketers and researchers, paid weekly | [Employees](Employees.md) |
+| Out | Mangaka contracts | [Contracts](Contracts.md) |
+| Out | Rent, lease fees, construction and furnishings | [Offices](Offices.md) |
+| Out | Launch campaigns and ongoing promotion | [Marketing](Marketing.md) |
+| Out | Research nodes (cash price each) | [Research](Research.md) |
+| Out | Job postings | [Employees](Employees.md) |
+| In | Item resale proceeds and loans | [Offices](Offices.md) and this document |
+| Out | Loan payments | This document |
 
 ## Ledger and starting cash
 
-Money updates every week, with a monthly report. Starting cash and the difficulty multipliers live in [Game Modes and Tutorial](https://claude.ai/artifact/QzmqnuxZrYai6jnjnPc6Wm).
+Money updates weekly. Close the books and issue the report every four [game weeks](Calendar%20and%20Reporting.md#the-simulation-clock). Collect 12 monthly loan payments per full year of repayment. Starting cash and the difficulty multipliers live in [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md).
 
 ## Lifelines
 
-- **Bank loans** (both modes): borrow up to $25,000 at Normal at the start; Business research raises the maximum ([Research](https://claude.ai/artifact/X4xRXDqDgb9y52Ep2LcDtN)). Each loan runs 1, 2 or 5 years, paid back in equal monthly payments. Any loan can also be paid down early by 5%, 10%, 50% or 100% of what is left, with no fee. Only the player takes loans; AI publishers never do.
-- **Bank interest** = base rate + 10% × (debt ÷ assets). The base rate rises 1 point per decade (table below). Assets = cash + what your office items would sell for (60% of purchase price, [Offices](https://claude.ai/artifact/EkZqk232qyLHcBRYNqv59L)). The uncle's loan does not count as debt here.
-- **Uncle's starting loan** (Campaign only): all starting cash is his loan, separate from bank loans. Its amount, rate, length and story live in [Game Modes and Tutorial](https://claude.ai/artifact/QzmqnuxZrYai6jnjnPc6Wm).
-- **Uncle bailout** (Campaign only): once per Campaign, and you keep your current office. He pays off your bank loans and gives you 4 weeks of costs in cash; the total is added to his loan.
-- **Difficulty** scales every money rule: interest × 0.75 / 1 / 1.25 (Easy / Normal / Hard), and the bank loan maximum the reverse way ($31,250 / $25,000 / $18,750 at the start).
+- **Bank loans.** Use [difficulty](Game%20Modes%20and%20Tutorial.md#difficulty) for the starting loan limit. [Business research](Research.md#research-nodes) can raise it. Only the player may borrow. Choose 1, 2 or 5 years with equal monthly payments between [rate changes](#bank-loan-payments-and-rate-changes).
+- **Early repayment.** Pay down 5%, 10%, 50% or 100% of any remaining loan balance without a fee.
+- **Bank interest.** The table includes difficulty. Add the [surcharge](#bank-interest-surcharge) once. Assets equal cash plus [item resale value](Offices.md). Exclude both family loans from bank debt.
+- **Family loans.** Track the original loan and any bailout separately from bank loans.
 
 | Decade | Easy base rate | Normal base rate | Hard base rate |
 | --- | --- | --- | --- |
@@ -36,22 +35,88 @@ Money updates every week, with a monthly report. Starting cash and the difficult
 | 2010s | 4.5% | 6% | 7.5% |
 | 2020s | 5.25% | 7% | 8.75% |
 
+### Family bailout
+
+Once per Campaign, the uncle pays the bank directly to clear all outstanding bank loans. The player keeps the office and receives a separate cash reserve for operating expenses. Both amounts are repayable.
+
+1. Divide operating expenses in the last completed monthly report by four to get weekly operating expenses. Use expenses before revenue. Exclude loan repayments to avoid counting debt service twice.
+2. Multiply that weekly average by **12 weeks** (playtesting value) to calculate the cash reserve.
+3. Add the bank payoff and the cash reserve to get the bailout amount. Only the reserve enters company cash.
+
+**Separate family loan.** Finance the entire bailout under the selected [difficulty’s family terms](Game%20Modes%20and%20Tutorial.md#difficulty). Calculate payments from the new principal. Keep any existing family loan’s balance, rate, payment and payoff date unchanged. Collect both independently.
+
+### Loan slots
+
+Difficulty sets the starting limit. Prestige unlocks [Business research](Research.md#research-nodes). Each completed Loan Slots upgrade permanently adds one slot, even if prestige later falls. Loan Size research changes the borrowing amount separately.
+
+| Difficulty | Starting slots | After Loan Slots I (prestige 2) | After II (prestige 3) | After III (prestige 4) |
+| --- | ---: | ---: | ---: | ---: |
+| Easy | 3 | 4 | 5 | 6 |
+| Normal | 2 | 3 | 4 | 5 |
+| Hard | 1 | 2 | 3 | 4 |
+
+The starting family loan occupies one slot. This leaves two free slots on Easy, one on Normal and none on Hard. On Hard, the player must repay the starting loan or complete a slot upgrade before taking a regular bank loan. The emergency bailout remains available.
+
+Each active bank or family loan uses one slot. Show usage as active loans / normal limit. Ordinary borrowing requires a free slot. When a loan is paid off, release its slot.
+
+The one-time bailout always goes through. Close the bank loans it pays off, then issue the new family loan even if all remaining slots are occupied. Allow temporary excess usage without raising the normal limit. For example, if the original family loan occupies the only slot, usage becomes **2/1**. When either family loan ends, usage returns to **1/1**. Ordinary borrowing becomes available again when usage falls below the limit.
+
+### Bailout example
+
+Last month covered four weeks and cost $12,000 to operate. The weekly average of $3,000 gives a 12-week cash reserve of $36,000. With a $64,000 bank payoff, the new family loan is $100,000. Only $36,000 enters company cash.
+
+| Original loan before bailout | Original loan after bailout | Separate bailout loan | Total family debt |
+| --- | ---: | ---: | ---: |
+| Repaid | $0 | $100,000 | $100,000 |
+| $15,000 due over 12 months | $15,000 due over the same 12 months | $100,000 | $115,000 |
+
+On Normal, the new $100,000 loan runs for five years at 5%. In the second case, the player makes both payments for the first 12 months and only the bailout payment for the remaining 48 months.
+
+### Bank interest surcharge
+
+Add the debt surcharge to the base rate. The surcharge is capped at 20 percentage points for playtesting. Check these conditions in order so the calculation never divides by zero.
+
+| Outstanding bank debt | Assets | Surcharge in percentage points |
+| --- | --- | --- |
+| None | Any amount | 0 |
+| Positive | Zero or negative | 20 |
+| Positive | Positive | min(20, 10 × bank debt ÷ assets) |
+
+For example, at a 5% base rate with $10,000 of bank debt, $10,000 in assets gives a 15% rate. At $5,000 in assets or less, the rate reaches 25% before other modifiers. Zero or negative assets alone do not disqualify the player from borrowing.
+
+### Bank loan payments and rate changes
+
+At signing, lock the decade’s difficulty-adjusted base rate plus the current debt surcharge. Later changes to assets, bank debt or decade leave that rate unchanged. Apply research and event modifiers separately.
+
+- **Events.** Apply temporary interest changes to outstanding bank loans while the event is active. Remove the adjustment when it expires.
+- **Research.** Completed loan interest research permanently reduces the rate on existing and future bank loans. Keep the research discount when an event expires.
+- **Monthly payments.** At signing and whenever the effective rate changes, calculate the payment needed to repay the outstanding principal over the remaining months. Keep the original payoff date. Each payment covers that month's interest first, then reduces principal. Past payments stay unchanged.
+- **Total repayment.** Add payments already made to the remaining scheduled payments. Update this projection when the rate changes, accounting for known event end dates. Future unannounced events and research can change the total again.
+
+For the prototype, use monthly amortization. With balance B, monthly rate r (effective annual loan rate expressed as a decimal divided by 12) and n remaining payments, the monthly payment is B × r ÷ (1 − (1 + r)^(−n)). At zero interest, use B ÷ n.
+
+#### Example with a temporary two-point increase
+
+A $20,000 bank loan starts at 5% for 24 months. A six-month event raises the rate by two percentage points after payment six. Assume no early repayments or research changes. Round only for display.
+
+| Payment months | Annual rate | Monthly payment |
+| --- | ---: | ---: |
+| 1–6 | 5% | $877.43 |
+| 7–12 | 7% | $891.16 |
+| 13–24 | 5% | $881.69 |
+
+After month 12, the remaining principal is $10,299.27 compared with $10,249.43 without the event. That explains why the payment stays slightly higher after the rate returns to 5%. Total repayment rises from $21,058.27 to $21,191.88, an extra $133.61. Both schedules end in month 24.
+
 ## Bankruptcy
 
-Four weeks in a row of negative cash makes a publisher bankrupt. The rule covers every publisher; [Publishers](https://claude.ai/artifact/FzBf2hWPuRPSDxnChAwJB7) says which AI publishers can go bankrupt.
+Pause and warn the player the first week cash goes negative. Display a four-week countdown. A nonnegative cash balance breaks the streak. Taking a bank loan or accepting the bailout resets the countdown.
 
-- The game pauses with a warning the first week your cash goes negative, and a 4-week countdown stays on screen.
-- Taking a bank loan or the uncle bailout resets the countdown.
-- Game over comes when the countdown ends with no loan or bailout left.
+After four consecutive negative weeks without recovery, the company fails. A bailout requires a player decision. See [rival bankruptcy](Publishers.md#rival-bankruptcy) for AI eligibility and closure.
 
-## Market share
+## Related documents
 
-A publisher's market share is its share of all copies sold by every publisher in the last 12 weeks.
+[Sales](Sales.md), [Calendar and Reporting](Calendar%20and%20Reporting.md), [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md), [Offices](Offices.md)
 
-## Monthly report
+## Open questions
 
-- Income and costs by category
-- Cash and debt
-- Market share as a pie chart
-- The prestige ladder table ([Prestige](https://claude.ai/artifact/V8iBZhdQAy4ysBvWRVDoQW))
-- Your top 5 manga by sales
+**70.** If the player requests the bailout before the first monthly report, which expenses determine the 12-week reserve?

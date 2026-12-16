@@ -1,47 +1,85 @@
-# My Manga Publisher: Publishers
+# Publishers
 
-Dec 14, 2026 · @Someone
-
-Every publisher, the player's and the 2 to 10 AI publishers, shares the same parts, reader market and prestige ladder; AI publishers are simulated as cheaply as possible. Numbers are placeholders until testing. [Full overview](https://claude.ai/artifact/HP7X9EZHkQpJcvQNCTuEmU).
-
-## What every publisher has
-
-| Part | What it is | Detail in |
-| --- | --- | --- |
-| Name and logo | Generated, or picked by the player | This doc |
-| Prestige level | 1 to 5; sets candidate quality and bid strength | [Prestige](https://claude.ai/artifact/V8iBZhdQAy4ysBvWRVDoQW) |
-| Cash and ledger | Weekly income and costs | [Finances](https://claude.ai/artifact/Djidb4KSFD8WUgM8iDVeLR) |
-| Office | Tier 1 to 5 | [Offices](https://claude.ai/artifact/EkZqk232qyLHcBRYNqv59L) |
-| Editors | One per manga | [Editors](https://claude.ai/artifact/3ktgYu3mHnVNQZiraxmTp8) |
-| Marketers | Run campaigns | [Marketing](https://claude.ai/artifact/BretLYe8ujokTCEn1bscS9) |
-| Mangaka | Signed under contracts | [Mangaka](https://claude.ai/artifact/Sf2YWEiFSFLBFMjUjYELJh), [Contracts](https://claude.ai/artifact/SH2FTbtnZnMaJKEqDSDKxw) |
-| Manga | Serialized series | [Manga](https://claude.ai/artifact/9SbF9R4u3h3RPpytgYtBbK) |
-| Publisher fans | By age group and genre | [Fans](https://claude.ai/artifact/9z7fQx4H3ejPsUKn13kWUF) |
-| Market share | Share of copies sold in the last 12 weeks, pie chart in the monthly report | [Finances and Economy](https://claude.ai/artifact/Djidb4KSFD8WUgM8iDVeLR) |
+The player and 4–10 rivals compete in Japan. All publishers share a reader market, staff pools, annual awards and prestige rankings.
 
 ## Shared rules
 
-- **One reader market.** All publishers sell to the same genre audiences in each age group ([Fans](https://claude.ai/artifact/9z7fQx4H3ejPsUKn13kWUF)).
-- **Same manga rules.** AI manga use the same rules but get one quality score per arc and a generated arc length, no chapter scores ([Manga](https://claude.ai/artifact/9SbF9R4u3h3RPpytgYtBbK)).
-- **Talent moves between publishers** through turned-down pitches, declined parody mangaka, contract-end bids and poaching ([Editors](https://claude.ai/artifact/3ktgYu3mHnVNQZiraxmTp8), [Mangaka](https://claude.ai/artifact/Sf2YWEiFSFLBFMjUjYELJh), [Contracts](https://claude.ai/artifact/SH2FTbtnZnMaJKEqDSDKxw)).
-- **Same awards** for every publisher ([Awards](https://claude.ai/artifact/CK1pf2YqWG5efcdVWHbd1h)).
+- Track company identity, office tier, staff, signed creators, active series, catalogue, [weekly finances](Finances%20and%20Economy.md) and [fans](Fans.md).
+- Compare [market share](Sales.md#where-the-figures-go) over 12 weeks. Use the same [awards](Awards.md) and [annual prestige ladder](Prestige%20and%20Progression.md) for all publishers.
+- Rivals can take declined pitches, recruit available creators and make [contract-end bids](Contracts.md#renewals-rival-bids-and-cancellation). Player recruitment follows the restrictions below.
 
-## Prestige ladder
+## Top 50 and recruitment
 
-All publishers, the player included, are on one yearly prestige ladder that moves them between prestige 1 and 5. The points, both ladder options and the year-end results live in the [Prestige doc](https://claude.ai/artifact/V8iBZhdQAy4ysBvWRVDoQW).
+Open **Top 50** from the menu as a compact dropdown list of Japan’s best-selling manga. Default to [calendar-year copies sold](Sales.md#top-50-rankings). Offer all six sorting options and update the metric column and ranking when the player changes the sort. Each row has two independent links.
+
+| Rank | Cover | Manga title | Mangaka | Copies sold, year to date | Latest chapter | Overall score |
+| ---: | --- | --- | --- | ---: | ---: | ---: |
+| 1 | Small cover thumbnail | Sample title | Creator name | 825,000 | 104 | 87/100 |
+
+- **Select the title** to open the manga profile. Show the cover, publisher, genre, topics, publication status, release schedule, sales compared with the same period last year and [chapter history](Manga.md#chapter-history). Keep the latest published chapter and its saved score visible during delays.
+- **Select the mangaka** to open their profile even while they are signed elsewhere. Show their current publisher, contract type, remaining commitment and agreed compensation with its payment unit. Show remaining weeks or chapters for fixed terms. For one-arc or one-title deals, show the contractual endpoint without revealing hidden story length. If unsigned, show “Available” and clear the previous contract details.
+- **Current skills**\* — Show all six current skill ratings exactly during prototype testing. Hidden potential caps remain private.
+
+\* **Full game.** Send an editor to scout the creator before revealing current skill estimates. Use the editor’s [Scouting forecasts](Editors.md#scouting-forecasts) to display a range for each skill. Viewing a profile alone reveals no skill ratings.
+
+Disable recruitment offers while the creator is under contract with another publisher, including the final 10%. Explain why the offer is unavailable. Check availability again before submitting an offer. A renewal keeps the creator unavailable.
+
+Recruit free mangaka for new work only. Existing titles remain with their publisher and follow the [series ending rules](Manga.md#from-pitch-to-ending). Rehiring a creator never revives or transfers an old series. Editors still handle new pitches.
 
 ## The player's publisher
 
-- Named by the player at the start, with a logo from a small preset set.
-- Starts at prestige 1 in the uncle's office, with one editor and 1,000 publisher fans ([Run goals and modes](https://claude.ai/artifact/QzmqnuxZrYai6jnjnPc6Wm)).
-- Player-only controls: free-build office, research, bank loans and the Campaign uncle bailout ([Finances](https://claude.ai/artifact/Djidb4KSFD8WUgM8iDVeLR)).
+Follow [new-game setup](Game%20Modes%20and%20Tutorial.md#new-game-setup). The first editor joins when hired. Only the player builds rooms, directs research, takes bank loans and can request a family bailout.
 
 ## AI publishers
 
-- **Setup.** 2 to 10, chosen at game setup. Starting prestige: 1: 20%, 2: 25%, 3: 30%, 4: 15%, 5: 10%. Each spawns with a budget, office tier, mangaka, manga and fans sized to its prestige. Starting budget: $100k, $250k, $600k, $1.5M, $4M for prestige 1 to 5.
-- **Editors.** Real, viewable and poachable, hired from the one shared [editor pool](https://claude.ai/artifact/3ktgYu3mHnVNQZiraxmTp8) after the player picks their first editor. Each AI publisher spends 30% of its starting budget on first-year salaries, hiring the best editor it can afford, then the next, until the budget runs out. Each editor runs manga up to their slot count; they don't pitch or overload, and have no mood, stress or office needs (Employees).
+In a historical world use fictional counterparts of real publishers. Otherwise generate rivals at random. Starting prestige determines budget, office tier, roster, catalogue and fan base.
+
+| Prestige | Starting chance | Budget |
+| --- | --- | --- |
+| 1 | 20% | $100,000 |
+| 2 | 25% | $250,000 |
+| 3 | 30% | $600,000 |
+| 4 | 15% | $1,500,000 |
+| 5 | 10% | $4,000,000 |
+
+- **Staff.** Rival employees can be poached. Keep their skills, levels and salaries current. Assume 100% productivity and skip mood, stress, facility needs and burnout.
+- **Editors.** Recruit from the [shared pool](Employees.md) after the player chooses a first editor. Reserve 30% of starting funds for first-year salaries. Hire the best affordable editor, then the next until the next hire would exceed that budget. Fill their slots without overload. Rival editors do not pitch.
+- **Marketers.** Hire actual marketers from the shared employee pool. They can be poached. Automate [campaign selection and allocation](Marketing.md#campaigns) for rivals.
 - **Resizing.** After promotion or relegation an AI publisher moves to the matching office tier, and its editors and manga grow or shrink over a few months.
-- **Styles.** *Safe*: proven genres, rarely poaches. *Trend chaser*: jumps on [trends](https://claude.ai/artifact/H46Uea9is9VQrXXQ6Cuyg9) fast. *Talent hunter*: bids hard for new mangaka, poaches often. *Niche*: 1 or 2 genres, loyal to its staff. Difficulty raises aggression for all.
-- **Bankruptcy.** Only prestige 1 can go bankrupt for now, and a new prestige 1 publisher replaces it. Later, any level, with promotions filling the gap.
-- **World setting.** Real-life based worlds use parody publishers; Dynamic worlds generate them at random.
-- **No research:** AI publishers instantly unlock every research node for their prestige level when they reach it, and every decade node when the decade changes ([Research](https://claude.ai/artifact/X4xRXDqDgb9y52Ep2LcDtN)).
+- **Styles.** Safe publishers favor proven genres and rarely poach. Trend chasers react quickly to market shifts. Talent hunters bid aggressively and poach often. Niche publishers specialize in one or two genres and retain staff.
+- **Bankruptcy.** Only prestige 1 rivals can fail. Replace them as described below.
+- **Automatic unlocks.** AI publishers instantly unlock every research node for their prestige level when they reach it, and every decade node when the decade changes ([Research](Research.md)).
+
+### Rival bankruptcy
+
+When a prestige 1 rival closes under the [bankruptcy rules](Finances%20and%20Economy.md#bankruptcy), resolve the following before generating its replacement.
+
+| Record | Outcome |
+| --- | --- |
+| Editors, marketers and other employees | Return to the unemployed pool. Record the closure as their last employment date. |
+| Mangaka | Release all contracts without fees or mangaka–publisher relation penalties. Retain personal fans. |
+| Ongoing series | Mark Discontinued and archive under the former publisher. |
+| Finished titles, awards and achievements | Preserve historical records, including chapter scores. |
+| Publisher fans | Remove the closed company’s active following. No fans transfer to its successor. |
+| Outstanding debts | Write them off. |
+| Replacement | Generate a new prestige 1 publisher with its own staff, budget and catalogue. It inherits no contracts or titles. |
+
+## Rival series simulation
+
+Use the [chapter production schedule](Chapter%20Quality.md#production-schedules) to generate one baseline per arc and one saved score per release.
+
+1. **Arc baseline.** Multiply points per work step by the scheduled chapter steps and arc fit. Compare the result with the cycle maximum. Apply a random swing of up to ±10% to represent mood, editor input and stress.
+2. **Chapters.** At each release, multiply the fixed arc baseline by an independent random factor from 0.90 to 1.10. Clamp to 0–100 and round once to a whole number. Save this score for sales, fan calculations, prestige, awards and chapter history. Never reroll on load or reuse the previous chapter as the baseline. Rivals skip detailed stress, pacing and other chapter modifiers.
+3. **Arc length.** Each rival arc gets a generated chapter count within its range for the cycle, so its length is known when it starts. A skilled editor usually lands it inside the no-penalty range. A weak editor is more likely to land outside it, which lowers arc fit as usual.
+4. **Quality averages.** Update the arc and series totals and counts at publication. Use the unrounded mean of published chapter scores for each arc or series, including the closing chapter. The baseline serves only to generate scores.
+5. **Everything else.** Popularity, fans, sales, awards and legends follow the same rules as your manga, so the two can be compared directly.
+
+## Related documents
+
+[Editors](Editors.md), [Contracts](Contracts.md), [Chapter Quality](Chapter%20Quality.md), [Prestige and Progression](Prestige%20and%20Progression.md), [Finances and Economy](Finances%20and%20Economy.md)
+
+## Open questions
+
+**71A.** Rival editors never pitch. How do rivals replace finished series if the player has not declined enough pitches to fill their slots?
+
+**71B.** Does the 30% first-year salary budget cover only editors or also marketers?

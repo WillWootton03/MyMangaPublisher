@@ -1,52 +1,70 @@
 # Trends
 
-Dec 15, 2026 · @Someone
-
-Trends are the market's taste: they decide how much of each age group's readers like each genre, which sets every genre's audience. My Manga Publisher is a real-time manga publishing tycoon in Unity, starting in rural Japan in 1980. [Full overview](https://claude.ai/artifact/HP7X9EZHkQpJcvQNCTuEmU).
+Trends change genre audience sizes for [sales](Sales.md#base-purchases-per-release) and [fan acquisition](Fans.md#market-saturation).
 
 ## Current design
 
-All numbers in this doc are placeholders until playtesting.
+- **One year per trend.** The major genre adds 25% to its baseline audience and the minor genre adds 10%. No other genre loses readers. Only genres trend in the prototype.
+- **Annual ranking.** Sum that year’s copies sold across publishers by genre. Count the outgoing major genre at 75% and minor at 90% to offset their boosts. Rank the adjusted totals. Genres may repeat or switch positions.
+- **Overrides.** Use the [world setting](#trend-selection-by-world-setting) for the opening year and historical decade resets.
+- **Ties.** Compare adjusted copies sold without rounding. Break ties by higher annual fan growth, then higher average chapter quality, then more chapters published during the year. If still tied, draw randomly once and retain the result for the annual report. Use this order for both positions.
+- **Seeing trends.** A year-end news report announces the new trends. A trend marker in the UI always shows the current trends. Clicking it opens this year's fans and sales by genre so far.
+- **Staff and creators.** A trend change boosts [Trendsetter editors’ Market Sense](Editors.md#traits). In a trending genre, [Trend Chaser](Mangaka.md#traits) increases inspiration growth. Its opposite reduces it.
 
-- **Genre audience.** Each genre's share of an age group's readers is its audience, which Fans uses to cap how many fans a manga can gain. Every genre starts with an equal share, and trends add to it.
-- **Genres only.** Trends apply to genres for now. Topics and age groups might get trends later.
-- **Major trend.** The top genre at year end gets +25% audience for one year.
-- **Minor trend.** The second genre gets +10% audience for one year.
-- **New readers.** The boost adds new readers to the genre; no other genre loses any. Taking readers from other genres might come later.
-- **Starting trends.** In a Real-life based world, the trends at the start year follow that era's real trends, and each new decade resets them to that decade's real trends. Other years use the year-end pick. In a Dynamic world, the first year's trends are random, then the year-end pick runs every year.
-- **Year-end pick.** At the end of each year, genres are ranked by that year's sales across every publisher. Last year's major trend's sales count at 75% and last year's minor trend's at 90%, since their boost inflated them. A trend repeats only if it clearly outsold the rest, and an old major trend can drop to minor.
-- **Market events.** A market event, such as a new magazine trend, can shift trends (see Events).
-- **Seeing trends.** A year-end news report announces the new trends. A trend marker in the UI always shows the current trends; clicking it opens this year's fans and sales by genre so far.
-- **Staff that read trends.** Editors' Market Sense skill spots trends and times releases, and the Trendsetter trait boosts it when a trend shifts (see Editors). The mangaka Trend Chaser trait gains inspiration faster in the trending genre, and its opposite slower (see Mangaka).
+## Starting market shares
+
+1. At game creation, take each of the eight age and gender groups in the reader market separately. Read its six weights across the [Fans table](Fans.md#audience-distribution-by-genre).
+2. Divide each weight by its row total. Multiply by the number of readers in that group. Round down to whole readers and distribute leftover readers in descending order of fractional remainder. Break equal remainders in table order.
+3. Sum the resulting counts across genders for age-group audiences and across all groups for genre totals. Before trends, each group and the full market must retain their original totals.
+4. Apply the starting major and minor boosts to the selected genres after allocation. Keep the baseline separate so expiring bonuses do not compound. The boosts add readers without reducing other genres.
+
+For example, the male teen weights total 87. With 8,700 male teens, the baseline is 500 Kodomo, 5,500 Shonen, 800 Shojo, 1,200 Seinen, 300 Josei and 400 Gekiga readers. A major Shonen trend raises that group’s Shonen audience to 6,875 for the year.
+
+The calculation affects the market only. Follow [Fans](Fans.md#starting-fans-and-classification) for the publisher’s 830 starting fans.
+
+## Trend selection by world setting
+
+Use the [world setting](Game%20Modes%20and%20Tutorial.md) independently of the economy setting. Apply exactly one major trend and one different minor trend per year.
+
+- **Dynamic.** Randomly choose two distinct genres for the first year only. After that, use the simulated annual ranking every year, including decade boundaries. For example, the 1989 results determine the 1990 trends.
+- **Historical.** Use the table for the opening year and each decade boundary. In those years the preset replaces the simulated selection for that year only. The 1990 preset overrides the 1989 ranking, then the 1990 sales determine the 1991 trends. Report the pair that will actually apply.
+
+### Historical presets for playtesting
+
+These are design estimates based on readership indicators near each reset. Magazine circulation and individual series sales cover different markets. Neither provides a complete national ranking across all six game genres.
+
+| Year | Major (+25%) | Minor (+10%) | Basis for the choice |
+| --- | --- | --- | --- |
+| 1980 | Shonen | Shojo | [Weekly Shonen Jump](https://www.jstage.jst.go.jp/article/mscom/75/0/75_KJ00005704572/_pdf/-char/ja) reached about 3 million copies in 1980. [Ribon circulation](https://kurashidata.com/1079) reached 1.5 million in 1982. |
+| 1990 | Shonen | Shojo | [Jump circulation](https://kurashidata.com/1079) passed 6 million in 1991. [Ribon editors](https://mediag.bunka.go.jp/article/syojomanga_furoku/) recall the magazine’s 1990s peak of 2.55 million. |
+| 2000 | Shonen | Kodomo | [Jump circulation](https://kurashidata.com/1079) remained around 3 million in the early 2000s. [CoroCoro’s editor](https://corocoro-news.jp/news/83886/) recalls reaching 2 million before his 1999 tenure. |
+| 2010 | Shonen | Kodomo | [2010 magazine figures](https://www.digital-dokusho.jp/bestseller/2010-magazinecirculation/) put Jump near 2.88 million and CoroCoro near 951,000. |
+| 2020 | Shonen | Seinen | [Annual series sales](https://nendai-ryuukou.com/2020/comic.html) put Demon Slayer and Kingdom first and second. |
 
 ## Year-end pick examples
 
-The top 4 genres at the end of a year, with sales across every publisher.
+These examples rank four genres by copies sold across all publishers. The previous trend labels refer to the bonuses active during the measured year.
 
-**Example 1: last year's trends hold.**
+### Example 1 — Both trends hold
 
 | Genre | Last year | Sales this year | Counts as | Counted sales | Next year |
 | --- | --- | --- | --- | --- | --- |
 | Shonen | Major | 120,000 | 75% | 90,000 | Major |
-| Romance | Minor | 90,000 | 90% | 81,000 | Minor |
-| Sports | None | 78,000 | 100% | 78,000 | None |
-| Horror | None | 70,000 | 100% | 70,000 | None |
+| Shojo | Minor | 90,000 | 90% | 81,000 | Minor |
+| Seinen | None | 78,000 | 100% | 78,000 | None |
+| Josei | None | 70,000 | 100% | 70,000 | None |
 
-**Example 2: a new major trend.**
+### Example 2 — A new major trend
 
 | Genre | Last year | Sales this year | Counts as | Counted sales | Next year |
 | --- | --- | --- | --- | --- | --- |
-| Sports | None | 78,000 | 100% | 78,000 | Major |
+| Seinen | None | 78,000 | 100% | 78,000 | Major |
 | Shonen | Major | 100,000 | 75% | 75,000 | Minor |
-| Romance | Minor | 80,000 | 90% | 72,000 | None |
-| Horror | None | 70,000 | 100% | 70,000 | None |
+| Shojo | Minor | 80,000 | 90% | 72,000 | None |
+| Josei | None | 70,000 | 100% | 70,000 | None |
 
-In example 2, Shonen sold the most but needed over 104,000 to stay major.
+In example 2, Shonen would tie Seinen at 104,000 copies and win outright above that threshold.
 
-## Connects to
+## Related documents
 
-[Fans](https://claude.ai/artifact/9z7fQx4H3ejPsUKn13kWUF) (genre audience), [Manga](https://claude.ai/artifact/9SbF9R4u3h3RPpytgYtBbK) (genre sales feed the major trend), [Publishers](https://claude.ai/artifact/FzBf2hWPuRPSDxnChAwJB7) (every publisher's sales count), [Events](https://claude.ai/artifact/KFiqAd7TRyMqojqd4ega5N) (market events), [Editors](https://claude.ai/artifact/3ktgYu3mHnVNQZiraxmTp8) (Market Sense, Trendsetter), [Mangaka](https://claude.ai/artifact/Sf2YWEiFSFLBFMjUjYELJh) (Trend Chaser), [Marketing](https://claude.ai/artifact/BretLYe8ujokTCEn1bscS9) (campaigns target a genre).
-
-## Questions to explore
-
-None open. All numbers get tuned in playtesting.
+[Fans](Fans.md), [Sales](Sales.md), [Events](Events.md)

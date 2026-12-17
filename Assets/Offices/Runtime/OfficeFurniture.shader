@@ -28,7 +28,7 @@ Shader "My Manga Publisher/Office Furniture"
             Varyings vert(appdata_full v)
             {
                 Varyings o;
-                // Draw the blocked preview in front of the occupied desk, even on an exact overlap.
+                // Draw the blocked preview in front of the occupied item, even on an exact overlap.
                 // This camera is orthographic, so changing view depth keeps the same screen footprint.
                 float3 view = UnityObjectToViewPos(v.vertex);
                 view.z += 2.0 * _Blocked;
@@ -45,6 +45,10 @@ Shader "My Manga Publisher/Office Furniture"
 
             half4 frag(Varyings i) : SV_Target
             {
+                // Upholstery and chair hardware retain the model's vertex colors.
+                if (_Desktop.z <= 0)
+                    return half4(lerp(i.color, _BlockedTint.rgb, _BlockedTint.a * _Blocked), 1);
+
                 // Outline the desktop and mark the front edge so half turns are visible from above.
                 float2 inset = _Desktop.xy - abs(i.local.xz);
                 float2 pixels = inset / max(fwidth(i.local.xz), 0.0001);

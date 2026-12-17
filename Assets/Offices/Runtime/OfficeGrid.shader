@@ -9,6 +9,7 @@ Shader "My Manga Publisher/Office Grid"
         _Pin ("Selected", Color) = (0.95, 0.39, 0.16, 1)
         [HideInInspector] _Hover ("Hover cell", Vector) = (-1,-1,0,0)
         [HideInInspector] _Selection ("Pinned cell", Vector) = (-1,-1,0,0)
+        [HideInInspector] _ChairFacing ("Chair center and facing", Vector) = (0,0,0,0)
         [HideInInspector] _Blocked ("Placement blocked", Float) = 0
     }
     SubShader
@@ -23,7 +24,7 @@ Shader "My Manga Publisher/Office Grid"
             #include "UnityCG.cginc"
 
             float4 _Tile, _Line, _Major, _Cursor, _Pin;
-            float4 _Hover, _Selection;
+            float4 _Hover, _Selection, _ChairFacing;
             float _Blocked;
             struct Varyings
             {
@@ -74,6 +75,14 @@ Shader "My Manga Publisher/Office Grid"
                     float border = saturate(2.5 - min(inset.x,inset.y));
                     color = lerp(color, accent, lerp(pinned ? 0.58 : 0.36, 1, border));
                 }
+                // Draw a small triangle on the forward edge of the active chair's cell.
+                float2 direction = _ChairFacing.zw;
+                float2 delta = p - _ChairFacing.xy;
+                float front = dot(delta, direction);
+                float side = abs(dot(delta, float2(-direction.y, direction.x)));
+                float d = min(front - 0.285, 0.46 - front - side);
+                float arrow = saturate(0.5 + d / max(pixel.x, pixel.y));
+                color = lerp(color, float3(0.06, 0.16, 0.18), arrow);
                 return float4(color, 1);
             }
             ENDCG

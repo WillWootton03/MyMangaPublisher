@@ -121,5 +121,49 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.IsFalse(grid.TryMove(a, Desk(9, 9)));
             Assert.AreEqual(300m, grid.AssetCost);
         }
+
+        [TestCase(0, 0)]
+        [TestCase(0, 19)]
+        [TestCase(19, 0)]
+        [TestCase(19, 19)]
+        public void ChairRotatesInItsSingleCellEvenAtCorners(int x, int z)
+        {
+            var grid = new TileGrid(20, 20);
+            var tile = new Vector2Int(x, z);
+            var pose = new FloorPlacement(tile, Vector2Int.one);
+            Assert.IsTrue(grid.TryPlace("Chair", 80m, pose, out var chair));
+            for (int i = 1; i <= 4; i++)
+            {
+                Assert.IsTrue(grid.TryMove(chair, chair.Placement.RotateClockwise(tile)));
+                Assert.AreEqual(i * 90 % 360, chair.Placement.Rotation);
+                Assert.AreEqual(pose.Area, chair.Placement.Area);
+                Assert.AreSame(chair, grid.ItemAt(tile));
+            }
+            Assert.AreEqual(80m, grid.AssetCost);
+        }
+
+        [Test]
+        public void ChairAndDeskBlockEachOtherAndKeepTheirOriginalCosts()
+        {
+            var grid = new TileGrid(4, 4);
+            var seat = new FloorPlacement(new Vector2Int(1, 0), Vector2Int.one);
+            Assert.IsTrue(grid.TryPlace("Desk", 300m, Desk(1, 1), out var desk));
+            Assert.IsTrue(grid.TryPlace("Chair", 80m, seat, out var chair));
+            Assert.IsFalse(grid.TryPlace("Chair", 80m, seat, out _));
+            Assert.IsFalse(grid.TryMove(chair, seat.Shift(Vector2Int.down)));
+            Assert.IsFalse(grid.TryMove(chair, seat.Shift(Vector2Int.up)));
+            Assert.IsFalse(grid.TryMove(chair, seat.Shift(Vector2Int.one)));
+            Assert.IsFalse(grid.TryMove(desk, desk.Placement.RotateClockwise(new Vector2Int(1, 1))));
+            Assert.IsFalse(grid.TryPlace("Desk", 300m, Desk(0, 0), out _));
+            Assert.AreSame(chair, grid.ItemAt(seat.Area.position));
+            Assert.AreEqual(380m, grid.AssetCost);
+
+            Assert.IsTrue(grid.TryMove(chair, seat.Shift(Vector2Int.left)));
+            Assert.IsTrue(grid.TryMove(desk, Desk(1, 0, 90)));
+            Assert.AreEqual(380m, grid.AssetCost);
+            Assert.IsTrue(grid.TryRemove(chair));
+            Assert.AreEqual(300m, grid.AssetCost);
+            Assert.AreSame(desk, grid.ItemAt(seat.Area.position));
+        }
     }
 }

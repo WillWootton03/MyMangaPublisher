@@ -9,6 +9,7 @@ Shader "My Manga Publisher/Office Grid"
         _Pin ("Selected", Color) = (0.95, 0.39, 0.16, 1)
         [HideInInspector] _Hover ("Hover cell", Vector) = (-1,-1,0,0)
         [HideInInspector] _Selection ("Pinned cell", Vector) = (-1,-1,0,0)
+        [HideInInspector] _Blocked ("Placement blocked", Float) = 0
     }
     SubShader
     {
@@ -22,7 +23,8 @@ Shader "My Manga Publisher/Office Grid"
             #include "UnityCG.cginc"
 
             float4 _Tile, _Line, _Major, _Cursor, _Pin;
-            float2 _Hover, _Selection;
+            float4 _Hover, _Selection;
+            float _Blocked;
             struct Varyings
             {
                 float4 position : SV_POSITION;
@@ -62,11 +64,13 @@ Shader "My Manga Publisher/Office Grid"
                 color = lerp(color, _Major.rgb, saturate(2.5 - min(edge.x,edge.y)));
 
                 float2 cell = floor(p);
-                bool pinned = all(cell == _Selection);
-                if (pinned || all(cell == _Hover))
+                bool pinned = all(cell >= _Selection.xy) && all(cell < _Selection.xy + _Selection.zw);
+                bool hovered = all(cell >= _Hover.xy) && all(cell < _Hover.xy + _Hover.zw);
+                if (pinned || hovered)
                 {
-                    float3 accent = pinned ? _Pin.rgb : _Cursor.rgb;
-                    float2 inset = (0.5 - abs(frac(p) - 0.5)) / pixel;
+                    float4 area = pinned ? _Selection : _Hover;
+                    float3 accent = pinned ? _Pin.rgb : lerp(_Cursor.rgb, float3(0.95,0.17,0.14), _Blocked);
+                    float2 inset = min(p - area.xy, area.xy + area.zw - p) / pixel;
                     float border = saturate(2.5 - min(inset.x,inset.y));
                     color = lerp(color, accent, lerp(pinned ? 0.58 : 0.36, 1, border));
                 }

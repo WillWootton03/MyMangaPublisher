@@ -1,0 +1,67 @@
+Shader "My Manga Publisher/Office Furniture"
+{
+    Properties
+    {
+        _BlockedTint ("Invalid placement tint", Color) = (1, 0.35, 0.40, 0.40)
+    }
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" }
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+
+            float3 _Desktop;
+            float _Blocked;
+            half4 _BlockedTint;
+            struct Varyings
+            {
+                float4 position : SV_POSITION;
+                half3 color : TEXCOORD0;
+                float3 local : TEXCOORD1;
+            };
+
+            // The optimized office GLBs carry their palette in linear COLOR_0.
+            Varyings vert(appdata_full v)
+            {
+                Varyings o;
+                // Draw the blocked preview in front of the occupied desk, even on an exact overlap.
+                // This camera is orthographic, so changing view depth keeps the same screen footprint.
+                float3 view = UnityObjectToViewPos(v.vertex);
+                view.z += 2.0 * _Blocked;
+                o.position = mul(UNITY_MATRIX_P, float4(view, 1));
+                o.local = v.vertex.xyz;
+                float3 n = UnityObjectToWorldNormal(v.normal);
+                float light = 0.48 + 0.25 * n.y + 0.38 * saturate(dot(n, normalize(float3(-0.5, 1, -0.6))));
+                o.color = v.color.rgb * light;
+                #ifdef UNITY_COLORSPACE_GAMMA
+                    o.color = LinearToGammaSpace(o.color);
+                #endif
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                // Outline the desktop and mark the front edge so half turns are visible from above.
+                float2 inset = _Desktop.xy - abs(i.local.xz);
+                float2 pixels = inset / max(fwidth(i.local.xz), 0.0001);
+                float rim = saturate(1.45 - min(pixels.x, pixels.y));
+                float mark = step(abs(i.local.x), 0.15) * step(_Desktop.y - 0.12, i.local.z);
+                float top = step(_Desktop.z - 0.02, i.local.y);
+                // Keep the grain in desk space, including during rotation. Fade fine detail at a distance.
+                float2 wood = i.local.xz;
+                float layer = wood.y * 42.0 + 1.35 * sin(wood.x * 3.4 + wood.y * 8.0)
+                              + 0.4 * sin(wood.x * 9.0 - wood.y * 6.0);
+                float grain = 0.085 * sin(layer) + 0.045 * sin(layer * 2.21) * saturate(1 - fwidth(layer) / 2);
+                half3 finish = i.color * (1 + top * grain * saturate(1 - fwidth(layer) / 4));
+                half3 color = lerp(finish, half3(0.13, 0.24, 0.26), top * max(0.85 * rim, mark));
+                color = lerp(color, _BlockedTint.rgb, _BlockedTint.a * _Blocked);
+                return half4(color, 1);
+            }
+            ENDCG
+        }
+    }
+}

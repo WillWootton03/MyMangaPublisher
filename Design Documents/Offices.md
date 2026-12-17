@@ -1,13 +1,13 @@
 # Offices
 
-Prestige unlocks five tiers of office buildings in Japan. The player builds rooms and chooses how to use each floor.
+Prestige unlocks five tiers of office buildings in Japan. The player builds rooms and chooses how to use each floor. See the [Offices diagrams](Diagrams/Offices.md).
 
 ## Current design
 
 - Begin in the uncle’s Tier 1 building. Each prestige tier unlocks the matching office tier, up to a Tokyo high-rise at tier 5. Moving is optional.
 - Generate listings at game start. Tier 1 has fixed dimensions. Tiers 2–5 vary in size and floor count.
 - **Lease and rent.** For testing, calculate the upfront lease fee using the destination office's weekly rent. The starting office and moves to a lower tier have no lease fee. Moving within a tier costs two weeks of rent. Moving up costs four weeks of rent. Weekly rent equals total area times $0.60 per tile before difficulty adjustments. A 64,000-tile building costs $38,400 a week on Normal.
-- **Moving items.** When you move to any office, you choose to keep all items (they go to an inventory in the build menu) or sell all items. Selling an item, at any time, returns 60% of its purchase price.
+- **Moving items.** A confirmed move automatically sells all owned items in the old building. Individual and bulk sales return 60% of purchase price. See [moving buildings](#moving-buildings).
 - **Every employee needs a workstation**, so office space caps your staff. The founder works off-map in the prototype and needs no workstation. Mangaka work from home and need no desk.
 - [Rivals](Publishers.md#ai-publishers) use a fixed base size for their tier and skip listings.
 - A [family bailout](Finances%20and%20Economy.md#family-bailout) lets the player keep the current office.
@@ -23,6 +23,20 @@ Generate three buildings per tier. Every Tier 1 building has two 20 × 20 floors
 | 3 | 2,500 to 4,000 | 600 to 1,600 | 30 × 40, 3 floors = 3,600 |
 | 4 | 6,000 to 10,000 | 1,200 to 3,600 | 50 × 60, 3 floors = 9,000 |
 | 5 | 25,000 to 64,000 | 2,500 to 10,000 | 80 × 80, 10 floors = 64,000 or 100 × 100, 3 floors = 30,000 |
+
+### Rival offices
+
+**12B · A, prototype.** Use the midpoint of each tier’s area range for [rivals](Publishers.md#ai-publishers). Use the occupied tier until the [scheduled move](Publishers.md#rival-office-moves). Apply the same lease rule as for the player. Moving up costs four weeks of destination rent once. Moving down is free. Skip floor generation, furnishings, workstation limits and ordinary facility checks.
+
+| Office tier | Fixed tiles | Weekly rent at $0.60 | Rent over 48 weeks |
+| --- | ---: | ---: | ---: |
+| 1 | 800 | $480 | $23,040 |
+| 2 | 1,500 | $900 | $43,200 |
+| 3 | 3,250 | $1,950 | $93,600 |
+| 4 | 8,000 | $4,800 | $230,400 |
+| 5 | 44,500 | $26,700 | $1,281,600 |
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Balance risk across all tiers.** Compare rent as a share of revenue, negative cash weeks and cash reserves before and after moves for players and rivals. Test low and high player areas at each difficulty alongside the fixed rival sizes. Watch the jump from Tier 4 to Tier 5.
 
 ### Starting layout
 
@@ -48,14 +62,36 @@ Use the fixed dimensions above for Tier 1. Only tiers 2–5 use the following ro
 
 All ranges are placeholders until playtesting.
 
+## Moving buildings
+
+Track the **total purchase cost of currently owned assets** for each building. Add the actual price paid on purchase and subtract that same amount on sale. Count each owned item once, including purchased fixtures. A bundled dining set counts once. Repositioning an item, changing the catalog price or unlocking research leaves the total unchanged. Rebuild the total from item records on load.
+
+**Resale value = current assets’ total purchase cost × 60%.** Use this value for the move quote and [bank calculations](Finances%20and%20Economy.md#bank-borrowing-limit). The quote also shows the destination lease fee separately.
+
+> All items in your current building will be sold for **$6,000**. The new lease costs **$960**. Move to the new building?
+>
+> **Sell all and move** · **Cancel**
+
+Example above assumes $10,000 in purchases and a same-tier move to another $480/week building. Net cash rises by $5,040. The new rent is a recurring expense.
+
+- **Cancel** leaves the building, items, staff assignments and ledger untouched. If the sale or lease amount changes before confirmation, show the revised quote first.
+- **Confirm** sells everything and pays the lease in one transaction. Clear the old items and total, change the current building and update rent once. Recheck [workstations](#workstation-assignments) and room effects. Notify [Mission 22](Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) only after a successful move out of the uncle’s building.
+- A bailout that keeps the current building triggers no sale. [Furniture inventory](Ideas%20for%20Development.md#building-inventory) is deferred.
+
 ## Building
 
 Each floor has a tile grid. Item dimensions are listed in tiles in the asset table.
 
 - **Walls** sit on the edges between tiles, so they don't use up floor tiles. The building's outer walls come with the office.
 - Assign a type to each enclosed room. Only compatible furnishings can go inside it. Doors connect rooms and let staff reach facilities.
-- Place windows on outside walls. Each adds 2 mood for workers in the room, up to 10.
+- Place windows on outside walls. The first three windows in a room each add 2 to its workers’ weekly [mood target](Employees.md#mood), up to +6. Doors provide access and have no mood bonus.
 - Stairs and later elevators connect floors.
+
+### Door and window counts
+
+Store the **full door count** and up to **3 windows** per room for prototype checks. Keep every physical opening on the floor plan for access, editing and resale. A shared door counts once for each adjoining room.
+
+Recount the affected rooms’ wall edges when boundaries or openings change and rebuild counts on load. Apply the cap only to windows. For example, removing one of four windows leaves three, so the bonus stays at +6. Weekly checks read the stored counts.
 
 ## Rooms
 
@@ -66,7 +102,7 @@ A functional room needs walls, a door, at least 3 × 3 tiles and space for all r
 | Office | 1 desk, 1 chair and 1 computer | Add a second workstation for another employee or a window for mood | Editors and marketers work here. Marketers also need a phone and fax machine at their station. |
 | Research room | 1 desk, 1 chair and 1 computer | Add a second complete workstation, reference bookshelves or a whiteboard | Houses one [research team](#research-rooms). |
 | Meeting room | 1 meeting table | Add meeting chairs or a presentation board | One per [editing team with a senior editor](Teams.md#meeting-rooms). Manually managed teams without a lead are exempt. |
-| Staff room | 1 couch and 1 item tagged Enrichment | Add a coffee machine, a vending machine or another game | Helps staff recover from stress. |
+| Staff room | 1 couch and 1 item tagged Enrichment | Add a coffee machine, a vending machine or another game | [Staff recovery](Employees.md#stress) once per office. +5 target mood and −2 stress per week (testing). |
 | Kitchen | 1 fridge and 1 microwave | Add an oven for more capacity | Provides food for staff. |
 | Dining hall | 1 dining table with chairs included | Add another table with chairs | Provides space for staff to eat. Extra tables increase capacity. |
 | Bathroom | 1 toilet, 1 shower and 1 sink | Add another toilet or shower for more capacity | Covers staff bathroom needs. |
@@ -81,9 +117,23 @@ A functional room needs walls, a door, at least 3 × 3 tiles and space for all r
 
 **Meeting rooms.** The [team leadership rules](Teams.md#meeting-rooms) determine room requirements and penalties. The tutorial and demo have no team leads or meeting room requirements.
 
-**Staff needs.** Add up the capacity of service items in functional rooms across the office. Check the kitchen, dining hall and bathroom separately. Exclude employees with Brings Lunch, Eats at Desk and Iron Bladder from the respective demand counts.
+**Staff needs.** Add up the capacity of service items in functional rooms across the office. Check the kitchen, dining hall and bathroom separately. Count every employee in that office toward all three needs, regardless of traits.
 
-If even one place is missing, apply the [unmet need penalty](Employees.md#office-needs) once to everyone in that office, including employees exempt from demand. Remove it when capacity recovers.
+Refresh capacity counts when rooms or staff change. At weekly close, [WeeklyProcessor](Calendar%20and%20Simulation.md#period-processors) calls Offices once per player office to flag each facility where even one place is missing. [Employees](Employees.md#office-needs) applies the penalties to everyone except those protected for that facility. Brings Lunch protects against kitchen shortages, Eats at Desk against dining hall shortages and Iron Bladder against bathroom shortages. A shortage resolved before the weekly check has no effect. Updating the displayed capacity never applies penalties.
+
+**Example.** With 10 employees and 9 kitchen places, kitchen demand is 10. If two employees have Brings Lunch, the other eight receive the kitchen penalties.
+
+## Workstation assignments
+
+A workstation is a desk with its chair and computer. Use the desk’s GUID as the workstation ID. Store the assignment once on the employee. Replacing the computer or chair keeps the same station ID. Removing the desk invalidates the assignment. Use an explicit selection when supplied. Otherwise select a random free, compatible station in the intended room or team area, save the assignment and keep it until it changes or becomes invalid. A station seats one employee. Check eligibility on hire, transfer, reassignment and layout changes.
+
+| Employee | Required workplace | If the station becomes unusable (12A · A) |
+| --- | --- | --- |
+| Editor | Functional office | Pause production on that editor’s manga. Preserve progress and assignments. |
+| Researcher | Functional research room for the assigned team | Pause that researcher’s contribution. Keep earned RP and continue other eligible contributions. |
+| Marketer | Functional office with the required phone and fax equivalent at the station | Remove the marketer from their campaigns. [Suspend until reassigned](Marketing.md#campaign-lifecycle), retaining unused advances. |
+
+During a move or remodel, an employee left without a suitable station stays employed, idle and paid. They still count toward facility demand. Show affected staff and allow reassignment. Resume eligible work once the station is restored or replaced and other blockers clear. A missing station alone never triggers replacement hiring. Recheck campaign eligibility separately when assigning a marketer.
 
 ## Research rooms
 
@@ -94,7 +144,7 @@ Each functional research room houses one team and can host [annual trend researc
 | Reference bookshelf | +5% each for the first two | +10% |
 | Complete workstation beyond the first | +5% when the second station is installed | +5% |
 
-Add both bonuses up to **+15% per room**. Count installed stations, even if vacant. Extra shelves and stations are allowed. The whiteboard has no assigned bonus yet.
+Offices calculates the room multiplier for [Research](Research.md#immediate-completion). Add both bonuses up to **+15% per room**. Count installed stations, even if vacant. Extra shelves and stations are allowed. The whiteboard has no assigned bonus yet.
 
 For example, a room with four complete workstations and three reference bookshelves seats four researchers. If they produce 200 RP in a week before furnishings, the room contributes 230 RP to the [project](Research.md#researchers).
 
@@ -104,7 +154,9 @@ Marketers can share offices with editors. Each needs a phone and the current dec
 
 ## Assets
 
-Objects the player can place, by room. "Serves" is how many staff the item covers for a need. Items marked "by decade" change model each decade (1980s to 2020s) to match the era. A new decade's items give slightly better bonuses and must be researched one room at a time before you can place them. 1980s items are available from the start (see [Research](Research.md)).
+Use the table below for item footprints, base prices and service capacity. “Serves” counts staff per item. The [research system](Research.md#research-nodes) tracks each category’s unlocked equipment, including decade and building fixtures. Each gated model references a stable research node string ID. Starting equipment needs no node. Start with 1980s equipment. A new decade makes upgrades eligible for research. Validate the model against completed research for the category before placement. New models give slightly better bonuses. Keep the purchased model and price on existing items. Read the model’s era from its research definition without storing a separate decade on the item.
+
+Use distinct placement types for floor tiles, desk attachments, wall mounts and exterior-wall mounts. A computer, phone and fax can share the same desk. Windows require an exterior edge. Walls and doors occupy edges and leave floor tiles free. Check room compatibility and available space before charging.
 
 | Room | Asset | Size (tiles) | Serves | Base cost | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -148,8 +200,8 @@ Objects the player can place, by room. "Serves" is how many staff the item cover
 | Any room | Rug | 2 × 3 | | $80 | Decorative |
 | Any room | Wall art | On a wall | | $60 | Decorative |
 | Building | Wall | One tile edge | | $20 | |
-| Building | Door | One tile edge | | $100 | |
-| Building | Window | One outer tile edge | | $150 | +2 room mood, up to +10 per room |
+| Building | Door | One tile edge | | $100 | Count every door. No mood bonus. |
+| Building | Window | One outer tile edge | | $150 | +2 target mood for each of the first 3 windows, up to +6 per room |
 | Building | Stairs | 2 × 4 | | $2,000 | |
 | Building | Elevator | 2 × 2 | | $10,000 | |
 

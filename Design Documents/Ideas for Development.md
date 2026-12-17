@@ -23,6 +23,35 @@ The [current difficulty presets](Settings.md#difficulty-presets) cover the start
 
 - Test rival bids and poaching at 1.25 times the Normal frequency on Hard and 0.75 times on Easy.
 
+### Rival difficulty options
+
+**Future experiments only.** The [prototype uses option A](Settings.md#difficulty-presets). Difficulty modifies the player’s results while rivals use Normal. Keep world generation and the separate bidding-frequency experiment independent.
+
+| Option | How rival modifiers work |
+| --- | --- |
+| B — Shared | Give rivals the same effective multipliers as the player, including custom overrides. |
+| C — Inverse | Mirror each multiplier around ×1.00. For these tests, rival multiplier = 2 − player multiplier. |
+| Custom AI | Let the player configure rival multipliers independently by field, starting from Normal. Show the resulting player and AI values together. |
+
+| Hard example | Player | A · Normal AI | B · Shared | C · Inverse |
+| --- | ---: | ---: | ---: | ---: |
+| Copies sold | ×0.75 | ×1.00 | ×0.75 | ×1.25 |
+| New fans | ×0.75 | ×1.00 | ×0.75 | ×1.25 |
+| Mangaka contract costs | ×1.25 | ×1.00 | ×1.25 | ×0.75 |
+| Weekly office rent | ×1.25 | ×1.00 | ×1.25 | ×0.75 |
+
+On Easy, player sales of ×1.25 would give rivals ×0.75 under C. Compare one option at a time. Apply each modifier once. Use inversion only for multipliers. Counts, fixed amounts and loan terms need separate rules. Check extreme custom inputs before combining them with C, since ×2.00 would mirror to zero.
+
+## Monthly income and expenses
+
+**Future experiment.** Compare [weekly cash flow](Finances%20and%20Economy.md#ledger-and-starting-cash) with settling the publisher’s accounts at the end of each four-week month.
+
+**Closing cash = opening cash + monthly cash inflows − monthly cash outflows.**
+
+Record each release and expense once when it occurs. In the monthly experiment, apply the combined cash change once at month-end. Include loans and repayments in cash flow and keep [operating profit](Finances%20and%20Economy.md#monthly-operating-profit) separate. Test how delayed settlement affects spending, borrowing and the four-week bankruptcy warning. Keep fan gains tied to publication.
+
+The prototype settles cash weekly. Its monthly report summarizes transactions already posted.
+
 ## AI publisher loans
 
 AI publishers could take bank loans like the player. For the prototype they never do. They run on their budget ([Finances and Economy](Finances%20and%20Economy.md)).
@@ -30,6 +59,22 @@ AI publishers could take bank loans like the player. For the prototype they neve
 ## Deferred game modes and markets
 
 Sandbox could allow open-ended play, selectable starting cash, rival count and starting year, with no tutorial, family debt or bailout. For late starts, earlier historical titles would already exist. International publishing remains a possible expansion. The current Campaign stays in Japan.
+
+## Ten contribution ticks per week
+
+**Future experiment only.** The [prototype](Research.md#immediate-completion) uses a flat weekly rate. For a later test, give each character ten opportunities to contribute points per game week. Use the same schedule for other point-producing work if the research trial feels right.
+
+Multiply both requirements and the matching weekly point output by 10. Spread the scaled output over ten ticks. An uninterrupted week preserves the original completion time. Only a missed tick slows progress.
+
+| Example | Project cost | Points per successful tick | Successful ticks | Weekly output |
+| --- | ---: | ---: | ---: | ---: |
+| Current rate | 100 RP | — | — | 7 RP |
+| All ticks worked | 1,000 RP | 7 RP | 10 | 70 RP |
+| Two ticks missed | 1,000 RP | 7 RP | 8 | 56 RP |
+
+A proposed Slow trait could limit a character to eight contributions a week. Low mood could lead to a water break or rest that costs two ticks. Show why the character stopped contributing. Test whether missed ticks should replace the existing mood productivity modifier to avoid penalizing the same cause twice.
+
+Scale related point thresholds or convert back to the original units for XP, reports and other systems. Compare completion times, XP, missed pitch deadlines and processing time against the flat-rate prototype before adopting the change.
 
 ## Four-week market trend estimates
 
@@ -54,6 +99,12 @@ At 300 RP a genre with a true 20% share might appear as 27%. Show the sampled es
 **Rival pitch selection.** If rivals regularly publish weak titles from pitches the player declined, try [Option C in Editors](Editors.md#declined-pitches). Keep the scouting rules unchanged when comparing it with Option A.
 
 Consider extending bankruptcy beyond prestige 1 for AI rivals, adding topic or demographic trends, and testing whether a trending genre should draw readers away from other genres.
+
+### Mood-based event probabilities
+
+**7B · Option C, future test.** Use employee mood to set the probability of a positive outcome for an independent editor or marketer event. For a research project, use the mean mood of its contributing researchers. Higher mood would favour a positive result. The negative probability is the remainder. Choose the mood curve when testing this idea.
+
+Compare with [A (50/50) and B (60/40)](Events.md#independent-staff-and-project-outcomes). Keep the weekly triggers, three-event limit and series weights unchanged. Check whether negative outcomes become too frequent for low-mood teams, especially in marketing.
 
 ## Employee pool scaling
 
@@ -145,6 +196,10 @@ If the [fixed 10% Conclusion](Manga.md#hidden-story-length-and-ending-notice) fe
 
 After the prototype, consider letting the publisher offer an ordinary contract to continue the series when a mangaka announces the ending. Decide how the mangaka responds and when another notice can occur. At expiry the prototype offers only [Continue with the Conclusion or Discontinue](Contracts.md#conclusion-arc-coverage).
 
+## Building inventory
+
+After the prototype, let the player keep furnishings in the build menu when moving instead of [automatically selling everything](Offices.md#moving-buildings). Preserve each stored item’s model and purchase price. Count it once toward owned resale value and exclude it from room functionality until placed again.
+
 ## Room size and staffing
 
 After testing [workstation capacity](Offices.md#rooms), consider a maximum worker count based on room area. Use the lower of the room’s size limit and the number of complete workstations. Leave the tile thresholds for later testing.
@@ -200,6 +255,14 @@ Consider this alternative after testing the [70/30 specialist scores](Chapter%20
 3. Score a skill as 100 × earned points divided by its target, capped at 100. Earning 6.6 of 8.25 Art points gives 80. Decide in testing whether all six targets must be met for overall quality 100.
 4. Add earned points and available targets to annual totals for both the title and its mangaka at release. A mangaka’s totals span all their titles that year. Keep Art, Story and the other four skills separate. Compare raw totals, which reward volume, with the percentage of available points earned, which accounts for different chapter counts, genres and schedules. Test both on weekly and monthly series before changing awards.
 
+## Randomized compatibility tables
+
+Three independent future options for [Story Arcs](Story%20Arcs.md#fit-tables). Keep the authored tables for the prototype. For each enabled option, draw Good, neutral or Poor once per eligible cell at world creation. Save the resulting tables for that campaign. Keep N/A combinations unavailable and preserve the existing scoring and two-topic rules.
+
+1. **Genre and topic.** Randomize how each genre fits each allowed topic. For example, Fantasy could fit Shonen differently in another campaign.
+2. **Genre and base arc.** Randomize how each of the six regular base arcs fits each genre, such as Tournament with Josei. Keep the base arc’s topic ratings independent.
+3. **Genre-specific arcs.** Randomize the allowed topic ratings for the twelve genre-exclusive arcs separately, such as Power Awakening with Fantasy. Preserve each arc’s owning genre, automatic Good genre match and research order.
+
 ## Dedicated One-Shot arc
 
 After testing the [prototype one-shot rules](Story%20Arcs.md#length-and-selection), consider a dedicated One-Shot arc type with its own genre and topic compatibility ratings. Compare the resulting quality and serialization eligibility against the current Beginning arc calculation.
@@ -226,13 +289,29 @@ After testing the [prototype one-shot rules](Story%20Arcs.md#length-and-selectio
 
 Compare both alternatives against [the prototype](Relationships.md) using the same editor and mangaka over a year of releases.
 
+## Sales history and all-time rankings
+
+For the [all-time ranking test](Sales.md#all-time-manga-and-chapter-rankings), keep the [prototype’s annual Top 50](Sales.md#top-50-rankings) independent of all-time rankings. See [storage and query measurements](Performance.md#sales-storage-and-ranking-comparison).
+
+For an all-time leaderboard, add a 64-bit lifetime copy counter to each title and a decimal lifetime revenue total if needed. Use existing lifetime fan gains, chapter score sum and published count. Rank **titles** by copies, fan gains or average quality. Keep final values for closed titles. Historical revenue must sum actual release prices.
+
+If players need individual chapter breakdowns, test one chronological list of `(newSeriesFans, copiesSold)` value tuples on each manga. Use the same chapter index as the byte score archive. An alternative central dictionary maps manga GUIDs to lists for every title or to compact arrays only after closure. Keep only one owner per history. A completed-only dictionary still needs a source for active titles. Store actual revenue or the price era too if historical dollar amounts are needed. Neither the optional list nor the leaderboard replaces the monthly and weekly windows.
+
+### Top 100 implementation notes
+
+- Keep up to 100 distinct manga per list, best first. Six genre lists by lifetime copies plus overall copies, lifetime fans and mean chapter quality make nine. Revenue would be a tenth. Use a deterministic title ID tiebreak in this experiment.
+- On a release, update the title totals once. Check just its genre list and the affected overall lists. Before a list fills, any newcomer qualifies. Once full, read slot 100 directly as the cutoff. The last row already holds the score and tie key.
+- For an unranked title below the cutoff, do nothing. For one that qualifies, find its position by binary search, shift at most 99 entries and evict the last if full. Reposition a ranked title using its old key. Never duplicate it or evict an unrelated title on a simple update.
+- Cumulative copies and lifetime fan gains can only rise. Average quality can fall. If a ranked title falls below the old full-list cutoff, mark that list stale. Rebuild it once from all eligible title totals before the next read, so the previous number 101 can enter. No chapter scan is needed. Until that read, keep updating title totals.
+- Rebuild manga lists from totals. Save chapter lists unless a full chapter archive supports rebuilding them. They do not control rival bids, awards or the calendar-year menu. The [18 prototype lists](Sales.md#all-time-manga-and-chapter-rankings) are active for testing. Extra revenue lists and the full chapter archive remain optional.
+
 ## Top 50 period selector
 
 If the January reset makes early-year rankings less useful for scouting, test option C alongside the [calendar-year prototype](Sales.md#top-50-rankings). Offer a dropdown for rolling 12 months (default for this experiment), current calendar year, previous calendar year and all-time sales. Keep the six sort options available independently. Compare how easily players find established titles and recent releases in January.
 
 ## Senior editor delegation
 
-After the first decade, tutorial and demo are playable, test [delegation by editing team](Teams.md#delegation). The twelve candidate responsibilities are listed there.
+After the first decade, tutorial and demo are playable, test [delegation by editing team](Teams.md#delegation). The team has eleven responsibilities and a separate vacancy auto-hiring switch. [Appointments](Teams.md#membership-and-appointments) open the existing settings for review.
 
 **Optional Management requirements.** Test minimum Management scores for selected categories of delegated work. For example, assigning editors to titles could require less Management than hiring or dismissing staff. Keep decisions above the lead’s skill level with the player. Choose categories and thresholds during testing. This proposal concerns delegated tasks only. Creating a team and appointing a lead remain unrestricted by Management.
 

@@ -1,11 +1,12 @@
 # Manga
 
-Each series has one editor and one mangaka. Use [Story Arcs](Story%20Arcs.md) for arc selection and fit, [Chapter Quality](Chapter%20Quality.md) for chapter scoring, and [Sales](Sales.md) for release income.
+Use [Story Arcs](Story%20Arcs.md) for arc selection and fit, [Chapter Quality](Chapter%20Quality.md) for chapter scoring, and [Sales](Sales.md) for release income.
 
 ## Series data
 
 | Property | Rule |
 | --- | --- |
+| ID | A GUID assigned at creation that never changes. Saves, archives, contracts and other systems refer to the title by it |
 | Title | Auto-generated from genre and topic, with a randomize button. You can also type your own. Parody manga use slightly altered real titles |
 | Genre | One of six reader categories. Decides which arc types are available |
 | Topics | Choose a primary topic. [Secondary topic research](Research.md#research-nodes) allows a second on new titles. Lock both at creation. Their order sets the [fan split](Fans.md#allocating-new-series-fans). |
@@ -13,19 +14,19 @@ Each series has one editor and one mangaka. Use [Story Arcs](Story%20Arcs.md) fo
 | Popularity | 0 to 100. Drives how many new fans the manga brings in. Arc quality determines the change each release. Gains slow sharply above 90. |
 | Fan base | Active series retain demographic counts. Finished titles retain one lifetime fan count. |
 | Publication cycle | Weekly, every two weeks or monthly, set by contract |
-| Staff | One assigned editor per manga. Overload affects every title that editor manages. |
+| Staff | One mangaka and one assigned editor per series. [Overload](Editors.md#editor-overload) affects every title that editor manages. |
 | Status | Ongoing, Completed, Canceled or Discontinued |
 
-**Genres.** These six editorial categories each have a target audience and an annual award. [Fan age groups](Fans.md#reader-market) can span genre boundaries. Any reader may follow any genre.
+**Genres.** These six editorial categories each have a target audience and an annual award. Use the [full age and gender groups](Fans.md#audience-by-target-group) for targeting. [Monthly inactivity](Fans.md#monthly-inactivity) uses genre and age only. Any reader may follow any genre.
 
 | Genre | Target audience | Examples |
 | --- | --- | --- |
-| Kodomo | Children aged 0–7 | Pokémon, Beyblade |
-| Shonen | Boys aged 8–17 | Naruto, One Piece, My Hero Academia |
-| Shojo | Girls aged 8–17 | Sailor Moon, Fruits Basket, Blue Spring Ride |
-| Seinen | Men aged 18–40 | Berserk, Monster, Goodnight Punpun |
-| Josei | Women aged 18–40 | Nana, Paradise Kiss |
-| Gekiga | Readers aged 41+ | Tomorrow’s Joe, Golgo 13 |
+| Kodomo | Male and female children | Pokémon, Beyblade |
+| Shonen | Male children and male teens | Naruto, One Piece, My Hero Academia |
+| Shojo | Female children and female teens | Sailor Moon, Fruits Basket, Blue Spring Ride |
+| Seinen | Male teens and male adults | Berserk, Monster, Goodnight Punpun |
+| Josei | Female teens and female adults | Nana, Paradise Kiss |
+| Gekiga | Male and female adults and elderly readers | Tomorrow’s Joe, Golgo 13 |
 
 **Topics.** The game has 24 topics.
 
@@ -35,11 +36,15 @@ Only Seinen, Josei and Gekiga allow the Ecchi / Erotic topic.
 
 ## From pitch to ending
 
-1. Accept an editor’s pitch to set the [hidden target](#hidden-story-length-and-ending-notice) and open [negotiations](Contracts.md#negotiation).
-2. At release, record chapter quality and update popularity. For chapter one, count [initial followers](Fans.md#launches-gains-and-losses) before calculating [sales](Sales.md#base-purchases-per-release). Add [new fans](Fans.md) only after sales. Record XP and prestige for the release.
+1. On first pitch acceptance, set the [hidden target](#hidden-story-length-and-ending-notice) before checking [salary coverage](Contracts.md#contract-types). Use an existing salary agreement that covers the new title. Otherwise open [negotiations](Contracts.md#negotiation).
+2. At release, record chapter quality. On chapter one, initialize [starting popularity](#popularity) once with any eligible [launch bonus](Marketing.md#campaigns). Apply the chapter’s popularity change on every release. For chapter one, count [initial followers](Fans.md#launches-gains-and-losses) before calculating [sales](Sales.md#base-purchases-per-release). Add [new fans](Fans.md) only after sales. Record XP and prestige for the release.
 3. Resolve [chapter conversion and the arc bonus](Fans.md#publisher-fan-conversion) before checking for an ending or renewal. A serialized arc’s final chapter earns both conversions. A one-shot earns only chapter conversion.
 
-Follow the [release schedule](Calendar%20and%20Reporting.md#release-schedules). Breaks, illness and burnout leave a title Ongoing. Players may approve breaks or adjust pace, but cannot pause production at will.
+**Pending arc choice.** After a Beginning or regular arc closes and the ending check permits another regular arc, save the [three proposals](Story%20Arcs.md#choosing-the-next-arc) on this title’s pending decision. Store each type and its scouting endpoints in order. Retain a rolled length hint only if randomized. Derive deterministic ranges from the schedule and Research. Never reroll on reload, reassignment or reopening. Clear the list on selection or closure. Preserve the selected type and length if negotiations are pending. Start only with coverage. Keep the locked production base and length through a mid-arc renewal.
+
+Follow the [release schedule](Calendar%20and%20Simulation.md#release-schedules). Breaks, illness, writer's block and burnout pause production but leave a title Ongoing. Players may approve breaks or adjust pace, but cannot pause production at will.
+
+**Publication deadlines.** Keep the next expected publication slot separate from the actual release job. A postponement moves only the release job. At weekly close, resolve publications first. For each due slot without a release, send [one missed deadline](Relationships.md#missed-publication-deadlines) to Relationships. Advance a serialized title’s check by its scheduled interval. After an actual release, schedule the next slot from that release. End checks when the title closes. A one-shot has one check four weeks after its planned start, even if production pauses. Save pending checks with the scheduler. They never publish chapters.
 
 | Permanent status | Trigger |
 | --- | --- |
@@ -51,7 +56,7 @@ Apply [contract consequences](Contracts.md#renewals-rival-bids-and-cancellation)
 
 ### Hidden story length and ending notice
 
-**Pitch decision.** Generate the private target only on first acceptance, before negotiation. Declining makes no roll. Signing, renewal and loading a save preserve the target.
+**Pitch decision.** Declining a pitch makes no roll. Signing, renewal and loading a save preserve the target set at acceptance.
 
 **One-shots.** Publish one chapter after [four full production weeks](Contracts.md#one-shot-timing), plus any postponements. Keep the private target for a possible [linked serialization](Contracts.md#one-shot-catalog-and-serialization).
 
@@ -222,6 +227,14 @@ For every player title, track uninterrupted time with production paused, whateve
 
 Select the indicator to see the titles, time paused, reasons and available actions, including [editor reassignment](Editors.md#editor-unavailable). Keep the warning visible after viewing it. Remove a title when production resumes or it closes. Hide the indicator when no overdue titles remain. Count elapsed simulation time only. An ordinary gap between scheduled releases does not count.
 
+### Sales comparisons
+
+Keep lifetime copies (64-bit), chapter score sum and published chapter count (32-bit each) on the title for [all-time lists](Sales.md#all-time-manga-and-chapter-rankings). Increment them once per committed release. Keep these after closure so ranking does not load archived chapter lists. Use the score sum divided by published count for the lifetime average. Exclude unreleased titles.
+
+For [Sales](Sales.md#sales-history), keep this year’s and last year’s copies by week on each participating title. Use 64-bit totals, with zero for silent weeks. Compare matching weeks even after the title ends. Keep annual revenue as a decimal. Roll the current year into the previous one after all year-end calculations finish. A title with no releases this year must not reuse a stale previous-year total. The chapter score archive below remains separate.
+
+Keep each participating title’s annual new series fans, summed chapter scores and published chapter count available to [Trends](Trends.md#annual-selection-and-tiebreakers) as well as Awards. Retain these values through the closing year even if the title ends. Reset them after the last annual reader finishes.
+
 ### Chapter history
 
 Keep the ordered chapter numbers and overall scores of every player and rival title available in the catalog after any ending.
@@ -231,5 +244,7 @@ For the prototype, append one byte per published chapter (0–100) to an ordered
 At 100 chapters per title, 100 titles need 10,000 bytes and 10,000 titles need 1,000,000 bytes (1 MB) for scores alone in packed binary form. Profile save size, load time and memory with a long campaign before revisiting retention. Metadata, collection overhead and serialization can increase these totals.
 
 ## Related documents
+
+[Class diagram](Diagrams/Manga.md#class-diagram) · [System relationships](Diagrams/Manga.md#relation-diagram)
 
 [Contracts](Contracts.md), [Mangaka](Mangaka.md), [Story Arcs](Story%20Arcs.md), [Chapter Quality](Chapter%20Quality.md), [Sales](Sales.md)

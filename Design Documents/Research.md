@@ -1,20 +1,20 @@
 # Research
 
-Researchers pool their work on permanent unlocks and annual market reports.
+Researchers pool their work on permanent unlocks and annual market reports. See the [Research diagrams](Diagrams/Research.md#class-diagram).
 
 ## Researchers
 
 - Research is available from the start. In the [scripted Superhero sequence](Game%20Modes%20and%20Tutorial.md#scripted-superhero-pitch), Mission 13 supplies the first researcher. Only that tutorial project receives double progress. Its price and deadline stay the same.
-- Each researcher needs a complete workstation in a [research room](Offices.md#research-rooms). Pay, XP, stress, mood and traits follow [Employees](Employees.md).
-- Research skill ranges from 1 to 100. Each work step generates skill × 0.1 research points (RP) before modifiers. At skill 70, ten steps generate 70 RP per week.
-- Each research room has one team and one project slot. Teams can work separately or pool RP across rooms. Apply each room’s furnishing bonuses before pooling. Charge once per project and count each researcher once per step.
-- Use separate teams to meet simultaneous [pitch deadlines](Editors.md#pitches). Each unlock has its own cost and progress.
+- Each researcher needs a complete workstation in a [research room](Offices.md#research-rooms). On [station loss](Offices.md#workstation-assignments), keep earned RP and pause only the affected contributions. A project with no eligible contributors makes no progress. Pay, XP, stress, mood and traits follow [Employees](Employees.md).
+- Research skill ranges from 1 to 100. Use a flat rate of **Research skill × 1 RP per game week** before modifiers. At skill 70, this gives 70 RP per week, equivalent to 7 RP per tenth of a week. Prorate elapsed time without rolling individual contribution chances.
+- Each research room has one team and one project slot. The team holds its assignment. Derive each project’s participating teams from those assignments. A team can work on either a permanent unlock or the annual report. Several teams can share a project across rooms and offices.
+- Assign separate teams to simultaneous [pitch deadlines](Editors.md#pitches). Track cost and progress per unlock.
 
 ## Cost and speed
 
-Pay once when a project starts. Use the matching tier for each level of a track. When only RP is listed, use the standard cash cost for the required prestige tier. Explicit costs take priority.
+Charge once per project at the start, even when several teams contribute. Use the matching tier for each track level. When only RP is listed, use the standard cash cost for the required prestige tier. Explicit costs take priority.
 
-**Research progress.** Track required RP and accumulated RP. Complete a project when its accumulated RP reaches the requirement. Never assign a fixed research duration. Any time estimate must state the assumed researcher output. Pitch deadlines and loan repayment terms are separate game rules.
+**Research progress.** A permanent project stores its accumulated RP and references its node by a stable string ID. Read required RP from the campaign’s node definition. An annual report uses its own yearly requirement. Use GUIDs for active projects. Never assign a fixed research duration. Any time estimate must state the assumed researcher output. Pitch deadlines and loan repayment terms are separate game rules.
 
 | Node or tier | Opens | Required RP | Cash |
 | --- | --- | --- | --- |
@@ -28,7 +28,33 @@ Pay once when a project starts. Use the matching tier for each level of a track.
 
 A prestige-gated node can only be started at that level or higher. Research already running finishes if you drop, and a researched node stays unlocked.
 
+### Immediate completion
+
+1. Count each eligible researcher once. Apply [mood productivity](Employees.md#mood) to their base rate. Apply the [room bonus](Offices.md#research-rooms) before pooling. Include the [difficulty setting](Settings.md#difficulty-presets), applicable world RP effects and the project’s [current event](Events.md#replacing-active-effects) once each. Only scripted Superhero research doubles progress. Preserve fractions.
+2. Use the [shared clock](Calendar%20and%20Simulation.md#period-processors). While the rate is steady, the next possible completion is **remaining RP ÷ combined RP per week** weeks away. If that instant falls inside a work step, process the credit at that instant. Recalculate after staffing, room, skill or modifier changes, crediting elapsed work at the old rate first. A paused clock earns nothing. A zero-output project waits for a change.
+3. Pool contributions for the same instant before testing completion. **Check every RP credit immediately.** At or above the requirement, cap progress, apply the unlock or report once, release the participating teams and notify waiting systems at that instant. Resolve credits before a deadline or year reset at the same instant. No extra credit at the end of the step or week. A new assignment can use only time after it starts.
+
+**Early finish.** At 95/100 RP with 100 RP per week after modifiers, the last 5 RP take 0.05 weeks. The unlock is available halfway through the first of the ten steps, at 5% of the week.
+
+### Final contribution and XP
+
+**16A · A, prototype.** For each project, let R be RP remaining before a credit and G the sum of all eligible contributions after modifiers for the same time interval. Skip zero output. Credit each researcher **their contribution × min(1, R ÷ G)**. The project receives exactly min(R, G). Discard any excess. Apply output modifiers once when calculating contributions. Report each credited amount to [Employees](Employees.md#task-based-skill-xp) for fractional base XP. Use the same rule for annual reports. Team order never determines XP.
+
+| At 94/100 RP | Offered RP | Credited RP | Base Research XP |
+| --- | ---: | ---: | ---: |
+| Researcher A | 8 | 4 | 0.4 |
+| Researcher B | 4 | 2 | 0.2 |
+| Total | 12 | 6 | 0.6 |
+
+### Per-chapter contract research
+
+The first published one-shot makes **Per chapter contracts** available in Business. The project costs $10,000 and requires 200 RP. The [first tutorial invitation](Game%20Modes%20and%20Tutorial.md#first-tutorial-serialization-invitation) appears the week after both Superhero research and one-shot qualification are complete. Keep it available while the player researches the contract type, at the normal RP rate. For other qualifying one-shots, if the player receives a [serialization invitation](Contracts.md#serialization-research-window) while the contract type is locked, the player has two game weeks to finish the project for that invitation. Notify Contracts immediately on completion so it can enable **Negotiate now**.
+
+The two weeks limit the direct opportunity. Research still completes at 200 RP. At 100 RP per week, a project starting from zero finishes exactly at the end of week two, before expiry. At 50 RP per week, it reaches 100 RP by the deadline and needs another 100 RP to unlock the contract type.
+
 ## Research nodes
+
+The six branches are Genres and topics, Story arcs, Office, Business, Staff and Production. Use a stable string ID for each individual unlock and track level. Store completed node IDs once per publisher, including starting knowledge. Derive known genres, topics, filters, secondary-topic permission and completed track levels from those IDs. Keep pitch and serialization deadlines with the opportunities that use the unlock. Several opportunities can wait for one project without paying for it again.
 
 | Node | Branch | Opens | What it does | Cost (RP unless shown) |
 | --- | --- | --- | --- | --- |
@@ -50,7 +76,7 @@ A prestige-gated node can only be started at that level or higher. Research alre
 | Loan Size I | Business | Prestige 2 (proposed) | Double the [base per loan](Finances%20and%20Economy.md#bank-borrowing-limit) to 2× | 500 |
 | Loan Size II | Business | Prestige 3 (proposed) and Loan Size I | Double the base to 4× the starting amount | 900 |
 | Loan Size III | Business | Prestige 4 (proposed) and Loan Size II | Double the base to 8× the starting amount | 1,400 |
-| Loan interest I to V | Business | One per decade | -5% of your loan interest rate each | By tier |
+| Loan interest I to V | Business | One per decade | Each level subtracts 5% of the [locked bank rate](Finances%20and%20Economy.md#bank-loan-payments-and-rate-changes) before event changes. Five levels total 25%. | By tier |
 | Contract costs I to V | Business | One per decade | -2% contract costs each | By tier |
 | Per chapter contracts | Business | After your first one-shot release | Unlock per-chapter contracts | 200 RP + $10,000 |
 | Per-arc contracts | Business | Prestige 2 | Unlock [one-arc agreements](Contracts.md#contract-types) | 500 RP + $25,000 |
@@ -59,8 +85,8 @@ A prestige-gated node can only be started at that level or higher. Research alre
 | Known genres only | Staff | Prestige 1 | Editors only pitch manga in genres you know | 200 |
 | Known topics only | Staff | Prestige 1 | Editors only pitch manga with topics you know | 200 |
 | Editor training I to V | Staff | One per prestige level | +5% editor skill XP each | By tier |
-| Talent network I to V | Staff | One per prestige level | +3% pitch quality each | By tier |
-| Workload planning I to V | Staff | One per prestige level | −10% of base [overload penalties](Editors.md#editor-overload) per level for production and weekly stress | By tier |
+| Talent Network I to V | Staff | One per prestige level | [Compare a second eligible mangaka](Editors.md#talent-network) for the same idea. Test +10 percentage points per level, capped at 50%. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> [Balance checks](Editors.md#talent-network-balance-checks). | By tier |
+| Workload planning I to V | Staff | One per prestige level | −10% per level to [editor](Editors.md#editor-overload) and [marketer](Marketing.md#marketer-overload) overload penalties for output and weekly stress | By tier |
 | Staff comfort I to V | Staff | One per prestige level | +2 mood for all staff each | By tier |
 | Stress care I to V | Staff | One per prestige level | -5% staff stress gain each | By tier |
 | Assistants I to V | Production | One per prestige level | +3% mangaka points each | By tier |
@@ -98,7 +124,7 @@ For example, Tournament Arc Analysis I, II and III cost 1,400 RP in total. Progr
 1. Research [Market Trend Analysis](#research-nodes) once in Business at prestige 1 or higher. Only this unlock appears in the tree. It enables the annual room action without revealing the trends.
 2. At the start of each year, clear the previous year’s discovery status. Select **Research Market Trends** in a functional research room and assign its team to the current year’s report. The player can start later in the year, including after buying the unlock. The action uses the room’s project slot.
 3. Contribute **800 RP** per publisher for that year using normal team output and room bonuses. Multiple teams can share one report. There is no separate cash fee for this action in the prototype. For example, a single researcher at skill 50 with no modifiers generates 50 RP per week, so 800 RP would take 16 weeks.
-4. Reveal the [current major and minor trends](Trends.md#current-design) together for the rest of that year. Research never changes the selected genres or their effects. Disable repeat research once complete. Save the report year and progress. For testing, unfinished progress expires at the year boundary.
+4. Reveal the [current major and minor trends](Trends.md#current-design) together for the rest of that year. Research never changes the selected genres or their effects. Disable repeat research once complete. Save the report year and progress separately from permanent unlocks. A shared report uses one project ID across all contributing teams. For testing, unfinished progress expires at the year boundary.
 
 ## Systems outside the tree
 

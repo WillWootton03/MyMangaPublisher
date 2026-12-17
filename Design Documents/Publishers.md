@@ -1,17 +1,19 @@
 # Publishers
 
-The player and 4–10 rivals compete in Japan. All publishers share a reader market, staff pools, annual awards and prestige rankings.
+The player and 4–10 rivals compete in Japan. All publishers share a reader market, staff pools, annual awards and prestige rankings. See the [Publishers diagrams](Diagrams/Publishers.md).
 
 ## Shared rules
 
 - Track company identity, office tier, staff, signed mangaka, active series, catalog, [weekly finances](Finances%20and%20Economy.md) and [fans](Fans.md).
-- Each publisher keeps one list of active mangaka contracts and a [cached weekly expense total](Finances%20and%20Economy.md#weekly-operating-expenses). Weekly processing visits every agreement. For occasional individual lookups, search the list by contract ID.
+- Each publisher references one active contract list in Contracts and one [financial ledger](Finances%20and%20Economy.md#weekly-operating-expenses) for cash and cached weekly expenses. The starting budget initializes cash once. Check affordability against current funds. Weekly processing visits every agreement. Search the list by contract ID for occasional individual lookups.
 - Compare [market share](Sales.md#where-the-figures-go) over 12 weeks. Use the same [awards](Awards.md) and [annual prestige ladder](Prestige%20and%20Progression.md) for all publishers.
 - Rivals receive pitches, can take eligible declined pitches and can [bid for available mangaka](Contracts.md#weekly-bidding). Player recruitment follows the restrictions below.
 
 ## Top 50 and recruitment
 
 Open the compact **Top 50** dropdown from the menu. Default to calendar-year copies sold. Each of the [six sorts](Sales.md#top-50-rankings) updates the ranking and metric column. Link the title and mangaka separately.
+
+**Profiles on demand.** The Top 50 ranks manga titles. Build only the selected profile when opened, using the row’s manga ID or mangaka ID to read the current records. Keep the title’s publisher separate from the mangaka’s current employer. Recheck relevant data if it changes while the profile is open. Closing the profile discards its display data. Never save a second copy of contracts, skills, sales or chapter history for this menu.
 
 | Rank | Cover | Manga title | Mangaka | Copies sold, year to date | Latest chapter | Latest chapter score |
 | ---: | --- | --- | --- | ---: | ---: | ---: |
@@ -24,7 +26,7 @@ Open the compact **Top 50** dropdown from the menu. Default to calendar-year cop
 
 Keep profiles visible while a mangaka is signed elsewhere. Disable offers throughout the term, including its final 10% and any renewal.
 
-For unsigned mangaka, use the [player approach rule](Contracts.md#player-initiated-recruitment). Explain restrictions on the profile and recheck eligibility before submission.
+For unsigned mangaka, use the [player approach rule](Contracts.md#player-initiated-recruitment). Contracts checks availability and Relationships checks for a prior signing and a current relation above zero. Explain any restriction on the profile. Check again before opening negotiations and before submitting an offer.
 
 Approaching an eligible free mangaka for new work opens [weekly bidding](Contracts.md#weekly-bidding). Existing titles remain with their publisher and follow the [series ending rules](Manga.md#from-pitch-to-ending). Rehiring a mangaka never revives or transfers an old series. Editors still handle new pitches.
 
@@ -34,7 +36,7 @@ Follow [new-game setup](Game%20Modes%20and%20Tutorial.md#new-game-setup). The fi
 
 ## AI publishers
 
-In a historical world use fictional counterparts of real publishers. Otherwise generate rivals at random. Starting prestige determines budget, office tier, roster, catalog and fan base.
+Use the player flag to distinguish the player from rivals. Only rivals have a publisher style. In a historical world use fictional counterparts of real publishers. Otherwise generate rivals at random. Starting prestige determines budget, office tier, roster, catalog and fan base.
 
 | Prestige | Starting chance | Budget |
 | --- | --- | --- |
@@ -46,14 +48,70 @@ In a historical world use fictional counterparts of real publishers. Otherwise g
 
 - **Staff.** Rivals can lose employees to poaching. Track skills, levels and salaries. Normally assume 100% productivity and skip mood, stress, facilities and burnout. Apply [temporary overload](#temporary-overload-after-relegation) during relegation.
 - **Editors only.** Rival publishers hire editors from the [shared pool](Employees.md#hiring-firing-and-poaching) after the player picks a starting editor. Reserve 30% of starting funds for first-year editor salaries. Hire the best affordable editors within both budget and headcount limits. A limit does not guarantee a full roster.
-- **Pitches.** Rival editors roll for [original pitches](Editors.md#pitches) monthly, even if the player never declines one. Full editors cannot roll. Use the [monthly quality projection](Editors.md#weighted-pitch-selection) for selection. Apply [prestige thresholds](Editors.md#declined-pitches) only to pitches the player declined.
+- **Pitches.** Rival editors roll for [original pitches](Editors.md#pitches) monthly, even if the player never declines one. Full editors cannot roll. Use the [monthly quality projection](Editors.md#weighted-pitch-selection) for selection. Editors applies its [prestige thresholds](Editors.md#declined-pitches) only to pitches the player declined. Contracts checks [target eligibility and rival interest](Contracts.md#rival-bid-chances) once per opportunity before bidding. Recheck eligibility as required for revised offers without rerolling interest.
 - **Production.** Assign one editor per running title. Check actual [available slots](#editor-slot-reservations) before pursuing work. An unfilled job provides no manga slots.
 - **Other departments.** Rivals hire no marketers or researchers in the prototype. Unemployed candidates still follow the [12-month replacement rule](Employees.md#tracking-unemployment).
-- **Resizing.** Apply the editor limit immediately when prestige changes. Move to the corresponding office tier over the following months.
+- **Resizing.** Apply the editor limit immediately when prestige changes. Schedule the [office move](#rival-office-moves) separately.
 - **New titles.** Most rival titles should come from editor pitches, including eligible pitches declined elsewhere. Review the share of new titles from pitches versus targeted recruitment during testing. All rival styles follow the [selective bidding rules](Contracts.md#rival-bid-chances). The current publisher can respond to an advance offer for its own mangaka.
 - **Styles.** Safe publishers favor proven genres and rarely poach. Trend chasers react quickly to market shifts. Talent hunters bid more aggressively for eligible mangaka. See [weekly bid increases by style](Contracts.md#rival-spending-by-personality-option-c). Niche publishers specialize in one or two genres and retain staff.
 - **Bankruptcy.** Only prestige 1 rivals can fail. Replace them as described below.
 - **Automatic unlocks.** AI publishers instantly unlock every research node for their prestige level when they reach it, and every decade node when the decade changes ([Research](Research.md)).
+
+### Rival personality selection
+
+**14C · A, prototype.** Give every enabled rival personality an equal chance. The four defaults are Safe, Niche, Trend Chaser and Talent Hunter at **25% each**. Keep these selection odds separate from [how each style bids](Contracts.md#rival-spending-by-personality-option-c).
+
+At [campaign setup](Settings.md#world-size-and-publisher-capacity), build the list from distinct enabled styles in a stable order. For each rival, independently draw one uniform index from 0 through the list length minus one. Repeats are allowed. Four rivals can share a style. The player never enters this draw.
+
+| Enabled styles | Chance per enabled style |
+| ---: | ---: |
+| 1 | 100% |
+| 2 | 50% |
+| 3 | 1/3 (about 33.33%) |
+| 4 | 25% |
+| 5 (future example) | 20% |
+
+Show **100% ÷ enabled count** as a preview. The draw uses the list directly so rounded percentages never skew the odds. Disabled styles have zero chance. Require at least one enabled style before generation.
+
+Save the enabled style IDs with the campaign and the chosen style on each rival. A replacement draws once from that campaign’s list. Loading, changing prestige or moving offices never rerolls a style. When a new style has defined behavior and bidding rules, include it among the new-game choices without altering existing campaigns.
+
+### Rival office moves
+
+**14D · C, prototype.** When a rival changes prestige tier at year end, draw **1, 2 or 3 months** with equal probability for that rival. Schedule one move to the new tier at the corresponding January, February or March close. Keep paying the [occupied office’s rent](Offices.md#rival-offices) until then.
+
+Save the publisher ID, destination tier and due week (year-end week + 4 × months drawn). Restore the same date on load. At [month close](Calendar%20and%20Simulation.md#period-processors), process only due moves for open rivals. Skip canceled or completed moves. A replacement publisher never inherits a closed rival’s move.
+
+Change the occupied tier and [settle the move](Finances%20and%20Economy.md#monthly-operating-profit) together, before closing the ledger. The first weekly payment after the move uses the new rent. Skip player listings and furniture sales.
+
+### Starting rival fans
+
+**14B · C, prototype.** Set the rival’s opening publisher audience once at generation. Use the rival’s starting prestige and the [shared fan distribution](Fans.md#starting-fans-and-classification). Apply the same rule to a replacement rival at Tier 1. The former publisher’s followers never transfer.
+
+| Starting prestige | Publisher fans |
+| --- | ---: |
+| 1 | 830 |
+| 2 | 5,000 |
+| 3 | 25,000 |
+| 4 | 100,000 |
+| 5 | 500,000 |
+
+Use the opening total for [LastYearFans](Prestige%20and%20Progression.md#annual-fan-points). These fans count once as publisher followers. They earn no opening prestige or award points. Calculate each title’s initial followers separately under the normal release rules. Later tier changes never reset the audience.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Balance risk.** Test whether the Tier 4–5 starting advantage compounds too quickly. Compare first-year sales, net fan change and promotions by starting tier with [14A occupancy](#starting-rival-manga) held constant. Check how often a smaller rival can catch up and how quickly inactive audiences decline.
+
+### Starting rival manga
+
+**14A · C, prototype.** After hiring the opening roster, total the normal manga slots provided by the editors actually hired. Multiply by the starting prestige rate below. For testing, round to the nearest whole title with halves up. Use this target only when generating a rival. Later prestige changes never add or remove titles to match a percentage.
+
+| Starting prestige | Share of staffed slots | Target with 10 slots | Target with 24 slots |
+| --- | ---: | ---: | ---: |
+| 1 | 40% | 4 | 10 |
+| 2 | 50% | 5 | 12 |
+| 3 | 60% | 6 | 14 |
+| 4 | 70% | 7 | 17 |
+| 5 | 80% | 8 | 19 |
+
+The target counts active titles only. Respect available mangaka, affordability, staffed capacity and any enabled [title ceiling](Settings.md#how-to-limit-rival-manga). Assign each title to a real editor. Leave a shortfall if the target cannot be met. For example, a Tier 3 rival with 24 slots targets 14 series. If only 12 are affordable, start with 12 and leave 12 slots open. A replacement rival uses its own roster and Tier 1 target.
 
 ### Rival editor limits
 
@@ -73,7 +131,7 @@ Rank editors by the mean of their [eight Editing skills](Employees.md#salary-and
 
 ### Temporary overload after relegation
 
-**Prototype rule.** Fill free slots first. Distribute any remaining series among retained editors and keep every title running. During overload, apply the usual [quality and stress penalties](Editors.md#workload) to affected editors as an exception to the normal rival simulation.
+**Prototype rule.** Fill free slots first. Distribute any remaining series among retained editors and keep every title running. Use the [editor overload calculation](Editors.md#editor-overload), including Workaholic and Workload Planning. Apply the current production penalty once to each affected release. Apply stress once per affected editor at weekly close, even in a week without releases. Stop the penalties as the excess clears. Skip ordinary rival workplace checks.
 
 Block new titles while anyone is overloaded. Withdraw unsupported bids and use newly available slots to relieve overload first. Resume new signings when everyone is within capacity and a slot is free.
 
@@ -88,11 +146,31 @@ Use the same level-based manga slots for every publisher. Prestige caps the riva
 1. Before considering an incoming pitch, a declined pitch or an outbound bid for new work, check for a free slot on an actual editor. With none free, skip the search or bid. Use free slots after reservations for monthly pitch odds.
 2. Reserve one slot on an eligible editor when pursuing a new title. Count the reservation once across all three offers or weeks. The best scout may advise the bid even if a different editor holds the slot.
 3. Recheck capacity before submitting and signing. If an editor leaves, reassign active titles first, then move outstanding reservations to free slots. Withdraw an unsupported bid before it can win. Never double-book a slot.
-4. For a winning advance bid, keep the slot reserved until the current contract ends. Convert the reservation into an assignment when the new work starts. Keep it between weekly rounds. Release it on final refusal, withdrawal, loss or expiry. Renewing the same active title uses its existing slot. An approach for new work cannot rely on a projected vacancy.
+4. For a winning advance bid, keep the slot reserved until the current contract actually ends, including Conclusion extensions. At that boundary, [confirm the agreement](Contracts.md#pending-advance-agreements) using the reservation or another eligible editor. If the publisher cannot proceed, release the slot and return the eligible mangaka to the pool immediately. Convert the reservation into an assignment when the new work starts. Keep it between weekly rounds. Release it on final refusal, withdrawal, loss or expiry. Renewing the same active title uses its existing slot. An approach for new work cannot rely on a projected vacancy.
+
+#### Looking up a reservation
+
+**One opportunity per pursuit.** The campaign keeps one `Dictionary<Guid, Opportunity>` called `OpportunitiesById`. The key is stable for the lifetime of the pursuit. A lookup returns the current details and all editor reservations. There is no second search through pitches, contests or agreements.
+
+| Current stage | Details returned by the same lookup | Owner of stage rules |
+| --- | --- | --- |
+| Pitch | Editor, publisher, selected idea and pitch status | [Editors](Editors.md#pitches) |
+| Direct negotiation | Negotiating parties, request, submitted offers and outcome | [Contracts](Contracts.md#negotiation) |
+| Bidding contest | Mangaka, week, bids, attempts and lockouts | [Contracts](Contracts.md#weekly-bidding) |
+| Pending agreement | Winning bid and current contract ID | [Contracts](Contracts.md#pending-advance-agreements) |
+
+Store one current set of details per opportunity. Its type identifies the stage. Each reservation pairs a publisher ID with one editor’s employee ID. The short list holds at most one pair per participating publisher. The editor advising a bid can differ from the one holding its slot.
+
+- **Pitch.** A pitch can become a direct negotiation under the same ID. Preserve the accepted pitch information needed to create the manga. If an active salary already covers the work, skip negotiation. A renewal for an existing title needs no new slot.
+- **Competition.** A weekly contest starts with its own ID. Revised offers use the same ID and existing reservation. An advance win changes the stage to pending. Remove losing reservations and keep the winner’s pair until activation. A later, independent attempt gets a new ID.
+- **Example.** Looking up C42 returns the contest and two reservations, publisher A with editor E7 and publisher B with editor E3. If A wins an advance deal, looking up C42 now returns the agreed terms and only A’s E7 reservation. Reassignment changes the editor on that pair without changing the ID.
+- **Close.** Convert a held slot to an assignment when work starts, or release it if the pursuit ends without a signing. Retire the live entry after required handoffs. Keep signed agreements in the existing contract list and retain required title history and deadlines.
+
+Save each live entry once with its ID, current stage, details and reservation pairs. Rebuild the lookup and each editor’s reserved IDs on load. Validate IDs, editor ownership and one pair per publisher. Report missing or duplicate links and use the existing reassignment or withdrawal rules for lost capacity. Only affected opportunities need updating. Never scan the full dictionary to calculate free slots.
 
 ### Rival bankruptcy
 
-When a prestige 1 rival closes under the [bankruptcy rules](Finances%20and%20Economy.md#bankruptcy), resolve the following before generating its replacement.
+At weekly close, use [Finances](Finances%20and%20Economy.md#bankruptcy) to check settled cash once. Only a Tier 1 rival can close, after four consecutive negative weeks. Zero or positive cash breaks the streak. Keep the player warning and bailout decisions separate. Resolve the following once before generating a replacement with a new publisher ID.
 
 | Record | Outcome |
 | --- | --- |
@@ -108,12 +186,26 @@ When a prestige 1 rival closes under the [bankruptcy rules](Finances%20and%20Eco
 
 Use the [chapter production schedule](Chapter%20Quality.md#production-schedules) to generate one baseline per arc and one saved score per release.
 
-1. **Arc baseline.** Multiply points per work step by the scheduled chapter steps and arc fit. Compare the result with the cycle maximum. Apply a random swing of up to ±10% to represent mood, editor input and stress.
-2. **Chapters.** At each release, multiply the fixed arc baseline by an independent random factor from 0.90 to 1.10. Clamp to 0–100 and round once to a whole number. Save this score for sales, fan calculations, prestige, awards and chapter history. Never reroll on load or reuse the previous chapter as the baseline. Rivals normally skip detailed stress, pacing and other chapter modifiers. The [temporary overload rules](#temporary-overload-after-relegation) still apply after relegation.
-3. **Arc length.** Each rival arc gets a generated chapter count within its range for the cycle, so its length is known when it starts. A skilled editor usually lands it inside the no-penalty range. A weak editor is more likely to land outside it, which lowers arc fit as usual.
+1. **Arc length.** [Choose and save the chapter count](#rival-arc-length) once at arc start. Apply the usual length penalty to fit before calculating the baseline.
+2. **Arc baseline.** At arc start, save **100 × adjusted points per step × scheduled steps × arc fit ÷ cycle maximum × arc factor**. Enter fit as a fraction and draw the arc factor once from 0.90 to 1.10 to represent ordinary mood, editor input and stress. Use the [scheduled maximum](Chapter%20Quality.md#production-schedules) and keep the result unrounded.
+3. **Chapters.** At publication, multiply the saved baseline by an independent chapter factor from 0.90 to 1.10 and by **1 − current overload penalty** expressed as a fraction. Use zero penalty for unaffected editors. Clamp to 0–100 and round once to a whole score. Save that score for sales, fans, prestige, awards and chapter history. Never reroll on load, compound from a previous score or apply player production modifiers again.
 4. **Quality averages.** Update the arc and series totals and counts at publication. Use the unrounded mean of published chapter scores for each arc or series, including the closing chapter. The baseline serves only to generate scores.
 5. **Genre XP.** Each simulated publication grants the mangaka [genre XP](Mangaka.md#genres) once in the published genre. Generating the arc baseline grants none.
 6. **Everything else.** Popularity, fans, sales, awards and legends follow the same rules as your manga, so the two can be compared directly.
+
+**Score check.** With 5 adjusted points per step, 10 weekly steps, 86% fit, a 110-point maximum and both random factors at 1, the baseline is 100 × 5 × 10 × 0.86 ÷ 110 ≈ 39.09. The published score is 39. With a 15% overload penalty it is 33. The baseline stays unchanged.
+
+### Rival arc length
+
+**14E · B, testing.** Use the assigned editor’s [effective editor skill](Editors.md#skills) for the series genre, keeping fractional values. For arcs with a length penalty, use the [schedule-adjusted range and no-penalty band](Story%20Arcs.md#length-and-selection).
+
+**Chance of landing inside the band = 20% + 70% × (effective editor skill ÷ 100).** Skill 0 gives 20%, skill 50 gives 55% and skill 100 gives 90%.
+
+Roll once. On success, choose uniformly among whole chapter counts inside the band. On failure, choose uniformly among all valid counts outside it. If every valid count is inside, select directly from that range. Keep the chosen length through editor changes and reloads. One-shots and Conclusion arcs retain their fixed lengths.
+
+**Weekly Tournament example.** At skill 50, the rival has a 55% chance of choosing 55–63 chapters and a 45% chance of choosing 48–54 or 64–69. A length of 69 reduces fit by 6%.
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Balance flag.** Compare actual success rates, average fit penalties and resulting chapter quality by editor skill, arc type and release schedule. Watch for long arcs penalizing weaker editors too heavily or strong editors consistently avoiding meaningful penalties. Tune the [20% floor and 90% ceiling](Settings.md) together.
 
 ## Related documents
 

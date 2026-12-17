@@ -1,6 +1,6 @@
 # Employees
 
-These rules apply to all office staff. See the [project-wide playtesting rule](00%20Overview.md) for provisional values.
+These rules apply to all office staff. See the [Employees diagrams](Diagrams/Employees.md) for implementation details. See the [project-wide playtesting rule](00%20Overview.md) for provisional values.
 
 ## Employee types
 
@@ -20,7 +20,7 @@ Employees age, may lose skill and eventually retire. Mangaka work under separate
 | Skills | 1 to 100 each | 12 role skills across three departments |
 | Overall level | 1 to 30 | Unlocks work slots |
 | Traits | 1 to 3 | Rolled at creation. No new traits from levels for now |
-| Salary | | Set by the highest departmental average and overall level |
+| Salary | | Store agreed annual pay. Use the highest departmental average and overall level to calculate the [salary benchmark](#salary-and-raises). |
 | Employee–publisher relation | 0–100 | Starts at 50. Determines eligibility for counteroffers |
 | Mood | 0 to 100 | Sets productivity |
 | Stress | 0 to 100 | |
@@ -76,7 +76,7 @@ For example, a prestige 5 publisher requesting 10 candidates in tiers 2–3 pays
 | Recruitment II | 30 |
 | Recruitment III | 50 |
 
-Minimum skill and specific trait filters each require separate [Staff research](Research.md). Both start locked. For example, once both are unlocked, the player can request editors with at least 60 Scouting and the Talent Scout trait.
+Minimum skill and specific trait filters each require separate [Staff research](Research.md#staff-recruitment). Both start locked. Before charging, check the requested count against the recruitment limit and verify each selected filter against completed research, including on saved searches. Ask the player to revise invalid postings without charging them. For example, once both are unlocked, the player can request editors with at least 60 Scouting and the Talent Scout trait.
 
 ### Tracking unemployment
 
@@ -90,6 +90,8 @@ At 500 or more employees or after adding several roles, review [employee pool sc
 
 - You can dismiss employees at any time without a fee.
 - **Poaching.** A [relation above 50](Relationships.md) lets the current publisher counter an accepted offer. Otherwise the employee leaves automatically.
+
+**Staff changes.** When an editor departs or starts burnout leave, update [team leadership](Teams.md#senior-editor-availability) first, even if the lead has no titles. Send affected titles to [editor reassignment](Editors.md#editor-unavailable) once. On return, resume delegation only if the employee is still the appointed lead. A departure ends employment. Paid leave keeps the employee on payroll. [Rival relegation](Publishers.md#temporary-overload-after-relegation) uses its own reassignment rules.
 
 ## Skills and levels
 
@@ -105,7 +107,7 @@ At 500 or more employees or after adding several roles, review [employee pool sc
 | 25 | 4th work slot |
 | 30 | Level cap |
 
-An editor slot covers one series. A marketer slot covers one campaign. Researchers pool their work on a single team project.
+An editor slot covers one series. A marketer slot covers one [active campaign](Marketing.md#campaign-lifecycle). Suspend and unassign affected campaigns on leave, departure or transfer out of Marketing. Apply [marketing overload](Marketing.md#marketer-overload) stress once per working employee at weekly close. Researchers pool their work on a single team project.
 
 - **Overload.** Working beyond available slots weakens all assignments. Workaholic allows one extra assignment without the penalty.
 
@@ -120,12 +122,14 @@ Award XP for work performed. Moving an editor into research grants no XP until t
 | Complete a chapter as its editor | Story, Art Direction and Scheduling | 5 each |
 | Support an assigned mangaka during active production | Mentoring and Morale | 5 each per mangaka per active production week |
 | Manage employees | Management | 2 per employee managed per week |
-| Contribute research points to a project | Research | 1 per 10 RP contributed |
+| Contribute research points to a project | Research | 1 base XP per 10 [credited RP](Research.md#final-contribution-and-xp). Keep fractions. Excess RP earns no XP. |
 | Promote a chapter | Creativity, Budgeting and Targeting | 5 each × [campaign size multiplier](Marketing.md#marketers) |
 
 **82 · Weekly support (B, testing).** Count each assigned mangaka once per active week. Skip fully paused weeks. Publication adds no extra Mentoring or Morale XP. Before modifiers, four active weeks on a monthly chapter or one-shot give 20 XP in each skill. One title active for all 48 weeks gives 240 in each at any release frequency.
 
 **Example without modifiers or prior XP carryover.** Chapter completion alone gives 5 XP each to Story, Art Direction and Scheduling. Those 15 departmental XP grant 1 overall XP with 5 carried forward. If the editor also supported one mangaka that week, add 5 Mentoring and 5 Morale XP. The week then totals 25 departmental XP, or 2 overall XP with 5 carried forward. The 5 [genre XP](#genre-expertise-xp) stay separate.
+
+For work performed together, apply the [editor–mangaka XP multiplier](Relationships.md#editormangaka-relation-and-xp) once to each partner’s eligible XP. Preserve fractions. A relation of 50 increases 5 base XP to 5.5. Other work receives no bonus from that pair.
 
 ### Genre expertise XP
 
@@ -172,19 +176,41 @@ Calculate a separate average for each department using the employee’s current 
 | [Marketing](Marketing.md#marketers) | Creativity, Budgeting and Targeting | Sum ÷ 3 |
 | [Research](Research.md#researchers) | Research | Research rating |
 
-**Annual salary = $500 × (highest departmental average + overall level)**
+**Calculated annual salary = $500 × (highest departmental average + overall level)**
 
-Compare all three averages regardless of the employee’s assignment. Genre expertise is separate from the eight Editing skills and does not enter the salary calculation. Pay 1/48 of the annual salary each week. A transfer alone leaves pay unchanged. Employees ask for a raise when they level up and may quit if refused.
+Compare all three averages regardless of assignment. Exclude genre expertise. Use this calculation to price a hire and assess raises. Store the **agreed annual salary** when hired. Pay 1/48 of that amount each week, including paid leave. Skill changes, transfers, aging and level gains do not change agreed pay automatically.
 
-**Example.** A level 1 starting editor has five Editing skills at 10 and three at 30, giving an average of 140 ÷ 8 = 17.5. If Marketing averages 12 and Research is 8, Editing sets annual pay at $9,250. If Research is 18 instead, it sets annual pay at $9,500 even while the employee works in Editing.
+**Raise requests (6B · A).** Check for a raise only when an employed worker’s **overall level** increases. Use the new overall level and current departmental averages. Request the calculated annual salary only if it exceeds agreed pay. Otherwise skip the request. A skill increase, genre expertise gain or partial XP progress alone never triggers the check. This applies to all roles and traits.
+
+Keep paying the agreed amount while a request is pending or after refusal if they stay. An approved raise, voluntary raise or accepted salary counteroffer sets the new agreed amount. Update the publisher’s [weekly expense cache](Finances%20and%20Economy.md#weekly-operating-expenses) once by the change in weekly wages on hiring, a pay change or departure.
+
+**Example.** A level 1 starting editor has five Editing skills at 10 and three at 30, giving an average of 140 ÷ 8 = 17.5. If Marketing averages 12 and Research is 8, Editing sets the initial salary at $9,250. A Research rating of 18 at hiring would set the starting salary at $9,500 even in Editing. If Research rises to 18 after hiring at $9,250, the editor keeps that pay without a raise check. When overall level rises from 1 to 2, the editor requests $500 × (18 + 2) = $10,000. If agreed pay is already $10,000 or more, no request appears.
+
+### Refused raises
+
+**6C · Option B (prototype).** Resolve a refused employee raise immediately, once per request.
+
+1. Apply the [−10 employee–publisher relation change](Relationships.md#employeepublisher-relation) once. Use the resulting relation R, floored at zero. Preserve fractions.
+2. Roll once with **resignation chance = (100 − R) × 0.5%**. Multiply that chance by **1.5** for Ambitious employees. A refusal at 70 relation leaves 60, giving a 20% chance, or 30% with Ambitious.
+3. If the employee resigns, remove their wages, return them to the [shared pool](#tracking-unemployment) and follow the [departure rules](#dismissal-and-poaching) for uncovered work. If they stay, keep their agreed salary and reduce their **target mood by 10 for eight weeks**. Weekly mood updates and reloading a resolved decision never repeat the resignation roll.
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Balance risk · too many or too few resignations.** During playtesting, count refused requests and resignations caused by those refusals. Compare resignations per refusal with the average rolled probability by post-refusal relation band and Ambitious status. Check how often departures disrupt production and how often repeated refusals have little cost. If resignations are too frequent or too rare, retest the 0.5% rate first. Adjust the 1.5× multiplier separately if the issue is specific to Ambitious staff.
 
 ## Office needs
 
-Check workstations individually. For each [facility shortage](Offices.md#rooms), every employee in that office gains 3 stress and loses 1 employee–publisher relation point per week. Reduce the mood target by 10 for as long as it lasts. Kitchen and bathroom shortages together give everyone +6 stress, −2 relation per week and −20 to the mood target.
+Check [workstations](Offices.md#workstation-assignments) individually. An assigned employee’s `WorkstationId` is the desk’s GUID. Staff without a suitable station remain on payroll and count toward facility demand but perform no work. Recheck their assignment after a move or remodel. [Offices](Offices.md#rooms) counts every employee in the office toward kitchen, dining hall and bathroom demand. Update capacity information when staffing or rooms change. These updates have no gameplay penalty.
+
+**Once at the end of each week**, compare final demand with functional capacity for each facility in each office. Use that result for the whole weekly staff update. Ignore shortages resolved before the check. For each shortage, check the individual’s [traits](#shared-traits). A matching trait prevents all three penalties for that facility only.
+
+Each remaining shortage adds **3 stress** and costs **1 employee–publisher relation point** per week. It also lowers the mood target by **10** while the shortage lasts. Count each facility once, regardless of how many places are missing. Rebuild the target from the base each week. Move mood toward it once, by up to five points in total. A shortage that persists counts again at the next weekly close. Work steps, layout changes, pauses, reloads and monthly or yearly close never repeat these effects.
+
+**Example.** If the kitchen and bathroom are short, an employee without protection gets +6 stress, −2 relation and −20 target mood. Brings Lunch protects against the kitchen shortage, leaving +3 stress, −1 relation and −10 target mood. Adding Iron Bladder removes the remaining penalties. Demand stays the same in all three cases.
 
 ## Mood
 
-Mood scales the effectiveness of employee skills. Productivity = 100% + (mood − 50) × 0.5 percentage points.
+Mood scales employee skill effectiveness. At mood 50, productivity is 100%.
+
+**Productivity = 100% + (mood − 50) × 0.5 percentage points.**
 
 | Mood | State | Productivity | Stress |
 | --- | --- | --- | --- |
@@ -192,15 +218,13 @@ Mood scales the effectiveness of employee skills. Productivity = 100% + (mood �
 | 30 to 69 | Content | 90–109.5% | No change |
 | 0 to 29 | Upset | 75–89.5% | +1 per week |
 
-At mood 50, the employee works at 100% productivity.
-
 Each week, mood moves five points toward a target equal to 50 plus the following modifiers.
 
 | Modifier | Mood |
 | --- | --- |
-| Each window in their room | +2, up to +10 |
+| First 3 windows in their room | +2 each, up to +6 |
 | Office has a staff room | +5 |
-| Each unmet office need | -10 |
+| Each unmet office need after trait protection | -10 |
 | Overloaded | -10 |
 | Raise refused in the last 8 weeks | -10 |
 | Traits | Set by each trait |
@@ -209,13 +233,21 @@ Each week, mood moves five points toward a target equal to 50 plus the following
 
 Stress runs 0 to 100. It rises from unmet office needs, overload and an Upset mood, and falls with a Happy mood and a staff room. At 100 stress, an employee burns out and takes mandatory paid leave.
 
+**Staff room recovery (6A · B, testing).** One or more functional staff rooms in an office reduce each working employee’s stress by **2 at the weekly close** and add **5 to the mood target**. Apply both effects once per office. Keep stress within 0–100. During burnout leave use only the recovery rule below.
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Balance risk.** With one unprotected shortage, a Content employee gains 1 stress per week (+3 − 2). A Happy employee gains 0 (+3 − 2 − 1) before other modifiers. Check whether the room offsets shortages too easily by comparing weekly stress and burnout frequency with and without it. Mood and relation penalties still apply.
+
+**Editing team lead.** For the full game, take the [proposed missing-room stress](Teams.md#meeting-rooms) once at weekly close for the working lead only. A room change updates productivity immediately. No workplace penalty applies during burnout leave.
+
 **Burnout recovery (playtesting value).** During leave, the employee loses 20 stress per week and returns when stress reaches 30 or less. Starting at 100, stress falls to 80, 60, 40 and then 20 over four weeks. Normal workplace stress modifiers are suspended during leave. The employee earns their usual salary, performs no work and gains no XP. The player can temporarily reassign their responsibilities to other employees.
 
 ## Relation
 
-For editors, this score is the editor–publisher relation. Loyal increases gains. Unmet office needs and refused raises reduce the score. See [relation changes](Relationships.md#employeepublisher-relation).
+On hire, add the publisher ID to a short list of employers only if it is new. Allocate the list on first hire. Only a first hire with that publisher initializes the [shared score](Relationships.md#score-storage) to 50. Rehiring preserves any positive score and leaves a missing score at zero. Keep employer IDs through unemployment and save/load. No employee stores a copy of the score.
 
-See [rival staffing](Publishers.md#ai-publishers) for simplified employee simulation.
+For editors, this score is the editor–publisher relation. Each month employed grants a base +1 through Relationships. Loyal increases gains. Unmet office needs and refused raises reduce the score. See [relation changes](Relationships.md#employeepublisher-relation).
+
+In the prototype, [rivals](Publishers.md#ai-publishers) hire editors only. Track skills, levels and agreed salaries. Assume 100% productivity and skip ordinary facilities, mood, stress and burnout checks. Apply quality and stress penalties only to affected editors during [temporary overload after relegation](Publishers.md#temporary-overload-after-relegation).
 
 ## Shared traits
 
@@ -224,11 +256,11 @@ Any employee type can roll these traits. See the individual roles for their othe
 | Trait | Effect |
 | --- | --- |
 | Loyal | Employee–publisher relation gains increase by 25% |
-| Workaholic | Can take one work slot over their limit without the overload penalty, but asks for raises more often |
-| Ambitious | Earns XP faster, but quits sooner if passed over for raises |
-| Brings Lunch | Doesn't need the office kitchen |
-| Eats at Desk | Doesn't need the dining hall |
-| Iron Bladder | Doesn't need a bathroom |
+| Workaholic | One extra assignment without the overload penalty. The usual overall-level raise rule applies. More frequent requests are a future balance idea. |
+| Ambitious | Earns XP faster. Multiply resignation chance by 1.5 after a refused raise. |
+| Brings Lunch | Counts toward demand but avoids all penalties from a kitchen shortage |
+| Eats at Desk | Counts toward demand but avoids all penalties from a dining hall shortage |
+| Iron Bladder | Counts toward demand but avoids all penalties from a bathroom shortage |
 
 ## Related documents
 

@@ -7,7 +7,7 @@ Score player chapters at release. [Rival publishers](Publishers.md#rival-series-
 1. Weight the six skills using the genre table. For Seinen, Story 80, Dialogue 70, Art 40, Characters 50, Paneling 30 and Worldbuilding 20 give an effective skill of 68.
 2. Convert effective skill to points per step. Count each main skill below 15 and each secondary skill below 10. Deduct 10% of base points per shortfall in one combined penalty.
 3. Multiply the adjusted points per step by scheduled steps and [arc fit](Story%20Arcs.md#calculating-fit). Lock this base for the arc. Gains in the mangaka’s six production skills affect the next arc.
-4. Apply pace and [chapter modifiers](#modifiers-and-diminishing-returns). Limit raw points to 130% of the locked arc base, then apply diminishing returns.
+4. Accumulate [weekly production points](#modifiers-and-diminishing-returns). At release, cap the chapter total at 130% of the locked arc base, then apply diminishing returns once.
 5. Divide credited points by the cycle maximum, multiply by 100, clamp to 0–100 and round once to a whole score. Give each published chapter equal weight in arc and series averages.
 
 | Genre | Main (40% each) | Secondary (7.5% each) | Minor (2.5% each) |
@@ -34,7 +34,9 @@ Both formulas give 1 at skill 10. The 0.5 minimum applies before skill penalties
 
 ## Production schedules
 
-Each uninterrupted [release schedule](Calendar%20and%20Reporting.md#release-schedules) uses 480 steps per year. Scoring targets differ by cycle.
+Read the publication schedule from the current contract. Derive the production weeks from that schedule and multiply by the calendar’s work steps per week. Use the monthly schedule for a one-shot and its separate [XP award](#mangaka-skill-xp). Keep the cycle maximum in [Settings](Settings.md#chapter-quality-and-xp).
+
+Each uninterrupted [release schedule](Calendar%20and%20Simulation.md#release-schedules) uses 480 steps per year. Scoring targets differ by cycle.
 
 | Cycle | Work steps per chapter | Max points |
 | --- | --- | --- |
@@ -54,7 +56,19 @@ Each uninterrupted [release schedule](Calendar%20and%20Reporting.md#release-sche
 
 ## Modifiers and diminishing returns
 
-Add [genre expertise](Mangaka.md#genre-expertise-and-production), traits, research, editor skill, [editor overload](Editors.md#editor-overload), moods, stress and random variation once. Apply their sum to paced production before the cap. Calculate XP separately.
+**87 · Weekly accumulation (A, testing).** Divide the locked chapter base by the scheduled production weeks (1, 2 or 4). Each active week, apply that week’s pace and modifiers to its share only.
+
+**Weekly points = max(0, (locked chapter base ÷ scheduled weeks) × pace × (1 + sum of modifiers))**
+
+**3A · Minimum weekly production.** Apply the floor to each active week before adding its contribution to chapter progress. With 100 base points, normal pace and −106% in modifiers, the week contributes zero. If the chapter already had 60 points, it keeps all 60. The active week still counts toward the schedule.
+
+Add [genre expertise](Mangaka.md#genre-expertise-and-production), traits, research, editor skill, [editor overload](Editors.md#editor-overload), moods, stress and random variation once. Use decimal rates. Calculate XP separately.
+
+Save the unrounded running total and progress. A paused week adds no points and consumes no production week. Changes in stress, mood, pace or assigned editor never alter completed work. At release, use the accumulated total without reapplying modifiers.
+
+**Saved progress and debugging.** [Manga](Manga.md#player-interface-and-saves) keeps the locked base, completed production weeks and unrounded accumulated points needed to resume an unfinished chapter. On release, use that total as the raw input. Calculate capped and credited points once, then store the final score in chapter history and the specialist results in [annual totals](Awards.md#specialist-scores). Clear the completed chapter’s working total. The [debug view](Performance.md#debug-view) can capture all three intermediate values during scoring. Keep those details out of player screens and permanent chapter history.
+
+**Monthly example.** With a locked base of 240, each week starts at 60 points. An editor giving +10% for two weeks contributes 66 points each week. A replacement giving −10% contributes 54 each week. With full pace and all other modifiers at zero, 66 + 66 + 54 + 54 = 240. This is below both the cap and the first diminishing-returns threshold. Quality rounds to **69** (240 ÷ 350 × 100).
 
 ### Cap alternatives for later testing
 
@@ -77,7 +91,7 @@ All three retain diminishing returns and the final 100 ceiling.
 | Motivation | -10% at 0, no change at 50, +10% at 100 |
 | Creativity | -10% at 0, no change at 50, +10% at 100 |
 | Effective editor skill | -15% at 0, no change at 50, +15% at 100 |
-| Random swing | Plus or minus 5% by default |
+| Random swing | Default ±5%. The player can set the range from 0% to ±10%. |
 
 **80 · Stress (A, testing).** Apply the penalty once using fractional stress. Stress of 50 gives −10% and 80 gives −16%. Reaching 100 during production still allows a scheduled release that week. The [mandatory hiatus](Mangaka.md#pace-stress-and-moods) begins the following week.
 
@@ -85,13 +99,11 @@ All three retain diminishing returns and the final 100 ceiling.
 
 For each of the three moods, every 5 points above or below 50 adds or subtracts 1 percentage point from the production modifier.
 
-**Editor influence (prototype).** Compute effective editor skill as 0.35 × Story + 0.35 × Art Direction + 0.30 × expertise in the series genre. Use the assigned editor’s ratings and keep fractional values. Add (effective editor skill − 50) × 0.3 percentage points to the chapter point modifiers, limited to ±15%. For example, Story 80, Art Direction 60 and genre expertise 70 give an effective 70 and a +6% modifier.
+**Editor influence (prototype).** Read the assigned [editor’s effective skill](Editors.md#skills) for the series genre without rounding. Add (effective editor skill − 50) × 0.3 percentage points to the chapter point modifiers, limited to ±15%. For example, Story 80, Art Direction 60 and genre expertise 70 give an effective 70 and a +6% modifier.
 
 Test low- and high-skill editors with the same strong mangaka before trying the [optional editor ceilings](Ideas%20for%20Development.md#editor-quality-ceilings).
 
 At effective skill 75, production is 7.5 points per step. With no skill penalties, ten steps at 80% fit give a base of 60. Three moods at 75 add 15% together. Editor skill 70 adds 6%. Level 1 genre expertise adds 0.15%. With no stress or random swing, 60 × 1.2115 = 72.69. This stays below the first weekly diminishing-returns threshold of 88. The final weekly quality is 72.69 ÷ 110 × 100 = **66**.
-
-**Random variation.** The player can set the swing from 0% to ±10%. The default is ±5%.
 
 **Diminishing returns.** The following costs apply to successive bands of credited points. Scoring 100 requires raw points equal to 130% of the cycle maximum. The production cap uses the locked arc base instead.
 
@@ -137,7 +149,7 @@ The prototype has one combined target per release cycle. A future model could as
 
 ## Mangaka skill XP
 
-**Prototype B.** Award serialized manga 100 base XP per scheduled production week, paid on publication. A one-shot earns **600 base XP** once on publication. Both use the 70/30 split. Postponements add no XP.
+**Prototype B.** At publication, derive the serialized chapter’s XP pool from its scheduled production weeks × the configured rate (100 base XP per week). A one-shot earns **600 base XP** once on publication. Both use the 70/30 split. Postponements add no XP.
 
 | Schedule | Base XP per release | Releases per uninterrupted 48-week year | Annual base XP |
 | --- | ---: | ---: | ---: |
@@ -183,5 +195,7 @@ Rates are shown before the combined minimum-skill penalty. Apply that penalty on
 The typical weekly gap ranges from 9 to 15 points at prestige levels 2–5 and is 9 points at the example caps.
 
 ## Related documents
+
+[Chapter Quality UML](Diagrams/Chapter%20Quality.md#class-diagram) · [System relationships](Diagrams/Chapter%20Quality.md#relation-diagram)
 
 [Manga](Manga.md), [Mangaka](Mangaka.md), [Story Arcs](Story%20Arcs.md), [Editors](Editors.md)

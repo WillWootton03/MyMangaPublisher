@@ -1,22 +1,22 @@
 # Story Arcs
 
-A serialized manga opens with a Beginning arc. At each transition, check for a [Conclusion notice](Manga.md#hidden-story-length-and-ending-notice) before offering three regular proposals. [Chapter Quality](Chapter%20Quality.md) converts fit into points.
+A serialized manga opens with a Beginning arc. See the [selection and fit diagrams](Diagrams/Story%20Arcs.md#class-diagram). [Chapter Quality](Chapter%20Quality.md) converts arc fit into production points.
 
 ## Length and selection
 
-**Beginning arc.** Use 5–10 chapters weekly. Scale other schedules below. For Beginning, one-shots and Conclusion, set both arc ratings to zero. Apply the [one- or two-topic rule](#calculating-fit) to genre and topic alone. Good gives 86% fit, neutral 80% and Poor 73%.
+**Beginning arc (19C · A).** Use 5–10 chapters weekly, 4–8 every two weeks or 3–5 monthly. Any legal length has the same fit. Skip length and repetition penalties. For Beginning, one-shots and Conclusion, set both arc ratings to zero. Apply the [one- or two-topic rule](#calculating-fit) to genre and topic alone. Good gives 86% fit, neutral 80% and Poor 73%.
 
 **One-shots** use Beginning fit for one chapter. Skip length and repetition penalties. Award [chapter fan conversion](Fans.md#publisher-fan-conversion) and [manga completion relation points](Relationships.md#editormangaka-relation), with no arc completion rewards. A later [serialization](Contracts.md#one-shot-catalog-and-serialization) starts its own Beginning arc and repetition history.
 
 *Future idea.* Test a [dedicated One-Shot arc](Ideas%20for%20Development.md#dedicated-one-shot-arc) with its own compatibility rules.
 
-**Short contracts.** [Partial coverage](Contracts.md#renewals-rival-bids-and-cancellation) never shortens an arc. A three-chapter contract for a seven-chapter opening leaves four chapters to cover at renewal.
+**Short contracts.** [Partial coverage](Contracts.md#renewals-rival-bids-and-cancellation) never shortens an arc. Offer all eligible arcs even when the contract or hidden story target is shorter. A three-chapter contract covers the first three chapters of a seven-chapter opening. Renew for the remaining four. A 60-chapter Tournament with five covered chapters needs renewal for the remaining 55.
 
 **Conclusion arc.** Use Beginning fit without length or repetition penalties. Use the fixed 10% length from the [ending notice](Manga.md#hidden-story-length-and-ending-notice) on every schedule. Only the notice can offer this arc. At contract expiry, wait for the [player’s decision and coverage](Contracts.md#conclusion-arc-coverage).
 
 **Regular arcs.** Six base arcs are available from the start. Each genre adds two researchable arcs. Choose and lock a chapter count within the schedule-adjusted range. Each regular arc has its own [Analysis I–III track](Research.md#story-arc-research).
 
-The ideal length is the rounded midpoint. Allow 20% of the difference between endpoints on either side, rounded to whole chapters. Each chapter outside that band reduces fit by 1%. A weekly Tournament centers on 59 with no penalty from 55 to 63. At 69, the penalty is 6%.
+The ideal length is the rounded midpoint. Allow 20% of the difference between endpoints on either side, rounded to whole chapters. Each chapter outside that band contributes 1% to the [relative length penalty](#applying-penalties). A weekly Tournament centers on 59 with no penalty from 55 to 63. At 69, the penalty is 6%.
 
 | Base arc | Chapters (placeholder) | Best length | No penalty |
 | --- | --- | --- | --- |
@@ -55,21 +55,44 @@ The ideal length is the rounded midpoint. Allow 20% of the difference between en
 | Gekiga | Fall from Grace | A bad choice costs the hero everything | 16 to 30 | 23 | 20 to 26 |
 | Gekiga | Revenge | A wrong is repaid at great cost | 30 to 50 | 40 | 36 to 44 |
 
-**Coverage and ending checks.** Offer all eligible arcs even when the contract or hidden story target is shorter. A 60-chapter Tournament starting with five covered chapters needs renewed coverage for the remaining 55. Check for an ending only at the [completed arc boundary](Manga.md#hidden-story-length-and-ending-notice).
+### Choosing the next arc
 
-**Choosing the next arc.** If no Conclusion notice is due, the editor presents three ideas from the mangaka. The player sees an estimate of each arc's fit and chooses one. Use the [Scouting forecasts](Editors.md#scouting-forecasts) for the manga's genre.
+Check for a [Conclusion notice](Manga.md#hidden-story-length-and-ending-notice) only at a completed arc boundary. If none is due, the editor presents three regular proposals from the mangaka. The player chooses one using [fit estimates](Editors.md#scouting-forecasts) for that genre.
 
-The table shows example rolls for the same three proposals. The player sees only the column for their editor. At 90 or higher, the editor shows the exact fit.
+**19A · C — Creativity weights for testing.** Use the mangaka’s current [Creativity](Mangaka.md#pace-stress-and-moods) when the decision opens. Start with the six base arcs and that genre’s unlocked arcs. Exclude invalid combinations, Beginning and Conclusion. Keep previous arc types eligible. [Research](Research.md#story-arc-research) controls unlocks and length guidance independently.
+
+| Unmodified fit | Creativity 0 | Creativity 50 | Creativity 100 |
+| --- | ---: | ---: | ---: |
+| 100% | ×1 | ×1.5 | ×2 |
+| 93% | ×1 | ×1.375 | ×1.75 |
+| 86% | ×1 | ×1.25 | ×1.5 |
+| 80% | ×1 | ×1 | ×1 |
+| 73% | ×1 | ×0.875 | ×0.75 |
+| 66% | ×1 | ×0.75 | ×0.5 |
+| 60% | ×1 | ×0.625 | ×0.25 |
+
+1. Calculate each eligible arc’s [unmodified fit](#calculating-fit) once, before length and repetition. For intermediate Creativity, interpolate linearly between adjacent columns. At 75 Creativity, a 93% arc has weight 1.5625.
+2. Draw one arc with probability equal to its weight divided by the sum of remaining weights. Remove it and repeat until there are three distinct proposals. At zero Creativity, the draw is uniform. Validate custom weights before play so every eligible pool can supply all three choices.
+3. The editor estimates unmodified fit using [Scouting](Editors.md#scouting-forecasts). Keep the exact fit internal except for the forecast permitted by Scouting. Creativity influences the draw, while Scouting controls precision. Analysis only guides length.
+4. [Manga](Manga.md#from-pitch-to-ending) saves the ordered proposals and shown estimates while the decision is pending. A [delegated selection](Teams.md#delegation) uses the same choices where enabled. Confirm the schedule-adjusted length and apply penalties once at arc start. Never trim an arc to the remaining contract or hidden target.
+
+**Example — Shojo with Science Fiction.** The table shows sample estimates for the same three proposals. The player sees only their editor’s column. Effective Scouting of 90 or higher reveals exact fit.
 
 | Proposal | Scouting 30 | Scouting 70 | Scouting 90+ |
 | --- | --- | --- | --- |
 | Tournament | 39–84% | 54–68% | 60% |
 | Training | 51–93% | 66–78% | 73% |
-| War | 59–98% | 80–92% | 86% |
+| War | 59–98% | 74–86% | 80% |
 
-All three columns use effective Scouting. These estimates describe arc fit, one input to [chapter quality](Chapter%20Quality.md).
+### Applying penalties
 
-**Repeating an arc.** Apply the penalty to the new arc’s fit before calculating its chapter production base.
+**19B · A — Relative length penalty.** For a regular arc, count chapters outside the inclusive no-penalty band. Multiply unmodified fit by **1 − 0.01 × chapters outside**, then apply the repetition multiplier. Keep full precision until chapter scoring. Beginning, one-shots and Conclusion skip both penalties.
+
+A weekly Tournament of 69 chapters is six beyond 63. An 80% fit becomes 80% × 0.94 = **75.2%**. If this is the second Tournament in a row, it becomes 75.2% × 0.70 = **52.64%**. Use 0.5264 in the production calculation.
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Length and repetition together.** Compare fit and chapter scores at the band edges and schedule extremes, especially for repeated long arcs. Track whether weak fits become uncompetitive or short arcs dominate. Keep the [test values](Settings.md#story-arcs) adjustable.
+
+**Repeating an arc.** Count consecutive matches immediately before the new arc. Multiply the new arc’s length-adjusted fit by 0.70 per consecutive base repeat or 0.50 per consecutive genre repeat. With one intervening arc, use the flat reduction below instead. Do not carry forward a previous arc’s length penalty.
 
 | Different arcs in between | Base arc penalty | Genre arc penalty |
 | --- | --- | --- |
@@ -98,6 +121,8 @@ Rate three pairs together. Compare the arc with the topic, the genre with the to
 **Two topics (placeholder).** Add the two ratings for each pairing. A sum of +2 is Good, −2 is Poor and all other sums are neutral. With one topic, use its rating directly.
 
 ## Fit tables
+
+Use the effective [Settings tables](Settings.md#story-arcs). Keep the listed compatibility values as prototype defaults. [Randomized compatibility](Ideas%20for%20Development.md#randomized-compatibility-tables) is a future experiment.
 
 A dash means neutral. N/A excludes the combination entirely.
 

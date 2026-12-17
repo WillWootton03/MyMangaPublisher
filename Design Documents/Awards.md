@@ -4,7 +4,7 @@ Each December, publishers compete for 13 awards. Each win earns prestige.
 
 ## Ceremony
 
-Pause in the last week of December for a skippable one-minute ceremony. Show nominees and announce each winner with a fanfare. Apply prestige points before the [annual ranking](Prestige%20and%20Progression.md#prestige-ladder).
+Finish week 48 and [close December](Calendar%20and%20Simulation.md#boundaries-and-saves) before scoring. Include all eligible releases through December week 4, including monthly titles and arcs completed that week. A release postponed to January counts in the following year. Pause for a skippable one-minute ceremony. Show nominees and announce each winner with a fanfare. Apply prestige points before the [annual ranking](Prestige%20and%20Progression.md#prestige-ladder).
 
 ## Awards
 
@@ -17,7 +17,7 @@ Pause in the last week of December for a skippable one-minute ceremony. Show nom
 | Best in genre (six awards) | +10 each | Rank Kodomo, Shonen, Shojo, Seinen, Josei and Gekiga separately |
 | Best Art | +15 | Average Art score |
 | Best Characters | +15 | Average Characters score |
-| Best Arc | +15 | Highest score among arcs completed this year |
+| Best Arc | +15 | Highest score among arcs whose final chapter was published this year, even if the arc began earlier |
 
 | Annual weights | Sales | Fans gained | Average quality |
 | --- | ---: | ---: | ---: |
@@ -26,7 +26,7 @@ Pause in the last week of December for a skippable one-minute ceremony. Show nom
 
 ### Annual fan gains
 
-**Option A — prototype.** Use the nominee’s own new fans during the award year. Count series fans for a manga, [personal fans](Fans.md#mangaka-fans) for a mangaka and publisher fans for a publisher. Count gains once. The [net change used for prestige](Prestige%20and%20Progression.md#annual-fan-points) serves a separate purpose.
+**Option A — prototype.** Use the nominee’s own new fans during the award year. Count series fans for a manga, [personal fans](Fans.md#mangaka-fans) for a mangaka and publisher fans for a publisher. Read annual series gains from [Manga](Manga.md#sales-comparisons) and personal gains from [Mangaka](Mangaka.md#stats). Record the publisher’s actual [chapter and arc conversions](Fans.md#publisher-fan-conversion) once for scoring. Retain these totals through title closure and saves until annual scoring finishes. The [net change used for prestige](Prestige%20and%20Progression.md#annual-fan-points) serves a separate purpose.
 
 **Option B — balance alternative.** For mangaka and publishers, substitute the sum of new series fans across their releases that year. Keep individual manga scoring unchanged.
 
@@ -84,9 +84,9 @@ A December award for a mangaka or their work qualifies the mangaka for [AI recru
 
 ### Series awards
 
-For **four elapsed weeks** after the ceremony, count series awards separately for each manga and publisher. The first win adds **10%** and each additional win adds **5 percentage points**. Apply the combined bonus once. Every win shares the same expiry date regardless of release schedule.
+For **four elapsed weeks** after the ceremony, count series awards separately for each manga and publisher. The first win adds **10%** and each additional win adds **5 percentage points**. Cap each manga’s bonus and each publisher’s bonus separately at **30%**. Five or more qualifying wins give the same 30% bonus. Apply each bonus once. Every win shares the same expiry date regardless of release schedule.
 
-| Qualifying wins | 0 | 1 | 2 | 3 | 4 | 5 |
+| Qualifying wins | 0 | 1 | 2 | 3 | 4 | 5+ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Bonus | 0% | +10% | +15% | +20% | +25% | +30% |
 
@@ -95,16 +95,19 @@ For **four elapsed weeks** after the ceremony, count series awards separately fo
 | Winning manga | Its own series awards | Boost copies sold and new series fans on each release. Unused bonuses expire if the series ends. |
 | Publisher | Series awards across its catalog | Boost new publisher fans across all audiences for the full window, including when a winning title has ended. |
 
-For example, one publisher has two manga with two wins and one win respectively. The manga receive +15% and +10% each. The publisher has three wins, so 10,000 new publisher fans become 12,000. The separate rewards below stay unchanged.
+For example, one publisher has two manga with two wins and one win respectively. The manga receive +15% and +10% each. The publisher has three wins, so 10,000 new publisher fans become 12,000. With six wins across its catalog, the publisher still receives 30%, so 10,000 new publisher fans become 13,000. The separate rewards below stay unchanged.
 
 ### Mangaka and publisher awards
 
-- The winning mangaka gains 10 motivation and [10 mangaka–publisher relation points](Relationships.md#mangakapublisher-relation) once and may request a raise sooner.
+- **Mangaka of the Year.** Count the winner’s published chapters across all their titles for the award year, including one-shots. Credit the publisher with the most chapters. If publishers tie, compare only the copies each sold that year from the winning mangaka’s work. If the highest totals still tie, draw once with equal odds among the remaining leaders. Save the selected publisher with the award result and reuse it after loading.
+  - The credited publisher earns all 30 prestige points. The mangaka gains a base [10 relation points](Relationships.md#mangakapublisher-relation) with that same publisher and 10 motivation once.
+  - If A published 30 chapters and B published 10, A gets both rewards even if B holds the current contract. If each published 20 chapters and A sold 80,000 copies of the winner’s work while B sold 90,000, B gets both rewards.
+- **Shared wins.** When an editor and mangaka win an award together, apply the [base +5 editor–mangaka relation gain](Relationships.md#editormangaka-relation) once for that win. [Relationships](Relationships.md#positive-gain-modifiers) applies the usual modifiers and limits.
 - Publisher of the Year increases the winner’s publisher fans by 5%.
 
 ## Computing cost
 
-For 120 titles (84 weekly, 24 every two weeks and 12 monthly), the [schedule](Calendar%20and%20Reporting.md#release-schedules) yields 4,752 chapters per year, or 99 per week. Profile scoring in Unity. If needed, accumulate other measures alongside specialist scores at release. Normalize, weight, rank and reset in December.
+For 120 titles (84 weekly, 24 every two weeks and 12 monthly), the [schedule](Calendar%20and%20Simulation.md#release-schedules) yields 4,752 chapters per year, or 99 per week. Profile scoring in Unity. If needed, accumulate other measures alongside specialist scores at release. Normalize, weight, rank and reset in December.
 
 ## Related documents
 

@@ -10,7 +10,7 @@ A mangaka works on one title at a time. Skills and preferences affect production
 | Potential cap | Hidden per skill | Draw between starting skill and the tag maximum. The maxima are 100 for Burning Passion, 90 for Passion, 80 for Neutral, 70 for Dislike and 60 for Hate. Show [Scouting estimates](Editors.md#scouting-forecasts). |
 | Inspiration, Motivation, Creativity | 0–100 | Each changes [chapter points](Chapter%20Quality.md#chapter-modifier-values) by 1% per 5 points away from 50 |
 | Stress | 0–100 | [Linear production penalty](Chapter%20Quality.md#chapter-modifier-values) of 0.2 percentage points per stress point. At 100, finish the current production week before the hiatus |
-| Personal fans | 0 or more | A share of new series fans also follow the mangaka, based on [series quality](Fans.md#mangaka-fans). This following carries across publishers and determines the contract fan tier. |
+| Personal fans | 0 or more | A share of new series fans also follow the mangaka, based on [series quality](Fans.md#mangaka-fans). This following carries across publishers and determines the contract fan tier. Keep the year’s personal gains across all titles for [Awards](Awards.md#annual-fan-gains). |
 | Age | 18-35 at generation | Informs career progression and retirement |
 
 ## Skills and passions
@@ -56,7 +56,9 @@ Keep this separate from the [asking tier](Contracts.md#what-the-mangaka-requests
 
 ## Getting mangaka
 
-**Recruitment stress break.** After [weekly bidding](Contracts.md#weekly-acceptance-check) closes without a signing, the mangaka takes one month (four full game weeks) off. Block offers from every publisher during the break. When it ends, reopen recruitment with fresh attempts if the mangaka is still eligible.
+**Tutorial reservation.** Exclude a mangaka reserved by the [first tutorial serialization invitation](Contracts.md#tutorial-serialization-hold) from new pitches, hiring and bidding for every publisher. Check the existing catalog reservation when selecting candidates. Do not start a stress break merely for being reserved.
+
+**Recruitment stress break.** Start a break of four full game weeks when [weekly bidding](Contracts.md#weekly-acceptance-check) closes without a winner or when the player declines or fails the [one-time serialization negotiation](Contracts.md#one-shot-catalog-and-serialization). A [missed serialization research deadline](Contracts.md#serialization-research-window) or a [winning advance offer that cannot activate](Contracts.md#pending-advance-agreements) returns the mangaka to the market without a break. Block offers from every publisher during the break. When it ends, reopen recruitment with fresh attempts if the mangaka is still eligible.
 
 Higher publisher prestige attracts better candidates. Direct [editors](Editors.md#pitches) toward desired skills and passions or inspect established mangaka in the [Top 50](Publishers.md#top-50-and-recruitment).
 
@@ -173,7 +175,7 @@ At creation, a mangaka receives one trait (50%), two (35%) or three (15%). Oppos
 | Perfectionist | +10% chapter points, +25% stress gain | Slapdash | −10% chapter points, −25% stress gain |
 | Trend Chaser | Inspiration rises faster in the trending genre | Contrarian | Inspiration rises slower in the trending genre |
 | Loyal | Mangaka–publisher relation gains increase by 25%. Requests 90–110% of projected duration | Fickle | Mangaka–publisher relation gains decrease by 25%. Requests 30–100% of projected duration |
-| Diva | Asks for raises more often, more motivation from pay | Humble | Asks for raises less often, less motivation from pay |
+| Diva | More motivation from pay | Humble | Less motivation from pay |
 | Crowd Pleaser | +10 [starting popularity](Manga.md#popularity) for each new manga | — | — |
 | Versatile | Disliked-genre penalty halved | Picky | Disliked-genre penalty doubled |
 | Ambitious | Prefers shorter contracts to renegotiate sooner | — | — |
@@ -216,18 +218,36 @@ At high stress, the player or mangaka can change pace.
 | --- | ---: | ---: |
 | Take it easy | 50% | −3 |
 | Between series | 0% | −5 |
-| Take a break | 0% | −10 |
+| Take a break (also used for illness and writer’s block) | 0% | −10 |
 | Forced burnout hiatus | 0% | −7 |
 
 - **Weekly stress.** Apply one activity rate per week across ten work steps. Use the normal weekly rate for the active schedule before stress modifiers. Recovery replaces the normal release rate. Keep stress between 0 and 100.
+- **Illness and writer’s block.** For each week paused by either [event](Events.md), use the same stress recovery as Take a break (−10 per week for testing). Apply it once, with no production or additional recovery. A mandatory burnout hiatus still takes priority.
 - **85 · Burnout (A, testing).** If stress reaches 100 during production, finish that week. If the chapter is complete, publish it and resolve sales, fans, XP and any completion rewards before the hiatus. Otherwise preserve progress. For example, a monthly chapter pauses after week 2 if burnout occurs then, but publishes if burnout occurs in week 4. Starting the following week, the mandatory hiatus takes priority until stress falls to 30 or below. At the test rate, recovery from 100 to 30 takes 10 weeks. A voluntary break reduces stress by the same 70 points in 7 weeks if taken before burnout.
-- **Moods** drift slowly back toward 50. Inspiration rises with preferred genres and good-fit arcs and falls with disliked genres. Motivation rises with sales, popularity and pay and falls after a refused raise. Creativity falls when arc types repeat and recovers during breaks.
+- **Moods** drift slowly back toward 50. Inspiration rises with preferred genres and good-fit arcs and falls with disliked genres. Motivation rises with sales, popularity and pay. Creativity falls when arc types repeat and recovers during breaks. Its current value also weights [regular arc proposals](Story%20Arcs.md#choosing-the-next-arc) once at the decision. This draw does not change the arc’s compatibility score.
 - **Between series.** Salary continues. At stress below 20 the mangaka has [priority for the next successful pitch](Editors.md#pitches). Otherwise they keep resting.
 
-## Raises, poaching and retiring
+## Pay, poaching and retiring
 
-- Honor active contracts through temporary illness or injury. See [Contracts](Contracts.md#costs-and-raises) for pay increases and [rival bids](Contracts.md#renewals-rival-bids-and-cancellation).
-- The usual retirement window is 55–70. A contracted mangaka postpones retirement until the agreement ends. Only uncontracted mangaka can retire.
+- Honor active contracts through temporary illness or injury. Pay is set only when a contract is signed or renewed and never changes during it ([Contracts](Contracts.md#costs)). See [rival bids](Contracts.md#renewals-rival-bids-and-cancellation).
+
+### Retirement and replacement
+
+**26A · Prototype.** On each birthday from age 55, use the [employee retirement probabilities](Employees.md#retirement) for the age reached. Check once per birthday until retirement is confirmed. The six-month employee notice period applies only to staff.
+
+| Age | Annual retirement chance |
+| --- | ---: |
+| Under 55 | 0% |
+| 55–59 | 5% |
+| 60–64 | 15% |
+| 65–69 | 30% |
+| 70 | 100% |
+
+- **No active contract.** Retire immediately when the check succeeds.
+- **Active contract.** Save the decision and stop further rolls. Block new contracts and renewals. Honor the current agreement, including a [salary term between titles](Contracts.md#contract-types) and any required [Conclusion extension](Contracts.md#conclusion-arc-coverage). Retire at its actual end, even past age 70. Resolve retirement before activating a pending deal or returning the mangaka to recruitment.
+- **One replacement per retirement.** As soon as the mangaka retires, remove them from the active pool and generate one new mangaka aged 18–35 using the [standard generation rules](#skills-and-passions). Give the newcomer a fresh ID and add them to the available pool. Keep the retiree’s history and titles under the original ID. Save retirement and replacement together so reloading cannot generate another replacement. Scheduled [historical debuts](#getting-mangaka) remain separate.
+
+For example, a mangaka turning 70 with six salary weeks left continues under that agreement. Generate the replacement only when the term actually ends.
 
 ### Age-related skill decline
 
@@ -254,5 +274,7 @@ Legends receive +15 [starting popularity](Manga.md#popularity) for each new mang
 | 1, 2, 3 | +22.5% | +375 |
 
 ## Related documents
+
+[Class diagram](Diagrams/Mangaka.md#class-diagram) · [System relationships](Diagrams/Mangaka.md#relation-diagram)
 
 [Editors](Editors.md), [Contracts](Contracts.md), [Chapter Quality](Chapter%20Quality.md), [Relationships](Relationships.md), [Sales](Sales.md)

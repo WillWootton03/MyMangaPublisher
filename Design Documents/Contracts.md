@@ -4,7 +4,7 @@ A contract defines pay, publication schedule and duration. The player begins wit
 
 ## Contract types
 
-Base annual value = mean of the mangaka’s six skills × $1,000. Use the [scheduled release count](Calendar%20and%20Reporting.md#release-schedules) when pricing chapters. Round only for display.
+Base annual value = mean of the mangaka’s six skills × $1,000. Use the [scheduled release count](Calendar%20and%20Simulation.md#release-schedules) when pricing chapters. Round only for display.
 
 | Type | Agreed at signing | Pay | Ends |
 | --- | --- | --- | --- |
@@ -22,7 +22,14 @@ Base annual value = mean of the mangaka’s six skills × $1,000. Use the [sched
 | 70 | $70K | $1,458 | $2,917 | $5,833 | $11,667 |
 
 - **Per chapter.** A player can offer more chapters than the hidden target. On completion, pay for delivered work only. Unused chapters carry no fee or relation penalty. This waiver applies only to per-chapter agreements.
-- **Salary.** Pay through the end of the term, even between series. A rested mangaka has [pitch priority](Editors.md#pitches). Starting a new title leaves the salary term intact.
+- **Salary.** Pay through the end of the term, even between series. A rested mangaka has [pitch priority](Editors.md#pitches). Starting a new title leaves the salary term intact. On accepting a pitch, check for active salary coverage with this publisher before opening a negotiation. If covered, attach the title to that agreement, apply the [new-title relation gain](Relationships.md#mangakapublisher-relation) once and continue the same payroll entry. Otherwise open direct negotiation for an eligible pitch. An unrelated contract cannot cover the title.
+
+### Missed pitch research deadlines
+
+If a [topic or genre deadline](Editors.md#pitches) passes with required research missing, resolve the pitch once. Clear its remaining deadlines and free its editor slot.
+
+- **Salary already in force when the pitch was accepted.** Drop only the proposed title. The mangaka resumes resting between series. Keep the same pay and end date. The proposal never counts as a canceled series, a declined pitch or a broken contract. Charge no termination fee and apply no relation penalty.
+- **New agreement signed for this pitch.** Apply [normal contract cancellation](#renewals-rival-bids-and-cancellation) once, even if multiple requirements were missed.
 
 ### Weekly installments
 
@@ -32,9 +39,7 @@ The [publisher’s weekly budget](Finances%20and%20Economy.md#weekly-operating-e
 
 ### One-shot timing
 
-A one-shot takes one [production month](Calendar%20and%20Reporting.md#release-schedules) of four weeks (40 steps). Its schedule and length are fixed.
-
-Start production after required research. Release at the end of the fourth production week. A one-week postponement moves publication to week five and keeps the agreement active.
+After required research, produce the one-shot on a fixed [four-week schedule](Calendar%20and%20Simulation.md#release-schedules) (40 steps). Publish at the end of week four. A one-week postponement moves publication to week five and keeps the agreement active.
 
 ### Per-arc compensation
 
@@ -55,9 +60,9 @@ Show the [ending notice](Manga.md#hidden-story-length-and-ending-notice) only af
 
 For example, if chapter 150 ends the agreement and the mangaka proposes 15 more chapters at $2,000 each, the player can approve $30,000 of work or stop at chapter 150.
 
-**Active coverage.** A whole-title deal includes the Conclusion. If an existing contract covers the start of the Conclusion, use that coverage first. Ending the series while still under contract is [cancellation](#renewals-rival-bids-and-cancellation).
+**Active coverage.** A whole-title deal includes the Conclusion. Use existing coverage first. Ending the series early under an active contract counts as [cancellation](#renewals-rival-bids-and-cancellation).
 
-**Expiry during the Conclusion.** Automatically extend coverage at the existing rate only for the remaining work in a Conclusion already underway. Ending it early requires cancellation. Beginning and regular arcs use [normal renewal](#renewals-rival-bids-and-cancellation).
+**Expiry during the Conclusion.** Once the Conclusion is underway, automatically extend coverage at the existing rate for the remaining work only.
 
 **Per chapter.** Pay weekly through the final chapter. Remove any unused chapters when the story ends without a premium, cancellation fee or relation penalty.
 
@@ -67,7 +72,7 @@ For example, if chapter 150 ends the agreement and the mangaka proposes 15 more 
 | 15 | 15 | No change | $30,000 |
 | 5 | 15 | Extend by 10 when the first 5 are used | $30,000 |
 
-If coverage expired before the qualifying arc ended, use [normal renewal](#renewals-rival-bids-and-cancellation). A notice cannot revive a discontinued series.
+If coverage expires during the Beginning or a regular arc, use [normal renewal](#renewals-rival-bids-and-cancellation). An ending notice cannot revive a discontinued series.
 
 #### Salary coverage during the Conclusion arc
 
@@ -79,13 +84,38 @@ If coverage expired before the qualifying arc ended, use [normal renewal](#renew
 | Every two weeks | 30 weeks | 5 weeks | 25 weeks |
 | Monthly | 15 months (60 weeks) | 5 months (20 weeks) | 10 months (40 weeks) |
 
-Use the actual release dates and [four-week months](Calendar%20and%20Reporting.md#release-schedules).
+Use the actual release dates and [four-week months](Calendar%20and%20Simulation.md#release-schedules).
 
 ## One-shot catalog and serialization
 
-Notify the player and permanently list a one-shot when it earns quality 60+ or ranks in the top quarter of that month’s releases by sales. The catalog remains available even before series contracts unlock.
+Keep a permanent catalog entry when a one-shot earns quality 60+ or meets the [monthly sales cutoff](Sales.md#monthly-one-shot-sales-cutoff). Rank all individual releases in the publication month by copies sold. Round the top 25% up to a whole position and include every tie at that position. The catalog remains available before series contracts unlock. Qualifying both ways creates only one entry.
 
-Once a suitable contract is unlocked, offer it to the original mangaka if available and eligible under the [player approach rule](#player-initiated-recruitment). A rival contract temporarily blocks the offer. The one-shot stays listed. Signing creates a linked series with the [original private target](Manga.md#hidden-story-length-and-ending-notice). The one-shot remains closed.
+1. **First opportunity (17A · A).** Show one direct serialization invitation at the start of the week after the title first qualifies. For **quality 60 or higher**, qualify on actual publication and prompt the following week. For **sales only**, wait for the [month’s final ranking](Sales.md#sales-history) after week 4 and prompt in week 1 of the next playable month. Include the closing week’s releases before ranking. The [first tutorial invitation](#tutorial-serialization-hold) has its own hold. Keep the catalog entry and prompt state by title ID. Recheck availability and never repeat a prompt, payout or fan gain on a reload or a second qualification.
+2. **Check research.** If Per chapter contracts is already unlocked, enable **Negotiate now** immediately. Otherwise hold the original mangaka for the [two-week research window](#serialization-research-window).
+3. **Negotiate now.** Clicking the enabled button opens [direct negotiation](#acceptance-score) with the original mangaka for up to three offers. This is the one-time exception to weekly bidding. Reopening an unfinished discussion resumes its existing terms and attempts.
+4. **Decline or fail.** Declining the invitation or ending the direct negotiation unsigned starts the [four-week recruitment break](Mangaka.md#getting-mangaka) once. A rejected offer with attempts remaining keeps the negotiation open unless the mangaka walks away. If the break starts at the beginning of week 2, weeks 2–5 are blocked and offers reopen at the beginning of week 6.
+5. **Later attempts.** Keep the entry available for viewing. After any applicable break, use [weekly bidding](#weekly-bidding) for every later approach. Never reissue the direct invitation.
+
+Check the [player approach rule](#player-initiated-recruitment), availability and unlocked contract types before offering terms. A rival contract temporarily blocks the offer. The one-shot stays listed. Signing creates a linked series with the [original private target](Manga.md#hidden-story-length-and-ending-notice). The one-shot remains closed.
+
+**Timing example.** A January week 1 one-shot scoring 60 prompts in January week 2. A score of 55 qualifies only if that individual release ranks in the top quarter across all January releases. In that case the prompt is due in February week 1. Start the research window when the invitation opens. A quality qualifier that later ranks in the top quarter gets no second invitation.
+
+### Tutorial serialization hold
+
+For the [qualifying Mission 10 one-shot](Game%20Modes%20and%20Tutorial.md#first-tutorial-serialization-invitation), reserve its mangaka in the catalog before returning them to the hiring pool. The reservation blocks all publishers’ other approaches and new pitches. It creates no contract, payment or recruitment stress break. Only this title’s direct invitation can use the reservation.
+
+Save the hold, original IDs and pending prompt with the catalog entry. Schedule one job for the first playable week after both Mission 14 and qualification. For a sales-only title, use the month-end result even if Mission 14 finished earlier. Never replace an already delivered prompt. Preserve the same reservation through scheduling, display and research. While the tutorial is active, this first invitation has no two-week expiry. The usual three offers, decline, failed signing and successful signing rules apply once the player acts. Clear the reservation on resolution.
+
+**Interrupted tutorial.** If the tutorial fails or reaches its time limit before the invitation can appear, clear the hold and pending job, retain the catalog entry and release the mangaka without a break. If research is still pending on an already displayed invitation when the tutorial ends, start the standard research window at that point without showing another prompt. Preserve any negotiation in progress.
+
+### Serialization research window
+
+Except for the [tutorial hold](#tutorial-serialization-hold), when the invitation opens with [Per chapter contracts](Research.md#research-nodes) still locked, show the remaining RP and a two-week countdown beside **Negotiate now**. Keep the button disabled until research finishes. Reserve the mangaka for this opportunity during the countdown. Use the existing research project and progress. Opening or reloading the invitation never restarts the timer.
+
+- **Complete on time.** Credit the final work step of the second week before checking expiry. On completion, stop the countdown and enable **Negotiate now** immediately. The deadline applies to research only. The player opens negotiations with the button.
+- **Miss the deadline.** End the direct opportunity and return the mangaka to the normal market immediately. Keep the one-shot in the catalog. No four-week break, failed offer, cancellation fee or relation loss applies. Research completed later unlocks the contract type without restoring the invitation. Future approaches use [weekly bidding](#weekly-bidding).
+
+**Example.** An ordinary quality-qualified release in week 1 opens its invitation at the start of week 2. Weeks 2 and 3 count toward research. If the project is still incomplete after week 3’s last step, the mangaka is available on the open market at the start of week 4.
 
 ## What the mangaka requests
 
@@ -285,20 +315,31 @@ At Negotiation 100, prefill the exact requested terms. The planned story length 
 - **Renewal.** Recalculate the ask from current skills, fans and last manga quality. Apply the [renewal modifier](Relationships.md#renewal-acceptance). Automatic extensions during an unfinished Conclusion skip negotiation.
 - **Advance offers.** Check [rival interest](#rival-bid-chances) once when a whole-title deal enters the Conclusion or a fixed term enters its last 10%. If a rival bids, open week one immediately and let the current publisher respond. With no bids, follow normal expiry or renewal rules and skip the stress break.
 - **Keeping a mangaka.** The current publisher may counter at any relation score. Use the same [bid ranking](#ranking-competing-offers) for everyone. Apply normal relation gains for completed contracts and signed renewals. Uncontested renewals follow the [renewal rules](Relationships.md#renewal-acceptance).
-- **Timing.** Advance bids reserve future work and an editor slot. Finish the current agreement, including any required Conclusion coverage. Recheck availability, budget and capacity before signing. A player may [approach a rival’s mangaka](Publishers.md#top-50-and-recruitment) only after expiry without renewal.
-- **Early termination.** Only the publisher may cancel. Charge 20% of the unpaid contract value. Exclude installments already paid. Deduct 30 [mangaka–publisher relation points](Relationships.md#mangakapublisher-relation) for breaking the contract and another 20 if the publisher cancels a series before its Conclusion arc begins. Completion, expiry and [rival bankruptcy](Publishers.md#rival-bankruptcy) carry no early termination fee.
+- **Timing.** Resolve the [last available round](#weekly-acceptance-check) before the current contract expires. A winning advance bid creates a [pending agreement](#pending-advance-agreements) for future work. The current agreement stays in force. A player may [approach a rival’s mangaka](Publishers.md#top-50-and-recruitment) only after expiry without renewal.
+- **Early termination.** Only the publisher may cancel. Charge 20% of the unpaid contract value. Exclude installments already paid. Deduct 30 [mangaka–publisher relation points](Relationships.md#mangakapublisher-relation) for breaking the contract and another 20 only if the publisher cancels a serialized title before its Conclusion arc begins. A [one-shot cancellation](Relationships.md#mangakapublisher-relation) costs 30 relation points in total. Completion, expiry and [rival bankruptcy](Publishers.md#rival-bankruptcy) carry no early termination fee.
 - **Per completed manga.** For early cancellation, remaining value covers only unpaid installments in the current arc. Exclude future arcs and the hidden chapter target. With 20 chapters left in the arc at $2,000 each, the fee is 20% × 20 × $2,000 = **$8,000**.
-- **Illness and retirement.** Illness delays work without ending the contract. Even during a four-week illness, a publisher that cancels owes the full 20% fee. A mangaka can retire only when no contract is active.
+- **Illness and retirement.** Illness delays work without ending the contract. Even during a four-week illness, a publisher that cancels owes the full 20% fee. Once [retirement is confirmed](Mangaka.md#retirement-and-replacement), block new signings and renewals. Honor current coverage, including required Conclusion extensions. At its actual end, retire the mangaka before any pending agreement can activate. Release outstanding offers and reservations without a recruitment break.
+
+### Pending advance agreements
+
+An active negotiation, bidding contest or pending agreement occupies the current stage of one [opportunity record](Publishers.md#looking-up-a-reservation). Keep the contest’s ID when replacing its details with the winning advance terms. Resolve the editor through the winning publisher’s reservation on that entry. A new offer in the same contest never creates another slot.
+
+When an advance bid wins, save its agreed offer, the mangaka, the current contract and the winning opportunity’s [editor reservation](Publishers.md#editor-slot-reservations). Release losing reservations. Keep the winning offer pending through any required Conclusion extension. It carries no payroll charge or signing gain until activated. Loading a save must preserve the winning terms and reservation without another bidding round.
+
+**4A · At the actual end of the current contract**, check the mangaka’s availability, the winning publisher’s budget and editor capacity. Count its own reserved slot as available. If that editor is unavailable, check other eligible editors at the same publisher.
+
+- **Checks pass.** Sign once on the accepted terms and convert the reservation to an assignment when work starts. Charge only the active agreement.
+- **Checks fail.** Withdraw the pending agreement and release its reservation. If the mangaka is otherwise eligible, return them to the available pool immediately. No four-week break, runner-up offer or automatic rebid. This is a failed activation after a win, distinct from a contest that closed without a winner.
 
 ### Player-initiated recruitment
 
 The player can approach an available mangaka only if they previously signed a contract together and still have a [mangaka–publisher relation](Relationships.md#starting-values-and-limits) **strictly above 0**. Check before opening negotiations and again before submitting an offer. A missing relation or a score of 0 blocks the approach without spending an attempt. Prestige cannot bypass this rule.
 
-Apply this check to the Top 50, mangaka profiles, the one-shot catalog and any other player-initiated approach. An incoming pitch can lead to a first signing or rebuild a zero score. Apply the [new-title gain](Relationships.md#mangakapublisher-relation) once the work is under contract. Responding to a competing offer as the current publisher follows its own rules. Ordinary negotiated renewals still require a positive relation.
+Relationships checks prior signing and current relation. Contracts checks availability, including existing commitments and recruitment breaks. Apply both checks to the Top 50, mangaka profiles, the one-shot catalog and any other player-initiated approach. An incoming pitch can lead to a first signing or rebuild a zero score. Apply the [new-title gain](Relationships.md#mangakapublisher-relation) once the work is under contract. Responding to a competing offer as the current publisher follows its own rules. Ordinary negotiated renewals still require a positive relation.
 
 ### Weekly bidding
 
-Use weekly bidding for [advance offers](#renewals-rival-bids-and-cancellation) and for direct recruitment of an available mangaka through the Top 50, a list or another approach. Allow the player and interested rivals one offer each per week for up to three weeks. Before entering, a rival must [reserve an editor slot](Publishers.md#editor-slot-reservations) for the proposed work. Resolve competing offers together. A winning bid ends the contest immediately. After three failed offers, lock the bidder out for this opportunity, even if it changes editors. An offer at −100 eliminates that bidder immediately. Incoming pitches use three turns regardless of who receives the pitch. An ordinary renewal does not open a weekly contest by itself.
+Use weekly bidding for [advance offers](#renewals-rival-bids-and-cancellation) and for direct recruitment of an available mangaka through the Top 50, a list or another approach. Allow the player and interested rivals one offer each per week for up to three weeks. Before entering, a rival must [reserve an editor slot](Publishers.md#editor-slot-reservations) for the proposed work. Resolve competing offers together. A winning bid ends the contest immediately. After three failed offers, lock the bidder out for this opportunity, even if it changes editors. An offer at −100 eliminates that bidder immediately. Incoming pitches needing a new agreement and the [first serialization invitation](#one-shot-catalog-and-serialization) use up to three direct offers. An ordinary renewal does not open a weekly contest by itself.
 
 **Eligibility and prestige.** Compare current company prestige with [preferred publisher prestige](Mangaka.md#preferred-publisher-prestige). An AI publisher cannot target a mangaka above its prestige. For competitive bids, add the following modifier once after scoring terms and prior submissions. Treat the lower tier as a player-only case for testing.
 
@@ -323,7 +364,7 @@ Apply each increase to the original opening offer, subject to the publisher’s 
 
 #### Ranking competing offers
 
-1. Compare the final, unrounded acceptance points of all eligible bids together. The highest score of at least 70 advances to the weekly acceptance check. Rank all offers before signing. If bids score 110 and 140, the 140 wins automatically regardless of submission order.
+1. Compare the final, unrounded acceptance points of all eligible bids together. The highest score of at least 70 advances to the weekly acceptance check. Rank all offers before signing. If bids score 110 and 140, the 140 wins automatically regardless of submission order. For advance offers, winning reserves the future agreement until the current contract ends.
 2. For an exact tie at the top, compare the mangaka’s existing [mangaka–publisher relation](Relationships.md#starting-values-and-limits) with each tied bidder. The highest relation wins. Use the scores before signing. Compensation already affects acceptance and gets no separate tiebreak.
 3. If relation scores also tie or no comparable history exists, draw uniformly among the remaining leaders. Save the result.
 
@@ -339,11 +380,15 @@ Apply the same bands each week after all modifiers, including −15 points per p
 | 70 to under 80 | 30% |
 | 80 to under 90 | 40% |
 | 90 to under 100 | 50% |
-| 100 or higher | 100%. The highest-scoring bid signs without a roll. |
+| 100 or higher | 100%. The leading bid wins without a roll. Advance winners remain pending until activation. |
 
 With bids of 92, 85 and 69, only the 92 gets a roll at 50%. If it fails, the 85 gets no roll that week. If everyone scores below 70, skip the roll.
 
-If nobody signs and eligible bidders have attempts left, continue to the next week. Close the contest after week three or when all bidders are eliminated. If it closes unsigned, release all reservations and start the mangaka’s [four-week stress break](Mangaka.md#getting-mangaka). A failed weekly roll alone does not interrupt the contest.
+If the round produces no winner, continue next week unless three rounds have elapsed, all bidders have been eliminated or the current contract expires in an advance contest. When a live contest closes without a winner, release all reservations and start the mangaka’s [four-week stress break](Mangaka.md#getting-mangaka) once.
+
+**Advance bidding at expiry (23A).** If the contest is still open in the contract’s final week, resolve that week’s round once before expiry. Account for any required Conclusion extension. A final-round winner goes through the [activation checks](#pending-advance-agreements) at expiry. Never carry unused rounds past expiry or add a second roll in the final week.
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Short bidding windows.** A 20-week contract opens bidding in week 19. If the contest remains open, week 20 is the final round. Short windows give publishers fewer chances to improve their bids. Compare signing rates and four-week break frequency across contests with one, two and three rounds available at opening.
 
 ### Rival bid chances
 
@@ -366,11 +411,11 @@ For each opportunity, check prestige, budget and available editor slots before r
 | 4 | 45% | 55% | 65% |
 | 5 | 55% | 65% | 75% |
 
-## Costs and raises
+## Costs
 
 - **Difficulty.** Apply the [contract cost multiplier](Game%20Modes%20and%20Tutorial.md#difficulty) once.
 - **Legends** cost ten times the usual rate. A $10,000 annual contract becomes $100,000.
-- **Raises.** A mangaka asks when any skill crosses a multiple of 10 or a manga reaches high popularity. The new pay is their base value from current skills, +10% for a popularity raise, for the rest of the contract. Refusing lowers motivation and the mangaka–publisher relation.
+- **Pay is fixed per contract.** A mangaka never asks for a raise. Pay is set only when a contract is signed or renewed, from the mangaka's current skills, fans and last manga quality.
 
 ## Related documents
 

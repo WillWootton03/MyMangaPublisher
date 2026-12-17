@@ -20,7 +20,9 @@ Track publisher cash weekly. A bank loan or one-time family bailout can help the
 
 ## Ledger and starting cash
 
-Post cash flows weekly. Close each [four-week month](Calendar%20and%20Reporting.md#the-simulation-clock) after collecting any monthly loan payments, then issue the report. Each full repayment year has 12 payments. See [difficulty](Game%20Modes%20and%20Tutorial.md#difficulty) for starting loan amounts and multipliers.
+Use decimal amounts for the ledger, payments, balances and projections. Keep decimal precision through each calculation. Round for display and settle any residual amount on the last payment. Use one unit for rates internally (5% = 0.05 and +2 percentage points = +0.02).
+
+Post cash flows weekly. Credit each chapter’s [full revenue](Sales.md#release-timing) at publication. The weekly cash check includes that entry once. Opening the next week or issuing a monthly report never pays it again. Close each [four-week month](Calendar%20and%20Simulation.md#the-simulation-clock) after collecting any monthly loan payments, then issue the report. Each full repayment year has 12 payments. See [difficulty](Game%20Modes%20and%20Tutorial.md#difficulty) for starting loan amounts and multipliers.
 
 ### Starting loan payoff gift
 
@@ -40,28 +42,38 @@ Only the listed transactions count. Research, construction, furnishings, recruit
 
 For example, $20,000 in sales less $5,000 in wages, $6,000 in mangaka payments and $1,920 in rent leaves **$7,080** before any marketing charges. Spending $10,000 on research and borrowing $25,000 leave that profit unchanged.
 
+**Office moves.** On a [confirmed move](Offices.md#moving-buildings), post the old building’s resale proceeds and the new lease fee once, outside operating profit. Replace the rent in the weekly expense cache and remove the sold assets from borrowing and interest calculations. Canceling the quote posts nothing.
+
+**[Rival moves](Publishers.md#rival-office-moves).** Week 4 already charged the old rent. At month close, deduct the [lease fee](Offices.md#rival-offices) from cash once, outside operating profit. Update cached weekly expenses by new rent minus old rent. Record no resale proceeds. The next weekly payment charges the new rent as an operating expense. Keep the normal weekly bankruptcy check.
+
+**Normal example.** A Tier 2 rival promoted to Tier 3 draws two months. It pays $900 per week for eight weeks. At February close it pays a $7,800 lease fee and weekly expenses rise by $1,050. March week 1 charges $1,950 rent.
+
 ### Weekly operating expenses
 
 **Cached weekly total = weekly employee wages + weekly rent + mangaka installments due this week.** Use monthly rent ÷ 4 where needed. Keep other ledger items separate. Read this total directly whenever the budget is displayed.
 
 - On signing, add the [agreement](Contracts.md#weekly-installments) to the publisher’s active list and add its first scheduled installment when due. On an early ending, remove the agreement and subtract any pending installment. A change in pay, schedule, wages or rent updates the total immediately by the difference.
-- Post the weekly charge once. In one pass, advance the contracts, remove expired agreements and prepare next week’s total. Rebuild the total from the current records after loading a save.
+- The calendar’s [WeeklyProcessor](Calendar%20and%20Simulation.md#period-processors) calls `ContractBook.AdvanceWeek` once per publisher. Contracts returns the due installments, removes expired agreements and supplies next week’s installment total in the same pass. Finances posts the charges once and updates the cache. Budget reads and bailout forecasts never advance agreements. Rebuild the cache after loading a save.
 - For a [family bailout](#family-bailout), scan the active list once to forecast the covered installments. Multiplying the current total by 12 would count expired contracts.
 
 ## Lifelines
 
 - **Bank loans.** Only the player can borrow. Each new loan needs a free [slot](#loan-slots) and has its own [borrowing limit](#bank-borrowing-limit). Existing balances affect the interest surcharge. Monthly payments stay equal between [rate changes](#bank-loan-payments-and-rate-changes).
-- **Early repayment.** Pay down 5%, 10%, 50% or 100% of any remaining loan balance without a fee.
+- **Early repayment.** Pay down 5%, 10%, 50% or 100% of any remaining loan balance without a fee. **9A · A.** After a partial payment, reduce principal immediately and recalculate the monthly payment at the effective rate over the remaining months. Keep the payoff date. A $100,000 interest-free balance with 100 payments left drops from $1,000 to $500 per month after a 50% repayment. Full payoff stops payments and frees the slot immediately. Only the starting loan earns the [payoff gift](#starting-loan-payoff-gift).
 - **Bank interest.** The table includes difficulty. Add the [surcharge](#bank-interest-surcharge) once. Use the adjusted assets below for the surcharge only. Exclude both family loans from bank debt.
 - **Family loans.** At Campaign start, credit the starting loan to cash once and record an equal debt to the uncle. Only this loan has 0% interest for 10 years. Divide principal by 120 for the monthly payment. Keep full precision and settle any rounding remainder with the last payment. Track the bailout and bank loans separately.
 
 | Decade | Easy base rate | Normal base rate | Hard base rate |
 | --- | --- | --- | --- |
-| 1980s | 2.25% | 3% | 3.75% |
-| 1990s | 3% | 4% | 5% |
-| 2000s | 3.75% | 5% | 6.25% |
-| 2010s | 4.5% | 6% | 7.5% |
-| 2020s | 5.25% | 7% | 8.75% |
+| 1980s | 2.5% | 5% | 7.5% |
+| 1990s | 5% | 7.5% | 10% |
+| 2000s | 7.5% | 10% | 12.5% |
+| 2010s | 10% | 12.5% | 15% |
+| 2020s | 12.5% | 15% | 17.5% |
+
+**Prototype base rates.** At application, add [2.5 percentage points per decade](Settings.md#bank-base-rates-after-difficulty) since 1980 to the starting rate. Lock that base plus the debt surcharge when the bank issues the loan. A 1989 Normal loan with no surcharge keeps its 5% locked rate in 1990. An equivalent new 1990 loan starts at 7.5%. Both family loans retain their own terms.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Balance check.** Track borrowing, monthly debt service and bankruptcies by difficulty and decade. Compare the starting spread and decade increase separately. In the 2020s, Hard can reach 37.5% with the full surcharge before research and events.
 
 ### Family bailout
 
@@ -91,7 +103,7 @@ Exclude revenue, loan installments, construction, lease fees, furnishings, marke
 
 ### Bank borrowing limit
 
-**79 · Option A.** Apply the limit separately to each new bank loan. Existing loans occupy slots without reducing the next loan’s maximum. The player may borrow less. The family loans keep their own rules.
+**79 · Option A.** Apply the limit separately to each new bank loan. Existing loans occupy slots without reducing the next loan’s maximum. The player may borrow less. Require an unlocked term, a free slot and a positive requested amount within the term-specific limit. Quote payments on that amount. Recheck the terms, limit, slot and debt surcharge at signing so an earlier quote cannot bypass a later loan. The family loans keep their own rules.
 
 [Business research](Research.md#research-nodes) unlocks longer terms separately from the three Loan Size upgrades. Each Loan Size upgrade doubles only the [difficulty base](Game%20Modes%20and%20Tutorial.md#difficulty).
 
@@ -135,7 +147,7 @@ The table assumes Normal difficulty, an unlocked term and zero resale value. Add
 
 With a $25,000 base, $1,000 in weekly expenses and $10,000 in resale value, the one-year limit is $25,000 + ($1,000 × 48) + $10,000 = **$83,000**.
 
-At Loan Size III on Normal, $10,000 in weekly expenses and $200,000 in resale value give a five-year limit of $200,000 + ($10,000 × 240) + $200,000 = **$2,800,000 per loan**. Five free slots allow **$14,000,000** in total if these inputs stay constant. Flag repeated use of the same resale value and temporarily inflated expenses for balance testing.
+At Loan Size III on Normal, $10,000 in weekly expenses and $200,000 in resale value give a five-year limit of $200,000 + ($10,000 × 240) + $200,000 = **$2,800,000 per loan**. Five free slots allow **$14,000,000** in total if these inputs stay constant. 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Flag repeated use of the same resale value and temporarily inflated expenses for balance testing.
 
 ### Loan slots
 
@@ -149,7 +161,7 @@ Difficulty sets the starting limit. Prestige unlocks [Business research](Researc
 
 The starting loan uses one slot. Easy starts with two free slots, Normal with one and Hard with none. On Hard, repay the family loan or complete Loan Slots I before ordinary borrowing.
 
-Display active loans / normal limit. Each loan occupies a slot until repaid.
+Display active loans / normal limit. Count each loan with a positive remaining principal once. Derive slot usage from balances.
 
 The one-time bailout always goes through. Close the bank loans it pays off, then issue the new family loan even if all remaining slots are occupied. Allow temporary excess usage without raising the normal limit. For example, if the original family loan occupies the only slot, usage becomes **2/1**. When either family loan ends, usage returns to **1/1**. Ordinary borrowing becomes available again when usage falls below the limit.
 
@@ -197,26 +209,30 @@ At a 5% base rate, $10,000 of bank debt and $10,000 of adjusted assets give a 15
 
 #### Potential exploit to test — borrowing in quick succession
 
-The previous formula counted all cash. Players could lower later interest rates by retaining earlier loan proceeds until the last application. Option C offsets those proceeds with the matching bank principal. Verify that issuing a loan increases cash and bank debt together before the next quote.
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> The previous formula counted all cash. Players could lower later interest rates by retaining earlier loan proceeds until the last application. Option C offsets those proceeds with the matching bank principal. Verify that issuing a loan increases cash and bank debt together before the next quote.
 
-**Regression test.** Start with zero cash, zero debt, $200,000 in resale value and five free slots. Use five hypothetical $2.8 million loans over 60 months at the 1980s Normal base rate of 3%. Hold resale value constant. Assume no interest research, events, fees or payments between applications.
+**Regression test.** Start with zero cash, zero debt, $200,000 in resale value and five free slots. Use five hypothetical $2.8 million loans over 60 months at the 1980s Normal base rate of 5%. Hold resale value constant. Assume no interest research, events, fees or payments between applications.
 
 | Scenario | Annual rates on loans 1–5 | Total repaid |
 | --- | --- | ---: |
-| Previous formula, keep the proceeds | 3%, 12.33%, 12.66%, 12.77%, 12.82% | $18,187,085 |
-| Option C, keep the proceeds | 3%, 23%, 23%, 23%, 23% | $21,962,737 |
-| Option C, spend each loan before the next application | 3%, 23%, 23%, 23%, 23% | $21,962,737 |
+| Previous formula, keep the proceeds | 5%, 14.33%, 14.66%, 14.77%, 14.82% | $19,032,374 |
+| Option C, keep the proceeds | 5%, 25%, 25%, 25%, 25% | $22,894,457 |
+| Option C, spend each loan before the next application | 5%, 25%, 25%, 25%, 25% | $22,894,457 |
 
 Use full precision for payments. Also test whether buying resellable items with borrowed cash makes further borrowing too cheap. This comparison holds item value fixed.
 
 ### Bank loan payments and rate changes
 
-At signing, lock the decade’s difficulty-adjusted base rate plus the current debt surcharge. Later changes to assets, bank debt or decade leave that rate unchanged. Apply research and event modifiers separately.
+At signing, lock the decade’s difficulty-adjusted base rate plus the current debt surcharge. Later changes to assets, bank debt or decade leave that rate unchanged. **9B · A.** Each [Loan interest level](Research.md#research-nodes) discounts the original locked rate by 5% of that rate. Add the levels together, then add active event changes in percentage points. Apply this to existing and new bank loans only.
+
+**Effective annual rate = locked rate × (1 − 0.05 × completed levels) + active event adjustment.**
+
+A 5% locked rate with three levels becomes 4.25%. During a +2 point event it becomes 6.25%, returning to 4.25% at expiry. Five levels give a 25% discount on the locked rate.
 
 - **Events.** Apply temporary interest changes to outstanding bank loans while the event is active. Remove the adjustment when it expires.
 - **Research.** Completed loan interest research permanently reduces the rate on existing and future bank loans. Keep the research discount when an event expires.
 - **Monthly payments.** At signing and whenever the effective rate changes, calculate the payment needed to repay the outstanding principal over the remaining months. Keep the original payoff date. Each payment covers that month's interest first, then reduces principal. Past payments stay unchanged.
-- **Total repayment.** Add payments already made to the remaining scheduled payments. Update this projection when the rate changes, accounting for known event end dates. Future unannounced events and research can change the total again.
+- **Total repayment.** Store the cumulative principal and interest paid per loan, including early repayments. Add projected remaining payments to that total. Forecast on a copy of the balance using current research and known expiry dates from active [Events](Events.md). Recalculate at each expiry over the remaining term. Refresh after payments and rate changes. Exclude future unannounced events and research. Forecasting never posts cash or changes the live loan.
 
 For the prototype, use monthly amortization. With balance B, monthly rate r (applicable nominal annual rate expressed as a decimal divided by 12) and n remaining payments, the monthly payment is B × r ÷ (1 − (1 + r)^(−n)). At zero interest, use B ÷ n.
 
@@ -240,4 +256,4 @@ After four consecutive negative weeks without recovery, the company fails. A bai
 
 ## Related documents
 
-[Sales](Sales.md), [Calendar and Reporting](Calendar%20and%20Reporting.md), [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md), [Offices](Offices.md)
+[Sales](Sales.md), [Calendar and Simulation](Calendar%20and%20Simulation.md), [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md), [Offices](Offices.md)

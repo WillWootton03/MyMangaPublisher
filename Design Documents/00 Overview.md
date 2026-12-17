@@ -4,9 +4,24 @@ At 25, you lose your job as a mangaka in Tokyo and return to rural Japan with no
 
 > **Playtesting rule for all documents.** Treat every number as a test value until explicitly confirmed. Approving a mechanic leaves its values open for tuning.
 
+## How to use the design documents
+
+The Markdown documents in the root of `Design Documents` are the source of truth. Each system’s document defines its rules. [Settings](Settings.md) collects configurable values. Balance alternatives and future ideas stay inactive until approved.
+
+**Design flags** combine a severity and a type. Search for either or both, such as `High · Balancing` or `High · Performance`.
+
+- **Balancing** marks gameplay outcomes to tune during playtesting.
+- **Performance** marks processing time, memory or save size to measure. Link the concern to its [test workload](Performance.md#workloads). Use the [failure rules](Performance.md#failure-rules) to classify actual test results.
+
+- 🟡 **Light** covers local tuning and rare edge cases.
+- 🟠 **Medium** marks recurring effects that can skew decisions, affect pacing or slow repeated operations.
+- 🔴 **High** marks potential exploits or major effects on finances, competition, progression or simulation speed.
+
+Use [the diagrams](Diagrams/ARCHITECTURE.md) as visual guides when implementing the systems. If a diagram conflicts with the written rule, follow the rule and correct the diagram. Record approved gameplay changes in the owning document first.
+
 ## The Campaign
 
-Run a Japanese publisher from January 1980 through December 2029. Each [game year](Calendar%20and%20Reporting.md#the-simulation-clock) has 48 weeks. Staff and mangaka age and retire while you stay in charge. The story covers five years. Optional achievements run throughout the Campaign.
+Run a Japanese publisher from January 1980 through December 2029. Each [game year](Calendar%20and%20Simulation.md#the-simulation-clock) has 48 weeks. Staff and mangaka age and retire while you stay in charge. The story covers five years. Optional achievements run throughout the Campaign.
 
 Choose a generated or historical world and a separate economic setting. Pitches, competitors and market events shape each run. If cash runs out, loans and a one-time family bailout can buy time. Bankruptcy ends the Campaign.
 
@@ -22,12 +37,13 @@ Choose a generated or historical world and a separate economic setting. Pitches,
 
 | Look up | Design documents |
 | --- | --- |
-| Campaign setup and time | [Settings and presets](Settings.md) · [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Calendar and Reporting](Calendar%20and%20Reporting.md) |
+| Campaign setup and time | [Settings and presets](Settings.md) · [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Calendar and Simulation](Calendar%20and%20Simulation.md) |
 | People and progression | [Employees](Employees.md) · [Editors](Editors.md) · [Teams](Teams.md) · [Mangaka](Mangaka.md) · [Relationships](Relationships.md) |
 | Publishing a series | [Manga](Manga.md) · [Story Arcs](Story%20Arcs.md) · [Chapter Quality](Chapter%20Quality.md) · [Contracts](Contracts.md) |
 | Audience and revenue | [Fans](Fans.md) · [Trends](Trends.md) · [Sales](Sales.md) · [Marketing](Marketing.md) |
 | Company operations | [Offices](Offices.md) · [Research](Research.md) · [Finances and Economy](Finances%20and%20Economy.md) |
 | Competition and events | [Publishers](Publishers.md) · [Events](Events.md) · [Awards](Awards.md) · [Prestige and Progression](Prestige%20and%20Progression.md) |
+| Simulation performance | [Performance budgets, debugging and retests](Performance.md) · [Simulation architecture](Diagrams/Calendar%20and%20Simulation.md) |
 | Deferred features and alternatives | [Ideas for Development](Ideas%20for%20Development.md) |
 
 ## Presentation and technology
@@ -36,19 +52,19 @@ Most decisions happen in the inbox, staff list, catalog, contracts panel, ledger
 
 The 1980s office uses paper folders, stamps, desk calendars and Japanese music from the period. Typewriter, stamp and telephone sounds accompany actions. A fanfare marks the awards. The interface, art and music change each decade.
 
-Use Unity and C# for offline, single-player PC play on modest hardware. Keep manga, mangaka and events in editable spreadsheets or JSON. Support saves from the first playable build.
+Use Unity and C# for offline, single-player PC play on modest hardware. Keep manga, mangaka and events in editable spreadsheets or JSON. Identify every saved record, such as publishers, employees, mangaka, manga and contracts, by a GUID. Support saves from the first playable build.
 
 Game Dev Story informs the pace and annual awards, Mad Games Tycoon 2 the office and production systems, and Football Manager the use of staff for scouting.
 
 ## Production
 
-Build and test each system in isolation. Once two systems work independently, test them together. Repeat after each addition.
+Build the [Game Demo](Game%20Demo.md) first. Its 22 tutorial missions are the first playable release target. Build and test each system in isolation. Once two systems work independently, test them together. Repeat after each addition. Run the [performance checks](Performance.md#test-plan) at each stage and review failed cases before sign-off.
 
 1. **First publishing test.** Use four editors and a small group of mangaka. Assign editors to series, publish one chapter at a time, inspect the results and adjust values between releases. This test can run without weekly sales, research unlocks or annual awards. The normal Campaign starts with no staff and a choice of three first hires.
 2. **First playable year.** Add hiring, contracts, the calendar and finances as each system passes its own tests. Run one office for a year. Introduce contract unlocks and awards when the systems they rely on are ready.
-3. Add office expansion, fans, prestige and events.
-4. Add marketing, research, rivals, goals and lifelines. Extend the Campaign through December 2029.
-5. Complete historical content, art, audio and the tutorial.
+3. Add office expansion, fans, prestige, events, research, rivals, goals and lifelines. Integrate tutorial missions as their systems become playable.
+4. Verify the [demo](Game%20Demo.md#prototype-checks) through the December 1989 cutoff, including all 22 missions, saves and failure paths. Keep marketing disabled.
+5. After the demo, add marketing, extend the Campaign through December 2029 and complete historical content, art and audio.
 
 Watch for excessive pauses, crowded menus and release schedules that leave little time for other decisions. Keep the historical content budget manageable.
 
@@ -58,6 +74,6 @@ When condensing these documents, remove repetition and material that clearly fal
 
 ## Review queue
 
-The current prototype review is complete through question 86.
+Questions through 87 are resolved. No open decisions remain for the first publishing test.
 
 Group 74 remains deferred until [office placement testing](Offices.md#office-build-checklist). [Deferred ideas](Ideas%20for%20Development.md#open-questions) stay outside this review.

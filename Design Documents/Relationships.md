@@ -1,6 +1,6 @@
 # Relationships
 
-Track three independent relations. Name each score after the two parties. For an editor, the employee–publisher relation is called the editor–publisher relation. Both names refer to the same score.
+Track three independent relations in one [campaign dictionary](Diagrams/Relationships.md#class-diagram). Name each score after the two parties. For an editor, the employee–publisher relation is called the editor–publisher relation. Both names refer to the same score.
 
 ## Starting values and limits
 
@@ -14,7 +14,31 @@ Track three independent relations. Name each score after the two parties. For an
 
 Initialize each pair once. Keep scores through renewals and repeat assignments. Clamp every update to 0–100.
 
-For [tied recruitment bids](Contracts.md#ranking-competing-offers), use the existing relation with each tied publisher before awarding signing gains. A recorded score of zero is a valid score. Do not create a relation just to resolve a tie.
+For [tied recruitment bids](Contracts.md#ranking-competing-offers), read each tied bidder’s score before any signing gains. Missing scores count as zero. Resolve remaining ties through Contracts without creating entries.
+
+## Score storage
+
+**Prototype choice.** Use one central `Dictionary<RelationKey, float>` per campaign. A key contains the relation type and two GUIDs in the order below. Use the same order whichever party initiates the action. Neither party keeps a second copy. Manga IDs identify events, never a fourth relation type.
+
+| Relation type | First GUID | Second GUID |
+| --- | --- | --- |
+| EmployeePublisher | Employee, including an editor | Publisher |
+| MangakaPublisher | Mangaka | Publisher |
+| EditorMangaka | Editor | Mangaka |
+
+Store and save **positive scores only**. A missing key reads as zero. Clamp after each change and remove the key at zero. Keep fractional scores. For example, 6 − 10 removes the entry. Signing new work at zero creates a fresh positive entry. Deleting a score leaves past work intact.
+
+Only [first employment with that publisher](Employees.md#relation) initializes 50. A monthly gain at zero starts from zero. Only a signed agreement can establish a mangaka–publisher relation. A positive score therefore satisfies the prior-signing check. At zero, direct approaches fail and the same new-title gain applies with or without earlier signings. No separate zero-score index is needed.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Performance</strong></span> **Central dictionary.** Check how lookup times and retained memory change as the campaign grows. Listing every partner for one character requires a scan. Keep scans out of scheduled updates. [Retest at 5,000 and 50,000 positive pairs](Performance.md#relation-storage) in the Unity player.
+
+**Debug count.** [Active relationships](Performance.md#debug-view) counts all positive pairs in the current campaign across all three relation types. Include retained positive scores from past work. Read the central dictionary’s count directly, with no separate counter or scan.
+
+### Processing
+
+- On the triggering action, read and update only the affected pair. Apply each distinct milestone once. A repeated notification or restored save cannot replay it.
+- [WeeklyProcessor](Calendar%20and%20Simulation.md#period-processors) uses release results, due publication checks and the existing staff update. For player editors, apply the [overload loss](Editors.md#editor-overload) once per week with unprotected overload, regardless of the number of extra titles.
+- MonthlyProcessor uses current employment assignments for the monthly gain, including employees at zero. YearEndProcessor uses credited [award results](Awards.md). None of these passes scans the score dictionary. See the [storage comparison](Performance.md#relation-storage).
 
 ## Relation changes
 
@@ -31,8 +55,8 @@ Use these values for prototype testing. Apply each trigger once per affected rel
 | Each month employed | +1 |
 | Approve a requested raise | +5 |
 | Give a voluntary raise | +3 |
-| Refuse a requested raise | −10 |
-| Each unmet office need per week | −1 |
+| Refuse a requested raise before the [resignation check](Employees.md#refused-raises) | −10 |
+| Each [unmet office need](Employees.md#office-needs) per week after trait protection | −1 |
 | Each week overloaded | −1 |
 | Employee enters burnout | −5 |
 
@@ -46,21 +70,21 @@ Use these values for prototype testing. Apply each trigger once per affected rel
 | Successfully complete a contract | +5 |
 | Renew a contract | +3 |
 | Sign above the asking price | +1 per full 5% above the ask, up to +10 before modifiers |
-| Approve a requested raise | +5 |
 | Grant a requested break | +5 |
 | Win a mangaka award | +10 |
 | Refuse a requested break | −10 |
-| Refuse a requested raise | −10 |
 | Negotiation reaches −100 acceptance | −10 |
 | Publisher breaks an active contract | −30 |
 | Publisher cancels a serialized manga before its Conclusion arc starts | Additional −20 |
 | Allow the contract to expire normally | 0 |
 
-Apply one new-title gain at signing, using the score before any signing bonuses. If an existing salary contract already covers the new manga, apply the gain when the publisher accepts the work. Renewing the same title uses the renewal rule alone. The [positive gain modifiers](#positive-gain-modifiers) and above-ask bonus still apply.
+Apply one new-title gain at signing, using the score before any signing bonuses. If an existing salary contract already covers the new manga, apply the gain when the publisher accepts the work. Renewing the same title uses the renewal rule alone. For an above-ask signing, use the [adjusted ask](Contracts.md#acceptance-score) for the offered length. [Pending advance agreements](Contracts.md#pending-advance-agreements) grant signing gains only on activation. The [positive gain modifiers](#positive-gain-modifiers) and above-ask bonus still apply.
 
 A rejection reduces a previous signing’s relation once, so 6 falls to 0. With no prior signing, leave the pair unrecorded. A new pitch at zero can restore 30 base points on signing. A failed negotiation after pitch acceptance is a separate outcome.
 
 Canceling a series mid-contract before its Conclusion costs 50 points in total, floored at zero. Once the Conclusion starts, breaking the contract costs 30 points. One-shots have no Conclusion arc and incur only the contract penalty. Discontinuation at expiry triggers neither penalty.
+
+For Mangaka of the Year, apply the base +10 to the winner’s relation with the publisher saved by [Awards](Awards.md#mangaka-and-publisher-awards) for the 30 prestige points. Use the same result for ties. A shared editor–mangaka win is a separate trigger and grants +5 only to that credited pair.
 
 Expiration alone adds no change. Award the completion bonus for fulfilling the agreed work and the renewal bonus for signing a renewal. An automatic Conclusion adjustment does not count as a renewal.
 
@@ -92,6 +116,12 @@ Distinct milestones can occur together. A chapter rated 80 that completes an ord
 
 Apply modifiers only to gains. Morale 60 increases the 3.5-point gain above by 30% to 4.55. A missed deadline still reduces the editor–mangaka relation by 2.
 
+### Missed publication deadlines
+
+**15A · B.** Deduct **2 editor–mangaka points per missed scheduled release** even during approved leave, illness, writer’s block, burnout or another delay. Check the original schedule after the week’s publications. An approved break can therefore improve the publisher relation and still cost the editor pair 2 points if a release is missed.
+
+Count one miss per scheduled slot, regardless of overlapping causes. Two missed weekly slots cost 4 points. A monthly title loses 2 only when a monthly deadline passes without publication. A delayed one-shot has one slot. Apply the loss only to an assigned pair. If there is no editor, skip the loss and never charge a later replacement. Research deadlines and closed titles do not count. See [publication timing](Manga.md#from-pitch-to-ending).
+
 ## Editor–mangaka relation and XP
 
 **Prototype A.** Multiply each person’s XP from work with this partner by 1 + 0.002 × their relation (+0.2% per point). A score of 50 turns 100 XP into 110 for each. Preserve fractions. Morale affects how quickly the relation grows.
@@ -114,7 +144,7 @@ Apply modifiers only to gains. Morale 60 increases the 3.5-point gain above by 3
 
 ## Renewal acceptance
 
-For a negotiated renewal with the current publisher, use the current mangaka–publisher relation. At zero the mangaka refuses before an offer is submitted. Otherwise apply the matching point modifier once to each offer before clamping its [acceptance score](Contracts.md#acceptance-score). Never accumulate the modifier across offers. The bands include fractional scores up to the next threshold.
+For negotiated renewals, check the current mangaka–publisher relation before submission. At zero the mangaka refuses. Otherwise apply the matching modifier once per offer, then [floor acceptance at −100](Contracts.md#acceptance-score) with no upper limit. Modifiers never accumulate across offers. Each band includes fractional scores up to the next threshold.
 
 | Relation | Acceptance change |
 | --- | ---: |

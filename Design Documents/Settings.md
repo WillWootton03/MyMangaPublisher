@@ -16,6 +16,7 @@ This document describes configurable game rules. The linked design documents ret
 
 | What the player wants to change | Control | Default |
 | --- | --- | --- |
+| Which rival personalities can appear | [Rival personalities](Publishers.md#rival-personality-selection) at campaign setup | All four enabled, 25% each |
 | Number of companies | [Rival count](#world-size-and-publisher-capacity) plus the player | 4–10 rivals |
 | Size of the available talent pool | [Starting rosters](#world-size-and-publisher-capacity) by role, including people already hired | Proposed 500 mangaka and 300 employees |
 | Number of manga rival publishers can run | [Headcount, staffed slots and optional ceiling](#how-to-limit-rival-manga) | 10 editors per tier at most, 1–4 slots each, ceiling off |
@@ -23,7 +24,37 @@ This document describes configurable game rules. The linked design documents ret
 | Which combinations perform well | [Genre, topic and arc tables](#story-arcs) | Edit individual cells or reset a whole table |
 | How expensive or rewarding a campaign feels | [Difficulty presets](#difficulty-presets) with individual overrides | Normal for testing |
 
-**Proposed controls for large tables.** Allow one multiplier per numeric column or cost group, initialized to ×1, plus individual cell edits. For example, a research cost multiplier of ×1.25 turns 100 RP into 125 RP while keeping the cash price unchanged. An explicit 110 RP override replaces 125 RP. Show the original and effective values side by side. Use direct cell edits for probabilities, category names and compatibility grades.
+**Large tables.** Allow one multiplier per numeric column or cost group, initialized to ×1, plus individual cell edits. For example, a research cost multiplier of ×1.25 turns 100 RP into 125 RP while keeping the cash price unchanged. An explicit 110 RP override replaces 125 RP. Show the original and effective values side by side. Use direct cell edits for probabilities, category names and compatibility grades.
+
+### Values and saved presets
+
+[Settings diagrams](Diagrams/Settings.md#class-diagram) · [Difficulty presets](#difficulty-presets) · [Rival capacity](#how-to-limit-rival-manga)
+
+Use a stable key for each setting. Its definition records the owning system, type, unit, permitted range or choices, status and whether difficulty affects it. An unset value is distinct from zero. Keep previews read-only.
+
+| Input | Representation |
+| --- | --- |
+| People, slots, titles and whole periods | `int` |
+| Currency and rates requiring exact decimal arithmetic | `decimal` |
+| General multipliers, probabilities and relative weights | `float` unless the owning formula requires decimal precision |
+| On or off | `bool` |
+| Fixed choices, including compatibility grades | The owning enum |
+| Editable names and labels | Text |
+| Tables | Typed cells with explicit cell edits and eligible column or cost-group multipliers |
+
+Keep Easy, Normal or Hard as the base preset. Show **Custom** while any difficulty field has an explicit override. Clearing the last such override restores the base label. Changing a shared world rule never changes that label. A reset removes the selected overrides and table edits, then restores the base values and shared defaults. Resetting one system leaves other systems alone.
+
+A reusable preset saves the base, individual overrides, cell edits, column and group multipliers, and all configurable setup choices. Include world, economy, dates, rival count, enabled personalities, talent pools, tier occupancy and optional ceilings. Preserve blank ceilings separately from zero. Validate against demo and tutorial locks. During a campaign, apply only permitted live changes and identify setup changes that require a new game. Never import another campaign’s generated roster, progress or application dates.
+
+A campaign save also preserves its locked setup and the effective week of each live change. Load it without rerolling the world or reapplying rewards. Rebuild the effective values from those inputs. For example, start on Hard, change only sales to ×1.10 and save. Reloading keeps Hard rent at ×1.25. Clearing the sales override returns sales to ×0.75.
+
+### Settings lookup and validation
+
+- Index definitions and overrides by `SettingKey`. Cache resolved values by key for the player and rivals. Share common inputs. For a player difficulty field, use the explicit override, then the base preset, then the definition default. Rivals always resolve that field from Normal in the prototype. Keep both scopes separate even when reading the same key.
+- Validate at creation, on load and before applying an edit, reset or preset. Resolve only the changed keys and dependent table cells and previews for a live change. Reject invalid changes without partially updating the active configuration. Preserve signed terms, progress and settled results.
+- [Simulation](Calendar%20and%20Simulation.md#work-by-system) reads cached values during play. No recurring weekly, monthly or annual validation is required.
+
+🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Performance</strong></span> **Settings lookups.** In a Unity player build, [trace cache reads and refreshes](Performance.md#settings-access). Test repeated reads, a single edit and a preset change. Watch for stale values, repeated recalculation and player modifiers leaking into rival calculations.
 
 ## Find a system
 
@@ -46,8 +77,9 @@ Rules in [00 Overview](00%20Overview.md) · [Game Modes and Tutorial](Game%20Mod
 | Rival publishers | 4–10, plus the player | Integer setup control. Demo fixes 4. Minimum 5 companies including the player for five ranking bands. |
 | Initial mangaka pool | Unset. Proposed 500 total | Count contracted and available mangaka once. Offer a number field and a warning if starting titles exceed available people. |
 | Initial employee pools | Unset. Proposed 200 editors, 50 researchers and 50 marketers | Set each independently. These 300 are shared across the world. Count employed staff once. Reserve the opening hires before distributing staff. |
-| Pool replacement | 12 months continuously unemployed for staff | Check monthly. Mangaka use separate retirement and recruitment rules. Their replacement count and frequency are unset. |
-| Starting rival manga | Unset by tier | Proposed control for active titles per rival at setup. Validate against available mangaka, budget and staffed editor slots. |
+| Staff pool replacement | 12 months continuously unemployed | Check monthly. |
+| [Mangaka replacement](Mangaka.md#retirement-and-replacement) | 1 new mangaka aged 18–35 per retirement | Generate immediately when retirement takes effect. Keep historical debuts separate. |
+| [Starting rival manga](Publishers.md#starting-rival-manga) | 14A · C. Tiers 1–5 target 40% / 50% / 60% / 70% / 80% of staffed slots | At generation only. Round to nearest title, halves up for testing. Limit by available mangaka, affordability, editor slots and any enabled ceiling. |
 | Rival editor limit | 10 × current prestige tier | Adjust the multiplier or override each tier. Dismiss only the excess, lowest average of eight Editing skills first. |
 | Rival active manga limit | Sum of actual editor slots | Proposed optional per-tier ceiling, off by default. Use the lower of this ceiling and staffed capacity for new work. |
 | Rival title availability | Assigned titles and pending reservations consume slots | Reserve once per pursuit. Withdraw unsupported bids. Existing series take priority if capacity falls. |
@@ -96,15 +128,16 @@ The proposed pool sizes are independent test inputs. Ten tier 5 rivals could the
 | Starting rival funds for editor salaries | 30% of starting budget | Set the first-year staffing share. Hire affordable editors after the player chooses. |
 | AI hiring and research | Editors only, automatic unlocks by prestige and decade | Independent switches for later testing. No rival marketing department or bank loans in this prototype. |
 | AI simulation | 100% staff productivity | Skip ordinary mood, stress, facilities and burnout. Apply temporary overload after relegation. |
-| Rival relocation | Change editor limit immediately. Move over subsequent months. | Relocation delay is unset. |
-| Rival closure | Prestige 1 eligible, replacement starts at 1 | Return staff and mangaka to pools, discontinue titles, archive records and clear debts. No inherited fans. |
-| Rival styles | Safe, Niche, Trend Chaser, Talent Hunter | Style mix is unset. Bid increases appear under Contracts. |
-| Rival production | Arc swing ±10%, then chapter factor 0.90–1.10 | Set the two draws independently. Use normal arc fit and schedule. Round and save one chapter score. |
+| [Rival relocation](Publishers.md#rival-office-moves) | 14D · C. Random delay of 1–3 months, equally likely | Set minimum and maximum whole months. Change editor limits immediately. Apply lease and rent changes at the move. |
+| Rival closure | Prestige 1 only after 4 consecutive negative weeks. Replacement starts at 1 | Return staff and mangaka to pools, discontinue titles, archive records and clear debts. No inherited fans. |
+| [Rival personalities](Publishers.md#rival-personality-selection) | 14C · A. Safe, Niche, Trend Chaser and Talent Hunter enabled at 25% each | One checkbox per supported style. Require at least one. Preview 100% ÷ enabled count. Save the selection for replacement rivals. Independent of difficulty. |
+| [Rival production](Publishers.md#rival-series-simulation) | Arc factor 0.90–1.10, independent chapter factor 0.90–1.10 | Scale the production ratio by 100. Save an unrounded arc baseline. Apply temporary editor overload once at release, clamp and round once. |
+| [Rival arc length](Publishers.md#rival-arc-length) | 14E · B, testing. 20% at skill 0, 90% at skill 100 | Interpolate linearly using effective editor skill. Roll once at arc start. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> Balance flag — compare fit penalties by skill, arc type and schedule. |
 | Rival pitch minimums | See editor threshold table | Only applies to pitches declined by the player. Regular rival pitches use the shared monthly roll. |
 
 ## Campaign and calendar
 
-Rules in [00 Overview](00%20Overview.md) · [Calendar and Reporting](Calendar%20and%20Reporting.md) · [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Manga](Manga.md)
+Rules in [00 Overview](00%20Overview.md) · [Calendar and Simulation](Calendar%20and%20Simulation.md) · [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Manga](Manga.md)
 
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
@@ -140,6 +173,7 @@ Rules in [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Researc
 | First publication gift | $11,000 once after Mission 10 | Unrestricted and separate from loans. Protect against reload duplication. |
 | Superhero pitch | Next week, forced known genre and unknown topic | Pause for research room, equipped workstation and guaranteed Research 50 hire. Skip hiring delay. |
 | Superhero project | 100 RP, $10,000, 2× RP generation | Deadline 2 weeks. Only this project receives the bonus. Start the four production weeks after unlocking the topic. |
+| [First tutorial serialization](Game%20Modes%20and%20Tutorial.md#first-tutorial-serialization-invitation) | Mission 10 title only. Show the week after both Mission 14 and qualification. | Reserve the mangaka on qualification. Keep the opportunity through contract research during the tutorial. No repeat on reload. |
 | Report objective | Reopen the latest report during Mission 15 | Earlier views do not count. Preserve early publication credit for Mission 17. |
 | Company goals | 10,000 publisher fans, prestige 2, repay the starting loan, profitable month and relocation | Keep requirements reachable when overriding starts or progression. |
 | Mission 16 | [monthly operating profit](Finances%20and%20Economy.md#monthly-operating-profit) above $0 | Use four weeks of manga sales less wages, mangaka installments, rent and marketing. Exclude financing, gifts and expansion costs. |
@@ -170,7 +204,8 @@ Rules in [Employees](Employees.md) · [Editors](Editors.md) · [Marketing](Marke
 | Search range | 1 through current publisher prestige, inclusive | Allow exact tier. Recheck after relegation. Minimum skill and trait filters each require research. |
 | Search delay | 1–2 game weeks | No delay for the guaranteed tutorial hire. |
 | Candidate expiry | 12 consecutive months out of work | Start at creation for never-employed staff. Refresh that month, reset on rehire. Review performance at 500 employees. |
-| Annual salary | $500 × (highest departmental average + overall level) | Use all three departments regardless of role. Pay weekly over 48 weeks. Ask for raises on level-up. |
+| Employee salary benchmark | $500 × (highest departmental average + overall level) | Compare all three departments. Only an overall level increase triggers a raise check. Request the calculated amount only if higher than agreed pay. Pay [agreed salary](Employees.md#salary-and-raises) ÷ 48 weekly, including paid leave. |
+| [Refused raise](Employees.md#refused-raises) | 0.5% resignation chance per point below 100 relation, ×1.5 for Ambitious | Apply −10 relation first. Roll once per refusal. Employees who stay keep their pay and lose 10 target mood for eight weeks. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> Flag both high and low resignation rates for balancing. |
 | Dismissal and counteroffer | Free dismissal. Counteroffers require employee relation above 50. | Poaching can trigger departure. Preserve employment dates. |
 | Level limits | Overall level 1–30, skills 1–100 | Next skill and overall level each cost 10 × current value in their own XP. |
 | Overall XP conversion | 10 departmental XP → 1 overall XP | Retain skill XP and remainders. Exclude genre expertise XP. |
@@ -232,7 +267,7 @@ Rules in [Employees](Employees.md) · [Editors](Editors.md) · [Marketing](Marke
 | Complete a chapter as its editor | Story, Art Direction and Scheduling | 5 each |
 | Support an assigned mangaka during active production | Mentoring and Morale | 5 each per mangaka per active production week |
 | Manage employees | Management | 2 per employee managed per week |
-| Contribute research points to a project | Research | 1 per 10 RP contributed |
+| Contribute research points to a project | Research | 1 base XP per 10 [credited RP](Research.md#final-contribution-and-xp), including fractions |
 | Promote a chapter | Creativity, Budgeting and Targeting | 5 each × [campaign size multiplier](Marketing.md#marketers) |
 
 ### Yearly loss per skill
@@ -259,18 +294,18 @@ Rules in [Employees](Employees.md) · [Editors](Editors.md) · [Marketing](Marke
 | Trait | Effect |
 | --- | --- |
 | Loyal | Employee–publisher relation gains increase by 25% |
-| Workaholic | Can take one work slot over their limit without the overload penalty, but asks for raises more often |
-| Ambitious | Earns XP faster, but quits sooner if passed over for raises |
-| Brings Lunch | Doesn't need the office kitchen |
-| Eats at Desk | Doesn't need the dining hall |
-| Iron Bladder | Doesn't need a bathroom |
+| Workaholic | One extra assignment without the overload penalty. The usual overall-level raise rule applies. More frequent requests are a future balance idea. |
+| Ambitious | Earns XP faster. Multiply resignation chance by 1.5 after a refused raise. |
+| Brings Lunch | Counts toward demand but avoids all penalties from a kitchen shortage |
+| Eats at Desk | Counts toward demand but avoids all penalties from a dining hall shortage |
+| Iron Bladder | Counts toward demand but avoids all penalties from a bathroom shortage |
 
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
 | Productivity | 100% + 0.5 percentage points × (mood − 50) | Mood range 0–100. Target starts at 50. Move 5 points toward target weekly. |
-| Unmet facility | +3 stress and −1 relation per week per shortage | −10 target mood per need. Affects everyone in the office. Check workstations individually. |
+| Unmet facility | +3 stress and −1 relation per week per unprotected shortage | At weekly close only, use final capacity. −10 target mood for each. Matching traits prevent all three penalties. Check workstations individually. |
 | Burnout | 100 stress triggers paid leave | Recover 20 weekly and return at 30 or below. No work or XP during leave. |
-| Staff room stress relief | Enabled, exact stress reduction unset | Separate from the +5 mood target. Preserve stress limits of 0–100. |
+| Staff room stress relief | −2 stress per working employee at week end (6A · B, testing) | Require a functional room. Apply once per office alongside +5 target mood. Clamp stress to 0–100. Suspend during burnout leave. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> [Check balance against shortages](Employees.md#stress). |
 
 ### Mood and productivity bands
 
@@ -284,9 +319,9 @@ Rules in [Employees](Employees.md) · [Editors](Editors.md) · [Marketing](Marke
 
 | Modifier | Mood |
 | --- | --- |
-| Each window in their room | +2, up to +10 |
+| First 3 windows in their room | +2 each, up to +6 |
 | Office has a staff room | +5 |
-| Each unmet office need | -10 |
+| Each unmet office need after trait protection | -10 |
 | Overloaded | -10 |
 | Raise refused in the last 8 weeks | -10 |
 | Traits | Set by each trait |
@@ -302,10 +337,12 @@ Rules in [Editors](Editors.md) · [Employees](Employees.md) · [Publishers](Publ
 | Pitch frequency | Once per editor each month, chance = free slots ÷ total slots | Clamp free slots to zero. Subtract each pending rival reservation once when finding free slots. No extra roll for a returning mangaka. |
 | Returning salaried mangaka | Between series with stress below 20 | Priority over drawing from the available pool. |
 | Pitch filters | Genre, topic, minimum skill and passion | Known-only research may force genre or topic independently. Fall back to the other eligible pool when empty. |
-| Known genre and topic | 80% genre, 70% primary topic, independent | Preserve the roll across competing ideas. Tutorial opening and normal demo pitches require both known. |
-| Deadlines | Unknown topic 2 weeks, unknown genre 4 weeks | Clocks start together on acceptance. Parallel research allowed. Missed deadline cancels agreement. |
+| Known genre and primary topic | 80% genre, 70% primary topic, independent | Keep the same rolls for every candidate idea. The first tutorial pitch and ordinary demo pitches require a known genre and all topics known. |
+| [Secondary topic in pitches](Editors.md#pitches) | 30% chance after unlocking Secondary topic | Roll once per successful regular pitch. Keep the count fixed across ideas. Exclude the primary topic. |
+| Known secondary topic | 70% when present | Independent of the primary topic. Keep the selected pool across ideas. The “Known topics only” filter overrides both topic rolls. |
+| Deadlines | Each unknown topic 2 weeks, unknown genre 4 weeks | All start on acceptance. Both topics share the same deadline. Parallel research allowed. A [missed deadline](Contracts.md#missed-pitch-research-deadlines) drops the title under an existing salary or cancels a new agreement. |
 | Effective Scouting | 70% Scouting + 30% matching expertise | Use unrounded score. Compare projected first-chapter quality. Present one best idea. |
-| Pitch projection schedule | Monthly for all pitches (40 steps, 350-point target) | Use for editor selection and rival checks on declined pitches. [Watch for overestimates](Editors.md#weighted-pitch-selection) on faster signed schedules. |
+| Pitch projection schedule | Monthly for all pitches (40 steps, 350-point target) | Use for editor selection and rival checks on declined pitches. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> [Watch for overestimates](Editors.md#weighted-pitch-selection) on faster signed schedules. |
 | Stress in pitch projections | Assume zero stress (A, testing) | Applies to [editor selection and rival evaluations](Editors.md#weighted-pitch-selection). Actual stress still affects eligibility and production. |
 | Scouting uncertainty | Draw lower and upper endpoints independently | Always contain the true rating. Clamp to valid 0 or 1 minimum and 100 maximum. Prototype Top 50 displays exact current skills. |
 | Editor loss | Manual pause or delegated reassignment | Preserve paused chapter progress. After more than one game week show a warning. No unsupported title produces work. |
@@ -362,7 +399,7 @@ Rules in [Editors](Editors.md) · [Employees](Employees.md) · [Publishers](Publ
 | Scheduling | Reduces delays and deadline stress |
 | Mentoring | Increases [mangaka production skill XP](Mangaka.md#growth). The editor earns [support XP](Employees.md#task-based-skill-xp) each active week. |
 | Morale | Reduces burnout and increases positive editor–mangaka relation gains by 0.5% per Morale point |
-| Negotiation | Cheaper contracts, smaller raise demands and more accurate [pay and duration estimates](Contracts.md#estimate-accuracy). Maximum error falls from ±50% at skill 0 to zero at 100. |
+| Negotiation | Cheaper contracts and more accurate [pay and duration estimates](Contracts.md#estimate-accuracy). Maximum error falls from ±50% at skill 0 to zero at 100. |
 | Management | Develops through work with editors and mangaka. A [future delegation option](Ideas%20for%20Development.md#senior-editor-delegation) would use this skill to unlock more demanding responsibilities. |
 
 ### Editor traits
@@ -427,16 +464,17 @@ Rules in [Teams](Teams.md) · [Editors](Editors.md)
 | --- | --- | --- |
 | Initial team | 1 manual team, founder off-map | No leadership or delegation in the tutorial prototype or demo. |
 | Team creation | Manual grouping allowed in full game | Team count limit unset. Appointing a lead enables delegation. |
-| Meeting rooms | 1 functional room per led editing team | Only the senior editor suffers the proposed missing-room penalty of −10% productivity and +2 stress weekly. Unconfirmed. |
-| Delegation | 12 decisions assigned individually per team | Keep assignment and auto-hiring independent. Delegated tasks run without a global pause. |
-| Vacancy handling | Reassign to open slots, then auto-hire if enabled | Otherwise notify the player. Suppress duplicate hiring. Show remaining vacancies. |
+| Meeting rooms | 1 functional room per led editing team | Proposed, unconfirmed. Only the working lead loses 10% productivity while short and gains 2 stress once at weekly close if still short. |
+| Delegation | 11 responsibilities and one separate vacancy auto-hiring switch per team | Keep selections on the team. [Open them on appointment](Teams.md#membership-and-appointments). Assignment and vacancy auto-hiring remain independent. |
+| [Lead availability](Teams.md#senior-editor-availability) | 20A · A. Manual control while the lead is unavailable | Resume saved choices on return. On permanent departure keep the room and settings for a replacement. |
+| Vacancy handling | With delegated assignment, reassign to open slots, then auto-hire if enabled | Otherwise notify the player without pausing. Suppress duplicate hiring. Show remaining vacancies. Manual assignment uses the paused menu. |
 
 ### Delegation switches for the full game
 
 | Area | Responsibilities |
 | --- | --- |
 | Scouting | Set scouting preferences. Accept or reject pitches. |
-| Contracts | Negotiate and sign contracts. Renew contracts. Approve mangaka raises. |
+| Contracts | Negotiate and sign contracts. Renew contracts. |
 | Series | Select story arcs. Handle manga-related events. Cancel ongoing manga. |
 | Staffing | Assign editors to manga. Manage workloads. Hire editors. Fire editors. |
 
@@ -446,7 +484,7 @@ Rules in [Mangaka](Mangaka.md) · [Chapter Quality](Chapter%20Quality.md) · [Re
 
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
-| Generation age | 18–35 | Contracted mangaka postpone retirement. Retirement window 55–70. Annual skill decline follows employee age bands. |
+| Generation age | 18–35 | Use the same generation rules for replacements. Annual skill decline follows employee age bands. |
 | Six skills | Story, Art, Characters, Dialogue, Paneling, Worldbuilding | Range 0–100. Assign tags before deciding preferred genre. Draw independently within each prestige band. |
 | Passion tags | One Burning Passion, one Passion, two Neutral, one Dislike, one Hate | Shuffle uniformly. Skill XP adjustments +25%, +15%, 0%, −15%, −25% respectively. |
 | Potential caps | 100, 90, 80, 70, 60 by tag in the same order | Draw a hidden cap from the starting skill up to the applicable maximum. Existing caps constrain growth. |
@@ -459,7 +497,8 @@ Rules in [Mangaka](Mangaka.md) · [Chapter Quality](Chapter%20Quality.md) · [Re
 | Preferred and disliked genres | 1 preferred, 1 disliked, 4 neutral | Use Burning Passion and Hate. Main matches first, secondary if none. Preserve distinct choices. Preference affects production skill XP and Inspiration. Genre XP stays unchanged. |
 | Moods | Inspiration, Motivation and Creativity 0–100 | Drift toward 50. Drift speed and individual event adjustments are unset. |
 | Stress | 0–100. At 100, finish the week and resolve any completed release. Pause from next week until stress is 30 or less. | Use one activity per week. Preserve fractional stress. Salary continues between series. Resume pitch priority below 20. |
-| Career | Temporary illness retains the agreement | Use the employee aging table on each skill. Active contracts prevent retirement. |
+| Career | Temporary illness retains the agreement | Use the employee aging table on each skill. |
+| [Mangaka retirement](Mangaka.md#retirement-and-replacement) | [Shared chances](#retirement-chances) by age, 55–59 at 5%, 60–64 at 15%, 65–69 at 30%, 70 at 100% | Check once on each birthday from 55. Once confirmed, block new agreements and renewals. Wait for actual contract end before retirement and replacement. |
 | Legend selection | Top 3 titles by copies each decade | One status per distinct mangaka. No replacement for duplicate winners. +15 launch popularity and ×10 pay. |
 
 ### Starting skill ranges
@@ -530,7 +569,7 @@ Rules in [Mangaka](Mangaka.md) · [Chapter Quality](Chapter%20Quality.md) · [Re
 | Perfectionist | +10% chapter points, +25% stress gain | Slapdash | −10% chapter points, −25% stress gain |
 | Trend Chaser | Inspiration rises faster in the trending genre | Contrarian | Inspiration rises slower in the trending genre |
 | Loyal | Mangaka–publisher relation gains increase by 25%. Requests 90–110% of projected duration | Fickle | Mangaka–publisher relation gains decrease by 25%. Requests 30–100% of projected duration |
-| Diva | Asks for raises more often, more motivation from pay | Humble | Asks for raises less often, less motivation from pay |
+| Diva | More motivation from pay | Humble | Less motivation from pay |
 | Crowd Pleaser | +10 [starting popularity](Manga.md#popularity) for each new manga | — | — |
 | Versatile | Disliked-genre penalty halved | Picky | Disliked-genre penalty doubled |
 | Ambitious | Prefers shorter contracts to renegotiate sooner | — | — |
@@ -549,7 +588,7 @@ Rules in [Mangaka](Mangaka.md) · [Chapter Quality](Chapter%20Quality.md) · [Re
 | --- | ---: | ---: |
 | Take it easy | 50% | −3 |
 | Between series | 0% | −5 |
-| Take a break | 0% | −10 |
+| Take a break (also used for illness and writer’s block) | 0% | −10 |
 | Forced burnout hiatus | 0% | −7 |
 
 ### Decade rewards by placement
@@ -572,7 +611,7 @@ Rules in [Relationships](Relationships.md) · [Employees](Employees.md) · [Cont
 
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
-| Relation limits | 0–100, retain fractions | Start each pair once. Preserve on renewal. Clamp each change. Positive modifiers apply to gains only. |
+| Relation limits | 0–100, retain fractions | Initialize once. Preserve on renewal. Clamp each change and [store only positive scores](Relationships.md#score-storage). Modifiers affect gains only. |
 | First signing | A pitch alone establishes no relation | At zero, signing new work gives +30. A positive score gives +10. Apply once even under an existing salary. |
 | Staff counteroffers | Strictly above 50 | At 50 or below, an accepted poaching offer cannot be countered. |
 | Collaboration XP | Both partners ×(1 + 0.002 × relation) | Only work together qualifies. B changes XP by (0.4 × relation − 10)%. C changes it by (0.005 × relation²)%. |
@@ -594,7 +633,7 @@ Rules in [Relationships](Relationships.md) · [Employees](Employees.md) · [Cont
 | Approve a requested raise | +5 |
 | Give a voluntary raise | +3 |
 | Refuse a requested raise | −10 |
-| Each unmet office need per week | −1 |
+| Each unmet office need per week after trait protection | −1 |
 | Each week overloaded | −1 |
 | Employee enters burnout | −5 |
 
@@ -608,11 +647,9 @@ Rules in [Relationships](Relationships.md) · [Employees](Employees.md) · [Cont
 | Successfully complete a contract | +5 |
 | Renew a contract | +3 |
 | Sign above the asking price | +1 per full 5% above the ask, up to +10 before modifiers |
-| Approve a requested raise | +5 |
 | Grant a requested break | +5 |
 | Win a mangaka award | +10 |
 | Refuse a requested break | −10 |
-| Refuse a requested raise | −10 |
 | Negotiation reaches −100 acceptance | −10 |
 | Publisher breaks an active contract | −30 |
 | Publisher cancels a serialized manga before its Conclusion arc starts | Additional −20 |
@@ -628,7 +665,7 @@ Rules in [Relationships](Relationships.md) · [Employees](Employees.md) · [Cont
 | Successfully complete a story arc | +3 |
 | Successfully complete a manga | +10 |
 | Win an award together | +5 |
-| Miss a publication deadline | −2 |
+| [Miss a scheduled publication](Relationships.md#missed-publication-deadlines), including approved delays | −2 per missed slot |
 | Mangaka enters burnout | −5 |
 | Publisher cancels the manga | −10 |
 
@@ -663,7 +700,9 @@ Rules in [Contracts](Contracts.md) · [Editors](Editors.md) · [Manga](Manga.md)
 | Contract access | One-shot initially | Research unlocks chapter, salary, arc and whole-title deals. One arc or one title per agreement. |
 | Payment timing | Weekly installments | One-shot over 4 production weeks. Chapter rate over 1, 2 or 4 weeks. Arc total over production weeks. Salary divided by 48 annually or 4 monthly. Carry rounding differences. |
 | Postponement | Pause unpaid production installments | Salary continues. No duplicate delivery payment. Keep the contract active through illness. |
-| One-shot catalog | Quality ≥60 or top 25% of monthly releases by sales | Retain permanently. Linked serialization needs the original available mangaka, positive relation and an unlocked contract. |
+| One-shot catalog | Quality ≥60 or [top 25% by copies sold](Sales.md#monthly-one-shot-sales-cutoff) across all releases in the publication month | Round the cutoff position up and include all ties. Keep qualifying entries permanently, even before contract research. Check availability, positive relation, prior signing and unlocked terms when making a player approach. |
+| [Serialization invitation](Contracts.md#one-shot-catalog-and-serialization) | 17A · A. Quality 60+ prompts the week after publication. Sales-only qualifiers prompt the week after month close. See the [tutorial hold](Contracts.md#tutorial-serialization-hold) | Up to 3 direct offers. Decline or terminal failure triggers 4 full weeks off, then weekly bidding only. |
+| [Serialization research window](Contracts.md#serialization-research-window) | 2 game weeks from an ordinary invitation if Per chapter contracts is locked | Include the last research step. Completion enables **Negotiate now** immediately. Expiry returns the mangaka to the market without a break. |
 | Asking tier | Floor the mean of personal fan tier and last title quality tier | Debut tier 1. Draw primary once. Other listed preference becomes secondary. Keep choices through revisions. |
 | Requested duration | Uniform 70–130% of remaining projected chapters or weeks | Replace bounds with matching traits. Average multiple lower and upper bounds separately. Round up, minimum 1. Hidden target never caps offers. |
 | Price discount | 0.2% per Negotiation point | Smooth Talker adds 5 percentage points. Avoid double application. |
@@ -674,11 +713,11 @@ Rules in [Contracts](Contracts.md) · [Editors](Editors.md) · [Manga](Manga.md)
 | Direct negotiation | 3 offers, −15 per previous submission | Recompute every attempt. Third offer requires 100. Tutorial exceptions apply. Preserve unrounded scores. |
 | Early cancellation | Publisher only. 20% of unpaid contract value. | Whole-title liability limited to the current arc. −30 relation and another −20 before a serialized Conclusion. No fee at normal expiry. |
 | Salary and chapter expiry | Discontinue immediately if not renewed | Discard incomplete chapter. At a Conclusion boundary choose to continue or discontinue. Extend automatically only inside an unfinished Conclusion. |
-| Raises | Skill crosses a multiple of 10 or popularity becomes high | Reprice from current skills. Add 10% for popularity raises. Popularity threshold unset. |
+| Raises | None | Mangaka pay is set only at signing or renewal and stays fixed for the contract. |
 | Direct recruitment | Prior signing and relation above 0 with an available mangaka | Top 50 and catalog included. Incoming pitches exempt. No contract with another publisher. |
-| Advance offers | Final 10% of fixed terms or start of a whole-title Conclusion | Reserve future work only. Current publisher may counter regardless of relation. |
-| Weekly bidding | 3 weeks, one submission per bidder each week | Only the highest score rolls. Threshold 70. Ties use highest relation then a saved uniform draw. Never sum the offers. |
-| Unsuccessful bidding | 4-week recruitment break after an unsigned contest | An empty interest check causes no break. Return reserved slots on loss. |
+| [Advance offers](Contracts.md#weekly-acceptance-check) | Final 10% of fixed terms or start of a whole-title Conclusion | Reserve future work only. Current publisher may counter regardless of relation. Resolve the final available round before expiry. Recheck the winner at actual expiry. Failed activation releases the reservation and eligible mangaka immediately. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> Compare signing and break rates for 1–3 available rounds. |
+| Weekly bidding | Up to 3 weeks, one submission per bidder each week | Only the highest score rolls. Threshold 70. Ties use highest relation then a saved uniform draw. Never sum the offers. |
+| Unsuccessful bidding | 4-week recruitment break after a contest with no winner | An empty interest check causes no break. Return reserved slots on loss. |
 | Rival interest | 10% × asking tier + 5% × publisher prestige | One check per eligible rival. Requires prestige, budget and free editor slot. No extra roll for multiple qualifications. |
 | Rival opening target | Uniform from 0.75 × best Scouting through 100 | Use the estimate for pricing. Score actual terms. Weekly raises use the initial bid as the base. |
 
@@ -785,12 +824,12 @@ Rules in [Manga](Manga.md) · [Contracts](Contracts.md) · [Awards](Awards.md) �
 
 | Genre | Target audience |
 | --- | --- |
-| Kodomo | Children aged 0–7 |
-| Shonen | Boys aged 8–17 |
-| Shojo | Girls aged 8–17 |
-| Seinen | Men aged 18–40 |
-| Josei | Women aged 18–40 |
-| Gekiga | Readers aged 41+ |
+| Kodomo | Male and female children |
+| Shonen | Male children and male teens |
+| Shojo | Female children and female teens |
+| Seinen | Male teens and male adults |
+| Josei | Female teens and female adults |
+| Gekiga | Male and female adults and elderly readers |
 
 ### Hidden length distribution
 
@@ -839,13 +878,27 @@ Rules in [Story Arcs](Story%20Arcs.md) · [Manga](Manga.md) · [Research](Resear
 
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
-| Opening and regular arcs | Beginning 5–10 weekly chapters. Offer 3 regular proposals. | Six base arcs, two unlockable genre arcs per genre. A short contract never shortens a planned arc. |
+| Opening and regular arcs | Beginning 5–10 weekly chapters. Offer 3 distinct regular proposals using [Creativity weights](#arc-proposal-weights). | Six base arcs, two unlockable genre arcs per genre. A short contract never shortens a planned arc. |
 | Length scaling | Weekly 100%, every two weeks 75%, monthly 50% | Scale endpoints then round halves up. Conclusion length comes from its notice. |
-| Ideal length | Rounded midpoint ± rounded 20% of endpoint spread | Reduce fit by 1% per chapter outside the band. Recalculate after scaling. |
+| Ideal length | Rounded midpoint ± rounded 20% of endpoint spread | 19B · A. Multiply fit by 1 − 0.01 × chapters outside the band before repetition. Recalculate the band after scaling. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> [Check combined penalties](Story%20Arcs.md#applying-penalties) on long and repeated arcs. |
 | Fit ingredients | Genre–topic, arc–topic and genre–arc | Good +1, neutral 0, Poor −1. Genre arcs always score +1 for genre–arc. N/A excludes a combination. |
 | Two topics | Sum the two ratings for each topic comparison | Only +2 scores Good and −2 scores Poor. Others neutral. |
-| Beginning, one-shot and Conclusion | Both arc ratings zero. Topic fit 86%, 80% or 73%. | One-shots and Conclusions skip length and repetition penalties. No one-shot arc reward. |
+| Beginning, one-shot and Conclusion | Both arc ratings zero. Topic fit 86%, 80% or 73%. | 19C · A. All three skip length and repetition penalties. No one-shot arc reward. |
 | Repetition | Count intervening arcs, compound consecutive repeats | Apply to new arc fit before locking production. One intervening arc gives a flat penalty. |
+
+### Arc proposal weights
+
+[19A · C, testing](Story%20Arcs.md#choosing-the-next-arc). Use unmodified fit and the mangaka’s Creativity. Interpolate between adjacent columns and normalize the remaining weights after each draw. Draw without replacement within one offer. Retain repeated types from earlier arcs. Require enough positive weights for three distinct choices. Scouting affects the display only.
+
+| Unmodified fit | Creativity 0 | Creativity 50 | Creativity 100 |
+| --- | ---: | ---: | ---: |
+| 100% | ×1 | ×1.5 | ×2 |
+| 93% | ×1 | ×1.375 | ×1.75 |
+| 86% | ×1 | ×1.25 | ×1.5 |
+| 80% | ×1 | ×1 | ×1 |
+| 73% | ×1 | ×0.875 | ×0.75 |
+| 66% | ×1 | ×0.75 | ×0.5 |
+| 60% | ×1 | ×0.625 | ×0.25 |
 
 ### Weekly base arc lengths
 
@@ -1033,7 +1086,8 @@ Rules in [Chapter Quality](Chapter%20Quality.md) · [Mangaka](Mangaka.md) · [Ed
 | Effective skill | Two main skills at 40% each, two secondary at 7.5% each, two minor at 2.5% each | Weights total 100%. Keep effective skill unrounded. |
 | Points per step | At skill S ≤10 use 0.5 + 0.05 × S. Above 10 use S ÷ 10. | Apply before threshold penalties. A break produces zero. |
 | Low skill penalty | −10% per main skill below 15 or secondary below 10 | Combine once. Multiply by scheduled steps and arc fit. Lock base at arc start. |
-| Raw production cap | 130% of locked base | Apply pace and additive modifiers before cap. Apply diminishing returns before dividing by the cycle target. Round the final 0–100 score once. |
+| [Player chapter production](Chapter%20Quality.md#modifiers-and-diminishing-returns) | Weekly accumulation (A, testing) | Apply pace and modifiers to each active week’s share, then floor that week’s contribution at 0 before accumulating. Preserve fractional progress. Only active weeks count, even when they yield 0 points. |
+| Raw production cap | 130% of locked base | Cap the accumulated chapter total once at release. Apply diminishing returns before dividing by the cycle target. Round the final 0–100 score once. |
 | Editor influence | 35% Story + 35% Art Direction + 30% matching expertise | Subtract 50 and multiply by 0.3 percentage points. Clamp at ±15%. Apply overload separately. |
 | Mood contribution | 1 percentage point per 5 points away from 50 | Inspiration, Motivation and Creativity each vary independently. |
 | Mangaka stress penalty | A (testing) −0.2 × stress in percentage points | [Alternative C](Chapter%20Quality.md#chapter-modifier-values) uses −0.4 × max(0, stress − 50) instead. Both cap at −20%. See [burnout timing](Mangaka.md#pace-stress-and-moods). |
@@ -1114,15 +1168,17 @@ Rules in [Fans](Fans.md) · [Trends](Trends.md) · [Manga](Manga.md) · [Marketi
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
 | Publisher specialties | +15% main genre and +5% secondary to sales and new fans | Apply to the matching genre once. Rivals follow the same audience rules. |
-| Initial publisher fans | 830 across six genres | 500 main, 250 secondary and 20 each for four others. Derive the total after overrides. |
+| [Starting rival fans](Publishers.md#starting-rival-fans) | 14B · C. Tiers 1–5 start with 830 / 5,000 / 25,000 / 100,000 / 500,000 | Generation only. Use the shared genre weights, topic and demographic splits. 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Balance test high-tier audience growth against sales, inactivity and promotions. |
+| Initial player publisher fans | 830 across six genres | 500 main, 250 secondary and 20 each for four others. Derive the total after overrides. |
 | Starting topics | 3 known topics, each with 20% in every genre | Divide 40% across the other 21. Generate after topic selection. Preserve totals when rounding. |
 | Demographics | Children 0–12, teens 13–20, adults 21–64, elderly 65+ | Male and female for each. Keep all eight groups. A fan belongs to one genre/topic cell per following. |
 | Topic split | 100% primary alone, or 70% primary and 30% secondary | Keep the original total after rounding. Maintain publisher attribution separately. |
-| Launch draw | 10% of matching publisher fans and 2% from other genres | Count before first sales, including one-shots. Do not convert these readers back to the publisher. |
-| Target audience | A · use full groups with matching gender and any age overlap | Alternatives B proportional age overlap or C all eight groups. Test 100% ceiling with C. |
-| Fan ceiling | 130% of the trend-adjusted target readership | Casual purchases use 100%. If the audience shrinks, leave existing fans intact. |
-| Acquisition | Remaining audience × popularity ÷ 100 × 2% per release | Apply fan modifiers once, then cap at remaining audience. Use the actual gain for conversions. |
-| Inactivity | −1% per month | By genre and age group without an active title. |
+| Launch draw | 10% of publisher fans in the matching genre and age group and 2% from other genres | Count before first sales, including one-shots. Do not convert these readers back to the publisher. |
+| Target audience | A · use the full age and gender groups listed below | Keep exact age ranges only for the [proportional alternative](Fans.md#alternatives-for-balance-testing). Alternative C uses all eight groups. Test a 100% ceiling with C. |
+| Fan ceiling | 130% of trend-adjusted target readership, shared by all groups of one series | Use 100% for casual purchases. When needed, scale gains proportionally to fit remaining room. Preserve current fans after market shrinkage. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> [Check crossover balance](Fans.md#market-saturation). |
+| Acquisition | Remaining audience × popularity ÷ 100 × 2% per release | Apply fan modifiers once, including the [release schedule](Sales.md#release-schedule-multipliers), then cap at remaining audience. Use the actual gain for conversions. |
+| New series fan multiplier | Weekly ×1, every two weeks ×1.5, monthly ×3, one-shot ×3 | Apply once per release. Exclude initial followers and downstream conversions. |
+| [Inactivity](Fans.md#monthly-inactivity) | 8A · B. Lose 1% monthly per unprotected genre and age group | Active series protect their target age groups for both genders and all topics within the same genre. Update publisher fans and their source counts together. |
 | Legend reversal | Below 70 reverse min(100%, 5% × (70 − quality)) of projected gains | Reverse series and publisher chapter gains. Limit losses to existing counts. Keep separate arc rewards. |
 | Conversion timing | Mangaka use running series quality. Publisher uses chapter quality and final arc quality. | Last chapter earns both publisher conversions. One-shots earn chapter conversion only. Preserve source attribution. |
 | Closure | Completed 0%, Canceled 70%, Discontinued 30% loss | Apply to remaining publisher fans attributed to that title. Archive one lifetime series fan count. |
@@ -1144,14 +1200,14 @@ Rules in [Fans](Fans.md) · [Trends](Trends.md) · [Manga](Manga.md) · [Marketi
 
 ### Groups included in the target audience
 
-| Genre | Target | Male groups included | Female groups included |
+| Genre | Male target groups | Female target groups | Age groups protected from monthly loss (both genders) |
 | --- | --- | --- | --- |
-| Kodomo | Children 0–7 | Children | Children |
-| Shonen | Boys 8–17 | Children, teens | — |
-| Shojo | Girls 8–17 | — | Children, teens |
-| Seinen | Men 18–40 | Teens, adults | — |
-| Josei | Women 18–40 | — | Teens, adults |
-| Gekiga | Readers 41+ | Adults, elderly | Adults, elderly |
+| Kodomo | Children | Children | Children |
+| Shonen | Children, teens | — | Children, teens |
+| Shojo | — | Children, teens | Children, teens |
+| Seinen | Teens, adults | — | Teens, adults |
+| Josei | — | Teens, adults | Teens, adults |
+| Gekiga | Adults, elderly | Adults, elderly | Adults, elderly |
 
 ### Series to mangaka conversion
 
@@ -1210,13 +1266,17 @@ Rules in [Trends](Trends.md) · [Events](Events.md) · [Fans](Fans.md)
 
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
-| Trend count and life | 1 major and 1 different minor genre for 1 year | Major audience +25%, minor +10%. No subtraction from other genres. Restore baseline before applying new boosts. |
+| Trend count and life | 1 major and 1 different minor genre for 1 year | Major audience +25%, minor +10%. No subtraction from other genres. Rebuild baseline when the decade population changes. Apply each year’s pair once from baseline. |
 | Trend fan bonus | +10% in either trending genre | All eight groups, even before discovery. Add the applicable readership event once. Separate from audience size. |
-| Trend scoring | Count outgoing major copies at 75%, minor at 90% | Rank yearly copies before rounding. Break ties by fan growth, chapter quality, chapter count, then saved random draw. |
+| [Trend scoring](Trends.md#annual-selection-and-tiebreakers) | Outgoing major ×0.75, minor ×0.90, others ×1 | Compare decimal copies without rounding. 21A · A. Break ties by new series fans gained that year, weighted mean chapter score, chapter count, then saved random order. |
 | Opening year | Dynamic draws two distinct genres. Historical uses decade presets. | Repeat simulated annual selection after the first year except on historical decade boundaries. |
 | Visibility | Hidden until annual trend research | Clear at year end. Trend effects apply throughout the year. |
+| [Independent staff and project outcomes](Events.md#independent-staff-and-project-outcomes) | A · 50% positive, 50% negative per selected event | Applies to independent editor, research project and marketer events. Check marketing impact. Alternatives for later testing are B (60% positive, 40% negative) and [C (future mood-based probabilities)](Ideas%20for%20Development.md#mood-based-event-probabilities). |
+| [Staff and project effect limit](Events.md#replacing-active-effects) | 7C · One active staff effect per character or one per research project. Four weeks per effect. | Always replace the prior effect and restart the duration, even for identical repeats or a new manga assigned to the same editor. No stacking or resuming old effects. |
 | Weekly individual events | 2% per active series, 2% per active research project, 0.5% per editor or marketer | Player only. Maximum 3 random events per week. Choose uniformly if over limit. Exclude mandatory notices. |
-| Series event weights | See distribution below | Remove ineligible events, then normalize. Illness durations have relative weights 15, 7 and 3. |
+| [Monthly break requests](Events.md#monthly-break-requests) | One check per eligible mangaka after week four | Use the highest applicable stress band. Separate from the weekly event limit. At 100 use one mandatory burnout notice. |
+| [Recovery priority](Events.md#individual-events) | Burnout −7 stress per week takes priority over break, illness or writer’s block at −10 | Use one rate. Check downtime and release delays when pauses overlap. |
+| Series event weights | 75 relative weight points with all six eligible | Remove ineligible events, then normalize. Illness durations have relative weights 15, 7 and 3. |
 | Illness risk | 2× illness share after a refused break for 4 weeks or during the historical pandemic effect for 6 months | Cap at 100%. Overlaps count once. Do not double the 2% trigger. |
 | Dynamic economy | Shared annual roll 1–100 | 5% boom, 5% recession, 90% neither. Effect lasts 24 weeks. Historical economy skips this roll. |
 | Additional dynamic world event | 15% once at year end for the whole pool | On success select one eligible outcome uniformly, currently 30. Lasts January–June, 24 weeks. No genre events. |
@@ -1232,13 +1292,23 @@ Rules in [Trends](Trends.md) · [Events](Events.md) · [Fans](Fans.md)
 | 2010 | Shonen | Kodomo |
 | 2020 | Shonen | Seinen |
 
+### Monthly break requests
+
+| Stress at month end | Chance of a break request |
+| --- | ---: |
+| Below 70 | 0% |
+| 70 to below 80 | 15% |
+| 80 to below 90 | 30% |
+| 90 to below 100 | 50% |
+| 100 | 100% (mandatory burnout takes priority) |
+
 ### Effects of individual events
 
 | Event | Rolled by | What happens (placeholder values) |
 | --- | --- | --- |
-| Break request | A highly stressed mangaka | Approve a week off to delay the release and income by one week. The title loses 2% of fans. Use [break recovery](Mangaka.md#pace-stress-and-moods) and add 5 publisher relation points before traits. Refusal adds 5 stress and costs 10 relation points. |
-| Writer's block | A manga being serialized | The mangaka makes half points for 2 weeks, unless the player gives them a week off (handled like a postponed week). |
-| Illness | A serialized manga | Delay the release 1, 2 or 4 weeks (common, less common or rare). The title loses 2%, 4% or 8% of fans respectively. [The contract continues](Contracts.md#renewals-rival-bids-and-cancellation). |
+| Break request | One month-end check per eligible player mangaka | Approve a week off to delay the release and income by one week. The title loses 2% of fans. Use [break recovery](Mangaka.md#pace-stress-and-moods) and add 5 publisher relation points before traits. Refusal adds 5 stress and costs 10 relation points. |
+| Writer's block | A manga being serialized | Production pauses for 2 weeks. Apply [Take a break recovery](Mangaka.md#pace-stress-and-moods) each paused week (−10 stress). The release slips by the paused time and the title stays Ongoing. [Postponement payment rules](Contracts.md#weekly-installments) apply. |
+| Illness | A serialized manga | Delay the release 1, 2 or 4 weeks (common, less common or rare). Apply [Take a break recovery](Mangaka.md#pace-stress-and-moods) each paused week (−10 stress). The title loses 2%, 4% or 8% of fans respectively. [The contract continues](Contracts.md#renewals-rival-bids-and-cancellation). |
 | Editor eureka | An editor | +10% quality on one assigned title for four weeks. |
 | Editor slump | An editor | −10% quality on one assigned title for four weeks. |
 | Research inspiration | A research project | +15% RP for four weeks. |
@@ -1248,16 +1318,17 @@ Rules in [Trends](Trends.md) · [Events](Events.md) · [Fans](Fans.md)
 
 ### Series event weights
 
-| Series event | Selection weight |
-| --- | ---: |
-| Break request | 25% |
-| Writer’s block | 20% |
-| Illness lasting 1 week | 15% |
-| Illness lasting 2 weeks | 7% |
-| Illness lasting 4 weeks | 3% |
-| Editor eureka | 15% |
-| Editor slump | 15% |
-| Total | 100% |
+Use [weekly weights](Events.md#series-event-selection) at full precision. The former 25% break request is now a separate monthly check.
+
+| Weekly series event | Relative weight | Share if all six qualify |
+| --- | ---: | ---: |
+| Writer’s block | 20 | 26.67% |
+| Illness lasting 1 week | 15 | 20.00% |
+| Illness lasting 2 weeks | 7 | 9.33% |
+| Illness lasting 4 weeks | 3 | 4.00% |
+| Editor eureka | 15 | 20.00% |
+| Editor slump | 15 | 20.00% |
+| Total | 75 | 100% |
 
 ### Market roll intervals
 
@@ -1313,13 +1384,15 @@ Rules in [Sales](Sales.md) · [Fans](Fans.md) · [Awards](Awards.md)
 
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
-| Existing fan purchases | 70% of current followers | Include the launch draw. Later gains start buying next release. One payout per chapter. |
+| Existing fan purchases | 70% of current followers | Include the launch draw. Later gains start buying next release. Every schedule and one-shot credits full revenue, then fans, once at [publication](Sales.md#release-timing). |
 | Casual purchases | 2% × remaining target audience × (70% popularity + 30% chapter quality) | Scale popularity and quality to 0–1. Remaining audience floors at zero. Alternatives use popularity alone or popularity × quality. |
-| Bonus order | Add specialty, running promotion and award percentages | Multiply by economy, difficulty and Legend factors. Sum demographic results before rounding. Alternatives fully additive or multiplicative. |
+| Copies sold multiplier | Weekly ×1, every two weeks ×1.5, monthly ×3, one-shot ×3 | Apply once to combined purchases before rounding. 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> [Balance check](Sales.md#release-schedule-multipliers) for copies exceeding existing fans. |
+| Bonus order | Add specialty, running promotion and award percentages | Multiply by economy, difficulty, Legend and schedule factors. Apply each group’s campaign rate once. Sum all eight unrounded groups before final rounding. Alternatives fully additive or multiplicative. |
 | Legend sales | ×5 for score ≥70, ×0.5 below | Standard mangaka ×1. Apply separate fan rules. |
 | Pricing | Era-specific dollars per copy | Round copies once. Multiply by price. Track copies and revenue separately. |
-| Market share | 12 trailing weeks | Publisher copies divided by market copies. Monthly chart uses this window. |
+| [Market share](Sales.md#where-the-figures-go) | 12 trailing weeks | Publisher copies ÷ market copies. At zero market copies, show 0% for all publishers. 🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> Check Dominate streak resets. |
 | Top list | 50 titles, default calendar-year copies | Require a release this year. Compare matching elapsed periods. Missing or zero prior sales show N/A after measured growth. |
+| [All-time rankings](Sales.md#all-time-manga-and-chapter-rankings) | 100 entries per list, nine lists each for manga and chapters | Separate from the annual Top 50. 🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Performance</strong></span> [Check update and quality rebuild costs in Unity](Performance.md#chapter-lists-and-rank-three). |
 | Recruitment view | Exact current skills in prototype | Always hide potential caps. Full-game alternative requires scouting. Do not let display sorting change top-ten bidding eligibility. |
 
 ### Price per copy
@@ -1351,11 +1424,16 @@ Rules in [Marketing](Marketing.md) · [Employees](Employees.md) · [Offices](Off
 | --- | --- | --- |
 | Access | Player only, disabled in demo | One slot per campaign. One launch and one running boost per manga. No backfires. |
 | Campaign sizes | Small, medium and big | Per promoted chapter grant 5, 10 or 15 XP to each marketing skill. |
+| [Running campaign duration](Marketing.md#running-campaign-duration) | Short 2 months (8 weeks), Medium 4 months (16 weeks), Long 6 months (24 weeks) | Choose independently of size. Pause for postponement or suspension. Normal gaps count. |
 | Launch | Pay once before chapter one | Apply starting popularity once. Creativity adjusts bonus, Budgeting adjusts price. Alternative Targeting factor 1 + 0.002 × Targeting. |
 | Running boost | Prepay first promoted release, then pay per promoted chapter | Carry the advance through delays. Cancel future charges immediately. Prior payments nonrefundable. |
 | Crossover boost share | 0.50 + 0.005 × (Targeting − 50) | Matching groups receive 100% of the boost. Apply to eligible purchases and fan gains by demographic. |
 | Office modifiers | Marketing-only room +5% effect, copier −5% cost | Require a complete workstation, phone and current fax equivalent. |
 | Channel progression | Add 25% of the 1980s base price per decade | Old channels keep their prices. Launch adds 1, 2 or 3 points by size. Running adds 1, 3 or 5 percentage points. |
+| [Marketer overload](Marketing.md#marketer-overload) | 11A · A. Same progressive curve as editor overload | Count excess campaigns after slots and one Workaholic allowance. Effect reduction 0 / 5 / 15 / 30 / 50 / 50% and weekly stress 0 / 2 / 5 / 9 / 14 / 20 for 0–5 extras. Stress keeps rising. Apply Workload Planning after the effect cap. |
+| [Recalculation](Marketing.md#recalculation-timing) | 11B · B. Refresh at promoted release | Preserve prepaid amounts. Use current skills, mood, equipment, event and overload. Compare weekly, calendar month, activation +4 weeks and release +4 weeks. |
+| [Unavailable marketer](Marketing.md#campaign-lifecycle) | 11C · B. Suspend until reassigned | Keep unused advance. No new charges, boosts or XP while suspended. End any remaining campaigns when the title closes. |
+| [Launch slot](Marketing.md#campaigns) | 11D · B. Hold through actual chapter one | Pay once at activation. Award XP on delivery and free the slot. Delay retains the slot. Suspended launches expire at first publication. |
 
 ### Marketing skill rates
 
@@ -1402,8 +1480,9 @@ Rules in [Research](Research.md) · [Offices](Offices.md) · [Game Modes and Tut
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
 | Progress | Required RP and accumulated RP | No fixed duration. Cash charged once when starting. Any time estimate must state assumed output. |
-| Researcher output | Research skill 1–100 × 0.1 RP per step | 10 steps per week. Apply room bonuses once before pooling. One team and one active project per room. |
-| Shared projects | Multiple teams may pool output | Allow concurrent projects in separate rooms. Charge and credit each contribution once. |
+| Researcher output | Research skill 1–100 × 1 RP per week | Prorate the flat weekly rate by elapsed game time. [Check every credit immediately](Research.md#immediate-completion), including within a step. Apply room bonuses once before pooling. One team and one project slot per room. |
+| Shared projects | Multiple teams may pool output | Allow concurrent projects in separate rooms. Charge once per project and count each contributor once. |
+| [Final RP credit](Research.md#final-contribution-and-xp) | 16A · A. Split remaining RP proportionally | Scale all simultaneous contributions by min(1, remaining RP ÷ total offered RP) when output is positive. Discard excess and award XP only on credited RP. |
 | Access | Prestige or decade gates per project | Existing projects finish after a prestige loss. Completed research stays unlocked. AI automatically receives eligible unlocks. |
 | Initial knowledge | 2 genres and 3 distinct topics | One suited to each genre, third neutral to both or to the main genre. Reserve Superhero in tutorial. Select before generating fans. |
 | Story arc analysis | 18 tracks × 3 levels = 54 nodes | Six base arcs and twelve genre arcs. Exclude Beginning and Conclusion. Separate analysis by arc, across titles and schedules. |
@@ -1444,7 +1523,7 @@ Rules in [Research](Research.md) · [Offices](Offices.md) · [Game Modes and Tut
 | Loan Size I | Business | Prestige 2 (proposed) | Double the [base per loan](Finances%20and%20Economy.md#bank-borrowing-limit) to 2× | 500 |
 | Loan Size II | Business | Prestige 3 (proposed) and Loan Size I | Double the base to 4× the starting amount | 900 |
 | Loan Size III | Business | Prestige 4 (proposed) and Loan Size II | Double the base to 8× the starting amount | 1,400 |
-| Loan interest I to V | Business | One per decade | -5% of your loan interest rate each | By tier |
+| Loan interest I to V | Business | One per decade | Each level subtracts 5% of the [locked bank rate](Finances%20and%20Economy.md#bank-loan-payments-and-rate-changes) before event changes. Five levels total 25%. | By tier |
 | Contract costs I to V | Business | One per decade | -2% contract costs each | By tier |
 | Per chapter contracts | Business | After your first one-shot release | Unlock per-chapter contracts | 200 RP + $10,000 |
 | Per-arc contracts | Business | Prestige 2 | Unlock [one-arc agreements](Contracts.md#contract-types) | 500 RP + $25,000 |
@@ -1453,8 +1532,8 @@ Rules in [Research](Research.md) · [Offices](Offices.md) · [Game Modes and Tut
 | Known genres only | Staff | Prestige 1 | Editors only pitch manga in genres you know | 200 |
 | Known topics only | Staff | Prestige 1 | Editors only pitch manga with topics you know | 200 |
 | Editor training I to V | Staff | One per prestige level | +5% editor skill XP each | By tier |
-| Talent network I to V | Staff | One per prestige level | +3% pitch quality each | By tier |
-| Workload planning I to V | Staff | One per prestige level | −10% of base [overload penalties](Editors.md#editor-overload) per level for production and weekly stress | By tier |
+| Talent Network I to V | Staff | One per prestige level | [Compare a second eligible mangaka](Editors.md#talent-network) for the same idea. Test +10 percentage points per level, capped at 50%. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> [Balance checks](Editors.md#talent-network-balance-checks). | By tier |
+| Workload planning I to V | Staff | One per prestige level | −10% per level to [editor](Editors.md#editor-overload) and [marketer](Marketing.md#marketer-overload) overload penalties for output and weekly stress | By tier |
 | Staff comfort I to V | Staff | One per prestige level | +2 mood for all staff each | By tier |
 | Stress care I to V | Staff | One per prestige level | -5% staff stress gain each | By tier |
 | Assistants I to V | Production | One per prestige level | +3% mangaka points each | By tier |
@@ -1480,11 +1559,14 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Listings | 3 buildings per tier, 5 tiers | Prestige unlocks the matching tier. Rivals use fixed base sizes. Moving is optional. |
 | Tier 1 | 2 floors of 20 × 20 tiles | 800 total tiles, $480 weekly rent on Normal. Furnishings depend on tutorial selection. |
 | Building generation | Floor count up to 10, shape ratio 1.0–2.0 | Roll area in tier range. Use feasible whole floor counts. Round dimensions and reroll invalid totals. |
-| Rent | $0.60 per tile per week | Apply difficulty once. Lease fee uses destination weekly rent. |
-| Lease and resale | 0 weeks for initial or downward move, 2 same tier, 4 upward | Store items or sell at 60% of purchase price. Use resale value for bank rules. |
+| Rent | $0.60 per tile per week | Apply difficulty once. Lease fee uses destination weekly rent. 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Flag rent at all tiers for balance testing. |
+| [Rival offices](Offices.md#rival-offices) | 12B · A. Tier 1–5 areas of 800 / 1,500 / 3,250 / 8,000 / 44,500 tiles | Midpoints of the tier ranges. Base weekly rent $480 / $900 / $1,950 / $4,800 / $26,700. Change at actual relocation. |
+| Lease and resale | 0 weeks for initial or downward move, 2 same tier, 4 upward | Sell at 60% of purchase price. Confirm [automatic sale of all items](Offices.md#moving-buildings) before moving. Use current resale value for bank rules. |
 | Room validity | At least 3 × 3 tiles, enclosed, with door and required assets | Walls use tile edges. Optional assets never block completion. Each complete workstation seats one employee. |
-| Workstation | Desk, chair and computer, $880 at base prices | Marketer also needs phone and fax. Founder off-map. Mangaka work from home. |
-| Facility demand | Kitchen, dining and bathroom checked independently across office | Sum functional item capacity. Exempt Brings Lunch, Eats at Desk and Iron Bladder from matching demand only. Shortages affect entire office. |
+| [Stored counts per room](Offices.md#door-and-window-counts) | All doors, up to 3 windows | Only the stored window count is capped. Keep all physical openings. Windows add +2 each to target mood, up to +6. Doors add none. |
+| Workstation | Desk, chair and computer, $880 at base prices | Editors and marketers use offices. Marketers also need phone and fax. Researchers use research rooms. Founder off-map. Mangaka work from home. |
+| [Workstation loss](Offices.md#workstation-assignments) | 12A · A. Idle with pay | Pause affected production or research contributions. Unassign the marketer and suspend campaigns. |
+| Facility demand | Count all office employees for kitchen, dining hall and bathroom separately | Check final functional capacity at week end. Brings Lunch, Eats at Desk and Iron Bladder protect against matching [shortage penalties](Employees.md#office-needs) only. |
 | Enrichment | Couch plus one TV, arcade or tagged game | Vending machine excluded. Dining chairs bundled with the table. |
 | Research bonuses | First 2 shelves +5% each, second complete workstation +5% once | Maximum +15% per room, independent of occupancy. No whiteboard bonus in prototype. |
 | Open asset values | Five asset rows marked TBD | Deferred. Whiteboard, reading chair and reception chair prices, dining set footprint, arcade price and footprint. Do not substitute zero. |
@@ -1514,7 +1596,7 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Office | 1 desk, 1 chair and 1 computer | Add a second workstation for another employee or a window for mood | Editors and marketers work here. Marketers also need a phone and fax machine at their station. |
 | Research room | 1 desk, 1 chair and 1 computer | Add a second complete workstation, reference bookshelves or a whiteboard | Houses one [research team](Offices.md#research-rooms). |
 | Meeting room | 1 meeting table | Add meeting chairs or a presentation board | One per [editing team with a senior editor](Teams.md#meeting-rooms). Manually managed teams without a lead are exempt. |
-| Staff room | 1 couch and 1 item tagged Enrichment | Add a coffee machine, a vending machine or another game | Helps staff recover from stress. |
+| Staff room | 1 couch and 1 item tagged Enrichment | Add a coffee machine, a vending machine or another game | [Staff recovery](Employees.md#stress) once per office. +5 target mood and −2 stress per week (testing). |
 | Kitchen | 1 fridge and 1 microwave | Add an oven for more capacity | Provides food for staff. |
 | Dining hall | 1 dining table with chairs included | Add another table with chairs | Provides space for staff to eat. Extra tables increase capacity. |
 | Bathroom | 1 toilet, 1 shower and 1 sink | Add another toilet or shower for more capacity | Covers staff bathroom needs. |
@@ -1565,8 +1647,8 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Any room | Rug | 2 × 3 | | $80 | Decorative |
 | Any room | Wall art | On a wall | | $60 | Decorative |
 | Building | Wall | One tile edge | | $20 | |
-| Building | Door | One tile edge | | $100 | |
-| Building | Window | One outer tile edge | | $150 | +2 room mood, up to +10 per room |
+| Building | Door | One tile edge | | $100 | Count every door. No mood bonus. |
+| Building | Window | One outer tile edge | | $150 | +2 target mood for each of the first 3 windows, up to +6 per room |
 | Building | Stairs | 2 × 4 | | $2,000 | |
 | Building | Elevator | 2 × 2 | | $10,000 | |
 
@@ -1584,22 +1666,26 @@ Rules in [Finances and Economy](Finances%20and%20Economy.md) · [Game Modes and 
 | Loan term | 1 year initially. Research 2 years at prestige 2 and 5 years at prestige 4. | Terms are repayment periods. Calculate 48, 96 and 240 weeks at the current calendar. |
 | Interest assets | Option C · item resale value + max(0, cash − outstanding bank principal) | Quote before each new loan. Exclude family debt. These assets affect only the surcharge. |
 | Surcharge | 10 × bank principal ÷ adjusted assets, capped at 20 percentage points | Zero if no bank debt. With positive debt and nonpositive assets use 20. Add to the difficulty-adjusted base rate once. |
-| Rate changes | Lock base plus surcharge at signing | Research discounts persist. Temporary bank events expire. Recalculate payments for remaining months. Keep original payoff date. |
+| Rate changes | Lock base plus surcharge at signing | Apply the additive research discount to the locked rate first, then temporary event points. Only the event adjustment expires. Recalculate payments for remaining months. Keep original payoff date. |
 | Monthly loan repayment (calculated) | Balance × r ÷ (1 − (1 + r)^(−n)) | r is annual nominal rate ÷ 12 as a decimal. n is remaining months. At zero rate divide balance by n. Monthly payments are derived. |
-| Early payoff | 5%, 10%, 50% or 100% of remaining balance | No fee. Keep repayment frequency monthly. |
+| Early payoff | 5%, 10%, 50% or 100% of remaining balance | No fee. Partial repayment lowers the monthly amount and keeps the payoff date. Full repayment frees the slot. |
 | Family bailout | Once per Campaign, 12-week reserve plus bank payoff | Forecast only installments actually due. Credit cash reserve only. Pay bank directly. Issue separate family loan even if temporarily over slot limit. |
 | Bankruptcy | Warn on first negative week. Fail after 4 consecutive negative weeks. | Nonnegative cash breaks streak. Borrowing or accepting bailout resets countdown. Only tier 1 rivals can close. |
-| Exploit tests | Five maximum Normal loans of $2.8M each can total $14M | Test repeated asset use, temporary expense increases and purchases financed by debt. Keep ordinary loans distinct from the bailout forecast. |
+| Exploit tests | Five maximum Normal loans of $2.8M each can total $14M | 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Test repeated asset use, temporary expense increases and purchases financed by debt. Keep ordinary loans distinct from the bailout forecast. |
 
 ### Bank base rates after difficulty
 
 | Decade | Easy base rate | Normal base rate | Hard base rate |
 | --- | --- | --- | --- |
-| 1980s | 2.25% | 3% | 3.75% |
-| 1990s | 3% | 4% | 5% |
-| 2000s | 3.75% | 5% | 6.25% |
-| 2010s | 4.5% | 6% | 7.5% |
-| 2020s | 5.25% | 7% | 8.75% |
+| 1980s | 2.5% | 5% | 7.5% |
+| 1990s | 5% | 7.5% | 10% |
+| 2000s | 7.5% | 10% | 12.5% |
+| 2010s | 10% | 12.5% | 15% |
+| 2020s | 12.5% | 15% | 17.5% |
+
+**Tunable values.** Set the starting annual bank rate by difficulty and the decade increase separately. Custom uses the existing ×0.50–×2.00 slider on the Normal starting rate of 5% only. The default step is +2.5 percentage points from 1990 onward at each decade boundary. Apply the step only when quoting a new bank loan. Use the selected starting rate directly without a second difficulty multiplier.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Balance check.** Compare the starting spread and decade increase across difficulties, especially late-game borrowing with the [debt surcharge](Finances%20and%20Economy.md#bank-interest-surcharge). Family rates are independent.
 
 ### Base principal after Loan Size research
 
@@ -1646,9 +1732,11 @@ Rules in [Awards](Awards.md) · [Prestige and Progression](Prestige%20and%20Prog
 | Scoring | 100 × value ÷ category leader, ±10% random adjustment | Omit all-zero metrics and redistribute weights. Zero for an empty score. Use each nominee’s own new fans. Alternative combines series gains. |
 | Specialist awards | Art and Characters use 70% skill and 30% chapter quality | Annual means. Best Arc uses the highest completed arc score. |
 | Permanent popularity | +15 first qualifying win, +7.5 per additional win | Ongoing series only. Include Mangaka of the Year for the active mangaka. Exclude Publisher of the Year. Bypass slowdown and chapter cap. |
-| Temporary series awards | 4 elapsed weeks, +10% then +5 percentage points per extra win | Track each title’s sales and new fans separately from new publisher fans across winning titles. Same expiry for every win. |
+| Temporary series awards | 4 elapsed weeks, +10% then +5 percentage points per extra win, maximum +30% | Cap each manga’s copies and new series fan bonus separately from its publisher’s new fan bonus. Five or more wins reach the cap. Same expiry for every win. |
 | Award recruitment eligibility | 24 weeks, January–June | Mangaka or their work must win. Nominations and Publisher of the Year excluded. |
 | Other rewards | Winning mangaka +10 motivation and +10 publisher relation once | Publisher of the Year adds 5% to publisher fans. Separate from four-week bonuses. |
+| [Prestige precision](Prestige%20and%20Progression.md#point-precision) | 13A · Store fractional points as decimal | Rank at full precision. Default to whole points, rounding halves away from zero. Hover to see the exact decimal total. |
+| [Monthly standings](Prestige%20and%20Progression.md#monthly-standings) | Rank out of all publishers, current tier, points, monthly change and movement lines | Rank is provisional. Fan points pending. Only year end changes tiers or applies movement rewards. |
 | Annual fan points | Current fans before awards minus LastYearFans | Only one prior closing total. Update after ceremony, decade rewards and tier movement. Keep annual award fan gains distinct. |
 | Starting points | 100 × current tier per year | Alternative 10 × tier. Reset annually. Compare publishers together. Rank by points then sales, net fan growth, average chapter quality, saved draw. |
 | Tier distribution | Tiers 5 to 1 receive 10%, 15%, 30%, 25%, 20% | Advanced test only for custom bands. Floor and grant one minimum per band. Largest remainder with higher tier first on ties. |
@@ -1660,7 +1748,7 @@ Rules in [Awards](Awards.md) · [Prestige and Progression](Prestige%20and%20Prog
 | Award | Prestige | Scoring |
 | --- | ---: | --- |
 | Publisher of the Year | +50 | All chapters published by the company |
-| Mangaka of the Year | +30 | All chapters by the mangaka |
+| Mangaka of the Year | +30 | Score all chapters by the mangaka. [Credit one publisher](Awards.md#mangaka-and-publisher-awards) for prestige and base +10 relation by most chapters with the winner that year, then most copies sold with them that year, then a saved random draw. |
 | Manga of the Year | +30 | All chapters of the series |
 | Best New Series | +20 | Series that debuted this year |
 | Best in genre (six awards) | +10 each | Rank Kodomo, Shonen, Shojo, Seinen, Josei and Gekiga separately |
@@ -1721,17 +1809,19 @@ Keep these off in the Campaign and demo. The [ideas document](Ideas%20for%20Deve
 
 Rules in [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Finances and Economy](Finances%20and%20Economy.md) · [Ideas for Development](Ideas%20for%20Development.md)
 
-Choose **Easy**, **Normal**, **Hard** or **Custom**. The demo uses Normal, the baseline for testing. Custom starts from a preset.
+Choose **Easy**, **Normal**, **Hard** or **Custom**. The demo uses Normal, the baseline for testing. Custom retains its [underlying preset](#values-and-saved-presets).
 
 **Custom sliders.** Difficulty multipliers range from ×0.50 to ×2.00, with ×1.00 equal to Normal. Keep counts, fixed loan terms and world generation separate. The [payoff gift](Finances%20and%20Economy.md#starting-loan-payoff-gift) uses $10,000 as its base, giving a range of $5,000 to $20,000. The amounts in parentheses are previews.
 
 The starting loan from your uncle funds the opening balance once and uses one loan slot. Only this loan has 0% interest over 10 years, including in Custom. Divide the starting loan by 120 to calculate the monthly repayment. Show it in Finances. Weekly office rent is a separate expense based on floor area, rent per tile and the rent multiplier.
 
-- Overriding a difficulty setting switches the preset to Custom. Unlisted controls retain their Normal values. World generation is independent of difficulty. Adjusting world size, rival capacity, starting fans or event probabilities leaves the selected difficulty unchanged.
-- Apply player modifiers once. The proposed scope leaves rivals at Normal. Apply the bank multiplier to the base rate before the debt surcharge. Use the listed loan amounts directly. Calculate the maximum loan slots from starting slots and completed upgrades.
+- Overriding a difficulty setting changes the displayed label to Custom. Unlisted controls retain their Normal values. World generation is independent of difficulty. Adjusting world size, rival capacity, starting fans or event probabilities leaves the selected difficulty unchanged.
+- Apply player difficulty modifiers once. Rival publishers use Normal for all difficulty fields, including when the player selects Custom. Use the [starting bank rate and decade step](#bank-base-rates-after-difficulty) before the debt surcharge. Apply the Custom multiplier only to the Normal starting rate. Use the listed loan amounts directly. Calculate the maximum loan slots from starting slots and completed upgrades.
 - Scale copies before rounding and calculate revenue from those copies. Scale newly acquired fans once before the cap. Do not repeat the multiplier on conversions or scale existing fans. For example, $480 weekly rent becomes $360 on Easy or $600 on Hard.
 - The RP modifier changes research output. RP requirements stay fixed. Scale positive work stress separately from recovery. Apply the XP modifier once to directly earned skill XP, excluding genre expertise and derived overall XP. These three controls can each be reset to ×1.
 - When customizing, use whole counts for people, slots and titles. Keep minimums at or below maximums, probabilities within 0–100% and costs nonnegative. Normalize relative weights and require a nonzero total for each draw. Recalculate dependent previews after each change.
+
+🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> **18A · A — Rival difficulty.** Keep rivals at Normal for testing. Shared world settings, market conditions and ordinary publisher rules still apply to everyone. Compare player and rival sales, fan growth and operating margins across difficulties with the same world seed. Keep [shared, inverse and custom AI modifiers](Ideas%20for%20Development.md#rival-difficulty-options) for future testing.
 
 | Difficulty setting | Easy | Normal | Hard |
 | --- | ---: | ---: | ---: |
@@ -1739,7 +1829,8 @@ The starting loan from your uncle funds the opening balance once and uses one lo
 | Starting loan payoff gift | ×1.25 ($12,500) | ×1 ($10,000) | ×0.75 ($7,500) |
 | Starting loan slots (including family loan) | 3 | 2 | 1 |
 | Base borrowing limit per bank loan | $31,250 | $25,000 | $18,750 |
-| Bank base interest rate multiplier | ×0.75 | ×1 | ×1.25 |
+| Starting annual bank base rate (1980s) | 2.5% | 5% | 7.5% |
+| Increase per decade for new bank loans | +2.5 points | +2.5 points | +2.5 points |
 | Mangaka contract costs | ×0.75 | ×1 | ×1.25 |
 | Weekly office rent | ×0.75 | ×1 | ×1.25 |
 | Copies sold | ×1.25 | ×1 | ×0.75 |

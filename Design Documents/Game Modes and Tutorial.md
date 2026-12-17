@@ -4,6 +4,8 @@ The prototype covers the Japan-only [Campaign](00%20Overview.md#the-campaign). T
 
 ## New-game setup
 
+Use [Settings](Settings.md#world-size-and-publisher-capacity) for the saved world configuration and [difficulty presets and overrides](Settings.md#difficulty-presets). Game Modes validates tutorial and demo choices against those settings. The company name, logo and specialties come from the player. Confirm the [starting knowledge](Research.md#starting-knowledge) before creating the fan base. [Editors](Editors.md#campaign-start) supplies the three candidates once. Save the choices so loading the same game cannot reroll them.
+
 - **World setting.** Dynamic generates manga, mangaka and publishers. Historical introduces fictional counterparts of real titles, mangaka and publishers at their historical times.
 - **Economy.** Choose Historical for scheduled economic events or Dynamic for random market booms and recessions. Either economy works with either world setting in Campaign. The two systems never run together ([Events](Events.md#world-events)).
 - **AI publishers.** 4 to 10 rivals, for 5 to 11 publishers including the player ([Publishers](Publishers.md)).
@@ -20,7 +22,8 @@ On Normal, [starting office rent](Offices.md#starting-layout) is $480 per week o
 | --- | --- | --- | --- |
 | Starting loan from your uncle | $62,500 | $50,000 | $37,500 |
 | Starting loan payoff gift | ×1.25 ($12,500) | ×1 ($10,000) | ×0.75 ($7,500) |
-| Bank interest multiplier | ×0.75 | ×1 | ×1.25 |
+| Starting annual bank base rate (1980s) | 2.5% | 5% | 7.5% |
+| Increase per decade for new bank loans | +2.5 points | +2.5 points | +2.5 points |
 | Starting [loan slots](Finances%20and%20Economy.md#loan-slots), including the family loan | 3 | 2 | 1 |
 | Loan slots after all three research upgrades | 6 | 5 | 4 |
 | Starting [base per bank loan](Finances%20and%20Economy.md#bank-borrowing-limit) | $31,250 | $25,000 | $18,750 |
@@ -44,9 +47,11 @@ Repaying the starting loan triggers the one-time [payoff gift](Finances%20and%20
 
 The tutorial ends when all missions are complete, the player fails the mandatory research setup or the 1990s begin, whichever comes first. Complete all 22 for an achievement.
 
-**Demo.** The tutorial is mandatory and is the only playable mode. Use Normal difficulty, a Dynamic world and four AI publishers. Lock the main genre to Shonen and the secondary to Kodomo. Start with Fantasy, Mecha and Monster / Kaiju. Superhero is the only researchable topic. The demo also includes per-chapter contracts in the Business branch. Disable marketing.
+**[Game Demo](Game%20Demo.md).** The tutorial is mandatory and is the only playable mode. Use Normal difficulty, a Dynamic world and four AI publishers. Lock the main genre to Shonen and the secondary to Kodomo. Start with Fantasy, Mecha and Monster / Kaiju. Superhero is the only researchable topic. The demo also includes per-chapter contracts in the Business branch. Disable marketing.
 
 ### Stage progression
+
+Keep the mission definitions separate from each Campaign’s saved progress. Save completed objectives, early credits, the two one-shot identities and the pending scripted action. Derive the current stage from the first incomplete stage. Recheck only objectives affected by the current event, including newly unlocked objectives. Read a completed starting-loan payoff even if it happened before Mission 18. Mission 15 still requires a new report-open event while active.
 
 Complete every required mission in a stage to unlock the next. Optional room improvements never block progress.
 
@@ -75,9 +80,9 @@ Complete every required mission in a stage to unlock the next. Optional room imp
 | 17 | Publish the Superhero one-shot signed in Mission 11 | 2 |
 | 18 | Repay your uncle's starting loan in full | 2 |
 | 19 | Reach 10,000 publisher fans (playtesting target) | 3 |
-| 20 | Reach prestige 2 | 3 |
+| 20 | Reach prestige 2 or higher at year end. A promotion from tier 1 to tier 3 counts. | 3 |
 | 21 | Start a serialized manga and run two titles at once | 3 |
-| 22 | Move out of the uncle's office into one of your own | 3 |
+| 22 | Complete a [move](Offices.md#moving-buildings) out of the uncle's office into one of your own. Canceling the sale leaves this mission open. | 3 |
 
 ### Guided one-shot negotiations
 
@@ -112,7 +117,18 @@ Superhero research and one workstation cost $10,880, leaving $120 of the gift be
 - **Publication.** Mission 17 tracks the same one-shot. Do not generate another scripted pitch. Credit the release when Stage 2 opens if the player already published it.
 - **Other demo pitches.** Use only known genres and topics. The scripted Superhero pitch is the sole exception for an unresearched topic. Pitches requiring research unavailable in the demo never appear.
 
-**Mission 15.** Open the latest [monthly report](Calendar%20and%20Reporting.md#reports) while the mission is active. Reopen it even if already viewed or on screen. If none exists, wait for the first report.
+**Mission 15.** Open the latest [monthly report](Calendar%20and%20Simulation.md#reports) while the mission is active. Reopen it even if already viewed or on screen. If none exists, wait for the first report.
+
+### First tutorial serialization invitation
+
+**10A · Option A.** In Campaign with the tutorial enabled and in the demo, apply this exception only to the Mission 10 one-shot if it meets [catalog eligibility](Contracts.md#one-shot-catalog-and-serialization). A later title never inherits the exception.
+
+1. On qualification, reserve the original mangaka through [Contracts](Contracts.md#tutorial-serialization-hold). Keep the catalog entry. Block ordinary recruitment, rival bids and new pitches from this mangaka. Pause the invitation and its timer. The one-shot stays finished and no new payroll starts.
+2. The week after publication still belongs to the [scripted Superhero pitch](#scripted-superhero-pitch). Use a different available mangaka. Finish Missions 11–13 and start Mission 14 under the existing pause rules.
+3. Schedule one serialization prompt for the **first playable week after both Mission 14 and qualification**. Quality 60+ qualifies on release. A sales-only result must wait for [month close](Contracts.md#one-shot-catalog-and-serialization). This trigger is independent of the Superhero one-shot’s publication or the current tutorial stage. Preserve the reservation across the week boundary.
+4. Show the first opportunity even if [Per chapter contracts](Research.md#per-chapter-contract-research) is still locked. Under Option A, keep this invitation and the mangaka reserved until research unlocks negotiation or the player declines. Enable **Negotiate now** immediately if already unlocked. Otherwise display the remaining RP and enable the button on completion. The player can continue playing and researching. Use normal direct negotiation without a guaranteed signing.
+
+**Example.** Publish a one-shot scoring 60 or higher in week 1. In week 2, handle the Superhero pitch, build and hire while paused, then complete Superhero research at baseline speed with its tutorial bonus. Show the serialization invitation at the start of week 3. At 50 Research with no other modifiers, the separate 200 RP contract project takes 40 steps, or four weeks. Its progress never delays the invitation itself.
 
 ### Mission 21 — Start a serialized manga
 
@@ -135,6 +151,8 @@ Use the [room checklist](Offices.md#rooms) for all building missions, including 
 3. List optional upgrades separately with their benefits. Neither upgrading nor assigning an editor is required for room completion.
 
 ## Achievements
+
+Check achievements when their underlying values change. Use the [monthly market share](Sales.md#where-the-figures-go) once per closed month for Dominate. Advance or reset the streak once and ignore report views. An empty 12-week market gives every publisher 0% and resets the streak. Check Wealth on asset changes, Prestige on confirmed year-end tier changes, finished series on completion, signed mangaka on roster or skill changes, awards on results and tutorial completion on the last required mission. Count scores and averages of exactly 80. Keep earned achievements and the streak across reloads.
 
 Track all seven achievements automatically. Players can earn them without selecting a goal at setup. None gates Campaign progress or ends play.
 

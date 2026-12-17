@@ -1,6 +1,6 @@
 # Editors
 
-Editors scout new mangaka, assess pitches and guide each assigned series.
+Editors scout new mangaka, assess pitches and guide each assigned series. See the [Editors diagrams](Diagrams/Editors.md) for implementation details.
 
 ## Core rules
 
@@ -16,17 +16,20 @@ See [Relationships](Relationships.md) for staff counteroffers and collaboration 
 
 ## Pitches
 
-The [scripted Superhero pitch](Game%20Modes%20and%20Tutorial.md#scripted-superhero-pitch) bypasses the monthly roll and known-topic filters once.
+[OpportunitiesById](Publishers.md#looking-up-a-reservation) stores each live pitch and its editor reservations. The pitch editor identifies who presented the idea. Slot ownership comes from the publisher’s reservation. Keep the same opportunity ID through direct negotiation, including any saved research deadline reference.
+
+The [scripted Superhero pitch](Game%20Modes%20and%20Tutorial.md#scripted-superhero-pitch) bypasses the monthly roll, known-topic filters and pitch comparison once.
 
 - **Frequency.** Roll once per editor each month. Chance = free slots ÷ total slots. With three slots, the chance falls from 100% to about 67%, 33% and finally 0% as assignments fill. Count [rival reservations](Publishers.md#editor-slot-reservations) as occupied. Full or overloaded editors cannot roll.
-- **Quality.** After a successful roll, use [weighted pitch selection](#weighted-pitch-selection) to choose the single pitch the player sees. Scouting and Talent Scout leave the monthly odds unchanged.
+- **Quality.** [Weighted pitch selection](#weighted-pitch-selection) determines which single pitch the player sees. Scouting and Talent Scout leave the monthly odds unchanged.
 - **Returning mangaka.** After a successful roll, give priority to a [salaried mangaka](Mangaka.md#pace-stress-and-moods) between series with stress below 20. Otherwise use the available pool. A returning mangaka receives no extra pitch.
 - **Search filters.** Direct editors or senior editors toward a genre, topic, minimum skill or particular passion. The Top 50 gives you a separate route to established mangaka.
 - **Pitch pool.** Roll independently for a known genre (80%) and known primary topic (70%). Known includes starting and researched content. Apply scouting preferences within the chosen pools. If a pool is empty, use the other eligible pool.
-- **Overrides.** The two [research filters](Research.md#research-nodes) independently force known genres or known topics. Require both for the first tutorial pitch and all ordinary demo pitches.
-- **Research deadlines.** From acceptance, allow two weeks for an unknown topic and four for an unknown genre. Both clocks start together. [Separate teams](Research.md#researchers) can work in parallel. Wait for all unlocks before publication. Missing either deadline triggers [contract cancellation](Contracts.md#renewals-rival-bids-and-cancellation).
+- **Secondary topic (testing).** After [Secondary topic research](Research.md#research-nodes), roll once per successful regular pitch. There is a **30%** chance of a second topic. If present, roll independently for **70% known** and **30% unknown**. Exclude the primary topic and respect genre restrictions. Use the same empty-pool fallback as above within the allowed topics. If no distinct eligible topic exists, keep just the primary.
+- **Overrides.** The two [research filters](Research.md#research-nodes) independently force known genres or known topics. The “Known topics only” filter covers both topic slots. Require a known genre and all topics known for the first tutorial pitch and all ordinary demo pitches.
+- **Research deadlines.** At acceptance, check current research. Each unknown topic is due in two weeks and an unknown genre in four. All clocks start together, so two unknown topics share the same deadline. [Separate teams](Research.md#researchers) can work in parallel. Wait for all unlocks before publication. On a [missed deadline](Contracts.md#missed-pitch-research-deadlines), drop only the proposed title if an existing salary covered it. Otherwise cancel the agreement signed for this pitch.
 
-With both pools available and no overrides, 100 successful pitches have the following expected mix.
+With both pools available and no overrides, the following mix covers the genre and primary topic alone. An unknown secondary topic adds a research requirement to any row.
 
 | Genre | Primary topic | Share | Research needed |
 | --- | --- | ---: | --- |
@@ -35,17 +38,17 @@ With both pools available and no overrides, 100 successful pitches have the foll
 | Unknown | Known | 14% | Genre |
 | Unknown | Unknown | 6% | Both |
 
+🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> **Balance check.** Per 100 eligible pitches after the unlock, expect 70 with one topic, 21 with a known second topic and 9 with an unknown second topic. With independent rolls and no filters or fallback, 2.7% of pitches require two topics in two weeks (30% × 30% × 30%). Track missed deadlines for this group during testing.
+
 ### Weighted pitch selection
 
-**83 · Monthly projection (testing).** Project every first chapter on the [monthly cycle](Chapter%20Quality.md#production-schedules) of four weeks, 40 work steps and a 350-point target. Use this cycle for pitch selection and rival evaluations of declined pitches. At release, use the schedule in the signed contract. One-shots remain monthly.
+**83 and 86 · Pitch projections (testing).** For pitch selection and rival checks on declined pitches, assume zero stress (A) and a [monthly first chapter](Chapter%20Quality.md#production-schedules) with four weeks, 40 work steps and a 350-point target. Eligibility still uses actual stress. Production uses actual stress and the signed schedule. One-shots remain monthly.
 
-**86 · Stress in pitch projections (A, testing).** Editors and rivals assume zero stress when projecting quality. Keep the mangaka’s actual stress for eligibility and chapter production. In the example below, the projection stays at 69 even at 50 stress. A monthly chapter produced at that stress scores 62 with all other modifiers at zero.
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Balance risk.** At effective skill 75 and 80% fit, the projected 69 clears the [prestige 5 cutoff](#declined-pitches) of 65. With other modifiers at zero, a monthly chapter at 50 stress scores 62. Even at zero stress, releases every two weeks score 57 and weekly releases score 55. Compare projections with actual scores by schedule and track how often rivals’ acquired pitches fall below the cutoff.
 
-**Balance risk.** At effective skill 75 and 80% fit, the unmodified monthly score of 69 clears the [prestige 5 cutoff](#declined-pitches) of 65. Scores of 57 every two weeks and 55 weekly fall short. Compare projections with released scores by schedule. For declined pitches acquired by rivals, track how often actual quality falls below the cutoff.
-
-1. Choose the genre once and keep the primary topic’s known or unknown status fixed for this search. All candidates must satisfy those choices and the active filters. This preserves the probabilities above even when the editor compares several ideas.
+1. Choose the genre once. Keep the genre, topic count and known or unknown pool for each topic fixed across all candidate ideas. Extra ideas from Talent Scout use the same rolls. Apply the same search filters to every idea.
 2. Calculate **Effective Scouting = 0.70 × Scouting + 0.30 × expertise in the selected genre**. Use the unrounded value to determine how many ideas the editor can evaluate. Talent Scout adds two.
-3. Compare the eligible ideas by projected first-chapter quality, up to the limit below. When a returning mangaka has priority, compare only their ideas.
+3. For regular pitches, apply [Talent Network](#talent-network) when drawing eligible mangaka. Compare the eligible ideas by projected first-chapter quality, up to the limit below. Use [Beginning fit](Story%20Arcs.md#calculating-fit) with every topic in the idea, including for one-shots. When a returning mangaka has priority, compare only their ideas.
 4. Present only the highest-rated pitch. The other ideas do not count as player rejections. Scouting adds no points to the published chapter or the mangaka’s skills. Generate the [private chapter target](Manga.md#hidden-story-length-and-ending-notice) only when the player accepts the pitch.
 
 | Effective Scouting | Ideas evaluated | With Talent Scout |
@@ -56,7 +59,51 @@ With both pools available and no overrides, 100 successful pitches have the foll
 | 60 to below 80 | 4 | 6 |
 | 80–100 | 5 | 7 |
 
-For example, 80 Scouting and 90 Shonen expertise give 83 Effective Scouting. With Talent Scout, the editor compares up to seven Shonen ideas and presents one. The scripted Superhero pitch bypasses this comparison.
+For example, 80 Scouting and 90 Shonen expertise give 83 Effective Scouting. With Talent Scout, the editor compares up to seven Shonen ideas and presents one.
+
+### Talent Network
+
+**Candidate selection.** [Talent Network research](Research.md#research-nodes) favours mangaka with stronger production skills for the selected genre. Scouting still determines the number of ideas. Use the usual pitch odds and topic rolls. The research adds no points to projected or published quality.
+
+**Option C · prototype test value.** For each idea, draw an eligible mangaka as usual. Each completed level adds **10 percentage points** to the chance of comparing a second mangaka. The chance starts at 0% and caps at **50% at level V**. Roll once per idea. On success, draw a different eligible mangaka from the same filtered pool. Compare their unrounded [genre-weighted effective skill](Chapter%20Quality.md#from-skills-to-points). Keep the stronger candidate, retaining the first on a tie. Generate and score just one idea from that comparison. The other candidate remains available and receives no rejection penalty.
+
+Skip the comparison for scripted pitches, a priority returning mangaka, or fewer than two eligible candidates. Use the existing eligible pool without sorting the roster.
+
+#### Talent Network balance checks
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Balance risk.** In the six-person test, level V raised mean projected quality by 5.75 points with one idea and 1.26 with five. With five ideas the strongest mangaka won 95.90% of searches. Check whether small pools repeatedly produce the same picks and whether research narrows the benefit of improving Scouting too much. Compare selection frequency and mean projected quality by eligible pool size and idea count in larger and more varied pools. Retain 3% and 5% per level as alternatives for retesting.
+
+**Controlled test.** Six eligible mangaka have effective Shonen skills of 25, 35, 45, 55, 65 and 75. With Effective Scouting 50 and no Talent Scout, compare three ideas. For this test, draw uniformly from the remaining pool, removing only the mangaka chosen for each idea. Keep Fantasy fixed (86% fit). Use the monthly projection at zero stress with no other modifiers. The tables give exact expectations for this pool, rounded to two decimals. The last table varies the idea count.
+
+**Mean projected first-chapter quality with three ideas**
+
+| Level | 3% per level | 5% per level | **10% per level (test)** |
+| --- | ---: | ---: | ---: |
+| None | 66.50 | 66.50 | 66.50 |
+| I | 66.74 | 66.90 | 67.29 |
+| II | 66.98 | 67.29 | 68.01 |
+| III | 67.21 | 67.66 | 68.67 |
+| IV | 67.44 | 68.01 | 69.27 |
+| V | 67.66 | 68.35 | 69.81 |
+
+**Chance the strongest mangaka wins with three ideas**
+
+| Level | 3% per level | 5% per level | **10% per level (test)** |
+| --- | ---: | ---: | ---: |
+| None | 50.00% | 50.00% | 50.00% |
+| I | 51.17% | 51.93% | 53.82% |
+| II | 52.31% | 53.82% | 57.44% |
+| III | 53.44% | 55.65% | 60.87% |
+| IV | 54.56% | 57.44% | 64.12% |
+| V | 55.65% | 59.18% | 67.19% |
+
+**Mean projected first-chapter quality by number of ideas at level V**
+
+| Ideas | No research | 3% per level | 5% per level | **10% per level (test)** |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 49.17 | 50.89 | 52.04 | 54.92 |
+| 3 | 66.50 | 67.66 | 68.35 | 69.81 |
+| 5 | 72.33 | 72.84 | 73.11 | 73.59 |
 
 ### Declined pitches
 
@@ -81,10 +128,12 @@ Skills use the [employee progression rules](Employees.md#skills-and-levels).
 | Scheduling | Reduces delays and deadline stress |
 | Mentoring | Increases [mangaka production skill XP](Mangaka.md#growth). The editor earns [support XP](Employees.md#task-based-skill-xp) each active week. |
 | Morale | Reduces burnout and increases positive editor–mangaka relation gains by 0.5% per Morale point |
-| Negotiation | Cheaper contracts, smaller raise demands and more accurate [pay and duration estimates](Contracts.md#estimate-accuracy). Maximum error falls from ±50% at skill 0 to zero at 100. |
+| Negotiation | Cheaper contracts and more accurate [pay and duration estimates](Contracts.md#estimate-accuracy). Maximum error falls from ±50% at skill 0 to zero at 100. |
 | Management | Develops through work with editors and mangaka. A [future delegation option](Ideas%20for%20Development.md#senior-editor-delegation) would use this skill to unlock more demanding responsibilities. |
 
-Each genre has a 1–100 expertise rating and supplies 30% of [effective editor skill](Chapter%20Quality.md#modifiers-and-diminishing-returns). The editor earns [genre XP](Employees.md#genre-expertise-xp) only when a chapter in that genre is published.
+**Effective editor skill = 0.35 × Story + 0.35 × Art Direction + 0.30 × expertise in the series genre.** Use the assigned editor’s ratings and keep the fractional result. [Chapter Quality](Chapter%20Quality.md#chapter-modifier-values) converts this value into the weekly production modifier.
+
+Each genre has a 1–100 expertise rating. The editor earns [genre XP](Employees.md#genre-expertise-xp) only when a chapter in that genre is published.
 
 ## Scouting forecasts
 
@@ -141,7 +190,9 @@ Example: an editor with two normal slots, Workaholic and five titles has two unp
 
 ### Editor unavailable
 
-When an editor retires, resigns, is dismissed, leaves for another publisher or starts [mandatory burnout leave](Employees.md#stress), check [assignment and hiring permissions](Teams.md#delegation) for each affected team.
+**Lost workstation.** If a move or remodel leaves an employed editor [without a station](Offices.md#workstation-assignments), keep the editor assigned and pause affected manga. Preserve progress and use the production rules below. Restore the station or assign a suitable one. Skip vacancy and auto-hiring actions for this cause alone.
+
+When an editor retires, resigns, is dismissed, leaves for another publisher or starts [mandatory burnout leave](Employees.md#stress), identify the affected team before removing membership. If the editor is its lead, apply the [senior editor availability rules](Teams.md#senior-editor-availability) first. Then check [assignment and hiring permissions](Teams.md#delegation). An absent lead cannot reassign their own titles.
 
 **Manual assignment.** Pause the game and show one notice naming the editor, explaining what happened and listing affected manga. For example, “Aiko Tanaka has retired. River Lights needs a new editor.” Let the player assign replacements directly from the notice. Refresh open slots after each assignment and link to [hiring](Employees.md#job-postings) if needed. Closing the notice lets time advance while vacancies remain.
 

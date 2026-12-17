@@ -143,16 +143,18 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
-        public void ChairAndDeskBlockEachOtherAndKeepTheirOriginalCosts()
+        public void BlockedChairRowPreventsConnectionAndKeepsOriginalCosts()
         {
             var grid = new TileGrid(4, 4);
             var seat = new FloorPlacement(new Vector2Int(1, 0), Vector2Int.one);
-            Assert.IsTrue(grid.TryPlace("Desk", 300m, Desk(1, 1), out var desk));
-            Assert.IsTrue(grid.TryPlace("Chair", 80m, seat, out var chair));
-            Assert.IsFalse(grid.TryPlace("Chair", 80m, seat, out _));
+            Assert.IsTrue(grid.TryPlace("Desk", 300m, Desk(1, 1), out var desk, FurnitureKind.Desk));
+            Assert.IsTrue(grid.TryPlace("Chair", 80m, seat, out var chair, FurnitureKind.Chair));
+            Assert.IsFalse(grid.TryPlace("Chair", 80m, seat, out _, FurnitureKind.Chair));
             Assert.IsFalse(grid.TryMove(chair, seat.Shift(Vector2Int.down)));
+            Assert.IsTrue(grid.TryPlace("Blocker", 0m, seat.Shift(Vector2Int.up * 2), out var blocker));
             Assert.IsFalse(grid.TryMove(chair, seat.Shift(Vector2Int.up)));
             Assert.IsFalse(grid.TryMove(chair, seat.Shift(Vector2Int.one)));
+            Assert.IsTrue(grid.TryRemove(blocker));
             Assert.IsFalse(grid.TryMove(desk, desk.Placement.RotateClockwise(new Vector2Int(1, 1))));
             Assert.IsFalse(grid.TryPlace("Desk", 300m, Desk(0, 0), out _));
             Assert.AreSame(chair, grid.ItemAt(seat.Area.position));

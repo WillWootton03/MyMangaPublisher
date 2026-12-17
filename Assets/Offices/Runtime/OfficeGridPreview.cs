@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace MyMangaPublisher.Offices
 {
@@ -15,13 +16,15 @@ namespace MyMangaPublisher.Offices
         // One reusable preview per menu item. Only confirmed placements enter the grid.
         sealed class Furniture
         {
+            public readonly FurnitureKind Kind;
             public readonly GameObject Model;
             public readonly Vector2Int Size;
             public readonly decimal Price;
             public readonly GameObject Preview;
 
-            public Furniture(GameObject model, Vector2Int size, decimal price, GameObject preview)
+            public Furniture(FurnitureKind kind, GameObject model, Vector2Int size, decimal price, GameObject preview)
             {
+                Kind = kind;
                 Model = model;
                 Size = size;
                 Price = price;
@@ -37,18 +40,28 @@ namespace MyMangaPublisher.Offices
         static readonly int Hover = Shader.PropertyToID("_Hover");
         static readonly int Selection = Shader.PropertyToID("_Selection");
         static readonly int Blocked = Shader.PropertyToID("_Blocked");
+        static readonly int OutlineColor = Shader.PropertyToID("_OfficeOutlineColor");
+        static readonly int OutlineOffset = Shader.PropertyToID("_OfficeOutlineOffset");
+        static readonly Vector4[] OutlineDirections =
+        {
+            Vector3.left, Vector3.right, Vector3.up, Vector3.down
+        };
 
         readonly Dictionary<PlacedItem, GameObject> models = new Dictionary<PlacedItem, GameObject>();
         MaterialPropertyBlock colors, modelColors;
         Camera view;
+        CommandBuffer outline;
+        PlacedItem outlined;
         Furniture desk, chair, pending;
         bool IsPlacing => pending != null;
-        float maxHeight, grabHeight;
+        float maxHeight, deskHeight, grabHeight;
         Vector2Int hovered = None, selected = None, pivot, screenSize;
         FloorPlacement candidate;
         PlacedItem active;
         bool angled, dragging;
-        bool hasPointer;
+        bool hasPointer, chairLifted;
+        bool HoldingSeat => dragging && active?.ConnectedDesk != null && !chairLifted;
+        bool MovingChair => pending == chair && chair != null || dragging && active?.Kind == FurnitureKind.Chair;
         float blockedUntil;
         GUIStyle label;
         string readout, hint;
@@ -59,17 +72,51 @@ namespace MyMangaPublisher.Offices
         void Awake()
         {
             view = GetComponent<Camera>();
+            outline = new CommandBuffer { name = "Office furniture hover" };
+            view.AddCommandBuffer(CameraEvent.AfterForwardOpaque, outline);
             colors = new MaterialPropertyBlock();
             modelColors = new MaterialPropertyBlock();
             Vector3 size = floor.bounds.size;
             Grid = new TileGrid(Mathf.RoundToInt(size.x), Mathf.RoundToInt(size.z));
-            desk = new Furniture(deskModel, new Vector2Int(2, 1), 300m, CreateModel(deskModel));
+            desk = new Furniture(FurnitureKind.Desk, deskModel, new Vector2Int(2, 1), 300m, CreateModel(deskModel));
             if (chairModel != null)
-                chair = new Furniture(chairModel, Vector2Int.one, 80m, CreateModel(chairModel));
+                chair = new Furniture(FurnitureKind.Chair, chairModel, Vector2Int.one, 80m, CreateModel(chairModel));
             else
                 Debug.LogWarning("Missing chair model. Reopen OfficeGrid to reload its scene references.", this);
             FrameFloor();
-            Refresh();
+        }
+
+        void OnEnable() => Refresh();
+
+        void OnDisable() => Outline(null);
+
+        void OnDestroy()
+        {
+            if (outline == null) return;
+            if (view != null) view.RemoveCommandBuffer(CameraEvent.AfterForwardOpaque, outline);
+            outline.Release();
+        }
+
+        // Only rebuild the draw commands when the item changes. The floor still highlights
+        // the whole connected group, but only the piece that would be picked up gets a rim.
+        void Outline(PlacedItem item)
+        {
+            if (outlined == item) return;
+            outlined = item;
+            outline.Clear();
+            if (item == null) return;
+
+            var surface = models[item].GetComponentInChildren<MeshRenderer>();
+            int maskPass = furnitureMaterial.FindPass("HoverMask");
+            int rimPass = furnitureMaterial.FindPass("HoverRim");
+            if (maskPass < 0 || rimPass < 0) return;
+            outline.DrawRenderer(surface, furnitureMaterial, 0, maskPass);
+            outline.SetGlobalColor(OutlineColor, floor.sharedMaterial.GetColor("_Cursor"));
+            foreach (var direction in OutlineDirections)
+            {
+                outline.SetGlobalVector(OutlineOffset, direction);
+                outline.DrawRenderer(surface, furnitureMaterial, 0, rimPass);
+            }
         }
 
         GameObject CreateModel(GameObject source)
@@ -80,6 +127,7 @@ namespace MyMangaPublisher.Offices
             maxHeight = Mathf.Max(maxHeight, surface.bounds.max.y);
             if (source == deskModel)
             {
+                deskHeight = surface.bounds.max.y;
                 var b = surface.GetComponent<MeshFilter>().sharedMesh.bounds;
                 modelColors.Clear();
                 modelColors.SetVector(Desktop, new Vector4(b.extents.x, b.extents.z, b.max.y, 0));
@@ -129,8 +177,15 @@ namespace MyMangaPublisher.Offices
             bool overView = mouse.y >= Screen.height * .09f && view.pixelRect.Contains(mouse);
             var ray = view.ScreenPointToRay(mouse);
             var tile = overView || dragging ? ProjectCell(ray) : null;
-            if (tile.HasValue && OnFloor(tile.Value) && angled && !IsPlacing)
-                tile = dragging ? ProjectCell(ray, grabHeight) : PickFurniture(ray, tile.Value);
+            if (tile.HasValue && OnFloor(tile.Value) && angled)
+            {
+                if (!IsPlacing && !dragging) tile = PickFurniture(ray, tile.Value);
+                else
+                {
+                    if (!IsPlacing) tile = ProjectCell(ray, grabHeight);
+                    if (MovingChair && !HoldingSeat) tile = DeskUnderPointer(ray) ?? tile;
+                }
+            }
             PointAt(tile);
 
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) { Cancel(); return; }
@@ -146,6 +201,15 @@ namespace MyMangaPublisher.Offices
                 blockedUntil = 0;
                 Refresh();
             }
+        }
+
+        // In angled view the visible desk surface can be above a different floor tile.
+        Vector2Int? DeskUnderPointer(Ray ray)
+        {
+            var cell = ProjectCell(ray, deskHeight);
+            var item = cell.HasValue ? Grid.ItemAt(cell.Value) : null;
+            if (item?.Kind != FurnitureKind.Desk) return null;
+            return models[item].GetComponentInChildren<MeshRenderer>().bounds.IntersectRay(ray) ? cell : null;
         }
 
         // A chair back or desktop can project over a neighboring cell. Only look at the
@@ -169,7 +233,7 @@ namespace MyMangaPublisher.Offices
                 var point = ray.GetPoint(distance);
                 var height = point.y - floor.bounds.max.y;
                 var hit = ProjectCell(ray, height);
-                if (!hit.HasValue || !item.Placement.Area.Contains(hit.Value)) continue;
+                if (!hit.HasValue || !item.OccupiedArea.Contains(hit.Value)) continue;
                 nearest = distance;
                 grabHeight = height;
                 result = hit.Value;
@@ -206,6 +270,7 @@ namespace MyMangaPublisher.Offices
             hovered = next;
             if (shift)
             {
+                if (dragging && active?.ConnectedDesk != null) chairLifted = true;
                 candidate = candidate.Shift(cell - pivot);
                 pivot = cell;
             }
@@ -221,7 +286,10 @@ namespace MyMangaPublisher.Offices
                 active = Grid.ItemAt(selected);
                 if (active == null) { Refresh(); return; }
                 pivot = selected;
-                candidate = active.Placement;
+                chairLifted = false;
+                // Either reserved tile can pick up the chair. A simple click keeps it connected.
+                candidate = active.ConnectedDesk == null ? active.Placement :
+                    new FloorPlacement(selected, Vector2Int.one, active.Placement.Rotation);
             }
             dragging = true;
             Refresh();
@@ -230,13 +298,16 @@ namespace MyMangaPublisher.Offices
         void Rotate()
         {
             if (IsPlacing || dragging)
+            {
+                if (HoldingSeat || MovingChair && Grid.ItemAt(pivot)?.Kind == FurnitureKind.Desk) return;
                 candidate = candidate.RotateClockwise(pivot);
-            else if (active != null)
+            }
+            else if (active != null && active.ConnectedDesk == null)
             {
                 var rotated = active.Placement.RotateClockwise(selected);
                 if (Grid.TryMove(active, rotated))
                 {
-                    ShowAt(models[active], rotated);
+                    ShowCommitted(active);
                     blockedUntil = 0;
                 }
                 else blockedUntil = Time.unscaledTime + 1.2f;
@@ -246,22 +317,24 @@ namespace MyMangaPublisher.Offices
 
         void Release()
         {
+            bool keepSeat = HoldingSeat;
             dragging = false;
             if (IsPlacing)
             {
-                if (hovered != None && Grid.TryPlace(pending.Model.name, pending.Price, candidate, out active))
+                if (hovered != None && Grid.TryPlace(pending.Model.name, pending.Price, candidate, out active, pending.Kind))
                 {
-                    selected = pivot;
                     models.Add(active, CreateModel(pending.Model));
                     ClearPreview();
-                    ShowAt(models[active], active.Placement);
+                    selected = active.ConnectedDesk == null ? pivot : active.Placement.Area.position;
+                    ShowCommitted(active);
                 }
             }
-            else
+            else if (!keepSeat)
             {
-                if (hovered != None && Grid.TryMove(active, candidate)) selected = pivot;
+                if (hovered != None && Grid.TryMove(active, candidate))
+                    selected = active.ConnectedDesk == null ? pivot : active.Placement.Area.position;
                 else blockedUntil = Time.unscaledTime + 1.2f;
-                ShowAt(models[active], active.Placement);
+                ShowCommitted(active);
             }
             Refresh();
         }
@@ -275,7 +348,7 @@ namespace MyMangaPublisher.Offices
 
         void Cancel()
         {
-            if (dragging && active != null) ShowAt(models[active], active.Placement);
+            if (dragging && active != null) ShowCommitted(active);
             ClearPreview();
             dragging = false;
             active = null;
@@ -286,23 +359,45 @@ namespace MyMangaPublisher.Offices
 
         void OnApplicationFocus(bool focused)
         {
-            if (!focused && dragging) Cancel();
+            if (focused) return;
+            if (dragging) Cancel();
+            PointAt(null);
         }
 
         void DeleteInProgress()
         {
             // A new preview owns no tiles. Never delete an item underneath it.
             if (IsPlacing) { Cancel(); return; }
-            if (!dragging || active == null || !Grid.TryRemove(active)) return;
+            if (!dragging || active == null) return;
+            var remainingChair = active.ConnectedChair;
+            if (!Grid.TryRemove(active)) return;
+            if (remainingChair != null) ShowCommitted(remainingChair);
             Destroy(models[active]);
             models.Remove(active);
             active = null;
             Cancel();
         }
 
-        void ShowAt(GameObject model, FloorPlacement pose, bool invalid = false)
+        void ShowCommitted(PlacedItem item)
         {
-            Vector2 center = pose.Area.center;
+            if (item.ConnectedDesk != null)
+                ShowSeat(models[item], item.ConnectedDesk.Placement, false);
+            else
+            {
+                ShowAt(models[item], item.Placement);
+                if (item.ConnectedChair != null) ShowSeat(models[item.ConnectedChair], item.Placement, false);
+            }
+        }
+
+        void ShowSeat(GameObject model, FloorPlacement deskPose, bool invalid)
+        {
+            var layout = new DeskLayout(deskPose);
+            ShowAt(model, layout.ChairPose, invalid, layout.ChairCenter);
+        }
+
+        void ShowAt(GameObject model, FloorPlacement pose, bool invalid = false, Vector2? snapCenter = null)
+        {
+            Vector2 center = snapCenter ?? pose.Area.center;
             Bounds b = floor.bounds;
             var position = new Vector3(b.min.x + center.x, b.max.y, b.min.z + center.y);
             model.transform.SetPositionAndRotation(position, Quaternion.Euler(0, pose.Rotation, 0));
@@ -316,24 +411,32 @@ namespace MyMangaPublisher.Offices
 
         void Refresh()
         {
-            bool editing = IsPlacing || dragging;
-            bool valid = editing && hovered != None && Grid.IsFree(candidate.Area, active);
-            if (IsPlacing)
+            bool editing = (IsPlacing || dragging) && !HoldingSeat;
+            var plan = editing ? Grid.Plan(pending?.Kind ?? active.Kind, candidate, active) : default;
+            bool valid = editing && hovered != None && plan.Valid;
+            bool snapping = valid && plan.TargetDesk != null;
+            if (IsPlacing) pending.Preview.SetActive(hasPointer);
+            if (editing && hasPointer)
             {
-                pending.Preview.SetActive(hasPointer);
-                if (hasPointer) ShowAt(pending.Preview, candidate, !valid);
+                var model = IsPlacing ? pending.Preview : models[active];
+                if (snapping) ShowSeat(model, plan.TargetDesk.Placement, false);
+                else ShowAt(model, candidate, !valid);
+                if (active?.ConnectedChair != null) ShowSeat(models[active.ConnectedChair], candidate, !valid);
             }
-            if (dragging && active != null) ShowAt(models[active], candidate, !valid);
 
-            var hoverArea = editing && hasPointer ? candidate.Area : hovered == None ? default :
-                Grid.ItemAt(hovered)?.Placement.Area ?? new RectInt(hovered, Vector2Int.one);
+            var pointedItem = Grid.ItemAt(hovered);
+            Outline(IsPlacing || dragging ? null : pointedItem);
+            var hoverArea = editing && hasPointer ? plan.Area : hovered == None ? default :
+                pointedItem?.GroupArea ?? new RectInt(hovered, Vector2Int.one);
             var selection = editing || selected == None ? default :
-                active?.Placement.Area ?? new RectInt(selected, Vector2Int.one);
+                active?.GroupArea ?? new RectInt(selected, Vector2Int.one);
             colors.SetVector(Hover, BoundsOf(hoverArea));
             colors.SetVector(Selection, BoundsOf(selection));
             colors.SetFloat(Blocked, editing && !valid ? 1 : 0);
-            var pose = editing ? candidate : active?.Placement ?? default;
-            bool showFacing = chair != null && (IsPlacing ? pending == chair : active?.AssetId == chair.Model.name);
+            var pose = snapping ? new DeskLayout(plan.TargetDesk.Placement).ChairPose :
+                editing ? candidate : active?.Placement ?? default;
+            bool showFacing = editing ? MovingChair && !snapping :
+                active?.Kind == FurnitureKind.Chair && active.ConnectedDesk == null;
             var facing = Vector4.zero;
             if (showFacing && (!editing || hasPointer))
             {
@@ -344,10 +447,16 @@ namespace MyMangaPublisher.Offices
             floor.SetPropertyBlock(colors);
 
             string position = hovered == None ? "—" : $"{hovered.x}, {hovered.y}";
-            string angle = editing ? $"   {candidate.Rotation}°" : active != null ? $"   {active.Placement.Rotation}°" : "";
+            string angle = editing || active != null ? $"   {pose.Rotation}°" : "";
             readout = $"{Grid.Width} × {Grid.Depth}    /    X, Z   {position}    /    Items   {models.Count}    /    ${Grid.AssetCost:0}{angle}";
             hint = blockedUntil > 0 ? "Blocked   ·   Item unchanged" :
+                snapping ? "Release on desk to connect   ·   Reserves 2×2 tiles" :
+                plan.TargetDesk?.ConnectedChair != null ? "Blocked   ·   This desk already has a chair" :
+                plan.TargetDesk != null ? "Blocked   ·   Clear both tiles in front of the desk" :
                 editing && hasPointer && !valid ? "Blocked   ·   Keep the whole item on free tiles" :
+                !editing && active?.ConnectedDesk != null ? "Connected   ·   Drag chair to detach   ·   Hold and Delete to remove" :
+                active?.ConnectedChair != null ? "Connected   ·   Move or rotate the desk and chair together" :
+                MovingChair ? "Drop on a desk to connect   ·   Drop on the floor for a single chair" :
                 IsPlacing ? "Click to place   ·   R to rotate   ·   Esc or Delete to cancel" :
                 dragging ? "Release to drop   ·   R to rotate   ·   Delete to remove" :
                 active != null ? "Drag to move   ·   R to rotate   ·   Hold and Delete to remove" :
@@ -387,7 +496,7 @@ namespace MyMangaPublisher.Offices
             if (Button(0, "Move", !IsPlacing)) Cancel();
             if (Button(1, "1  Desk  2×1", pending == desk)) BeginPlacement(desk);
             if (Button(2, "2  Chair  1×1", chair != null && pending == chair, chair != null)) BeginPlacement(chair);
-            if (Button(3, "R  Rotate", false, active != null || IsPlacing)) Rotate();
+            if (Button(3, "R  Rotate", false, IsPlacing || active != null && active.ConnectedDesk == null)) Rotate();
             if (Button(4, angled ? "V  Top" : "V  Angle")) ChangeView();
         }
     }

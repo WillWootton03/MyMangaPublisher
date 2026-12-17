@@ -7,12 +7,32 @@ Shader "My Manga Publisher/Office Furniture"
     SubShader
     {
         Tags { "RenderType"="Opaque" }
+        CGINCLUDE
+        #include "UnityCG.cginc"
+        float2 _OfficeOutlineOffset;
+        half4 _OfficeOutlineColor;
+
+        float4 maskVert(appdata_base v) : SV_POSITION
+        {
+            return UnityObjectToClipPos(v.vertex);
+        }
+
+        float4 rimVert(appdata_base v) : SV_POSITION
+        {
+            float4 clip = UnityObjectToClipPos(v.vertex);
+            float pixels = clamp(_ScreenParams.y / 600.0, 1.25, 2.0);
+            clip.xy += _OfficeOutlineOffset * (2 * pixels / _ScreenParams.xy) * clip.w;
+            return clip;
+        }
+
+        half4 rimFrag() : SV_Target { return _OfficeOutlineColor; }
+        ENDCG
+
         Pass
         {
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #include "UnityCG.cginc"
 
             float3 _Desktop;
             float _Blocked;
@@ -65,6 +85,34 @@ Shader "My Manga Publisher/Office Furniture"
                 color = lerp(color, _BlockedTint.rgb, _BlockedTint.a * _Blocked);
                 return half4(color, 1);
             }
+            ENDCG
+        }
+
+        // These passes run only for the renderer requested by OfficeGridPreview.
+        // Mask its silhouette, then draw the shifted edges without painting over the material.
+        Pass
+        {
+            Name "HoverMask"
+            Tags { "LightMode"="HoverMask" }
+            ColorMask 0
+            ZWrite Off
+            ZTest Always
+            Stencil { Ref 1 WriteMask 1 Comp Always Pass Replace }
+            CGPROGRAM
+            #pragma vertex maskVert
+            #pragma fragment rimFrag
+            ENDCG
+        }
+        Pass
+        {
+            Name "HoverRim"
+            Tags { "LightMode"="HoverRim" }
+            ZWrite Off
+            ZTest LEqual
+            Stencil { Ref 1 ReadMask 1 Comp NotEqual }
+            CGPROGRAM
+            #pragma vertex rimVert
+            #pragma fragment rimFrag
             ENDCG
         }
     }

@@ -61,9 +61,7 @@ namespace MyMangaPublisher.Offices
             if (up && Drawing)
             {
                 Cancel();
-                if (!onTarget || !grid.TryEditRoom(area, erasing)) return false;
-                view.Rebuild();
-                return true;
+                return onTarget && grid.TryEditRoom(area, erasing);
             }
 
             if (!onTarget)

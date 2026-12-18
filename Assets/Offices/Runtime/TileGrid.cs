@@ -34,6 +34,13 @@ namespace MyMangaPublisher.Offices
         public int WallCount => walls.Count;
         public FloorPainting Flooring { get; }
         public WallPainting WallFinishes { get; }
+        internal BuildHistory History { get; private set; }
+        internal event Action<PlacedItem> ItemChanged;
+        internal event Action WallsChanged;
+
+        // Scene setup is not a player action. Start tracking on the first menu open.
+        public BuildHistory StartBuildHistory() => History ??= new BuildHistory();
+
         public decimal AssetCost { get; private set; }
         public int Width => occupied.GetLength(0);
         public int Depth => occupied.GetLength(1);
@@ -170,10 +177,7 @@ namespace MyMangaPublisher.Offices
             var edits = new List<WallRun>(4);
             int count = RoomChanges(area, erase, edits, out var block);
             if (block != WallBlock.None) return false;
-            if (erase) builtRooms.Remove(area);
-            else builtRooms.Add(area);
-            foreach (var run in edits) ApplyRun(run, erase, WallSource.Room);
-            FinishWallEdit(erase ? -count : count);
+            CommitWalls(edits, count, erase, area);
             return true;
         }
 
@@ -242,9 +246,42 @@ namespace MyMangaPublisher.Offices
         {
             int count = WallChanges(run, erase);
             if (count == 0) return false;
-            ApplyRun(run, erase, WallSource.Individual);
-            FinishWallEdit(erase ? -count : count);
+            // Erasing a line can span gaps. Undo must restore only the original edges.
+            var edits = new List<WallRun>();
+            if (erase && count < run.Length)
+            {
+                for (int i = 0; i < run.Length; i++)
+                    if (HasWall(run.EdgeAt(i), run.Horizontal))
+                        edits.Add(new WallRun(run.EdgeAt(i), run.EdgeAt(i + 1)));
+            }
+            else edits.Add(run);
+            CommitWalls(edits, count, erase, null);
             return true;
+        }
+
+        void CommitWalls(List<WallRun> edits, int count, bool erase, RectInt? room)
+        {
+            // Preserve the original nesting order even if an outer room was
+            // removed first. Revalidating a new drag around a child would fail.
+            int index = room.HasValue && erase ? builtRooms.IndexOf(room.Value) : builtRooms.Count;
+            var source = room.HasValue ? WallSource.Room : WallSource.Individual;
+            var paint = erase && History != null ? WallFinishes.Capture(edits) : null;
+
+            void Apply(bool remove)
+            {
+                if (room.HasValue)
+                {
+                    if (remove) builtRooms.RemoveAt(index);
+                    else builtRooms.Insert(index, room.Value);
+                }
+                foreach (var run in edits) ApplyRun(run, remove, source);
+                if (!remove && paint != null)
+                    foreach (var (face, finish) in paint) WallFinishes.Set(face, finish);
+                FinishWallEdit(remove ? -count : count);
+            }
+
+            Apply(erase);
+            History?.Record(() => Apply(!erase), () => Apply(erase));
         }
 
         void ApplyRun(WallRun run, bool erase, WallSource source)
@@ -267,6 +304,7 @@ namespace MyMangaPublisher.Offices
             Flooring.Cancel();
             WallFinishes.Cancel();
             AssetCost += edgeDelta * WallPrice;
+            WallsChanged?.Invoke();
         }
 
         // The near edges are inclusive. The far edges are outside the floor.
@@ -356,10 +394,25 @@ namespace MyMangaPublisher.Offices
             if (item == null || item.Owner != null) return false;
             var plan = Plan(item.Kind, item.Placement);
             if (!plan.Valid) return false;
-            item.Owner = this;
-            Put(item, item.Placement, plan.TargetDesk);
-            AssetCost += item.PurchasePrice;
+            var pose = item.Placement;
+            var desk = plan.TargetDesk;
+            Place(item, pose, desk, null);
+            History?.Record(() => Remove(item), () => Place(item, pose, desk, null));
             return true;
+        }
+
+        void Place(PlacedItem item, FloorPlacement pose, PlacedItem desk, PlacedItem chair)
+        {
+            item.Owner = this;
+            // Undoing desk deletion reconnects the chair left on the floor.
+            if (chair != null)
+            {
+                chair.ConnectedDesk = item;
+                item.ConnectedChair = chair;
+            }
+            Put(item, pose, desk);
+            AssetCost += item.PurchasePrice;
+            ItemChanged?.Invoke(item);
         }
 
         public bool TryMove(PlacedItem item, FloorPlacement target)
@@ -368,12 +421,26 @@ namespace MyMangaPublisher.Offices
             var plan = Plan(item.Kind, target, item);
             if (!plan.Valid) return false;
 
+            var previous = item.Placement;
+            var oldDesk = item.ConnectedDesk;
+            var nextDesk = plan.TargetDesk;
+            // Picking up and putting back an item must not discard redo history.
+            if (oldDesk == nextDesk && (oldDesk != null ||
+                (previous.Area.Equals(target.Area) && previous.Rotation == target.Rotation))) return true;
+
+            Move(item, target, nextDesk);
+            History?.Record(() => Move(item, previous, oldDesk), () => Move(item, target, nextDesk));
+            return true;
+        }
+
+        void Move(PlacedItem item, FloorPlacement target, PlacedItem desk)
+        {
             // Validate before clearing either row. Only dragging the chair breaks a link.
             Fill(item.OccupiedArea, null);
             if (item.ConnectedChair != null) Fill(item.ConnectedChair.OccupiedArea, null);
             DisconnectChair(item);
-            Put(item, target, plan.TargetDesk);
-            return true;
+            Put(item, target, desk);
+            ItemChanged?.Invoke(item);
         }
 
         void Put(PlacedItem item, FloorPlacement pose, PlacedItem targetDesk)
@@ -405,6 +472,16 @@ namespace MyMangaPublisher.Offices
         public bool TryRemove(PlacedItem item)
         {
             if (!Owns(item)) return false;
+            var pose = item.Placement;
+            var desk = item.ConnectedDesk;
+            var chair = item.ConnectedChair;
+            Remove(item);
+            History?.Record(() => Place(item, pose, desk, chair), () => Remove(item));
+            return true;
+        }
+
+        void Remove(PlacedItem item)
+        {
             Fill(item.OccupiedArea, null);
             DisconnectChair(item);
             var chair = item.ConnectedChair;
@@ -417,7 +494,8 @@ namespace MyMangaPublisher.Offices
             }
             item.Owner = null;
             AssetCost -= item.PurchasePrice;
-            return true;
+            ItemChanged?.Invoke(item);
+            if (chair != null) ItemChanged?.Invoke(chair);
         }
 
         bool Owns(PlacedItem item) => item != null && item.Owner == this;

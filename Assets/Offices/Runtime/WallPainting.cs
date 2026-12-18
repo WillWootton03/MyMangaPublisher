@@ -44,6 +44,31 @@ namespace MyMangaPublisher.Offices
         public FloorFinish At(WallFace face) => finishes.TryGetValue(face, out var finish) ? finish : default;
         internal Dictionary<WallFace, FloorFinish> Painted => finishes;
 
+        internal event Action Changed;
+
+        internal void Set(WallFace face, FloorFinish finish)
+        {
+            if (finish.Pattern == 0) finishes.Remove(face);
+            else finishes[face] = finish;
+        }
+
+        // A removed edge can have a different finish on each side.
+        internal List<(WallFace face, FloorFinish finish)> Capture(List<WallRun> runs)
+        {
+            var saved = new List<(WallFace, FloorFinish)>();
+            void Save(WallFace face)
+            {
+                if (finishes.TryGetValue(face, out var finish)) saved.Add((face, finish));
+            }
+            foreach (var run in runs)
+            for (int i = 0; i < run.Length; i++)
+            {
+                Save(new WallFace(run.EdgeAt(i), run.Horizontal, true));
+                Save(new WallFace(run.EdgeAt(i), run.Horizontal, false));
+            }
+            return saved;
+        }
+
         internal void Remove(Vector2Int edge, bool horizontal)
         {
             finishes.Remove(new WallFace(edge, horizontal, true));
@@ -172,16 +197,29 @@ namespace MyMangaPublisher.Offices
         public bool Release()
         {
             bool apply = Drawing && Preview.Count > 0;
-            if (apply)
-            {
-                foreach (var face in Preview)
-                {
-                    if (Brush.Pattern == 0) finishes.Remove(face);
-                    else finishes[face] = Brush;
-                }
-            }
+            if (apply) CommitStroke();
             Cancel();
             return apply;
+        }
+
+        void CommitStroke()
+        {
+            var finish = Brush;
+            var changed = new List<(WallFace face, FloorFinish before)>();
+            foreach (var face in Preview)
+            {
+                var before = At(face);
+                if (!before.Matches(finish)) changed.Add((face, before));
+            }
+            if (changed.Count == 0) return;
+
+            void Apply(bool restore)
+            {
+                foreach (var (face, before) in changed) Set(face, restore ? before : finish);
+                Changed?.Invoke();
+            }
+            Apply(false);
+            grid.History?.Record(() => Apply(true), () => Apply(false));
         }
 
         public void Cancel()

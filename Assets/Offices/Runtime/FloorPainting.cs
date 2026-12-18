@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MyMangaPublisher.Offices
@@ -8,6 +9,8 @@ namespace MyMangaPublisher.Offices
     {
         public byte Pattern { get; }
         public byte Color { get; }
+
+        internal bool Matches(FloorFinish other) => Pattern == other.Pattern && Color == other.Color;
 
         public FloorFinish(byte pattern, byte color)
         {
@@ -22,6 +25,7 @@ namespace MyMangaPublisher.Offices
     {
         readonly TileGrid grid;
         readonly FloorFinish[,] cells;
+        internal event System.Action<RectInt> Changed;
         bool roomStroke;
         Vector2Int? anchor;
         public bool Drawing => anchor.HasValue;
@@ -68,14 +72,37 @@ namespace MyMangaPublisher.Offices
         public bool Release()
         {
             bool apply = Drawing && Preview.width > 0;
-            if (apply && PreviewRoom != null)
-                foreach (var cell in PreviewRoom.Tiles)
-                    cells[cell.x, cell.y] = Brush;
-            else if (apply)
-                foreach (var cell in Preview.allPositionsWithin)
-                    cells[cell.x, cell.y] = Brush;
+            if (apply) CommitStroke();
             Cancel();
             return apply;
+        }
+
+        void CommitStroke()
+        {
+            var area = Preview;
+            var finish = Brush;
+            var changed = new List<(Vector2Int tile, FloorFinish before)>();
+            void Include(Vector2Int tile)
+            {
+                var before = At(tile.x, tile.y);
+                if (!before.Matches(finish)) changed.Add((tile, before));
+            }
+
+            // Room bounds may contain holes. Save only cells touched by the stroke.
+            if (PreviewRoom != null)
+                foreach (var tile in PreviewRoom.Tiles) Include(tile);
+            else
+                foreach (var tile in area.allPositionsWithin) Include(tile);
+            if (changed.Count == 0) return;
+
+            void Apply(bool restore)
+            {
+                foreach (var (tile, before) in changed)
+                    cells[tile.x, tile.y] = restore ? before : finish;
+                Changed?.Invoke(area);
+            }
+            Apply(false);
+            grid.History?.Record(() => Apply(true), () => Apply(false));
         }
 
         public void Cancel()

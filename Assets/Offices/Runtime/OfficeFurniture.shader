@@ -2,6 +2,8 @@ Shader "My Manga Publisher/Office Furniture"
 {
     Properties
     {
+        [HideInInspector] _DisplayTex ("Computer screen", 2D) = "white" {}
+        [HideInInspector] _UseDisplay ("Use screen", Float) = 0
         _BlockedTint ("Invalid placement tint", Color) = (1, 0.35, 0.40, 0.40)
     }
     SubShader
@@ -34,6 +36,8 @@ Shader "My Manga Publisher/Office Furniture"
             #pragma vertex vert
             #pragma fragment frag
 
+            sampler2D _DisplayTex;
+            float _UseDisplay;
             float3 _Desktop;
             float _Blocked;
             half4 _BlockedTint;
@@ -42,6 +46,7 @@ Shader "My Manga Publisher/Office Furniture"
                 float4 position : SV_POSITION;
                 half3 color : TEXCOORD0;
                 float3 local : TEXCOORD1;
+                float2 uv : TEXCOORD2;
             };
 
             // The optimized office GLBs carry their palette in linear COLOR_0.
@@ -57,6 +62,7 @@ Shader "My Manga Publisher/Office Furniture"
                 view.z += bias;
                 o.position = mul(UNITY_MATRIX_P, float4(view, 1));
                 o.local = v.vertex.xyz;
+                o.uv = v.texcoord.xy;
                 float3 n = UnityObjectToWorldNormal(v.normal);
                 float light = 0.48 + 0.25 * n.y + 0.38 * saturate(dot(n, normalize(float3(-0.5, 1, -0.6))));
                 o.color = v.color.rgb * light;
@@ -68,7 +74,7 @@ Shader "My Manga Publisher/Office Furniture"
 
             half4 frag(Varyings i) : SV_Target
             {
-                // Upholstery and chair hardware retain the model's vertex colors.
+                if (_UseDisplay > 0) i.color = tex2D(_DisplayTex, i.uv).rgb;
                 if (_Desktop.z <= 0)
                     return half4(lerp(i.color, _BlockedTint.rgb, _BlockedTint.a * _Blocked), 1);
 

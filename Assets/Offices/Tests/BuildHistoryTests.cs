@@ -106,7 +106,7 @@ namespace MyMangaPublisher.Offices.Tests
                 Assert.AreEqual(0m, grid.AssetCost);
                 Assert.IsTrue(grid.IsFree(new RectInt(0, 0, 20, 20)));
                 for (int j = 0; j < 4; j++) Assert.IsTrue(history.Redo());
-                Assert.AreEqual(removeDesk ? 80m : 300m, grid.AssetCost);
+                Assert.AreEqual(removeDesk ? 0m : 300m, grid.AssetCost);
                 Assert.IsNull(chair.ConnectedDesk);
                 Assert.IsNull(desk.ConnectedChair);
             }

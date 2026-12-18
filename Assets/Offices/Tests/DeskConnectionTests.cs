@@ -134,7 +134,7 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
-        public void TransferAndDeskRemovalPreserveTheChair()
+        public void DeletingDeskAlsoRemovesTheTransferredChair()
         {
             var first = AddDesk(1, 1);
             var second = AddDesk(5, 5);
@@ -150,9 +150,9 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.IsTrue(grid.IsFree(new RectInt(1, 2, 2, 1)));
             Assert.IsTrue(grid.TryRemove(second));
             Assert.IsNull(chair.ConnectedDesk);
-            Assert.AreSame(chair, grid.ItemAt(new Vector2Int(5, 6)));
+            Assert.IsNull(grid.ItemAt(new Vector2Int(5, 6)));
             Assert.IsNull(grid.ItemAt(new Vector2Int(6, 6)));
-            Assert.AreEqual(380m, grid.AssetCost);
+            Assert.AreEqual(300m, grid.AssetCost);
         }
     }
 }

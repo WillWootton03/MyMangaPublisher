@@ -8,13 +8,14 @@ namespace MyMangaPublisher.Offices
     {
         public bool Valid { get; }
         public RectInt Area { get; }
-        public PlacedItem TargetDesk { get; }
+        public PlacedItem TargetSurface { get; }
+        public PlacedItem TargetDesk => TargetSurface?.Kind == FurnitureKind.Desk ? TargetSurface : null;
 
-        internal PlacementPlan(bool valid, RectInt area, PlacedItem targetDesk = null)
+        internal PlacementPlan(bool valid, RectInt area, PlacedItem targetSurface = null)
         {
             Valid = valid;
             Area = area;
-            TargetDesk = targetDesk;
+            TargetSurface = targetSurface;
         }
     }
 
@@ -354,6 +355,18 @@ namespace MyMangaPublisher.Offices
             if (moving != null && (!Owns(moving) || moving.Kind != kind || moving.Placement.Size != target.Size))
                 return new PlacementPlan(false, target.Area);
 
+            var allowed = kind.AllowedSurfaces();
+            if (allowed != SurfaceType.None)
+            {
+                var host = ItemAt(target.Area.min);
+                if (target.Size != Vector2Int.one || host == null || (host.Surface & allowed) == 0)
+                    return new PlacementPlan(false, default);
+
+                // A compatible but occupied surface still shows a blocked preview.
+                bool free = host.MountedItem == null || host.MountedItem == moving;
+                return new PlacementPlan(free, host.Placement.Area, host);
+            }
+
             if (kind == FurnitureKind.Chair)
             {
                 if (target.Size != Vector2Int.one) return new PlacementPlan(false, target.Area);
@@ -369,7 +382,6 @@ namespace MyMangaPublisher.Offices
             }
             if (kind == FurnitureKind.Desk && target.Size != new Vector2Int(2, 1))
                 return new PlacementPlan(false, target.Area);
-
             var area = moving?.ConnectedChair == null ? target.Area : new DeskLayout(target).Footprint;
             return new PlacementPlan(IsFree(area, moving), area);
         }
@@ -381,7 +393,8 @@ namespace MyMangaPublisher.Offices
             {
                 FurnitureKind.Desk => new DeskItem(assetId, price, placement),
                 FurnitureKind.Chair => new ChairItem(assetId, price, placement),
-                _ => new PlacedItem(assetId, price, placement)
+                FurnitureKind.Computer => new ComputerItem(assetId, price, placement),
+                _ => new PlacedItem(assetId, price, placement, kind)
             };
             if (TryPlace(item)) return true;
             item = null;
@@ -395,22 +408,16 @@ namespace MyMangaPublisher.Offices
             var plan = Plan(item.Kind, item.Placement);
             if (!plan.Valid) return false;
             var pose = item.Placement;
-            var desk = plan.TargetDesk;
-            Place(item, pose, desk, null);
-            History?.Record(() => Remove(item), () => Place(item, pose, desk, null));
+            var host = plan.TargetSurface;
+            Place(item, pose, host);
+            History?.Record(() => Remove(item), () => Place(item, pose, host));
             return true;
         }
 
-        void Place(PlacedItem item, FloorPlacement pose, PlacedItem desk, PlacedItem chair)
+        void Place(PlacedItem item, FloorPlacement pose, PlacedItem host)
         {
             item.Owner = this;
-            // Undoing desk deletion reconnects the chair left on the floor.
-            if (chair != null)
-            {
-                chair.ConnectedDesk = item;
-                item.ConnectedChair = chair;
-            }
-            Put(item, pose, desk);
+            Put(item, pose, host);
             AssetCost += item.PurchasePrice;
             ItemChanged?.Invoke(item);
         }
@@ -422,37 +429,47 @@ namespace MyMangaPublisher.Offices
             if (!plan.Valid) return false;
 
             var previous = item.Placement;
-            var oldDesk = item.ConnectedDesk;
-            var nextDesk = plan.TargetDesk;
+            var oldHost = item.AttachedTo;
+            var nextHost = plan.TargetSurface;
             // Picking up and putting back an item must not discard redo history.
-            if (oldDesk == nextDesk && (oldDesk != null ||
+            if (oldHost == nextHost && (oldHost != null ||
                 (previous.Area.Equals(target.Area) && previous.Rotation == target.Rotation))) return true;
 
-            Move(item, target, nextDesk);
-            History?.Record(() => Move(item, previous, oldDesk), () => Move(item, target, nextDesk));
+            Move(item, target, nextHost);
+            History?.Record(() => Move(item, previous, oldHost), () => Move(item, target, nextHost));
             return true;
         }
 
-        void Move(PlacedItem item, FloorPlacement target, PlacedItem desk)
+        void Move(PlacedItem item, FloorPlacement target, PlacedItem host)
         {
-            // Validate before clearing either row. Only dragging the chair breaks a link.
+            // Moving a desk carries its attachments. Moving an attachment
+            // releases just its own link.
             Fill(item.OccupiedArea, null);
             if (item.ConnectedChair != null) Fill(item.ConnectedChair.OccupiedArea, null);
-            DisconnectChair(item);
-            Put(item, target, desk);
+            Disconnect(item);
+            Put(item, target, host);
             ItemChanged?.Invoke(item);
         }
 
-        void Put(PlacedItem item, FloorPlacement pose, PlacedItem targetDesk)
+        void Put(PlacedItem item, FloorPlacement pose, PlacedItem host)
         {
-            if (targetDesk != null)
+            if (host != null)
             {
-                item.ConnectedDesk = targetDesk;
-                targetDesk.ConnectedChair = item;
-                pose = new DeskLayout(targetDesk.Placement).ChairPose;
+                item.AttachedTo = host;
+                if (item.Kind.AllowedSurfaces() != SurfaceType.None)
+                {
+                    host.MountedItem = item;
+                    pose = host.Placement.SurfaceAnchor;
+                }
+                else
+                {
+                    host.ConnectedChair = item;
+                    pose = new DeskLayout(host.Placement).ChairPose;
+                }
             }
             item.Placement = pose;
             Fill(item.OccupiedArea, item);
+            if (item.MountedItem != null) item.MountedItem.Placement = pose.SurfaceAnchor;
             var chair = item.ConnectedChair;
             if (chair != null)
             {
@@ -462,40 +479,45 @@ namespace MyMangaPublisher.Offices
             }
         }
 
-        static void DisconnectChair(PlacedItem chair)
+        static void Disconnect(PlacedItem attachment)
         {
-            if (chair.ConnectedDesk == null) return;
-            chair.ConnectedDesk.ConnectedChair = null;
-            chair.ConnectedDesk = null;
+            var host = attachment.AttachedTo;
+            if (host == null) return;
+            if (host.MountedItem == attachment) host.MountedItem = null;
+            else host.ConnectedChair = null;
+            attachment.AttachedTo = null;
         }
 
         public bool TryRemove(PlacedItem item)
         {
             if (!Owns(item)) return false;
             var pose = item.Placement;
-            var desk = item.ConnectedDesk;
+            var host = item.AttachedTo;
             var chair = item.ConnectedChair;
+            var mounted = item.MountedItem;
             Remove(item);
-            History?.Record(() => Place(item, pose, desk, chair), () => Remove(item));
+
+            // Record one gesture. Restore the host before its attachments so the
+            // scene can rebuild each model with its original ID and purchase price.
+            History?.Record(() =>
+            {
+                Place(item, pose, host);
+                if (chair != null) Place(chair, chair.Placement, item);
+                if (mounted != null) Place(mounted, mounted.Placement, item);
+            }, () => Remove(item));
             return true;
         }
 
         void Remove(PlacedItem item)
         {
+            // Remove only actual attachments. Nearby loose chairs are independent.
+            if (item.ConnectedChair != null) Remove(item.ConnectedChair);
+            if (item.MountedItem != null) Remove(item.MountedItem);
             Fill(item.OccupiedArea, null);
-            DisconnectChair(item);
-            var chair = item.ConnectedChair;
-            if (chair != null)
-            {
-                // Removing a desk leaves its chair on one of the two reserved tiles.
-                Fill(chair.OccupiedArea, null);
-                DisconnectChair(chair);
-                Fill(chair.OccupiedArea, chair);
-            }
+            Disconnect(item);
             item.Owner = null;
             AssetCost -= item.PurchasePrice;
             ItemChanged?.Invoke(item);
-            if (chair != null) ItemChanged?.Invoke(chair);
         }
 
         bool Owns(PlacedItem item) => item != null && item.Owner == this;

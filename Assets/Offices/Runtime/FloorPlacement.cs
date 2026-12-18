@@ -20,6 +20,9 @@ namespace MyMangaPublisher.Offices
             Area = new RectInt(origin, rotation % 180 == 0 ? size : new Vector2Int(size.y, size.x));
         }
 
+        // Surface items use their host's origin for grid lookup and its center for rendering.
+        public FloorPlacement SurfaceAnchor => new FloorPlacement(Area.min, Vector2Int.one, Rotation);
+
         public FloorPlacement Shift(Vector2Int delta) => new FloorPlacement(Area.position + delta, Size, Rotation);
 
         public FloorPlacement RotateClockwise(Vector2Int pivot)
@@ -31,7 +34,29 @@ namespace MyMangaPublisher.Offices
         }
     }
 
-    public enum FurnitureKind { Other, Desk, Chair }
+    public enum FurnitureKind { Other, Desk, Chair, Computer, Table, Bookshelf, Plant }
+
+    [Flags]
+    public enum SurfaceType { None = 0, Desk = 1, Table = 2, Bookshelf = 4 }
+
+    public static class SurfaceRules
+    {
+        public static SurfaceType Provides(this FurnitureKind kind) => kind switch
+        {
+            FurnitureKind.Desk => SurfaceType.Desk,
+            FurnitureKind.Table => SurfaceType.Table,
+            FurnitureKind.Bookshelf => SurfaceType.Bookshelf,
+            _ => SurfaceType.None
+        };
+
+        // Any nonempty mask requires a matching host for both purchase and movement.
+        public static SurfaceType AllowedSurfaces(this FurnitureKind kind) => kind switch
+        {
+            FurnitureKind.Computer => SurfaceType.Desk,
+            FurnitureKind.Plant => SurfaceType.Desk | SurfaceType.Table | SurfaceType.Bookshelf,
+            _ => SurfaceType.None
+        };
+    }
 
     // Attached chairs keep a single-tile anchor for detaching. Reserve the full
     // row in front, and draw the chair halfway between the two rows.

@@ -11,6 +11,58 @@ namespace MyMangaPublisher.Offices
         public IReadOnlyList<WallFace> WallFaces { get; }
         public RectInt Bounds { get; }
 
+        Dictionary<WallFace, IReadOnlyList<WallFace>> connected;
+        IReadOnlyList<WallFace> enclosing;
+
+        // One reachable floor can border several disconnected wall groups. Only
+        // join faces that face this room and meet at a grid corner. TileGrid
+        // discards this cache with the room whenever a wall is built or removed.
+        internal IReadOnlyList<WallFace> ConnectedWalls(WallFace? hit)
+        {
+            if (connected == null) GroupWalls();
+            return hit.HasValue ? connected[hit.Value] : enclosing;
+        }
+
+        void GroupWalls()
+        {
+            var joints = new Dictionary<Vector2Int, List<WallFace>>();
+            void Add(Vector2Int corner, WallFace face)
+            {
+                if (!joints.TryGetValue(corner, out var faces))
+                    joints[corner] = faces = new List<WallFace>();
+                faces.Add(face);
+            }
+            foreach (var face in WallFaces)
+            {
+                Add(face.Origin, face);
+                Add(face.End, face);
+            }
+
+            connected = new Dictionary<WallFace, IReadOnlyList<WallFace>>(WallFaces.Count);
+            foreach (var seed in WallFaces)
+            {
+                if (connected.ContainsKey(seed)) continue;
+                var group = new List<WallFace>();
+                var view = group.AsReadOnly();
+                void Visit(Vector2Int corner)
+                {
+                    foreach (var neighbor in joints[corner])
+                        if (connected.TryAdd(neighbor, view)) group.Add(neighbor);
+                }
+
+                Visit(seed.Origin);
+                for (int i = 0; i < group.Count; i++)
+                {
+                    var face = group[i];
+                    Visit(face.Origin);
+                    Visit(face.End);
+                    // A wall on the leftmost extent encloses the floor. A
+                    // freestanding wall inside the room cannot reach that line.
+                    if (!face.Horizontal && face.Origin.x == Bounds.xMin) enclosing = view;
+                }
+            }
+        }
+
         internal FloorRoom(TileGrid grid, Vector2Int start, FloorRoom[,] rooms)
         {
             var faces = new List<WallFace>();

@@ -16,31 +16,82 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.IsTrue(grid.WallFinishes.Release());
         }
 
-        [Test]
-        public void RoomFillOnlyCoatsInwardFacesIncludingAroundAnIsland()
+        static TileGrid WithIsland()
         {
             var grid = new TileGrid(8, 6);
             foreach (var run in new[] { Run(2,2,4,2), Run(4,2,4,4), Run(2,4,4,4), Run(2,2,2,4) })
                 Assert.IsTrue(grid.TryEditWalls(run));
+            return grid;
+        }
+
+        [Test]
+        public void MainPerimeterAndBothSidesOfAnIslandPaintIndependently()
+        {
+            var grid = WithIsland();
             var paint = grid.WallFinishes;
-            var point = new Vector2(1, 1);
-            paint.PointAt(point, point, Wood, false, true);
-            Assert.AreEqual(36, paint.Preview.Count);
-            foreach (var face in paint.Preview) Assert.AreEqual(default(FloorFinish), paint.At(face));
-            Fill(grid, point, Wood);
-            Fill(grid, new Vector2(3, 3), Tile);
+            var main = Vector2.one;
+            var island = new Vector2(2.5f, 1.95f);
             var origin = new Vector2Int(2, 2);
-            foreach (bool horizontal in new[] { true, false })
-            {
-                Assert.AreEqual(Tile, paint.At(new WallFace(origin, horizontal, true)));
-                Assert.AreEqual(Wood, paint.At(new WallFace(origin, horizontal, false)));
-                Assert.AreEqual(Wood, paint.At(new WallFace(Vector2Int.zero, horizontal, true)));
-                Assert.AreEqual(default(FloorFinish), paint.At(new WallFace(Vector2Int.zero, horizontal, false)));
-            }
-            Fill(grid, point, default);
+            var perimeter = new WallFace(Vector2Int.zero, true, true);
+            paint.PointAt(main, main, Wood, false, true);
+            Assert.AreEqual(28, paint.Preview.Count);
+            var rim = paint.Preview;
+            Assert.IsTrue(paint.PointAt(island, island, Wood, false, true));
+            Assert.AreEqual(8, paint.Preview.Count);
+            var outside = paint.Preview;
+            Assert.IsFalse(paint.PointAt(new Vector2(4.05f, 3), new Vector2(4.05f, 3), Wood, false, true));
+            Assert.AreSame(outside, paint.Preview);
+            foreach (var face in outside) Assert.AreEqual(default(FloorFinish), paint.At(face));
+
+            Fill(grid, main, Wood);
+            Fill(grid, new Vector2(3, 3), Tile);
+            foreach (var face in outside) Assert.AreEqual(default(FloorFinish), paint.At(face));
+            // Moving to the perimeter with the button held must not retarget the fill.
+            paint.PointAt(island, island, Tile, true, true);
+            paint.PointAt(main, main, Tile, false, true);
+            Assert.AreSame(outside, paint.Preview);
+            Assert.IsTrue(paint.Release());
+            foreach (var face in outside) Assert.AreEqual(Tile, paint.At(face));
+            foreach (var face in rim) Assert.AreEqual(Wood, paint.At(face));
+
+            Fill(grid, island, default);
+            foreach (var face in outside) Assert.AreEqual(default(FloorFinish), paint.At(face));
+            Assert.AreEqual(Wood, paint.At(perimeter));
             foreach (var face in grid.RoomAt(origin).WallFaces) Assert.AreEqual(Tile, paint.At(face));
             Assert.AreEqual(8 * TileGrid.WallPrice, grid.AssetCost);
             Assert.AreEqual(default(FloorFinish), grid.Flooring.At(3, 3));
+        }
+
+        [Test]
+        public void TouchingWallsJoinAndSplitAsTheLayoutChanges()
+        {
+            var grid = WithIsland();
+            var paint = grid.WallFinishes;
+            var point = new Vector2(2.5f, 1.9f);
+            paint.PointAt(point, point, Wood, false, true);
+            Assert.AreEqual(8, paint.Preview.Count);
+            var bridge = Run(0, 3, 2, 3);
+            Assert.IsTrue(grid.TryEditWalls(bridge));
+            paint.PointAt(point, point, Wood, false, true);
+            Assert.AreEqual(40, paint.Preview.Count);
+            Assert.IsTrue(grid.TryEditWalls(bridge, true));
+            paint.PointAt(point, point, Wood, false, true);
+            Assert.AreEqual(8, paint.Preview.Count);
+        }
+
+        [Test]
+        public void AngledHoverSelectsOnlyTheIslandFacingTheCamera()
+        {
+            var grid = WithIsland();
+            foreach (var run in new[] { Run(5,2,7,2), Run(7,2,7,4), Run(5,4,7,4), Run(5,2,5,4) })
+                Assert.IsTrue(grid.TryEditWalls(run));
+            var paint = grid.WallFinishes;
+            paint.PointAt(new Vector2(3.4f, 2.5f), new Vector2(2.5f, 1.5f), Wood, true, true);
+            Assert.AreEqual(8, paint.Preview.Count);
+            Assert.IsTrue(paint.Release());
+            Assert.AreEqual(Wood, paint.At(new WallFace(new Vector2Int(2, 2), true, false)));
+            Assert.AreEqual(default(FloorFinish), paint.At(new WallFace(new Vector2Int(5, 2), true, false)));
+            Assert.AreEqual(default(FloorFinish), paint.At(new WallFace(Vector2Int.zero, true, true)));
         }
 
         [Test]

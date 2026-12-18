@@ -18,6 +18,7 @@ namespace MyMangaPublisher.Offices
             Positive = positive;
         }
 
+        internal Vector2Int End => Origin + (Horizontal ? Vector2Int.right : Vector2Int.up);
         public Vector2Int AdjacentTile => Positive ? Origin :
             Origin - (Horizontal ? Vector2Int.up : Vector2Int.right);
 
@@ -33,10 +34,10 @@ namespace MyMangaPublisher.Offices
         readonly Dictionary<WallFace, FloorFinish> finishes = new Dictionary<WallFace, FloorFinish>();
         readonly List<WallFace> stroke = new List<WallFace>();
         WallFace? anchor, last;
-        FloorRoom lockedRoom;
-        public bool Drawing => anchor.HasValue || lockedRoom != null;
-        public FloorRoom PreviewRoom { get; private set; }
-        public IReadOnlyList<WallFace> Preview => PreviewRoom?.WallFaces ?? stroke;
+        (FloorRoom room, IReadOnlyList<WallFace> walls) locked, preview;
+        public bool Drawing => anchor.HasValue || locked.room != null;
+        public FloorRoom PreviewRoom => preview.room;
+        public IReadOnlyList<WallFace> Preview => preview.walls ?? stroke;
         public FloorFinish Brush { get; private set; }
 
         internal WallPainting(TileGrid grid) => this.grid = grid;
@@ -102,35 +103,35 @@ namespace MyMangaPublisher.Offices
             return hit;
         }
 
-        // Freeze side, brush and selection mode on mouse-down. Reuse the room's
-        // cached boundary when the pointer moves within the same room.
+        // Lock the exact connected group on mouse-down. Two walls can face
+        // the same room without touching one another.
         public bool PointAt(Vector2? ground, Vector2? top, FloorFinish finish, bool down, bool wholeRoom)
         {
-            FloorRoom room = null;
+            (FloorRoom room, IReadOnlyList<WallFace> walls) selection = default;
             WallFace? face = null;
             if (ground.HasValue && top.HasValue)
             {
-                if (Drawing ? lockedRoom != null : wholeRoom)
+                if (Drawing ? locked.room != null : wholeRoom)
                 {
                     // In angled view, a visible face can project onto the floor
                     // behind it. Prefer the room on the visible side in that case.
                     var visible = Hit(top.Value, ground.Value);
-                    if (visible.HasValue) room = grid.RoomAt(visible.Value.AdjacentTile);
-                    else if (grid.TryGetTile(ground.Value, out var tile)) room = grid.RoomAt(tile);
-                    if (room != null && lockedRoom != null) room = lockedRoom;
+                    var room = grid.RoomAt(visible?.AdjacentTile ?? Vector2Int.FloorToInt(ground.Value));
+                    if (room != null)
+                        selection = locked.room != null ? locked : (room, room.ConnectedWalls(visible));
                 }
                 else face = Pick(top.Value, ground.Value);
             }
             if (down)
             {
                 anchor = face;
-                lockedRoom = room;
+                locked = selection;
             }
             if (Drawing && !down) finish = Brush;
-            if (!down && room == PreviewRoom && Nullable.Equals(face, last) &&
+            if (!down && selection.walls == preview.walls && Nullable.Equals(face, last) &&
                 Brush.Pattern == finish.Pattern && Brush.Color == finish.Color) return false;
             Brush = finish;
-            PreviewRoom = room;
+            preview = selection;
             last = face;
             stroke.Clear();
             if (face.HasValue) Trace(anchor ?? face.Value, face.Value);
@@ -175,7 +176,7 @@ namespace MyMangaPublisher.Offices
         public void Cancel()
         {
             anchor = last = null;
-            lockedRoom = PreviewRoom = null;
+            locked = preview = default;
             stroke.Clear();
         }
     }

@@ -665,10 +665,10 @@ namespace MyMangaPublisher.Offices
                 int count = paint.Preview.Count;
                 string finish = paint.Brush.Pattern == 0 && count > 0 ? "Restore plain wall" :
                     $"{wallPicker.PatternName}    /    {wallPicker.ColorName}";
-                string scope = paint.PreviewRoom == null ? "" : "Room   ";
+                string scope = paint.PreviewRoom == null ? "" : "Connected   ";
                 readout = count == 0 ? finish : $"{finish}    /    {scope}{count} wall {(count == 1 ? "face" : "faces")}";
-                hint = paint.PreviewRoom != null ? "Click to paint the room’s walls   ·   Ctrl to restore   ·   Esc to exit" :
-                    "Drag along a wall   ·   Shift for room   ·   Ctrl to restore   ·   5 toggles menu";
+                hint = paint.PreviewRoom != null ? "Click to paint connected walls   ·   Ctrl to restore   ·   Esc to exit" :
+                    "Drag along a wall   ·   Shift for connected walls   ·   Ctrl to restore   ·   5 toggles menu";
                 return;
             }
 

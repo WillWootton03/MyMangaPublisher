@@ -39,7 +39,7 @@ namespace MyMangaPublisher.Offices
             }
         }
 
-        const float ReadoutHeight = .088f;
+        internal const float ReadoutHeight = .088f;
         static readonly Vector2Int None = new Vector2Int(-1, -1);
         static readonly int ChairFacing = Shader.PropertyToID("_ChairFacing");
         static readonly int Desktop = Shader.PropertyToID("_Desktop");
@@ -89,8 +89,10 @@ namespace MyMangaPublisher.Offices
         SurfaceType MovingSurfaces => (pending?.Kind ?? (dragging ? active?.Kind : null) ?? FurnitureKind.Other).AllowedSurfaces();
         bool MovingSurfaceItem => MovingSurfaces != SurfaceType.None;
         float blockedUntil;
-        GUIStyle label;
-        readonly GUIContent readoutContent = new GUIContent();
+        [Tooltip("Preview the build controls for a decade. This does not change placed models.")]
+        [SerializeField] BuildDecade menuDecade = BuildDecade.Eighties;
+        public BuildDecade MenuDecade { get => menuDecade; set => menuDecade = value; }
+        BuildMenu menu;
         string readout, hint;
 
         public TileGrid Grid { get; private set; }
@@ -129,6 +131,7 @@ namespace MyMangaPublisher.Offices
                 computer = new Furniture(FurnitureKind.Computer, computerModel, Vector2Int.one, 500m, CreateModel(computerModel));
             else
                 Debug.LogWarning("Missing computer model. Reopen OfficeGrid to reload its scene references.", this);
+            menu = new BuildMenu(this);
             navigation = new OfficeCamera(view, floor.bounds);
             screenSize = new Vector2Int(view.pixelWidth, view.pixelHeight);
         }
@@ -157,6 +160,7 @@ namespace MyMangaPublisher.Offices
                 Grid.WallFinishes.Changed -= SyncWallPaint;
                 if (floorView != null) Grid.Flooring.Changed -= floorView.Paint;
             }
+            menu?.Dispose();
             wallView?.Dispose();
             floorView?.Dispose();
             if (computerScreen != null) Destroy(computerScreen);
@@ -319,7 +323,7 @@ namespace MyMangaPublisher.Offices
             return OnFloor(tile);
         }
 
-        void ToggleWallHeight()
+        internal void ToggleWallHeight()
         {
             wallHeight = wallHeight switch
             {
@@ -341,6 +345,8 @@ namespace MyMangaPublisher.Offices
         public void ToggleBuildMenu()
         {
             BuildMenuOpen = !BuildMenuOpen;
+            menu.Reset();
+            navigation.SetBuildMenu(BuildMenuOpen);
             if (BuildMenuOpen) history = Grid.StartBuildHistory();
             Cancel();
             PointAt(null);
@@ -387,25 +393,27 @@ namespace MyMangaPublisher.Offices
                 if (control && Input.GetKeyDown(KeyCode.Y)) { RedoBuild(); return; }
                 if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
                 {
+                    if (menu.Dismiss()) return;
                     if (Input.GetKeyDown(KeyCode.Escape) && !SurfaceToolActive && !IsPlacing && !dragging && !movingOpening.HasValue && active == null)
                         ToggleBuildMenu();
                     else Cancel();
                     return;
                 }
-                if (Input.GetKeyDown(KeyCode.Alpha1)) BeginPlacement(desk);
-                if (Input.GetKeyDown(KeyCode.Alpha2)) BeginPlacement(chair);
-                if (Input.GetKeyDown(KeyCode.Alpha3)) BeginWalls();
-                if (Input.GetKeyDown(KeyCode.Alpha4)) BeginFloors();
-                if (Input.GetKeyDown(KeyCode.Alpha5)) BeginWallPaint();
-                if (Input.GetKeyDown(KeyCode.Alpha6)) BeginPlacement(computer);
-                if (Input.GetKeyDown(KeyCode.Alpha7)) BeginDoors();
-                if (Input.GetKeyDown(KeyCode.Alpha8)) BeginWindows();
+                if (Input.GetKeyDown(KeyCode.LeftArrow)) menu.ChangePage(-1);
+                if (Input.GetKeyDown(KeyCode.RightArrow)) menu.ChangePage(1);
+                if (Input.GetKeyDown(KeyCode.Alpha1)) menu.Shortcut(BuildTool.Desk);
+                if (Input.GetKeyDown(KeyCode.Alpha2)) menu.Shortcut(BuildTool.Chair);
+                if (Input.GetKeyDown(KeyCode.Alpha3)) menu.Shortcut(BuildTool.Room);
+                if (Input.GetKeyDown(KeyCode.Alpha4)) menu.Shortcut(BuildTool.Floor);
+                if (Input.GetKeyDown(KeyCode.Alpha5)) menu.Shortcut(BuildTool.WallPaint);
+                if (Input.GetKeyDown(KeyCode.Alpha6)) menu.Shortcut(BuildTool.Computer);
+                if (Input.GetKeyDown(KeyCode.Alpha7)) menu.Shortcut(BuildTool.Door);
+                if (Input.GetKeyDown(KeyCode.Alpha8)) menu.Shortcut(BuildTool.Window);
             }
 
             Vector3 mouse = Input.mousePosition;
-            bool overBoard = mouse.y >= Screen.height * .09f && view.pixelRect.Contains(mouse) &&
-                ((!BuildMenuOpen && navigation.InOverview) || mouse.y < Screen.height * (1 - ReadoutHeight)) &&
-                !(floorMode && floorPicker.Covers(mouse)) && !(wallPaintMode && wallPicker.Covers(mouse));
+            bool overMenu = menu.Covers(mouse);
+            bool overBoard = !overMenu && view.pixelRect.Contains(mouse);
             // All tools must pick against the updated pose, including during wheel zoom.
             Navigate(mouse, overBoard);
             UpdateWallVisibility();
@@ -451,7 +459,8 @@ namespace MyMangaPublisher.Offices
             if (!IsPlacing && !dragging && (Grid.DoorCount > 0 || Grid.WindowCount > 0) &&
                 MoveOpening(ray, overBoard, mouse, Input.GetMouseButtonDown(0), Input.GetMouseButton(0),
                     Input.GetMouseButtonUp(0), Input.GetKeyDown(KeyCode.Delete))) return;
-            PointFurniture(ray, overBoard);
+            if (dragging && overMenu) PointAt(null);
+            else PointFurniture(ray, overBoard);
 
             if (Input.GetMouseButtonDown(0) && hovered != None) Press();
             if (Input.GetKeyDown(KeyCode.R)) Rotate();
@@ -591,7 +600,7 @@ namespace MyMangaPublisher.Offices
             return result;
         }
 
-        void ChangeView()
+        internal void ChangeView()
         {
             if (dragging || movingOpening.HasValue) return;
             grabHeight = 0;
@@ -618,8 +627,8 @@ namespace MyMangaPublisher.Offices
                 Grid.Flooring.Changed += floorView.Paint;
                 floorPicker = new FloorPicker(palette);
             }
-            floorMode = true;
             floorPicker.Open = true;
+            floorMode = true;
             Refresh();
         }
 
@@ -645,23 +654,22 @@ namespace MyMangaPublisher.Offices
         {
             if (wallPaintMode)
             {
+                wallPicker.Open = !wallPicker.Open;
                 Grid.WallFinishes.Cancel();
                 wallView.Finishes.Hide();
-                wallPicker.Open = !wallPicker.Open;
+                Refresh();
+                return;
             }
-            else
+            Cancel();
+            PointAt(null);
+            if (wallPicker == null)
             {
-                Cancel();
-                PointAt(null);
-                if (wallPicker == null)
-                {
-                    var palette = Resources.Load<FloorPalette>("OfficeFloors");
-                    wallView.EnableFinishes(palette);
-                    wallPicker = new FloorPicker(palette, true);
-                }
-                wallPaintMode = true;
-                wallPicker.Open = true;
+                var palette = Resources.Load<FloorPalette>("OfficeFloors");
+                wallView.EnableFinishes(palette);
+                wallPicker = new FloorPicker(palette, true);
             }
+            wallPicker.Open = true;
+            wallPaintMode = true;
             Refresh();
         }
 
@@ -888,7 +896,7 @@ namespace MyMangaPublisher.Offices
             Refresh();
         }
 
-        void Rotate()
+        internal void Rotate()
         {
             if (IsPlacing || dragging)
             {
@@ -949,13 +957,11 @@ namespace MyMangaPublisher.Offices
                 wallPaintMode = false;
                 Grid.WallFinishes.Cancel();
                 wallView.Finishes.Hide();
-                wallPicker.Open = false;
             }
             if (floorMode)
             {
                 floorMode = false;
                 Grid.Flooring.Cancel();
-                floorPicker.Open = false;
             }
             if (wallMode)
             {
@@ -1162,97 +1168,61 @@ namespace MyMangaPublisher.Offices
                 "Wheel zoom   ·   WASD pan   ·   Middle drag orbit   ·   Q/E turn   ·   H walls   ·   Home reset";
         }
 
-        internal static float ButtonWidth => Mathf.Min(Screen.width / 12.1f, 140);
-        internal static float ButtonTop => Screen.height * .955f - Mathf.Min(Screen.height * .065f, 40) / 2;
-
-        void OnGUI()
+        internal bool CanUndo => history != null && history.UndoCount > 0;
+        internal bool CanRedo => history != null && history.RedoCount > 0;
+        internal bool CanRotate => IsPlacing ? !MovingSurfaceItem : active != null && active.AttachedTo == null;
+        internal string ViewLabel => navigation.Angled ? "V  Top" : "V  Angle";
+        internal string WallLabel => wallHeight switch
         {
-            if (label == null)
-                label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, padding = new RectOffset() };
+            WallMode.All => "H  Walls up",
+            WallMode.Exterior => "H  Outer",
+            _ => "H  Down"
+        };
+        internal FloorPicker Picker => floorMode ? floorPicker : wallPaintMode ? wallPicker : null;
+        internal void BrushChanged() => Refresh();
 
-            int w = Screen.width, h = Screen.height;
-            float line = h * ReadoutHeight * .5f;
-            if (BuildMenuOpen || !navigation.InOverview)
-                GUI.DrawTexture(new Rect(0, 0, w, line * 2), Texture2D.whiteTexture,
-                    ScaleMode.StretchToFill, true, 0, new Color32(20, 46, 53, 225), 0, 0);
-            float width = ButtonWidth;
-            float height = Mathf.Min(h * .065f, 40);
-            float y = ButtonTop;
-            int buttonFont = Mathf.Clamp(Mathf.Min(w / 39, h / 41), 9, 16);
-            bool DrawButton(Rect rect, string text, bool chosen = false, bool enabled = true)
-            {
-                label.fontSize = Mathf.Min(buttonFont, Mathf.Max(8, Mathf.FloorToInt((rect.width - 4) / 6.4f)));
-                var color = chosen ? new Color32(133, 224, 195, 255) :
-                    enabled && rect.Contains(Event.current.mousePosition) ? new Color32(65, 111, 116, 255) :
-                    new Color32(44, 78, 86, 255);
-                GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, color, 0, 5);
-                label.normal.textColor = chosen ? new Color32(19, 57, 54, 255) :
-                    enabled ? Color.white : new Color32(139, 164, 165, 255);
-                GUI.Label(rect, text, label);
-                return enabled && GUI.Button(rect, GUIContent.none, GUIStyle.none);
-            }
-            bool Button(int index, string text, bool chosen = false, bool enabled = true) =>
-                DrawButton(new Rect(w / 2f + (index - (BuildMenuOpen ? 6f : 4.5f)) * width + 2, y, width - 4, height), text, chosen, enabled);
+        internal BuildTool ActiveTool => wallMode ? BuildTool.Room : doorMode ? BuildTool.Door :
+            windowMode ? BuildTool.Window : wallPaintMode ? BuildTool.WallPaint : floorMode ? BuildTool.Floor :
+            !IsPlacing ? BuildTool.Move : pending == desk ? BuildTool.Desk :
+            pending == chair ? BuildTool.Chair : BuildTool.Computer;
 
-            float margin = BuildMenuOpen ? width * 2 + 8 : 0;
-            void Readout(float top, string text, int size, Color color)
-            {
-                float space = w - 2 * margin;
-                label.normal.textColor = color;
-                label.fontSize = size;
-                readoutContent.text = text;
-                float needed = label.CalcSize(readoutContent).x;
-                if (needed > space) label.fontSize = Mathf.Max(8, Mathf.FloorToInt(size * space / needed));
-                GUI.Label(new Rect(margin, top, space, line), readoutContent, label);
-            }
-            Readout(0, readout, Mathf.Clamp(Mathf.Min(w / 32, h / 38), 9, 19), new Color32(243, 242, 223, 255));
-            Readout(line, wallMode ? wallTool.Hint : hint, Mathf.Clamp(Mathf.Min(w / 30, h / 44), 9, 16),
-                new Color32(160, 224, 207, 255));
+        internal decimal? Price(BuildTool tool) => tool switch
+        {
+            BuildTool.Desk => desk.Price,
+            BuildTool.Chair => chair?.Price,
+            BuildTool.Computer => computer?.Price,
+            BuildTool.Door => TileGrid.DoorPrice,
+            BuildTool.Window => TileGrid.WindowPrice,
+            _ => null
+        };
 
-            string heightLabel = wallHeight switch
-            {
-                WallMode.All => "H  Walls up",
-                WallMode.Exterior => "H  Outer",
-                _ => "H  Down"
-            };
-            string angleLabel = navigation.Angled ? "V  Top" : "V  Angle";
-            if (!BuildMenuOpen)
-            {
-                if (Button(3, angleLabel)) ChangeView();
-                if (Button(4, "B  Build", true)) ToggleBuildMenu();
-                if (Button(5, heightLabel)) ToggleWallHeight();
-                return;
-            }
+        internal bool Available(BuildTool tool) => tool switch
+        {
+            BuildTool.Chair => chair != null,
+            BuildTool.Computer => computer != null,
+            BuildTool.Door => wallView.Doors != null,
+            BuildTool.Window => wallView.Windows != null,
+            BuildTool.Preview => false,
+            _ => true
+        };
 
-            float topY = line - height * .5f;
-            if (DrawButton(new Rect(6, topY, width - 4, height), "B  Close", true))
+        internal void Activate(BuildTool tool)
+        {
+            if (!BuildMenuOpen || !Available(tool)) return;
+            switch (tool)
             {
-                ToggleBuildMenu();
-                return;
-            }
-            if (DrawButton(new Rect(w - 2 * width - 2, topY, width - 4, height), "Undo  Ctrl Z",
-                enabled: history.UndoCount > 0)) UndoBuild();
-            if (DrawButton(new Rect(w - width - 2, topY, width - 4, height), "Redo  Ctrl Y",
-                enabled: history.RedoCount > 0)) RedoBuild();
-            if (Button(0, "Move", !IsPlacing && !SurfaceToolActive)) Cancel();
-            if (Button(1, "1  Desk  2×1", pending == desk)) BeginPlacement(desk);
-            if (Button(2, "2  Chair  1×1", chair != null && pending == chair, chair != null)) BeginPlacement(chair);
-            if (Button(3, "3  Rooms", wallMode)) BeginWalls();
-            if (Button(4, "4  Floors", floorMode)) BeginFloors();
-            if (Button(5, "5  Wall paint", wallPaintMode)) BeginWallPaint();
-            if (Button(6, "6  Computer", computer != null && pending == computer, computer != null)) BeginPlacement(computer);
-            if (Button(7, "7  Door", doorMode, doorModel != null)) BeginDoors();
-            if (Button(8, "8  Window", windowMode)) BeginWindows();
-            if (Button(9, "R  Rotate", false, IsPlacing ? !MovingSurfaceItem : active != null && active.AttachedTo == null)) Rotate();
-            if (Button(10, angleLabel)) ChangeView();
-            if (Button(11, heightLabel)) ToggleWallHeight();
-            var picker = floorMode ? floorPicker : wallPaintMode ? wallPicker : null;
-            if (picker != null && picker.Open)
-            {
-                var before = picker.Finish;
-                picker.Draw();
-                if (picker.Finish.Pattern != before.Pattern || picker.Finish.Color != before.Color) Refresh();
+                case BuildTool.Move: Cancel(); PointAt(null); break;
+                case BuildTool.Desk: BeginPlacement(desk); break;
+                case BuildTool.Chair: BeginPlacement(chair); break;
+                case BuildTool.Computer: BeginPlacement(computer); break;
+                case BuildTool.Room: BeginWalls(); break;
+                case BuildTool.Door: BeginDoors(); break;
+                case BuildTool.Window: BeginWindows(); break;
+                case BuildTool.Floor: BeginFloors(); break;
+                case BuildTool.WallPaint: BeginWallPaint(); break;
             }
         }
+
+        void OnGUI() => menu?.Draw(menuDecade, readout, wallMode ? wallTool.Hint : hint);
     }
 }

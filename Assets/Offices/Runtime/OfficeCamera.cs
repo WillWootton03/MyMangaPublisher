@@ -24,6 +24,8 @@ namespace MyMangaPublisher.Offices
         float yaw, targetSize;
         float pitch = 90f;
         float distance;
+        bool buildMenu;
+        float overviewOffset;
         Vector2 zoomAnchor;
 
         public bool Angled => pitch < 90f;
@@ -40,6 +42,12 @@ namespace MyMangaPublisher.Offices
         }
 
         float Aspect => Mathf.Max(.01f, view.aspect);
+
+        public void SetBuildMenu(bool open)
+        {
+            buildMenu = open;
+            if (InOverview) FrameFloor();
+        }
 
         public void FrameFloor()
         {
@@ -61,8 +69,12 @@ namespace MyMangaPublisher.Offices
                 float scale = Angled ? distance / (distance + local.z) : 1;
                 size = Mathf.Max(size, scale * Mathf.Max(Mathf.Abs(local.x) / Aspect, Mathf.Abs(local.y)));
             }
-            targetSize = size / .82f;
+            // Reserve the drawer only in overview. A custom camera stays where the player left it.
+            float bottom = buildMenu ? 1 - new BuildMenuLayout(view.pixelWidth, view.pixelHeight).Top / Mathf.Max(1, view.pixelHeight) + .015f : .09f;
+            overviewOffset = bottom - .09f;
+            targetSize = size / (.91f - bottom);
             SetSize(targetSize);
+            ApplyPose();
         }
 
         public void ToggleAngle()
@@ -100,7 +112,8 @@ namespace MyMangaPublisher.Offices
         void ApplyPose()
         {
             var rotation = Quaternion.Euler(pitch, yaw, 0);
-            view.transform.SetPositionAndRotation(focus - rotation * Vector3.forward * distance, rotation);
+            var offset = new Vector3(0, overviewOffset * view.orthographicSize, distance);
+            view.transform.SetPositionAndRotation(focus - rotation * offset, rotation);
         }
 
         // Project camera-plane motion onto the floor along the viewing direction.
@@ -175,6 +188,7 @@ namespace MyMangaPublisher.Offices
                 // with depth, particularly near the horizon at shallow tilt.
                 bool hit = FloorPoint(out var before);
                 SetSize(next);
+                if (overviewOffset != 0) ApplyPose();
                 if (hit && before.x >= floor.min.x && before.x <= floor.max.x &&
                     before.z >= floor.min.z && before.z <= floor.max.z && FloorPoint(out var after))
                     ShiftFocus(before - after);

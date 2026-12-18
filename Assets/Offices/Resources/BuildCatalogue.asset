@@ -1,0 +1,506 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12a21f8cc08bfb96c056e10fbf9a00cf, type: 3}
+  m_Name: BuildCatalogue
+  m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.BuildCatalogue
+  thumbnails: {fileID: 2800000, guid: 8422e32fa41084f1fc8553d95ccc29c8, type: 3}
+  symbols: {fileID: 2800000, guid: 623a1e36ef6c2685502b1179dbd6154b, type: 3}
+  decades:
+  - tab: {fileID: 2800000, guid: e09a7e21b852c8d4e8fb0f026c0348b4, type: 3}
+    activeTab: {fileID: 2800000, guid: 419c3f5644e76824396e1a1385df5fb3, type: 3}
+    primary: {fileID: 2800000, guid: ef14035088448d043b6fa8a286029701, type: 3}
+    secondary: {fileID: 2800000, guid: 2a09636a312924d4ab8084e27478f057, type: 3}
+    card: {fileID: 2800000, guid: 301e501ead3d78b449eb41c9091b32e4, type: 3}
+  - tab: {fileID: 2800000, guid: 03141bb6065e1bb4692fa5a7fc54dbb1, type: 3}
+    activeTab: {fileID: 2800000, guid: f5670db9948ab8943b83b1798ad6b97e, type: 3}
+    primary: {fileID: 2800000, guid: ac02bcbe08abd6d4d85e93eaad675886, type: 3}
+    secondary: {fileID: 2800000, guid: fd87bdb2df9b23742bef5fb33bec35e1, type: 3}
+    card: {fileID: 2800000, guid: 69cee27e7622d9b4d8d974c059608fd9, type: 3}
+  - tab: {fileID: 2800000, guid: da4b271d0de2b4e44bb2564cb8cd595d, type: 3}
+    activeTab: {fileID: 2800000, guid: 5e8480d1b51db5d488395ef15cd33b41, type: 3}
+    primary: {fileID: 2800000, guid: d883f7e7dcee2464eb4083f1ab849b77, type: 3}
+    secondary: {fileID: 2800000, guid: b80d1ee6b129b4f4a859f1626781478d, type: 3}
+    card: {fileID: 2800000, guid: 4b04b55b6dc60be42801f2e6116d6d16, type: 3}
+  - tab: {fileID: 2800000, guid: 4dff4f02f4f190847bbdab59110f11c9, type: 3}
+    activeTab: {fileID: 2800000, guid: 36b87b9e60f608641b4586c6dca783b6, type: 3}
+    primary: {fileID: 2800000, guid: fe457bffe30edc640afab63323a0b090, type: 3}
+    secondary: {fileID: 2800000, guid: 8895bd15c29ef8c4389d60a33ec69523, type: 3}
+    card: {fileID: 2800000, guid: 43d7ce910032bee4393738a92533b677, type: 3}
+  - tab: {fileID: 2800000, guid: edee150e9ce8c51459cb298573fa5955, type: 3}
+    activeTab: {fileID: 2800000, guid: 0c509e4fb8ef61e47bb4b5cb26387876, type: 3}
+    primary: {fileID: 2800000, guid: 9217bb2acb846234d906e96916a9c914, type: 3}
+    secondary: {fileID: 2800000, guid: ea54341d0d31cd54c887b25f3eab60c0, type: 3}
+    card: {fileID: 2800000, guid: 508cb7d052a82d446ad7de1b2dbcbc99, type: 3}
+  items:
+  - label: "Walnut desk"
+    tool: 1
+    rooms: 3
+    category: 1
+    thumbnail: 0
+    placement: "Floor · 2 × 1"
+    price: 300
+  - label: "Office chair"
+    tool: 2
+    rooms: 259
+    category: 2
+    thumbnail: 1
+    placement: "Floor · 1 × 1"
+    price: 80
+  - label: "Computer"
+    tool: 3
+    rooms: 3
+    category: 3
+    thumbnail: 2
+    placement: "Desk only"
+    price: 500
+  - label: "Bookshelf"
+    tool: 0
+    rooms: 128
+    category: 4
+    thumbnail: 25
+    placement: "Floor · 2 × 1"
+    price: 200
+  - label: "Water cooler"
+    tool: 0
+    rooms: 0
+    category: 3
+    thumbnail: 5
+    placement: "Floor · 1 × 1"
+    price: 100
+  - label: "Potted plant"
+    tool: 0
+    rooms: 0
+    category: 6
+    thumbnail: 6
+    placement: "Floor · 1 × 1"
+    price: 40
+  - label: "Sunset rug"
+    tool: 0
+    rooms: 0
+    category: 7
+    thumbnail: 34
+    placement: "Floor · 2 × 3"
+    price: 80
+  - label: "Pine painting"
+    tool: 0
+    rooms: 0
+    category: 8
+    thumbnail: 7
+    placement: "Wall mount"
+    price: 60
+  - label: "Steel desk"
+    tool: 0
+    rooms: 3
+    category: 1
+    thumbnail: 9
+    placement: "Floor · 2 × 1"
+    price: 300
+  - label: "Desk chair"
+    tool: 0
+    rooms: 259
+    category: 2
+    thumbnail: 10
+    placement: "Floor · 1 × 1"
+    price: 80
+  - label: "Rotary phone"
+    tool: 0
+    rooms: 1
+    category: 5
+    thumbnail: 12
+    placement: "Desk only"
+    price: 100
+  - label: "Reference shelf"
+    tool: 0
+    rooms: 2
+    category: 4
+    thumbnail: 4
+    placement: "Floor · 2 × 1"
+    price: 300
+  - label: "Jade plant"
+    tool: 0
+    rooms: 0
+    category: 6
+    thumbnail: 15
+    placement: "Desk or table"
+    price: -1
+  - label: "Wastebasket"
+    tool: 0
+    rooms: 0
+    category: 11
+    thumbnail: 14
+    placement: "Floor"
+    price: -1
+  - label: "Lake rug"
+    tool: 0
+    rooms: 0
+    category: 7
+    thumbnail: 8
+    placement: "Floor · 2 × 3"
+    price: 80
+  - label: "Train poster"
+    tool: 0
+    rooms: 0
+    category: 8
+    thumbnail: 40
+    placement: "Wall mount"
+    price: 60
+  - label: "Linen sofa"
+    tool: 0
+    rooms: 8
+    category: 2
+    thumbnail: 18
+    placement: "Floor · 3 × 1"
+    price: 400
+  - label: "Coffee table"
+    tool: 0
+    rooms: 8
+    category: 1
+    thumbnail: 19
+    placement: "Floor · 2 × 1"
+    price: 100
+  - label: "Television"
+    tool: 0
+    rooms: 8
+    category: 3
+    thumbnail: 20
+    placement: "Floor · 2 × 1"
+    price: 300
+  - label: "Reading chair"
+    tool: 0
+    rooms: 128
+    category: 2
+    thumbnail: 24
+    placement: "Floor · 1 × 1"
+    price: -1
+  - label: "Reading lamp"
+    tool: 0
+    rooms: 128
+    category: 11
+    thumbnail: 26
+    placement: "Floor · 1 × 1"
+    price: 50
+  - label: "Reading table"
+    tool: 0
+    rooms: 128
+    category: 1
+    thumbnail: 62
+    placement: "Floor · 2 × 1"
+    price: 150
+  - label: "Fan palm"
+    tool: 0
+    rooms: 0
+    category: 6
+    thumbnail: 28
+    placement: "Floor · 1 × 1"
+    price: 40
+  - label: "Tower print"
+    tool: 0
+    rooms: 0
+    category: 8
+    thumbnail: 41
+    placement: "Wall mount"
+    price: 60
+  - label: "Fridge"
+    tool: 0
+    rooms: 16
+    category: 9
+    thumbnail: 48
+    placement: "Floor · 2 × 1"
+    price: 400
+  - label: "Microwave"
+    tool: 0
+    rooms: 16
+    category: 9
+    thumbnail: 49
+    placement: "Floor · 1 × 1"
+    price: 300
+  - label: "Oven"
+    tool: 0
+    rooms: 16
+    category: 9
+    thumbnail: 50
+    placement: "Floor · 1 × 1"
+    price: 800
+  - label: "Kitchen sink"
+    tool: 0
+    rooms: 16
+    category: 10
+    thumbnail: 51
+    placement: "Floor · 1 × 1"
+    price: 100
+  - label: "Coffee maker"
+    tool: 0
+    rooms: 8
+    category: 9
+    thumbnail: 21
+    placement: "Floor · 1 × 1"
+    price: 200
+  - label: "Vending unit"
+    tool: 0
+    rooms: 8
+    category: 9
+    thumbnail: 22
+    placement: "Floor · 1 × 1"
+    price: 500
+  - label: "Recycling bin"
+    tool: 0
+    rooms: 24
+    category: 11
+    thumbnail: 23
+    placement: "Floor"
+    price: -1
+  - label: "Dining set"
+    tool: 0
+    rooms: 32
+    category: 1
+    thumbnail: 16
+    placement: "Floor · table and chairs"
+    price: 200
+  - label: "Toilet"
+    tool: 0
+    rooms: 64
+    category: 10
+    thumbnail: 52
+    placement: "Floor · 1 × 1"
+    price: 400
+  - label: "Shower stall"
+    tool: 0
+    rooms: 64
+    category: 10
+    thumbnail: 53
+    placement: "Floor · 2 × 2"
+    price: 800
+  - label: "Washbasin"
+    tool: 0
+    rooms: 64
+    category: 10
+    thumbnail: 54
+    placement: "Floor · 1 × 1"
+    price: 200
+  - label: "Mirror"
+    tool: 0
+    rooms: 64
+    category: 10
+    thumbnail: 55
+    placement: "Wall mount"
+    price: -1
+  - label: "Filing cabinet"
+    tool: 0
+    rooms: 259
+    category: 4
+    thumbnail: 13
+    placement: "Floor"
+    price: -1
+  - label: "Manga rack"
+    tool: 0
+    rooms: 136
+    category: 4
+    thumbnail: 27
+    placement: "Floor"
+    price: -1
+  - label: "Wall clock"
+    tool: 0
+    rooms: 0
+    category: 11
+    thumbnail: 31
+    placement: "Wall mount"
+    price: -1
+  - label: "Noticeboard"
+    tool: 0
+    rooms: 15
+    category: 11
+    thumbnail: 45
+    placement: "Wall mount"
+    price: -1
+  - label: "Chief desk"
+    tool: 0
+    rooms: 3
+    category: 1
+    thumbnail: 63
+    placement: "Floor · 2 × 1"
+    price: 300
+  - label: "Meeting chair"
+    tool: 0
+    rooms: 4
+    category: 2
+    thumbnail: 17
+    placement: "Floor · 1 × 1"
+    price: 50
+  - label: "Pocket Press"
+    tool: 0
+    rooms: 3
+    category: 3
+    thumbnail: 11
+    placement: "Desk only"
+    price: 500
+  - label: "Desk phone"
+    tool: 0
+    rooms: 1
+    category: 5
+    thumbnail: 3
+    placement: "Desk only"
+    price: 100
+  - label: "Pen cup"
+    tool: 0
+    rooms: 259
+    category: 5
+    thumbnail: 56
+    placement: "Desk or table"
+    price: -1
+  - label: "Manga stack"
+    tool: 0
+    rooms: 139
+    category: 5
+    thumbnail: 57
+    placement: "Desk or table"
+    price: -1
+  - label: "Desk clock"
+    tool: 0
+    rooms: 259
+    category: 5
+    thumbnail: 46
+    placement: "Desk or table"
+    price: -1
+  - label: "Work lamp"
+    tool: 0
+    rooms: 3
+    category: 5
+    thumbnail: 47
+    placement: "Desk only"
+    price: -1
+  - label: "Hall runner"
+    tool: 0
+    rooms: 0
+    category: 7
+    thumbnail: 32
+    placement: "Floor · 2 × 3"
+    price: 80
+  - label: "Sun fan rug"
+    tool: 0
+    rooms: 0
+    category: 7
+    thumbnail: 33
+    placement: "Floor · 2 × 3"
+    price: 80
+  - label: "Red runner"
+    tool: 0
+    rooms: 0
+    category: 7
+    thumbnail: 35
+    placement: "Floor · 2 × 3"
+    price: 80
+  - label: "Deco arch"
+    tool: 0
+    rooms: 0
+    category: 7
+    thumbnail: 36
+    placement: "Floor · 2 × 3"
+    price: 80
+  - label: "Ivory rug"
+    tool: 0
+    rooms: 0
+    category: 7
+    thumbnail: 37
+    placement: "Floor · 2 × 3"
+    price: 80
+  - label: "Sage rug"
+    tool: 0
+    rooms: 0
+    category: 7
+    thumbnail: 38
+    placement: "Floor · 2 × 3"
+    price: 80
+  - label: "Stripe rug"
+    tool: 0
+    rooms: 0
+    category: 7
+    thumbnail: 39
+    placement: "Floor · 2 × 3"
+    price: 80
+  - label: "Bonsai"
+    tool: 0
+    rooms: 0
+    category: 6
+    thumbnail: 60
+    placement: "Floor · 1 × 1"
+    price: 40
+  - label: "Morning print"
+    tool: 0
+    rooms: 0
+    category: 8
+    thumbnail: 42
+    placement: "Wall mount"
+    price: 60
+  - label: "Panel print"
+    tool: 0
+    rooms: 0
+    category: 8
+    thumbnail: 43
+    placement: "Wall mount"
+    price: 60
+  - label: "Fuji print"
+    tool: 0
+    rooms: 0
+    category: 8
+    thumbnail: 44
+    placement: "Wall mount"
+    price: 60
+  - label: "File drawers"
+    tool: 0
+    rooms: 259
+    category: 4
+    thumbnail: 61
+    placement: "Floor"
+    price: -1
+  - label: "Wall shelf"
+    tool: 0
+    rooms: 136
+    category: 4
+    thumbnail: 59
+    placement: "Wall mount"
+    price: -1
+  - label: "Coffee mug"
+    tool: 0
+    rooms: 11
+    category: 5
+    thumbnail: 58
+    placement: "Desk or table"
+    price: -1
+  structure:
+  - label: "Move"
+    tool: 4
+    rooms: 0
+    category: 0
+    thumbnail: -1
+    placement: "Move an item"
+    price: -1
+  - label: "Room"
+    tool: 5
+    rooms: 0
+    category: 0
+    thumbnail: -1
+    placement: "Per new wall edge"
+    price: 20
+  - label: "Door"
+    tool: 6
+    rooms: 0
+    category: 0
+    thumbnail: 29
+    placement: "Interior wall · 1 edge"
+    price: 100
+  - label: "Window"
+    tool: 7
+    rooms: 0
+    category: 0
+    thumbnail: 30
+    placement: "Perimeter wall · 1 edge"
+    price: 150

@@ -8,10 +8,12 @@ namespace MyMangaPublisher.Offices
     public sealed class FloorRoom
     {
         public IReadOnlyList<Vector2Int> Tiles { get; }
+        public IReadOnlyList<WallFace> WallFaces { get; }
         public RectInt Bounds { get; }
 
         internal FloorRoom(TileGrid grid, Vector2Int start, FloorRoom[,] rooms)
         {
+            var faces = new List<WallFace>();
             var tiles = new List<Vector2Int> { start };
             rooms[start.x, start.y] = this;
             var min = start;
@@ -21,8 +23,13 @@ namespace MyMangaPublisher.Offices
             // so each one is visited once, even when there are several paths to it.
             void Visit(Vector2Int next, Vector2Int edge, bool horizontal)
             {
-                if (next.x < 0 || next.y < 0 || next.x >= grid.Width || next.y >= grid.Depth ||
-                    rooms[next.x, next.y] != null || grid.HasWall(edge, horizontal)) return;
+                // Record this side even if both tiles are reachable around a partition.
+                if (grid.HasWall(edge, horizontal))
+                {
+                    faces.Add(new WallFace(edge, horizontal, next != edge));
+                    return;
+                }
+                if (rooms[next.x, next.y] != null) return;
                 rooms[next.x, next.y] = this;
                 tiles.Add(next);
                 min = Vector2Int.Min(min, next);
@@ -40,6 +47,7 @@ namespace MyMangaPublisher.Offices
                 Visit(up, up, true);
             }
             Tiles = tiles.AsReadOnly();
+            WallFaces = faces.AsReadOnly();
             Bounds = new RectInt(min, max - min + Vector2Int.one);
         }
     }

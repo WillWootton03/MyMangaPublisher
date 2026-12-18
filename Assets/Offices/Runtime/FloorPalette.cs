@@ -22,6 +22,7 @@ namespace MyMangaPublisher.Offices
 
         public string[] categories;
         public Pattern[] patterns;
+        public Pattern[] walls;
         public Swatch[] colors;
 
         public int PatternsPerCategory => patterns.Length / categories.Length;

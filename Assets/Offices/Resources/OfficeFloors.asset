@@ -47,6 +47,13 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 1f6d9ba48132b1c4b9f412ee89458401, type: 2}
   - label: "Apricot Terrazzo  \xB7  2020s"
     material: {fileID: 2100000, guid: 19107f3c27acbd94b8f76eaac6cadb42, type: 2}
+  walls:
+  - label: Wallpaper
+    material: {fileID: 2100000, guid: 81182e5a9d678a042953df6090700eb3, type: 2}
+  - label: Hardwood
+    material: {fileID: 2100000, guid: 2105f7286d43c1045a405da3efefa70f, type: 2}
+  - label: Tile
+    material: {fileID: 2100000, guid: 1a27ca00a53b2fe428914eca2c3ec4ce, type: 2}
   colors:
   - label: Original
     color: {r: 1, g: 1, b: 1, a: 1}

@@ -31,6 +31,7 @@ namespace MyMangaPublisher.Offices
         public const decimal WallPrice = 20m;
         public int WallCount => walls.Count;
         public FloorPainting Flooring { get; }
+        public WallPainting WallFinishes { get; }
         public decimal AssetCost { get; private set; }
         public int Width => occupied.GetLength(0);
         public int Depth => occupied.GetLength(1);
@@ -41,6 +42,7 @@ namespace MyMangaPublisher.Offices
             if (depth <= 0) throw new ArgumentOutOfRangeException(nameof(depth));
             occupied = new PlacedItem[width, depth];
             Flooring = new FloorPainting(this);
+            WallFinishes = new WallPainting(this);
             for (int x = 0; x < width; x++)
             {
                 walls.Add((new Vector2Int(x, 0), true));
@@ -126,12 +128,17 @@ namespace MyMangaPublisher.Offices
             if (count == 0) return false;
             for (int i = 0; i < run.Length; i++)
             {
-                var edge = (run.EdgeAt(i), run.Horizontal);
-                if (erase) walls.Remove(edge);
+                var edge = (origin: run.EdgeAt(i), run.Horizontal);
+                if (erase)
+                {
+                    walls.Remove(edge);
+                    WallFinishes.Remove(edge.origin, run.Horizontal);
+                }
                 else walls.Add(edge);
             }
             rooms = null;
             Flooring.Cancel();
+            WallFinishes.Cancel();
             AssetCost += (erase ? -count : count) * WallPrice;
             return true;
         }

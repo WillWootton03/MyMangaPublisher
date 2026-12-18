@@ -17,6 +17,12 @@ namespace MyMangaPublisher.Offices
         readonly MaterialPropertyBlock properties = new MaterialPropertyBlock();
         readonly MeshRenderer walls, preview;
 
+        public WallFinishView Finishes { get; private set; }
+        public float CurrentHeight => walls.transform.localScale.y;
+
+        public void EnableFinishes(FloorPalette palette) =>
+            Finishes ??= new WallFinishView(walls, palette);
+
         public WallView(MeshRenderer floor, TileGrid grid)
         {
             walls = Create("Walls", built, floor.sharedMaterial);
@@ -67,6 +73,7 @@ namespace MyMangaPublisher.Offices
             }
             built.Clear();
             built.CombineMeshes(strips.ToArray());
+            Finishes?.Rebuild(grid.WallFinishes);
         }
 
         public void Show(WallRun run, bool valid, bool erase)
@@ -87,6 +94,7 @@ namespace MyMangaPublisher.Offices
 
         public void Dispose()
         {
+            Finishes?.Dispose();
             if (walls != null) Object.Destroy(walls.gameObject);
             Object.Destroy(built);
         }

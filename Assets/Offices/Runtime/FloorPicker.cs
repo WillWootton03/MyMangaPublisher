@@ -10,22 +10,28 @@ namespace MyMangaPublisher.Offices
         static readonly Color Hot = new Color32(70, 117, 122, 255);
 
         readonly FloorPalette palette;
+        readonly bool walls;
         GUIStyle text;
         int pattern, color;
         public bool Open { get; set; }
         public FloorFinish Finish => new FloorFinish((byte)(pattern + 1), (byte)color);
-        public string PatternName => palette.patterns[pattern].label;
+        FloorPalette.Pattern[] Patterns => walls ? palette.walls : palette.patterns;
+        public string PatternName => Patterns[pattern].label;
         public string ColorName => palette.colors[color].label;
 
-        public FloorPicker(FloorPalette palette) => this.palette = palette;
+        public FloorPicker(FloorPalette palette, bool walls = false)
+        {
+            this.palette = palette;
+            this.walls = walls;
+        }
 
         // Use the same pixel rectangle for IMGUI and for excluding pointer input from the floor.
-        static Rect Panel
+        Rect Panel
         {
             get
             {
                 float width = Mathf.Min(380, Mathf.Min(Screen.width - 16, Screen.height * 1.52f));
-                float center = Screen.width * .5f + OfficeGridPreview.ButtonWidth;
+                float center = Screen.width * .5f + (walls ? 1.5f : .5f) * OfficeGridPreview.ButtonWidth;
                 float bottom = OfficeGridPreview.ButtonTop - 8;
                 return new Rect(Mathf.Clamp(center - width * .5f, 8, Screen.width - width - 8),
                     bottom - width * .5f, width, width * .5f);
@@ -61,18 +67,20 @@ namespace MyMangaPublisher.Offices
             Box(R(0, 0, 380, 190), Hot, 10);
             Box(R(1, 1, 378, 188), Ink, 9);
 
-            int count = palette.PatternsPerCategory;
-            float tabWidth = 360f / palette.categories.Length;
-            for (int i = 0; i < palette.categories.Length; i++)
+            int count = walls ? 1 : palette.PatternsPerCategory;
+            int tabs = walls ? Patterns.Length : palette.categories.Length;
+            float tabWidth = 360f / tabs;
+            for (int i = 0; i < tabs; i++)
             {
                 var rect = R(12 + tabWidth * i, 12, tabWidth - 4, 30);
                 bool chosen = pattern / count == i;
                 Box(rect, chosen ? Mint : rect.Contains(pointer) ? Hot : Tab, 5);
-                Label(rect, palette.categories[i], chosen ? Ink : Color.white);
+                Label(rect, walls ? Patterns[i].label : palette.categories[i], chosen ? Ink : Color.white);
                 if (Click(rect) && !chosen) pattern = i * count;
             }
 
-            int first = (pattern / count) * count;
+            int first = walls ? 0 : (pattern / count) * count;
+            if (walls) count = tabs;
             int sample = pattern;
             float step = 360f / count;
             for (int i = 0; i < count; i++)
@@ -82,7 +90,10 @@ namespace MyMangaPublisher.Offices
                 bool hover = rect.Contains(pointer);
                 if (hover) sample = index;
                 Box(rect, pattern == index ? Mint : hover ? Color.white : Tab, 4);
-                GUI.DrawTexture(R(15 + step * i, 54, step - 10, 52), palette.TextureAt(index), ScaleMode.ScaleAndCrop);
+                var material = Patterns[index].material;
+                var tint = walls ? (color == 0 ? material.color : palette.colors[color].color) : Color.white;
+                GUI.DrawTexture(R(15 + step * i, 54, step - 10, 52), material.mainTexture,
+                    ScaleMode.ScaleAndCrop, false, 0, tint, 0, 0);
                 if (Click(rect)) pattern = index;
             }
 
@@ -102,15 +113,11 @@ namespace MyMangaPublisher.Offices
                 Box(R(x + 3, 147, pitch - 10, 28), palette.colors[i].color, 4);
                 if (Click(rect)) SelectColor(i);
             }
-            Label(R(13, 110, 260, 32), palette.patterns[sample].label, Color.white, TextAnchor.MiddleLeft);
+            Label(R(13, 110, 260, 32), Patterns[sample].label, Color.white, TextAnchor.MiddleLeft);
             Label(R(277, 110, 90, 32), palette.colors[shade].label, Mint, TextAnchor.MiddleRight);
             GUI.EndGroup();
         }
 
-        void SelectColor(int index)
-        {
-            color = index;
-            Open = false;
-        }
+        void SelectColor(int index) => color = index;
     }
 }

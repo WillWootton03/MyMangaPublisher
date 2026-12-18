@@ -1,0 +1,182 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MyMangaPublisher.Offices
+{
+    // One edge, two finishes. Positive faces point toward +Z on horizontal
+    // edges and +X on vertical edges. Origin uses TileGrid's wall coordinates.
+    public readonly struct WallFace : IEquatable<WallFace>
+    {
+        public readonly Vector2Int Origin;
+        public readonly bool Horizontal, Positive;
+
+        public WallFace(Vector2Int origin, bool horizontal, bool positive)
+        {
+            Origin = origin;
+            Horizontal = horizontal;
+            Positive = positive;
+        }
+
+        public Vector2Int AdjacentTile => Positive ? Origin :
+            Origin - (Horizontal ? Vector2Int.up : Vector2Int.right);
+
+        public bool Equals(WallFace other) =>
+            Origin == other.Origin && Horizontal == other.Horizontal && Positive == other.Positive;
+        public override bool Equals(object obj) => obj is WallFace other && Equals(other);
+        public override int GetHashCode() => HashCode.Combine(Origin, Horizontal, Positive);
+    }
+
+    public sealed class WallPainting
+    {
+        readonly TileGrid grid;
+        readonly Dictionary<WallFace, FloorFinish> finishes = new Dictionary<WallFace, FloorFinish>();
+        readonly List<WallFace> stroke = new List<WallFace>();
+        WallFace? anchor, last;
+        FloorRoom lockedRoom;
+        public bool Drawing => anchor.HasValue || lockedRoom != null;
+        public FloorRoom PreviewRoom { get; private set; }
+        public IReadOnlyList<WallFace> Preview => PreviewRoom?.WallFaces ?? stroke;
+        public FloorFinish Brush { get; private set; }
+
+        internal WallPainting(TileGrid grid) => this.grid = grid;
+        public FloorFinish At(WallFace face) => finishes.TryGetValue(face, out var finish) ? finish : default;
+        internal Dictionary<WallFace, FloorFinish> Painted => finishes;
+
+        internal void Remove(Vector2Int edge, bool horizontal)
+        {
+            finishes.Remove(new WallFace(edge, horizontal, true));
+            finishes.Remove(new WallFace(edge, horizontal, false));
+        }
+
+        // Exterior faces still block the ray, but cannot become brush targets.
+        public WallFace? Pick(Vector2 top, Vector2 ground)
+        {
+            var hit = Hit(top, ground);
+            return hit.HasValue && grid.TryGetTile(hit.Value.AdjacentTile, out _) ? hit : null;
+        }
+
+        // Project the cursor at wall height and ground height. Only test grid
+        // lines along this short ray, nearest hit first across both axes.
+        WallFace? Hit(Vector2 top, Vector2 ground)
+        {
+            const float half = WallView.Thickness * .5f;
+            float nearest = float.PositiveInfinity;
+            WallFace? hit = null;
+
+            void Scan(bool horizontal, float a, float b, float u, float v)
+            {
+                int start = Mathf.CeilToInt(Mathf.Min(a, b) - half);
+                int end = Mathf.FloorToInt(Mathf.Max(a, b) + half);
+                for (int line = start; line <= end; line++)
+                {
+                    float offset = a - line;
+                    float t = Mathf.Abs(offset) <= half ? 0 : (Mathf.Abs(offset) - half) / Mathf.Abs(b - a);
+                    if (t >= nearest) continue;
+                    int along = Mathf.FloorToInt(Mathf.Lerp(u, v, t));
+                    var edge = horizontal ? new Vector2Int(along, line) : new Vector2Int(line, along);
+                    if (!grid.HasWall(edge, horizontal)) continue;
+                    bool positive = offset >= 0;
+                    if (offset == 0 && line == (horizontal ? grid.Depth : grid.Width)) positive = false;
+                    hit = new WallFace(edge, horizontal, positive);
+                    nearest = t;
+                }
+            }
+
+            Scan(true, top.y, ground.y, top.x, ground.x);
+            Scan(false, top.x, ground.x, top.y, ground.y);
+            if (hit.HasValue || !grid.TryGetTile(ground, out var tile)) return hit;
+
+            // Give narrow caps a wider click target on the adjoining floor.
+            float reach = .3f;
+            void Near(Vector2Int edge, bool horizontal, bool positive, float distance)
+            {
+                if (distance > reach || !grid.HasWall(edge, horizontal)) return;
+                hit = new WallFace(edge, horizontal, positive);
+                reach = distance;
+            }
+            Near(tile, true, true, ground.y - tile.y);
+            Near(tile, false, true, ground.x - tile.x);
+            Near(tile + Vector2Int.up, true, false, tile.y + 1 - ground.y);
+            Near(tile + Vector2Int.right, false, false, tile.x + 1 - ground.x);
+            return hit;
+        }
+
+        // Freeze side, brush and selection mode on mouse-down. Reuse the room's
+        // cached boundary when the pointer moves within the same room.
+        public bool PointAt(Vector2? ground, Vector2? top, FloorFinish finish, bool down, bool wholeRoom)
+        {
+            FloorRoom room = null;
+            WallFace? face = null;
+            if (ground.HasValue && top.HasValue)
+            {
+                if (Drawing ? lockedRoom != null : wholeRoom)
+                {
+                    // In angled view, a visible face can project onto the floor
+                    // behind it. Prefer the room on the visible side in that case.
+                    var visible = Hit(top.Value, ground.Value);
+                    if (visible.HasValue) room = grid.RoomAt(visible.Value.AdjacentTile);
+                    else if (grid.TryGetTile(ground.Value, out var tile)) room = grid.RoomAt(tile);
+                    if (room != null && lockedRoom != null) room = lockedRoom;
+                }
+                else face = Pick(top.Value, ground.Value);
+            }
+            if (down)
+            {
+                anchor = face;
+                lockedRoom = room;
+            }
+            if (Drawing && !down) finish = Brush;
+            if (!down && room == PreviewRoom && Nullable.Equals(face, last) &&
+                Brush.Pattern == finish.Pattern && Brush.Color == finish.Color) return false;
+            Brush = finish;
+            PreviewRoom = room;
+            last = face;
+            stroke.Clear();
+            if (face.HasValue) Trace(anchor ?? face.Value, face.Value);
+            return true;
+        }
+
+        void Trace(WallFace start, WallFace end)
+        {
+            bool horizontal = start.Horizontal;
+            var delta = end.Origin - start.Origin;
+            if (horizontal != end.Horizontal || (horizontal ? delta.y : delta.x) != 0) return;
+            int length = horizontal ? delta.x : delta.y;
+            var axis = horizontal ? Vector2Int.right : Vector2Int.up;
+            var across = horizontal ? Vector2Int.up : Vector2Int.right;
+            var step = length < 0 ? -axis : axis;
+            var edge = start.Origin;
+            for (int i = 0; i <= Mathf.Abs(length); i++, edge += step)
+            {
+                if (!grid.HasWall(edge, horizontal)) break;
+                // A T on this side starts a different wall run.
+                var joint = length < 0 ? edge + axis : edge;
+                if (i > 0 && grid.HasWall(start.Positive ? joint : joint - across, !horizontal)) break;
+                stroke.Add(new WallFace(edge, horizontal, start.Positive));
+            }
+        }
+
+        public bool Release()
+        {
+            bool apply = Drawing && Preview.Count > 0;
+            if (apply)
+            {
+                foreach (var face in Preview)
+                {
+                    if (Brush.Pattern == 0) finishes.Remove(face);
+                    else finishes[face] = Brush;
+                }
+            }
+            Cancel();
+            return apply;
+        }
+
+        public void Cancel()
+        {
+            anchor = last = null;
+            lockedRoom = PreviewRoom = null;
+            stroke.Clear();
+        }
+    }
+}

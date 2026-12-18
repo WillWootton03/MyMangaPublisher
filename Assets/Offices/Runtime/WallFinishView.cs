@@ -1,0 +1,146 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MyMangaPublisher.Offices
+{
+    // Keep the structural wall mesh intact. Batch the finish quads by material
+    // and tint, with a separate transient layer so hovering never rebuilds paint.
+    internal sealed class WallFinishView
+    {
+        readonly FloorPalette palette;
+        readonly Material plain;
+        readonly Layer committed, preview;
+
+        public WallFinishView(MeshRenderer walls, FloorPalette palette)
+        {
+            this.palette = palette;
+            plain = walls.sharedMaterial;
+            committed = new Layer(walls.transform, "Wall finishes", false);
+            preview = new Layer(walls.transform, "Wall finish preview", true);
+        }
+
+        public void Rebuild(WallPainting paint)
+        {
+            committed.Clear();
+            foreach (var pair in paint.Painted) committed.Add(pair.Key, pair.Value);
+            committed.Show(palette, plain);
+            Hide();
+        }
+
+        public void Preview(WallPainting paint)
+        {
+            preview.Clear();
+            foreach (var face in paint.Preview) preview.Add(face, paint.Brush);
+            preview.Show(palette, plain);
+        }
+
+        public void Hide() => preview.Hide();
+
+        public void Dispose()
+        {
+            committed.Dispose();
+            preview.Dispose();
+        }
+
+        sealed class Layer
+        {
+            static readonly int Tint = Shader.PropertyToID("_Color");
+            static readonly int Wall = Shader.PropertyToID("_Wall");
+            readonly MeshRenderer renderer;
+            readonly Mesh mesh;
+            readonly bool preview;
+            readonly List<Vector3> points = new List<Vector3>();
+            readonly List<Vector3> normals = new List<Vector3>();
+            readonly List<Material> materials = new List<Material>();
+            readonly MaterialPropertyBlock properties = new MaterialPropertyBlock();
+            readonly Dictionary<int, List<int>> groups = new Dictionary<int, List<int>>();
+            const int Rim = -1;
+
+            public Layer(Transform parent, string name, bool preview)
+            {
+                this.preview = preview;
+                var go = new GameObject(name);
+                go.transform.SetParent(parent, false);
+                mesh = new Mesh { name = name };
+                if (preview) mesh.MarkDynamic();
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                renderer = go.AddComponent<MeshRenderer>();
+                renderer.enabled = false;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+
+            public void Clear()
+            {
+                points.Clear();
+                normals.Clear();
+                foreach (var list in groups.Values) list.Clear();
+            }
+
+            void Quad(int key, Vector3 a, Vector3 along, Vector3 rise, Vector3 normal)
+            {
+                if (!groups.TryGetValue(key, out var indices)) groups[key] = indices = new List<int>();
+                int i = points.Count;
+                points.Add(a); points.Add(a + along);
+                points.Add(a + along + rise); points.Add(a + rise);
+                for (int j = 0; j < 4; j++) normals.Add(normal);
+                indices.Add(i); indices.Add(i + 1); indices.Add(i + 2);
+                indices.Add(i); indices.Add(i + 2); indices.Add(i + 3);
+            }
+
+            public void Add(WallFace face, FloorFinish finish)
+            {
+                int key = finish.Pattern << 8 | finish.Color;
+                var n = face.Horizontal ? Vector3.forward : Vector3.right;
+                if (!face.Positive) n = -n;
+                var along = Vector3.Cross(Vector3.up, n);
+                var start = new Vector3(face.Origin.x, 0, face.Origin.y);
+                if (along.x + along.z < 0) start -= along;
+
+                // Leave the existing skirting and cornice. The narrow half-cap
+                // shows each side's finish separately even when viewed from above.
+                float offset = preview ? .006f : .003f;
+                float width = WallView.Thickness * .5f + offset;
+                Quad(key, start + n * width + Vector3.up * .065f, along, Vector3.up * .875f, n);
+                var cap = start + Vector3.up * (1 + offset) + n * width;
+                Quad(key, cap, along, -n * (width - .01f), Vector3.up);
+                if (preview) Quad(Rim, cap + n * .09f, along, -n * .09f, Vector3.up);
+            }
+
+            public void Show(FloorPalette palette, Material plain)
+            {
+                renderer.enabled = points.Count > 0;
+                if (!renderer.enabled) return;
+                mesh.Clear();
+                mesh.SetVertices(points);
+                mesh.SetNormals(normals);
+                materials.Clear();
+                foreach (var group in groups)
+                {
+                    if (group.Value.Count == 0) continue;
+                    materials.Add(group.Key <= 0 ? plain : palette.walls[(group.Key >> 8) - 1].material);
+                }
+                mesh.subMeshCount = materials.Count;
+                renderer.SetSharedMaterials(materials);
+                int slot = 0;
+                foreach (var group in groups)
+                {
+                    if (group.Value.Count == 0) continue;
+                    mesh.SetTriangles(group.Value, slot, false);
+                    properties.Clear();
+                    int color = group.Key & 255;
+                    if (group.Key <= 0) properties.SetFloat(Wall, group.Key == Rim ? 2 : 1);
+                    else if (color != 0) properties.SetColor(Tint, palette.colors[color].color);
+                    renderer.SetPropertyBlock(properties, slot++);
+                }
+                mesh.RecalculateBounds();
+            }
+
+            public void Hide()
+            {
+                if (renderer != null) renderer.enabled = false;
+            }
+
+            public void Dispose() => Object.Destroy(mesh);
+        }
+    }
+}

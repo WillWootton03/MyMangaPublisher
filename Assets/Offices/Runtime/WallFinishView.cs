@@ -9,37 +9,50 @@ namespace MyMangaPublisher.Offices
     {
         readonly FloorPalette palette;
         readonly Material plain;
-        readonly Layer committed, preview;
+        readonly TileGrid grid;
+        readonly Layer[] committed = new Layer[WallVisibility.SectionCount];
+        readonly Layer[] preview = new Layer[WallVisibility.SectionCount];
 
-        public WallFinishView(MeshRenderer walls, FloorPalette palette)
+        public WallFinishView(MeshRenderer[] walls, FloorPalette palette, TileGrid grid)
         {
+            this.grid = grid;
             this.palette = palette;
-            plain = walls.sharedMaterial;
-            committed = new Layer(walls.transform, "Wall finishes", false);
-            preview = new Layer(walls.transform, "Wall finish preview", true);
+            plain = walls[0].sharedMaterial;
+            for (int i = 0; i < walls.Length; i++)
+            {
+                var parent = walls[i].transform;
+                committed[i] = new Layer(parent, "Wall finishes", false);
+                preview[i] = new Layer(parent, "Wall finish preview", true);
+            }
         }
+
+        int Group(WallFace face) => (int)WallVisibility.Group(face.Horizontal,
+            face.Horizontal ? face.Origin.y : face.Origin.x, grid.Width, grid.Depth);
 
         public void Rebuild(WallPainting paint)
         {
-            committed.Clear();
-            foreach (var pair in paint.Painted) committed.Add(pair.Key, pair.Value);
-            committed.Show(palette, plain);
+            foreach (var layer in committed) layer.Clear();
+            foreach (var pair in paint.Painted) committed[Group(pair.Key)].Add(pair.Key, pair.Value);
+            foreach (var layer in committed) layer.Show(palette, plain);
             Hide();
         }
 
         public void Preview(WallPainting paint)
         {
-            preview.Clear();
-            foreach (var face in paint.Preview) preview.Add(face, paint.Brush);
-            preview.Show(palette, plain);
+            foreach (var layer in preview) layer.Clear();
+            foreach (var face in paint.Preview) preview[Group(face)].Add(face, paint.Brush);
+            foreach (var layer in preview) layer.Show(palette, plain);
         }
 
-        public void Hide() => preview.Hide();
+        public void Hide()
+        {
+            foreach (var layer in preview) layer.Hide();
+        }
 
         public void Dispose()
         {
-            committed.Dispose();
-            preview.Dispose();
+            foreach (var layer in committed) layer.Dispose();
+            foreach (var layer in preview) layer.Dispose();
         }
 
         sealed class Layer

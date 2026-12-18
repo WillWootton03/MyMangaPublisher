@@ -27,6 +27,19 @@ namespace MyMangaPublisher.Offices
         public Vector2Int EdgeAt(int index) =>
             Start + (Horizontal ? Vector2Int.right : Vector2Int.up) * index;
 
+        internal static WallRun Side(RectInt area, int index)
+        {
+            var right = new Vector2Int(area.xMax, area.yMin);
+            var top = new Vector2Int(area.xMin, area.yMax);
+            return index switch
+            {
+                0 => new WallRun(area.min, right),
+                1 => new WallRun(top, area.max),
+                2 => new WallRun(area.min, top),
+                _ => new WallRun(right, area.max)
+            };
+        }
+
         // A click chooses the nearest unit edge. A drag follows its dominant axis.
         // Near an intersection snap to the corner, otherwise include the touched edge.
         public static WallRun Snap(Vector2 anchor, Vector2 pointer)

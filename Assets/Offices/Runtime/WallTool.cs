@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MyMangaPublisher.Offices
@@ -6,10 +7,13 @@ namespace MyMangaPublisher.Offices
     {
         readonly TileGrid grid;
         readonly WallView view;
-        Vector2? anchor;
-        WallRun? last;
+        readonly List<WallRun> edits = new List<WallRun>(4);
+        Vector2Int? anchor;
         bool erasing;
         public bool Drawing => anchor.HasValue;
+        public RectInt Preview { get; private set; }
+        public bool Blocked { get; private set; }
+        public bool Removing => erasing && Preview.width > 0 && !Blocked;
         public string Hint { get; private set; }
 
         public WallTool(TileGrid grid, WallView view)
@@ -27,67 +31,76 @@ namespace MyMangaPublisher.Offices
 
         void ClearPreview()
         {
-            last = null;
+            Preview = default;
+            Blocked = false;
             view.Hide();
-            Hint = "Click an edge or drag a line   ·   Shift to erase   ·   Esc to exit";
+            Hint = "Drag between tiles to build a room   ·   Shift-click to remove   ·   Esc to exit";
         }
 
-        // A stroke is committed in one operation, and only when released on the board.
+        // Both endpoint tiles belong to the rectangle, just like flooring.
+        // Keep the anchor while outside so dragging back onto the board still works.
         public bool PointAt(Vector2? point, bool down, bool up, bool shift)
         {
-            if (!point.HasValue || point.Value.x < -.1f || point.Value.y < -.1f ||
-                point.Value.x > grid.Width + .1f || point.Value.y > grid.Depth + .1f)
+            if (!point.HasValue || !grid.TryGetTile(point.Value, out var tile))
             {
                 if (up) anchor = null;
                 ClearPreview();
                 return false;
             }
-            var p = Vector2.Max(Vector2.zero, Vector2.Min(point.Value, new Vector2(grid.Width, grid.Depth)));
             if (!Drawing && erasing != shift)
             {
                 erasing = shift;
-                last = null;
+                ClearPreview();
             }
-            if (down) anchor = p;
-            var run = WallRun.Snap(anchor ?? p, p);
+            if (down) anchor = tile;
+            var start = anchor ?? tile;
+            var min = Vector2Int.Min(start, tile);
+            var area = erasing ? grid.BuiltRoomAt(start) :
+                new RectInt(min, Vector2Int.Max(start, tile) - min + Vector2Int.one);
+            bool onTarget = !erasing || (area.Contains(tile) && grid.BuiltRoomAt(tile).Equals(area));
             if (up && Drawing)
             {
                 Cancel();
-                if (!grid.TryEditWalls(run, erasing)) return false;
-                view.Rebuild(grid);
+                if (!onTarget || !grid.TryEditRoom(area, erasing)) return false;
+                view.Rebuild();
                 return true;
             }
 
-            if (last.HasValue && last.Value.Start == run.Start && last.Value.End == run.End) return false;
-            last = run;
-            int count = grid.WallChanges(run, erasing, out var block);
-            if (block == WallBlock.Boundary)
+            if (!onTarget)
             {
-                view.Hide();
-                Hint = "Exterior walls are fixed   ·   Drag inward from an intersection";
+                ClearPreview();
+                Hint = Drawing ? "Release inside the original room to remove it" : "Shift-click inside a built room to remove it";
                 return false;
             }
-            if (count == 0 && run.Length == 1 && (erasing || block == WallBlock.Overlap))
+            if (!Drawing && !erasing)
             {
-                view.Hide();
-                Hint = erasing ? "No interior wall here" : "Existing wall   ·   Hold Shift and drag to erase";
+                if (!Preview.Equals(area) || Blocked) ClearPreview();
+                Preview = area;
                 return false;
             }
-            view.Show(run, count > 0, erasing);
-            if (count == 0)
+            if (!down && Preview.Equals(area)) return false;
+            Preview = area;
+            int count = grid.RoomChanges(area, erasing, edits, out var block);
+            Blocked = block != WallBlock.None;
+            if (Blocked)
             {
+                edits.Clear();
+                for (int i = 0; i < 4; i++) edits.Add(WallRun.Side(area, i));
                 Hint = block switch
                 {
-                    WallBlock.Overlap => "Wall overlaps an existing edge   ·   Start at its end",
-                    WallBlock.Crossing => "Walls cannot cross   ·   Stop at the existing wall",
+                    WallBlock.Overlap => "Place the room fully inside or alongside an existing room",
+                    WallBlock.Crossing => "Room would cross an existing wall",
                     WallBlock.Furniture => "Wall would split a furniture footprint",
-                    _ => "No interior wall here"
+                    _ => "This area is already enclosed"
                 };
-                return false;
             }
-            string unit = count == 1 ? "edge" : "edges";
-            Hint = erasing ? $"Erase   ·   {count} {unit}   ·   Release to remove"
-                : $"Build   ·   {count} {unit}   ·   ${count * TileGrid.WallPrice:0}   ·   Shift to erase   ·   Esc to exit";
+            else
+            {
+                string size = $"{area.width} × {area.height}";
+                Hint = erasing ? $"Remove room   ·   {size}   ·   Shared walls stay"
+                    : $"Room   ·   {size}   ·   {count} new edges   ·   ${count * TileGrid.WallPrice:0}   ·   Release to build";
+            }
+            view.Show(edits, !Blocked, erasing);
             return false;
         }
     }

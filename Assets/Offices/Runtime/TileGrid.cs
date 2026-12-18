@@ -26,8 +26,10 @@ namespace MyMangaPublisher.Offices
         readonly PlacedItem[,] occupied;
         FloorRoom[,] rooms;
         // Each shared edge is keyed once by its left or lower corner and direction.
-        readonly HashSet<(Vector2Int origin, bool horizontal)> walls = new HashSet<(Vector2Int, bool)>();
-        internal IEnumerable<(Vector2Int origin, bool horizontal)> Walls => walls;
+        enum WallSource { Exterior, Individual, Room }
+        readonly Dictionary<(Vector2Int origin, bool horizontal), WallSource> walls =
+            new Dictionary<(Vector2Int, bool), WallSource>();
+        internal IEnumerable<(Vector2Int origin, bool horizontal)> Walls => walls.Keys;
         public const decimal WallPrice = 20m;
         public int WallCount => walls.Count;
         public FloorPainting Flooring { get; }
@@ -45,13 +47,13 @@ namespace MyMangaPublisher.Offices
             WallFinishes = new WallPainting(this);
             for (int x = 0; x < width; x++)
             {
-                walls.Add((new Vector2Int(x, 0), true));
-                walls.Add((new Vector2Int(x, depth), true));
+                walls.Add((new Vector2Int(x, 0), true), WallSource.Exterior);
+                walls.Add((new Vector2Int(x, depth), true), WallSource.Exterior);
             }
             for (int z = 0; z < depth; z++)
             {
-                walls.Add((new Vector2Int(0, z), false));
-                walls.Add((new Vector2Int(width, z), false));
+                walls.Add((new Vector2Int(0, z), false), WallSource.Exterior);
+                walls.Add((new Vector2Int(width, z), false), WallSource.Exterior);
             }
         }
 
@@ -63,7 +65,117 @@ namespace MyMangaPublisher.Offices
             return rooms[tile.x, tile.y] ?? new FloorRoom(this, tile, rooms);
         }
 
-        public bool HasWall(Vector2Int origin, bool horizontal) => walls.Contains((origin, horizontal));
+        public bool HasWall(Vector2Int origin, bool horizontal) => walls.ContainsKey((origin, horizontal));
+
+        // A room can be built inside another, so the newest rectangle at a tile
+        // is always the innermost one. Painting still uses the actual floor regions.
+        readonly List<RectInt> builtRooms = new List<RectInt>();
+
+        public RectInt BuiltRoomAt(Vector2Int tile)
+        {
+            for (int i = builtRooms.Count - 1; i >= 0; i--)
+                if (builtRooms[i].Contains(tile)) return builtRooms[i];
+            return default;
+        }
+
+        // An enclosing room can cover both tiles alongside an edge without
+        // owning that wall. Only another perimeter should keep it in place.
+        bool SharedBoundary(RectInt removed, Vector2Int edge, Vector2Int across)
+        {
+            foreach (var room in builtRooms)
+                if (!room.Equals(removed) && room.Contains(edge) != room.Contains(edge - across))
+                    return true;
+            return false;
+        }
+
+        bool SplitsItem(Vector2Int edge, Vector2Int across)
+        {
+            var other = edge - across;
+            return ItemAt(edge)?.GroupArea.Contains(other) == true ||
+                   ItemAt(other)?.GroupArea.Contains(edge) == true;
+        }
+
+        // Collect only changed portions of each side. A partial shared wall can split
+        // a side into several strips. No wall, finish or cost changes during planning.
+        internal int RoomChanges(RectInt area, bool erase, List<WallRun> edits, out WallBlock block)
+        {
+            edits.Clear();
+            block = WallBlock.Boundary;
+            if (!Contains(area)) return 0;
+            if (erase)
+            {
+                if (!builtRooms.Contains(area)) return 0;
+            }
+            else
+            {
+                block = WallBlock.Overlap;
+                foreach (var room in builtRooms)
+                {
+                    if (!area.Overlaps(room)) continue;
+                    // RectInt excludes its maximum corner. Sharing a side is legal.
+                    if (area.Equals(room) || !room.Contains(area.min) ||
+                        !room.Contains(area.max - Vector2Int.one)) return 0;
+                }
+                block = WallBlock.Crossing;
+                if (CrossesWall(area)) return 0;
+            }
+
+            int count = 0;
+            for (int s = 0; s < 4; s++)
+            {
+                var side = WallRun.Side(area, s);
+                if (side.IsExterior(Width, Depth)) continue;
+                var across = side.Horizontal ? Vector2Int.up : Vector2Int.right;
+                int first = -1;
+                for (int i = 0; i <= side.Length; i++)
+                {
+                    var edge = side.EdgeAt(i);
+                    bool change = false;
+                    if (i < side.Length)
+                    {
+                        if (erase)
+                        {
+                            change = walls[(edge, side.Horizontal)] == WallSource.Room &&
+                                     !SharedBoundary(area, edge, across);
+                        }
+                        else if (!HasWall(edge, side.Horizontal))
+                        {
+                            if (SplitsItem(edge, across))
+                            {
+                                edits.Clear();
+                                block = WallBlock.Furniture;
+                                return 0;
+                            }
+                            change = true;
+                        }
+                    }
+                    if (change)
+                    {
+                        if (first < 0) first = i;
+                        count++;
+                    }
+                    else if (first >= 0)
+                    {
+                        edits.Add(new WallRun(side.EdgeAt(first), edge));
+                        first = -1;
+                    }
+                }
+            }
+            block = count == 0 && !erase ? WallBlock.Boundary : WallBlock.None;
+            return count;
+        }
+
+        public bool TryEditRoom(RectInt area, bool erase = false)
+        {
+            var edits = new List<WallRun>(4);
+            int count = RoomChanges(area, erase, edits, out var block);
+            if (block != WallBlock.None) return false;
+            if (erase) builtRooms.Remove(area);
+            else builtRooms.Add(area);
+            foreach (var run in edits) ApplyRun(run, erase, WallSource.Room);
+            FinishWallEdit(erase ? -count : count);
+            return true;
+        }
 
         // Preview and commit validate the same complete stroke before editing any edges.
         public int WallChanges(WallRun run, bool erase = false) => WallChanges(run, erase, out _);
@@ -77,6 +189,12 @@ namespace MyMangaPublisher.Offices
             for (int i = 0; i < run.Length; i++)
             {
                 var edge = run.EdgeAt(i);
+                // Low-level edge edits cannot break a room created by the room tool.
+                if (BuiltRoomAt(edge).width > 0 || BuiltRoomAt(edge - across).width > 0)
+                {
+                    block = WallBlock.Overlap;
+                    return 0;
+                }
                 bool exists = HasWall(edge, run.Horizontal);
                 if (erase)
                 {
@@ -90,9 +208,7 @@ namespace MyMangaPublisher.Offices
                     return 0;
                 }
 
-                var other = edge - across;
-                if (ItemAt(edge)?.GroupArea.Contains(other) == true ||
-                    ItemAt(other)?.GroupArea.Contains(edge) == true)
+                if (SplitsItem(edge, across))
                 {
                     block = WallBlock.Furniture;
                     return 0;
@@ -126,6 +242,13 @@ namespace MyMangaPublisher.Offices
         {
             int count = WallChanges(run, erase);
             if (count == 0) return false;
+            ApplyRun(run, erase, WallSource.Individual);
+            FinishWallEdit(erase ? -count : count);
+            return true;
+        }
+
+        void ApplyRun(WallRun run, bool erase, WallSource source)
+        {
             for (int i = 0; i < run.Length; i++)
             {
                 var edge = (origin: run.EdgeAt(i), run.Horizontal);
@@ -134,13 +257,16 @@ namespace MyMangaPublisher.Offices
                     walls.Remove(edge);
                     WallFinishes.Remove(edge.origin, run.Horizontal);
                 }
-                else walls.Add(edge);
+                else walls.Add(edge, source);
             }
+        }
+
+        void FinishWallEdit(int edgeDelta)
+        {
             rooms = null;
             Flooring.Cancel();
             WallFinishes.Cancel();
-            AssetCost += (erase ? -count : count) * WallPrice;
-            return true;
+            AssetCost += edgeDelta * WallPrice;
         }
 
         // The near edges are inclusive. The far edges are outside the floor.

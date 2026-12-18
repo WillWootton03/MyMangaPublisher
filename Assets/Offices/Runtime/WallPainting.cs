@@ -51,15 +51,15 @@ namespace MyMangaPublisher.Offices
         }
 
         // Exterior faces still block the ray, but cannot become brush targets.
-        public WallFace? Pick(Vector2 top, Vector2 ground)
+        public WallFace? Pick(Vector2 top, Vector2 ground, WallVisibility visibility = default)
         {
-            var hit = Hit(top, ground);
+            var hit = Hit(top, ground, visibility);
             return hit.HasValue && grid.TryGetTile(hit.Value.AdjacentTile, out _) ? hit : null;
         }
 
         // Project the cursor at wall height and ground height. Only test grid
         // lines along this short ray, nearest hit first across both axes.
-        WallFace? Hit(Vector2 top, Vector2 ground)
+        WallFace? Hit(Vector2 top, Vector2 ground, WallVisibility visibility)
         {
             const float half = WallView.Thickness * .5f;
             float nearest = float.PositiveInfinity;
@@ -67,12 +67,20 @@ namespace MyMangaPublisher.Offices
 
             void Scan(bool horizontal, float a, float b, float u, float v)
             {
-                int start = Mathf.CeilToInt(Mathf.Min(a, b) - half);
-                int end = Mathf.FloorToInt(Mathf.Max(a, b) + half);
+                int limit = horizontal ? grid.Depth : grid.Width;
+                int start = Mathf.Max(0, Mathf.CeilToInt(Mathf.Min(a, b) - half));
+                int end = Mathf.Min(limit, Mathf.FloorToInt(Mathf.Max(a, b) + half));
                 for (int line = start; line <= end; line++)
                 {
-                    float offset = a - line;
-                    float t = Mathf.Abs(offset) <= half ? 0 : (Mathf.Abs(offset) - half) / Mathf.Abs(b - a);
+                    // The ray starts at full wall height. Skip the empty space
+                    // above a lowered wall, including when looking straight down.
+                    float height = visibility.HeightAt(horizontal, line, grid.Width, grid.Depth);
+                    if (height <= 0) continue;
+                    float topT = 1 - height / WallView.Height;
+                    float offset = Mathf.Lerp(a, b, topT) - line;
+                    if ((offset > half && b > line + half) || (offset < -half && b < line - half)) continue;
+                    float t = topT;
+                    if (Mathf.Abs(offset) > half) t += (Mathf.Abs(offset) - half) / Mathf.Abs(b - a);
                     if (t >= nearest) continue;
                     int along = Mathf.FloorToInt(Mathf.Lerp(u, v, t));
                     var edge = horizontal ? new Vector2Int(along, line) : new Vector2Int(line, along);
@@ -93,6 +101,8 @@ namespace MyMangaPublisher.Offices
             void Near(Vector2Int edge, bool horizontal, bool positive, float distance)
             {
                 if (distance > reach || !grid.HasWall(edge, horizontal)) return;
+                int line = horizontal ? edge.y : edge.x;
+                if (visibility.HeightAt(horizontal, line, grid.Width, grid.Depth) <= 0) return;
                 hit = new WallFace(edge, horizontal, positive);
                 reach = distance;
             }
@@ -105,7 +115,8 @@ namespace MyMangaPublisher.Offices
 
         // Lock the exact connected group on mouse-down. Two walls can face
         // the same room without touching one another.
-        public bool PointAt(Vector2? ground, Vector2? top, FloorFinish finish, bool down, bool wholeRoom)
+        public bool PointAt(Vector2? ground, Vector2? top, FloorFinish finish, bool down, bool wholeRoom,
+            WallVisibility visibility = default)
         {
             (FloorRoom room, IReadOnlyList<WallFace> walls) selection = default;
             WallFace? face = null;
@@ -115,12 +126,12 @@ namespace MyMangaPublisher.Offices
                 {
                     // In angled view, a visible face can project onto the floor
                     // behind it. Prefer the room on the visible side in that case.
-                    var visible = Hit(top.Value, ground.Value);
+                    var visible = Hit(top.Value, ground.Value, visibility);
                     var room = grid.RoomAt(visible?.AdjacentTile ?? Vector2Int.FloorToInt(ground.Value));
                     if (room != null)
                         selection = locked.room != null ? locked : (room, room.ConnectedWalls(visible));
                 }
-                else face = Pick(top.Value, ground.Value);
+                else face = Pick(top.Value, ground.Value, visibility);
             }
             if (down)
             {

@@ -49,9 +49,12 @@ Shader "My Manga Publisher/Office Furniture"
             {
                 Varyings o;
                 // Draw the blocked preview in front of the occupied item, even on an exact overlap.
-                // This camera is orthographic, so changing view depth keeps the same screen footprint.
+                // In perspective, move along the viewing ray so the preview stays registered
+                // to its grid footprint when pulled forward.
                 float3 view = UnityObjectToViewPos(v.vertex);
-                view.z += 2.0 * _Blocked;
+                float bias = 2.0 * _Blocked;
+                view.xy *= 1.0 + (1.0 - unity_OrthoParams.w) * bias / view.z;
+                view.z += bias;
                 o.position = mul(UNITY_MATRIX_P, float4(view, 1));
                 o.local = v.vertex.xyz;
                 float3 n = UnityObjectToWorldNormal(v.normal);

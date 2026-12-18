@@ -78,7 +78,7 @@ namespace MyMangaPublisher.Offices
             }
             if (!down && Preview.Equals(area)) return false;
             Preview = area;
-            int count = grid.RoomChanges(area, erasing, edits, out var block);
+            grid.RoomChanges(area, erasing, edits, out var block);
             Blocked = block != WallBlock.None;
             if (Blocked)
             {
@@ -88,7 +88,7 @@ namespace MyMangaPublisher.Offices
                 {
                     WallBlock.Overlap => "Place the room fully inside or alongside an existing room",
                     WallBlock.Crossing => "Room would cross an existing wall",
-                    WallBlock.Furniture => "Wall would split a furniture footprint",
+                    WallBlock.Furniture => "Wall would split an item",
                     _ => "This area is already enclosed"
                 };
             }
@@ -96,7 +96,7 @@ namespace MyMangaPublisher.Offices
             {
                 string size = $"{area.width} × {area.height}";
                 Hint = erasing ? $"Remove room   ·   {size}   ·   Shared walls stay"
-                    : $"Room   ·   {size}   ·   {count} new edges   ·   ${count * TileGrid.WallPrice:0}   ·   Release to build";
+                    : $"Room   ·   {size}   ·   {area.width * area.height} tiles   ·   ${TileGrid.RoomCost(area):0}   ·   Release to build";
             }
             view.Show(edits, !Blocked, erasing);
             return false;

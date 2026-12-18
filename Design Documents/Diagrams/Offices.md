@@ -140,7 +140,7 @@ classDiagram
   Floor *-- Room
 ```
 
-`OfficeService.BuildWall()` edits a tile edge (north, east, south or west). An edge holds a wall, door or window. Exterior walls come with the building. Count a purchased fixture once even when two rooms share its edge. Stairs and later elevators link floors.
+`OfficeService.BuildWall()` edits a tile edge (north, east, south or west). An edge holds a wall, door or window. Exterior walls come with the building. Charge each room once at $50 × width × depth, including shared-wall and nested rooms. See [room construction](../Offices.md#assets). Count a purchased fixture once even when two rooms share its edge. Stairs and later elevators link floors.
 
 `OfficeService.AssignRoom()` sets the room type. Check enclosure, a door, at least 3 × 3 tiles and the [room checklist](../Offices.md#rooms) shared with the tutorial. Optional objectives never block completion. A staff room requires a couch and an Enrichment item. Vending machines never qualify.
 
@@ -211,7 +211,7 @@ classDiagram
   OfficeService ..> AssetCatalog : checks unlocks
 ```
 
-- **Placement** supplies the tile, rotation and relevant desk or wall edge. Verify room compatibility, required research and available space before charging. Floor items occupy tiles. Desk attachments and wall mounts use their support. Exterior windows require an outside edge. A dining table and its chairs move and sell as one item.
+- **Placement** supplies the tile, rotation and relevant desk or wall edge. Verify room compatibility, required research and available space before charging. Rugs occupy a separate layer beneath floor furniture. A wall item claims one or two adjacent edges on one face at window height. Doors and windows reserve both faces. Desk attachments and wall mounts use their support. Exterior windows require an outside edge. A dining table and its chairs move and sell as one item.
 - **Research** owns equipment progression. The purchased asset identifies its model. Check its research requirement or starting availability. Never save a decade per item or replace placed equipment automatically. A later unlock cannot change an earlier purchase price.
 - **Costs** use `decimal`. Unknown prices and footprints stay [deferred](../Offices.md#office-build-checklist). Use the same resale rate for an individual sale and a whole-building sale.
 

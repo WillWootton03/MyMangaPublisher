@@ -16,7 +16,7 @@ namespace MyMangaPublisher.Offices.Tests
             var original = grid.RoomAt(area.min);
             Assert.IsTrue(grid.TryEditRoom(area));
             Assert.AreEqual(80 + added, grid.WallCount);
-            Assert.AreEqual(added * TileGrid.WallPrice, grid.AssetCost);
+            Assert.AreEqual(600m, grid.AssetCost);
             Assert.AreNotSame(original, grid.RoomAt(area.min));
             Assert.AreEqual(12, grid.RoomAt(area.min).Tiles.Count);
             Assert.AreEqual(area, grid.BuiltRoomAt(area.max - Vector2Int.one));
@@ -36,6 +36,7 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.IsTrue(grid.TryEditRoom(outer));
             Assert.IsTrue(grid.TryEditRoom(middle));
             Assert.IsTrue(grid.TryEditRoom(inner));
+            Assert.AreEqual(16700m, grid.AssetCost);
             Assert.AreEqual(inner, grid.BuiltRoomAt(inner.min));
             Assert.AreEqual(middle, grid.BuiltRoomAt(middle.min));
             Assert.AreEqual(125, grid.RoomAt(outer.min).Tiles.Count);
@@ -47,10 +48,10 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.AreEqual(outer, grid.BuiltRoomAt(middle.min));
             Assert.AreEqual(inner, grid.BuiltRoomAt(inner.min));
             Assert.AreEqual(216, grid.RoomAt(outer.min).Tiles.Count);
-            Assert.AreEqual(72 * TileGrid.WallPrice, grid.AssetCost);
+            Assert.AreEqual(11700m, grid.AssetCost);
             Assert.IsTrue(grid.TryEditRoom(inner, true));
             Assert.AreEqual(225, grid.RoomAt(outer.min).Tiles.Count);
-            Assert.AreEqual(60 * TileGrid.WallPrice, grid.AssetCost);
+            Assert.AreEqual(11250m, grid.AssetCost);
         }
 
         [TestCase(true)]
@@ -62,12 +63,12 @@ namespace MyMangaPublisher.Offices.Tests
             var inner = new RectInt(9, 9, 4, 4);
             Assert.IsTrue(grid.TryEditRoom(outer));
             Assert.IsTrue(grid.TryEditRoom(inner));
-            Assert.AreEqual(48 * TileGrid.WallPrice, grid.AssetCost);
+            Assert.AreEqual(5800m, grid.AssetCost);
             Assert.IsTrue(grid.TryEditRoom(removeOuter ? outer : inner, true));
             var kept = removeOuter ? inner : outer;
             Assert.AreEqual(kept, grid.BuiltRoomAt(inner.min));
             Assert.AreEqual(kept, grid.RoomAt(inner.min).Bounds);
-            Assert.AreEqual((removeOuter ? 16 : 40) * TileGrid.WallPrice, grid.AssetCost);
+            Assert.AreEqual(removeOuter ? 800m : 5000m, grid.AssetCost);
             Assert.IsTrue(grid.TryEditRoom(kept, true));
             Assert.AreEqual(80, grid.WallCount);
         }
@@ -87,12 +88,12 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.IsFalse(grid.TryEditRoom(new RectInt(x, z, w, d)));
             Assert.AreSame(inside, grid.RoomAt(new Vector2Int(5, 5)));
             Assert.AreEqual(100, grid.WallCount);
-            Assert.AreEqual(400m, grid.AssetCost);
+            Assert.AreEqual(1250m, grid.AssetCost);
         }
 
         [TestCase(true)]
         [TestCase(false)]
-        public void PartialSharedWallIsChargedOnceAndRetainsPaint(bool removeFirst)
+        public void AdjacentRoomsChargeTheirAreasAndRetainSharedPaint(bool removeFirst)
         {
             var grid = new TileGrid(20, 20);
             var first = new RectInt(2, 5, 4, 3);
@@ -105,7 +106,7 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.IsTrue(grid.WallFinishes.Release());
             Assert.IsTrue(grid.TryEditRoom(second));
             Assert.AreEqual(80 + 14 + 24 - 3, grid.WallCount);
-            Assert.AreEqual(35 * TileGrid.WallPrice, grid.AssetCost);
+            Assert.AreEqual(2350m, grid.AssetCost);
             Assert.IsTrue(grid.TryEditRoom(removeFirst ? first : second, true));
             var remaining = removeFirst ? second : first;
             Assert.AreEqual(remaining, grid.RoomAt(remaining.min).Bounds);

@@ -72,8 +72,14 @@ namespace MyMangaPublisher.Offices
         public void Symbol(Rect r, Icon id, Color color) =>
             Slice(r, art.symbols, new Rect((int)id / 32f, .875f, 1f/32, .125f), color);
 
-        public void Thumbnail(Rect r, int slot) =>
-            Slice(r, art.thumbnails, new Rect(slot % 8 * .125f, .875f - slot / 8 * .125f, .125f, .125f), Color.white);
+        public void Thumbnail(Rect r, int slot)
+        {
+            bool decor = slot >= 64;
+            if (decor) slot -= 64;
+            float height = decor ? 1f / 16 : 1f / 8;
+            Slice(r, decor ? art.decorThumbnails : art.thumbnails,
+                new Rect(slot % 8 * .125f, 1 - (slot / 8 + 1) * height, .125f, height), Color.white);
+        }
 
         public void Banner(Rect r) =>
             Slice(r, art.symbols, new Rect(0, 1 - (80 * (index + 2) - 1) / 512f, 1, 78f / 512), Color.white);

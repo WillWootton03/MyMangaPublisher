@@ -6,7 +6,7 @@ namespace MyMangaPublisher.Offices
 {
     // Test scene only. A preview never changes the committed grid until the mouse is released.
     [RequireComponent(typeof(Camera))]
-    public sealed class OfficeGridPreview : MonoBehaviour
+    public sealed partial class OfficeGridPreview : MonoBehaviour
     {
         [SerializeField] MeshRenderer floor;
         [SerializeField] GameObject deskModel;
@@ -81,7 +81,7 @@ namespace MyMangaPublisher.Offices
         FloorPlacement candidate;
         PlacedItem active, hoveredMount;
         bool dragging;
-        bool SurfaceToolActive => wallMode || doorMode || windowMode || floorMode || wallPaintMode;
+        bool SurfaceToolActive => PlacingWallItem || wallMode || doorMode || windowMode || floorMode || wallPaintMode;
         bool hasPointer, attachmentLifted;
         Vector2Int? blockedPreviewCell;
         bool HoldingAttachment => dragging && active?.AttachedTo != null && !attachmentLifted;
@@ -160,6 +160,7 @@ namespace MyMangaPublisher.Offices
                 Grid.WallFinishes.Changed -= SyncWallPaint;
                 if (floorView != null) Grid.Flooring.Changed -= floorView.Paint;
             }
+            foreach (var material in decorMaterials.Values) Destroy(material);
             menu?.Dispose();
             wallView?.Dispose();
             floorView?.Dispose();
@@ -215,8 +216,11 @@ namespace MyMangaPublisher.Offices
             }
             if (!models.ContainsKey(item))
             {
-                if (!prefabs.TryGetValue(item.AssetId, out var source)) return;
-                models.Add(item, CreateModel(source));
+                if (decorEntries.TryGetValue(item.AssetId, out var entry))
+                    models.Add(item, CreateDecorModel(entry));
+                else if (prefabs.TryGetValue(item.AssetId, out var source))
+                    models.Add(item, CreateModel(source));
+                else return;
             }
             ShowCommitted(item);
         }
@@ -275,7 +279,7 @@ namespace MyMangaPublisher.Offices
 
             // Furniture uses a fixed grab height. Floor and wall strokes already
             // keep their start in grid coordinates, so only the endpoint moves.
-            if (dragging || movingOpening.HasValue || (BuildMenuOpen && !SurfaceToolActive && Input.GetMouseButtonDown(0)))
+            if (dragging || movingWallItem != null || movingOpening.HasValue || (BuildMenuOpen && !SurfaceToolActive && Input.GetMouseButtonDown(0)))
             {
                 orbitPointer = null;
                 navigation.StopZoom();
@@ -338,7 +342,13 @@ namespace MyMangaPublisher.Offices
         {
             var delta = view.transform.position - floor.bounds.center;
             var offset = navigation.Angled ? new Vector2(delta.x, delta.z) : Vector2.zero;
-            wallView.SetVisibility(new WallVisibility(wallHeight, offset, Grid.Width, Grid.Depth));
+            var visibility = new WallVisibility(wallHeight, offset, Grid.Width, Grid.Depth);
+            if (visibility.Matches(wallView.Visibility)) return;
+            wallView.SetVisibility(visibility);
+            if (Grid.HasWallItems)
+                foreach (var pair in models)
+                    if (pair.Key is WallItem item && item != movingWallItem)
+                        pair.Value.SetActive(FaceVisible(item.Face));
         }
 
         // These public, parameterless entry points can also be bound to Unity buttons.
@@ -361,7 +371,7 @@ namespace MyMangaPublisher.Offices
 
             // Stop any uncommitted gesture before changing the grid. Keep the
             // selected brush, but reveal the restored finish under the cursor.
-            if (SurfaceToolActive)
+            if (SurfaceToolActive && !PlacingWallItem)
             {
                 wallTool.Cancel();
                 Grid.Flooring.Cancel();
@@ -394,7 +404,7 @@ namespace MyMangaPublisher.Offices
                 if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
                 {
                     if (menu.Dismiss()) return;
-                    if (Input.GetKeyDown(KeyCode.Escape) && !SurfaceToolActive && !IsPlacing && !dragging && !movingOpening.HasValue && active == null)
+                    if (Input.GetKeyDown(KeyCode.Escape) && !SurfaceToolActive && !IsPlacing && !dragging && movingWallItem == null && !movingOpening.HasValue && active == null)
                         ToggleBuildMenu();
                     else Cancel();
                     return;
@@ -456,6 +466,10 @@ namespace MyMangaPublisher.Offices
                     !before.Equals((wallTool.Preview, wallTool.Removing, wallTool.Blocked))) Refresh();
                 return;
             }
+            if (!IsPlacing && !dragging && !movingOpening.HasValue &&
+                (PlacingWallItem || Grid.HasWallItems) &&
+                PointWallItem(ray, overBoard, mouse, Input.GetMouseButtonDown(0), Input.GetMouseButton(0),
+                    Input.GetMouseButtonUp(0), Input.GetKeyDown(KeyCode.Delete))) return;
             if (!IsPlacing && !dragging && (Grid.DoorCount > 0 || Grid.WindowCount > 0) &&
                 MoveOpening(ray, overBoard, mouse, Input.GetMouseButtonDown(0), Input.GetMouseButton(0),
                     Input.GetMouseButtonUp(0), Input.GetKeyDown(KeyCode.Delete))) return;
@@ -482,7 +496,14 @@ namespace MyMangaPublisher.Offices
             if (tile.HasValue)
             {
                 if (!IsPlacing && !dragging)
-                    tile = PickFurniture(ray, tile.Value, out mounted);
+                {
+                    if ((Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt)) && Grid.RugAt(tile.Value) != null)
+                    {
+                        grabHeight = 0;
+                        mounted = Grid.RugAt(tile.Value);
+                    }
+                    else tile = PickFurniture(ray, tile.Value, out mounted);
+                }
                 else if (MovingSurfaceItem)
                 {
                     if (!overBoard) tile = null;
@@ -602,7 +623,7 @@ namespace MyMangaPublisher.Offices
 
         internal void ChangeView()
         {
-            if (dragging || movingOpening.HasValue) return;
+            if (dragging || movingWallItem != null || movingOpening.HasValue) return;
             grabHeight = 0;
             orbitPointer = null;
             navigation.ToggleAngle();
@@ -884,7 +905,7 @@ namespace MyMangaPublisher.Offices
             if (!IsPlacing)
             {
                 selected = hovered;
-                active = hoveredMount ?? Grid.ItemAt(selected);
+                active = hoveredMount ?? Grid.ItemAt(selected) ?? Grid.RugAt(selected);
                 if (active == null) { Refresh(); return; }
                 pivot = selected;
                 attachmentLifted = false;
@@ -937,6 +958,7 @@ namespace MyMangaPublisher.Offices
 
         void ClearPreview()
         {
+            ClearDecor();
             if (pending == null) return;
             pending.Preview.SetActive(false);
             pending = null;
@@ -984,7 +1006,7 @@ namespace MyMangaPublisher.Offices
             if (focused) return;
             orbitPointer = null;
             navigation?.StopZoom();
-            if (dragging || movingOpening.HasValue || SurfaceToolActive) Cancel();
+            if (dragging || movingWallItem != null || movingOpening.HasValue || SurfaceToolActive) Cancel();
             PointAt(null);
         }
 
@@ -1000,7 +1022,9 @@ namespace MyMangaPublisher.Offices
 
         void ShowCommitted(PlacedItem item)
         {
-            if (item.AttachedTo?.MountedItem == item)
+            if (item is WallItem wallItem)
+                ShowWallItem(models[item], wallItem.Face, wallItem.Width, false, false);
+            else if (item.AttachedTo?.MountedItem == item)
                 ShowMounted(models[item], item.AttachedTo, item.AttachedTo.Placement, false);
             else if (item.AttachedTo != null)
                 ShowSeat(models[item], item.AttachedTo.Placement, false);
@@ -1035,6 +1059,11 @@ namespace MyMangaPublisher.Offices
             Bounds b = floor.bounds;
             var position = new Vector3(b.min.x + center.x, b.max.y + elevation, b.min.z + center.y);
             model.transform.SetPositionAndRotation(position, Quaternion.Euler(0, pose.Rotation, 0));
+            SetBlocked(model, invalid);
+        }
+
+        void SetBlocked(GameObject model, bool invalid)
+        {
             foreach (var surface in surfaces[model])
             {
                 surface.GetPropertyBlock(modelColors);
@@ -1078,7 +1107,7 @@ namespace MyMangaPublisher.Offices
                 }
             }
 
-            var pointedItem = hoveredMount ?? Grid.ItemAt(hovered);
+            var pointedItem = hoveredMount ?? Grid.ItemAt(hovered) ?? Grid.RugAt(hovered);
             Outline(IsPlacing || dragging ? null : pointedItem);
             var hoverArea = editing && hasPointer ? plan.Area : hovered == None ? default :
                 pointedItem?.GroupArea ?? new RectInt(hovered, Vector2Int.one);
@@ -1106,6 +1135,14 @@ namespace MyMangaPublisher.Offices
             colors.SetVector(ChairFacing, facing);
             floor.SetPropertyBlock(colors);
 
+            if (SelectedDecor != null)
+            {
+                readout = $"{SelectedDecor.label}    /    {SelectedDecor.placement}    /    ${SelectedDecor.price}    /    Assets   ${Grid.AssetCost:0}";
+                hint = PlacingWallItem ? "Click a free wall face   ·   Esc to cancel" :
+                    editing && hasPointer && !valid ? "Keep the rug inside one room, clear of other rugs" :
+                    "Click to place   ·   R to rotate   ·   Alt-drag to grab a rug under furniture";
+                return;
+            }
             if (windowMode)
             {
                 readout = $"Window    /    ${TileGrid.WindowPrice:0} each    /    Installed   {Grid.WindowCount}    /    Assets   ${Grid.AssetCost:0}";
@@ -1181,7 +1218,8 @@ namespace MyMangaPublisher.Offices
         internal FloorPicker Picker => floorMode ? floorPicker : wallPaintMode ? wallPicker : null;
         internal void BrushChanged() => Refresh();
 
-        internal BuildTool ActiveTool => wallMode ? BuildTool.Room : doorMode ? BuildTool.Door :
+        internal BuildTool ActiveTool => SelectedDecor != null ? SelectedDecor.tool :
+            wallMode ? BuildTool.Room : doorMode ? BuildTool.Door :
             windowMode ? BuildTool.Window : wallPaintMode ? BuildTool.WallPaint : floorMode ? BuildTool.Floor :
             !IsPlacing ? BuildTool.Move : pending == desk ? BuildTool.Desk :
             pending == chair ? BuildTool.Chair : BuildTool.Computer;

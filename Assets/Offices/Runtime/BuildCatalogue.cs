@@ -13,7 +13,7 @@ namespace MyMangaPublisher.Offices
         [InspectorName("2020s")] TwentyTwenties = 2020
     }
 
-    public enum BuildTool { Preview, Desk, Chair, Computer, Move, Room, Door, Window, Floor, WallPaint }
+    public enum BuildTool { Preview, Desk, Chair, Computer, Move, Room, Door, Window, Floor, WallPaint, Rug, WallItem }
 
     [Flags]
     public enum BuildRoom
@@ -24,7 +24,7 @@ namespace MyMangaPublisher.Offices
 
     public enum BuildCategory
     {
-        All, Tables, Seating, Equipment, Storage, DeskItems, Plants, Rugs, WallArt, Appliances, Fixtures, Accessories
+        All, Tables, Seating, Equipment, Storage, DeskItems, Plants, Rugs, WallArt, Appliances, Fixtures, Accessories, WallItems
     }
 
     // Catalogue filters describe where to look for a card. The grid still validates every placement.
@@ -40,10 +40,14 @@ namespace MyMangaPublisher.Offices
             public int thumbnail;
             public string placement;
             public int price;
+            public GameObject model;
+            // Rugs use the full rectangle. Wall items use only its width.
+            public Vector2Int size;
 
             public bool Matches(BuildRoom room, BuildCategory type) =>
                 (room == BuildRoom.All || rooms == BuildRoom.All || (rooms & room) != 0) &&
-                (type == BuildCategory.All || category == type);
+                (type == BuildCategory.All || category == type ||
+                 (type == BuildCategory.WallItems && tool == BuildTool.WallItem));
         }
 
         [Serializable]
@@ -52,7 +56,7 @@ namespace MyMangaPublisher.Offices
             public Texture2D tab, activeTab, primary, secondary, card;
         }
 
-        public Texture2D thumbnails, symbols;
+        public Texture2D thumbnails, decorThumbnails, symbols;
         public Controls[] decades;
         public Entry[] items;
         public Entry[] structure;
@@ -63,7 +67,7 @@ namespace MyMangaPublisher.Offices
         public static readonly string[] Rooms = { "All rooms", "Office", "Research room", "Meeting room",
             "Staff room", "Kitchen", "Dining hall", "Bathroom", "Library", "Reception" };
         public static readonly string[] Categories = { "All items", "Desks & tables", "Seating", "Equipment",
-            "Storage", "Desk items", "Plants", "Rugs", "Wall art", "Appliances", "Fixtures", "Accessories" };
+            "Storage", "Desk items", "Plants", "Rugs", "Wall art", "Appliances", "Fixtures", "Accessories", "All wall items" };
         readonly BuildCatalogue.Entry[] items;
         readonly List<BuildCatalogue.Entry> results = new List<BuildCatalogue.Entry>();
         public IReadOnlyList<BuildCatalogue.Entry> Results => results;
@@ -92,6 +96,7 @@ namespace MyMangaPublisher.Offices
                 if (!item.Matches(Room(index), BuildCategory.All)) continue;
                 TypeCounts[0]++;
                 TypeCounts[(int)item.category]++;
+                if (item.tool == BuildTool.WallItem) TypeCounts[(int)BuildCategory.WallItems]++;
             }
             SetType(TypeCounts[(int)Type] > 0 ? Type : BuildCategory.All);
         }

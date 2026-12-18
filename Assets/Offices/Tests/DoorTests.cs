@@ -156,7 +156,7 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.IsTrue(grid.HasDoor(shared.Origin, false));
             Assert.IsFalse(grid.HasDoor(single.Origin, false));
             Assert.AreEqual(before + 1, history.UndoCount);
-            Assert.AreEqual(cost - 15 * TileGrid.WallPrice - TileGrid.DoorPrice, grid.AssetCost);
+            Assert.AreEqual(cost - 1250m - TileGrid.DoorPrice, grid.AssetCost);
             Assert.IsTrue(history.Undo());
             Assert.AreEqual(2, grid.RoomAt(room.min).DoorCount);
             Assert.AreEqual(1, grid.RoomAt(neighbor.min).DoorCount);

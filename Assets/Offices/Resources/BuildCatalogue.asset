@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: BuildCatalogue
   m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.BuildCatalogue
   thumbnails: {fileID: 2800000, guid: 8422e32fa41084f1fc8553d95ccc29c8, type: 3}
+  decorThumbnails: {fileID: 2800000, guid: d8896e9b0a63ec02ca6200ead314bca3, type: 3}
   symbols: {fileID: 2800000, guid: 623a1e36ef6c2685502b1179dbd6154b, type: 3}
   decades:
   - tab: {fileID: 2800000, guid: e09a7e21b852c8d4e8fb0f026c0348b4, type: 3}
@@ -84,19 +85,23 @@ MonoBehaviour:
     placement: "Floor · 1 × 1"
     price: 40
   - label: "Sunset rug"
-    tool: 0
+    tool: 10
     rooms: 0
     category: 7
     thumbnail: 34
-    placement: "Floor · 2 × 3"
+    placement: "Floor · 3 × 2"
     price: 80
+    model: {fileID: -6620978353247190111, guid: fee2ab2f41200b74086f1a2e12a0425b, type: 3}
+    size: {x: 3, y: 2}
   - label: "Pine painting"
-    tool: 0
+    tool: 11
     rooms: 0
     category: 8
     thumbnail: 7
-    placement: "Wall mount"
+    placement: "Wall · 2 tiles"
     price: 60
+    model: {fileID: -4863233126852271718, guid: 3839926c20d37be44af95063de7f0d90, type: 3}
+    size: {x: 2, y: 0}
   - label: "Steel desk"
     tool: 0
     rooms: 3
@@ -140,19 +145,23 @@ MonoBehaviour:
     placement: "Floor"
     price: -1
   - label: "Lake rug"
-    tool: 0
+    tool: 10
     rooms: 0
     category: 7
     thumbnail: 8
-    placement: "Floor · 2 × 3"
+    placement: "Floor · 3 × 2"
     price: 80
+    model: {fileID: 1258337175302708549, guid: ece2b9089a1de5c4886631f80b0ebcde, type: 3}
+    size: {x: 3, y: 2}
   - label: "Train poster"
-    tool: 0
+    tool: 11
     rooms: 0
     category: 8
     thumbnail: 40
-    placement: "Wall mount"
+    placement: "Wall · 1 tile"
     price: 60
+    model: {fileID: 3397071393568282194, guid: b37bf4bc512376447981087d5b694cc2, type: 3}
+    size: {x: 1, y: 0}
   - label: "Linen sofa"
     tool: 0
     rooms: 8
@@ -203,12 +212,14 @@ MonoBehaviour:
     placement: "Floor · 1 × 1"
     price: 40
   - label: "Tower print"
-    tool: 0
+    tool: 11
     rooms: 0
     category: 8
     thumbnail: 41
-    placement: "Wall mount"
+    placement: "Wall · 1 tile"
     price: 60
+    model: {fileID: -1206919781218833126, guid: dfcb84f342bcbfa4bb234df203bd2720, type: 3}
+    size: {x: 1, y: 0}
   - label: "Fridge"
     tool: 0
     rooms: 16
@@ -287,12 +298,14 @@ MonoBehaviour:
     placement: "Floor · 1 × 1"
     price: 200
   - label: "Mirror"
-    tool: 0
+    tool: 11
     rooms: 64
     category: 10
     thumbnail: 55
-    placement: "Wall mount"
-    price: -1
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -7123992569829012028, guid: 15993dd5fa922664b83c46a946d2340c, type: 3}
+    size: {x: 1, y: 0}
   - label: "Filing cabinet"
     tool: 0
     rooms: 259
@@ -308,19 +321,23 @@ MonoBehaviour:
     placement: "Floor"
     price: -1
   - label: "Wall clock"
-    tool: 0
+    tool: 11
     rooms: 0
     category: 11
     thumbnail: 31
-    placement: "Wall mount"
-    price: -1
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 1386017098893278222, guid: 2608738f1a518d94993c62db80fc7173, type: 3}
+    size: {x: 1, y: 0}
   - label: "Noticeboard"
-    tool: 0
+    tool: 11
     rooms: 15
     category: 11
     thumbnail: 45
-    placement: "Wall mount"
-    price: -1
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -5606068303679928101, guid: 50357875af2931d459aa92658e6d9493, type: 3}
+    size: {x: 2, y: 0}
   - label: "Chief desk"
     tool: 0
     rooms: 3
@@ -378,54 +395,68 @@ MonoBehaviour:
     placement: "Desk only"
     price: -1
   - label: "Hall runner"
-    tool: 0
+    tool: 10
     rooms: 0
     category: 7
     thumbnail: 32
-    placement: "Floor · 2 × 3"
+    placement: "Floor · 1 × 9"
     price: 80
+    model: {fileID: -7473218670655968847, guid: 26a2237fbc02e104c86d6cd4755d619f, type: 3}
+    size: {x: 1, y: 9}
   - label: "Sun fan rug"
-    tool: 0
+    tool: 10
     rooms: 0
     category: 7
     thumbnail: 33
-    placement: "Floor · 2 × 3"
+    placement: "Floor · 3 × 2"
     price: 80
+    model: {fileID: 5305971269690746074, guid: e8e03f21e77498342a6ada5ac5ae629d, type: 3}
+    size: {x: 3, y: 2}
   - label: "Red runner"
-    tool: 0
+    tool: 10
     rooms: 0
     category: 7
     thumbnail: 35
-    placement: "Floor · 2 × 3"
+    placement: "Floor · 1 × 9"
     price: 80
+    model: {fileID: -4277396472374735439, guid: d6fc63ffa112ca940abdc0efb9355c01, type: 3}
+    size: {x: 1, y: 9}
   - label: "Deco arch"
-    tool: 0
+    tool: 10
     rooms: 0
     category: 7
     thumbnail: 36
-    placement: "Floor · 2 × 3"
+    placement: "Floor · 3 × 2"
     price: 80
+    model: {fileID: 7548103275865085943, guid: dafe7bcdfbd3e8a41bc8d1267d2293db, type: 3}
+    size: {x: 3, y: 2}
   - label: "Ivory rug"
-    tool: 0
+    tool: 10
     rooms: 0
     category: 7
     thumbnail: 37
-    placement: "Floor · 2 × 3"
+    placement: "Floor · 3 × 2"
     price: 80
+    model: {fileID: -790323223775171551, guid: 4761f47e08c9a0c44bfc52d14cadee9d, type: 3}
+    size: {x: 3, y: 2}
   - label: "Sage rug"
-    tool: 0
+    tool: 10
     rooms: 0
     category: 7
     thumbnail: 38
-    placement: "Floor · 2 × 3"
+    placement: "Floor · 3 × 2"
     price: 80
+    model: {fileID: 259559596270930403, guid: a076f8cdd9d7a39438d95ac4c1ce963c, type: 3}
+    size: {x: 3, y: 2}
   - label: "Stripe rug"
-    tool: 0
+    tool: 10
     rooms: 0
     category: 7
     thumbnail: 39
-    placement: "Floor · 2 × 3"
+    placement: "Floor · 3 × 2"
     price: 80
+    model: {fileID: 5713843267808986861, guid: d89479d5b037c744f80afcb53f043f24, type: 3}
+    size: {x: 3, y: 2}
   - label: "Bonsai"
     tool: 0
     rooms: 0
@@ -434,26 +465,32 @@ MonoBehaviour:
     placement: "Floor · 1 × 1"
     price: 40
   - label: "Morning print"
-    tool: 0
+    tool: 11
     rooms: 0
     category: 8
     thumbnail: 42
-    placement: "Wall mount"
+    placement: "Wall · 1 tile"
     price: 60
+    model: {fileID: -8157361574259978461, guid: 9fe21d3d1fee6ca408e896b10b217f06, type: 3}
+    size: {x: 1, y: 0}
   - label: "Panel print"
-    tool: 0
+    tool: 11
     rooms: 0
     category: 8
     thumbnail: 43
-    placement: "Wall mount"
+    placement: "Wall · 1 tile"
     price: 60
+    model: {fileID: -9122002158534960931, guid: 3506359a0c9a4a04fb3e12fc01101a61, type: 3}
+    size: {x: 1, y: 0}
   - label: "Fuji print"
-    tool: 0
+    tool: 11
     rooms: 0
     category: 8
     thumbnail: 44
-    placement: "Wall mount"
+    placement: "Wall · 1 tile"
     price: 60
+    model: {fileID: 148790665783946536, guid: 3546687b69df5ca4b8f60a5f5dd16fd3, type: 3}
+    size: {x: 1, y: 0}
   - label: "File drawers"
     tool: 0
     rooms: 259
@@ -462,12 +499,14 @@ MonoBehaviour:
     placement: "Floor"
     price: -1
   - label: "Wall shelf"
-    tool: 0
+    tool: 11
     rooms: 136
     category: 4
     thumbnail: 59
-    placement: "Wall mount"
-    price: -1
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -1079695958020167188, guid: c0170600bbcc4c24eb003d05b1f4192e, type: 3}
+    size: {x: 2, y: 0}
   - label: "Coffee mug"
     tool: 0
     rooms: 11
@@ -475,6 +514,1086 @@ MonoBehaviour:
     thumbnail: 58
     placement: "Desk or table"
     price: -1
+  - label: "Shelf 80s B"
+    tool: 11
+    rooms: 136
+    category: 4
+    thumbnail: 73
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -3616179155478242572, guid: bc6b5840af84c4f48ada2623e3c8a754, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Shelf 90s A"
+    tool: 11
+    rooms: 136
+    category: 4
+    thumbnail: 98
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 1330422718298575751, guid: dc19c5ea59672c0478dd7c035b4fe1f1, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Shelf 90s B"
+    tool: 11
+    rooms: 136
+    category: 4
+    thumbnail: 99
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 8053695386762937357, guid: 07fbef46ed483a44ab2dd8494e69514b, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Shelf 00s A"
+    tool: 11
+    rooms: 136
+    category: 4
+    thumbnail: 124
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 3336986377849209976, guid: 73abebaf36e9a3f479d292c6a8c69c58, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Shelf 00s B"
+    tool: 11
+    rooms: 136
+    category: 4
+    thumbnail: 125
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 2146670786974017571, guid: 30c4d90864ce85c42a9fda30c267003c, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Shelf 10s A"
+    tool: 11
+    rooms: 136
+    category: 4
+    thumbnail: 151
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -1211605242403622566, guid: e3c6b03b32a395a44b5c4c681dcfe596, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Shelf 10s B"
+    tool: 11
+    rooms: 136
+    category: 4
+    thumbnail: 152
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 6656583637863050349, guid: 6c74618b63876644f86e966039736091, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Shelf 20s A"
+    tool: 11
+    rooms: 136
+    category: 4
+    thumbnail: 177
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -4909329038633977955, guid: b8e6f7247dc7a4d4db84a81444245268, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Shelf 20s B"
+    tool: 11
+    rooms: 136
+    category: 4
+    thumbnail: 178
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 3186675339490521231, guid: 547043bfca943a441b091c6f681c5e4f, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Shelf Classic"
+    tool: 11
+    rooms: 136
+    category: 4
+    thumbnail: 183
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 9000426819476054858, guid: c6e81b17e6ea0fe429262065e40640b1, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Midnight orbit"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 84
+    placement: "Floor · 3 × 3"
+    price: 80
+    model: {fileID: -9202237394857003785, guid: 9ce6968f419eeb04983717cfcd1317e6, type: 3}
+    size: {x: 3, y: 3}
+  - label: "Pop press"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 85
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: -7205273494107752324, guid: 63a127d183de6db45886db5f5f4f6ea9, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Block print"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 86
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: 6478340647914358140, guid: c53457d4fdf83f545abb9822aacf2da1, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Arcade lucky cat"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 87
+    placement: "Floor · 2 × 1"
+    price: 80
+    model: {fileID: -8892484355265897576, guid: a9b61cf5652c51440b702225c582e4a8, type: 3}
+    size: {x: 2, y: 1}
+  - label: "Orbital lounge"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 88
+    placement: "Floor · 3 × 3"
+    price: 80
+    model: {fileID: -3397959440695832202, guid: 63ebc8f8c8716c148aa8b013ca788b50, type: 3}
+    size: {x: 3, y: 3}
+  - label: "Stripe 90s A"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 89
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: -7580821291347352419, guid: 4244287a0c613d14da558e698425167a, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Stripe 90s B"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 90
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: 469549127233585669, guid: fc701d79515d97a4988c78a20375bf03, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Garden ripples"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 110
+    placement: "Floor · 3 × 3"
+    price: 80
+    model: {fileID: -6465357358641997876, guid: 140ee95f4d5fb0141b8f40fc87f5ea8d, type: 3}
+    size: {x: 3, y: 3}
+  - label: "Indigo waves"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 111
+    placement: "Floor · 2 × 1"
+    price: 80
+    model: {fileID: -5016934988173171456, guid: da0f1b0f830465642813ec381fa9f9e8, type: 3}
+    size: {x: 2, y: 1}
+  - label: "Shoji grid"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 112
+    placement: "Floor · 2 × 2"
+    price: 80
+    model: {fileID: -914079590698593345, guid: a4ffdbed99b628b4bbefff07bd7476fb, type: 3}
+    size: {x: 2, y: 2}
+  - label: "Meeting circle"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 113
+    placement: "Floor · 3 × 3"
+    price: 80
+    model: {fileID: 2546788690623424015, guid: dca10f905588e2b44b6fc3414146f4df, type: 3}
+    size: {x: 3, y: 3}
+  - label: "Washroom stripe"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 114
+    placement: "Floor · 2 × 1"
+    price: 80
+    model: {fileID: -5745748807716380959, guid: 4394a334c8114234e9cb56a0647f3f80, type: 3}
+    size: {x: 2, y: 1}
+  - label: "Stripe 00s A"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 115
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: -4005299246897381582, guid: f018f16029414c64dbfe16227370cb2f, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Stripe 00s B"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 116
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: -2800245711415210924, guid: 08aea0b95190b25498a3da8ccf1fc96b, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Sashiko diamond"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 136
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: -3366274841186720826, guid: 480e4db2a6c7d3f459066b13ff2bba16, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Ginkgo walk"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 137
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: 4530875654929305920, guid: 8a58ca03dccdbac4ba35c5a148bb3feb, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Kissa checker"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 138
+    placement: "Floor · 2 × 1"
+    price: 80
+    model: {fileID: 3977606055490983455, guid: 9180e5abe89eb4845a733b528bb4b69c, type: 3}
+    size: {x: 2, y: 1}
+  - label: "Café checker"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 139
+    placement: "Floor · 2 × 1"
+    price: 80
+    model: {fileID: 6742382411750922100, guid: ea2fcec743d495f4b93d2adee545fb32, type: 3}
+    size: {x: 2, y: 1}
+  - label: "Kiln diamond"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 140
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: 8769684287770321247, guid: 2fa0da379e20bbf4e91ebb490d88d7c0, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Tea garden"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 141
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: -4291346239293212945, guid: f74de356feae3944e8e283830fdfccbf, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Stripe 10s A"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 142
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: 4956723611089792862, guid: 9fe0e59828a605b4d887d32498026e9f, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Stripe 10s B"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 143
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: -3880088771581292385, guid: 1ebdee13d49d7bb4b860ca595a60018d, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Quiet coast"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 163
+    placement: "Floor · 2 × 1"
+    price: 80
+    model: {fileID: -569515827723297107, guid: 20337c3149a87ef4f8a7c4f9df436532, type: 3}
+    size: {x: 2, y: 1}
+  - label: "Sakura nook"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 164
+    placement: "Floor · 2 × 2"
+    price: 80
+    model: {fileID: -9089881758996147608, guid: 9e8c5669eb7246449acb10a34dae6c08, type: 3}
+    size: {x: 2, y: 2}
+  - label: "Moss island"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 165
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: 47040726972191600, guid: b495993f013fefc408b020642e9a9449, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Daisy nook"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 166
+    placement: "Floor · 2 × 2"
+    price: 80
+    model: {fileID: 1445945030146161228, guid: 718efcf82a0d72048b98e1494c21a51f, type: 3}
+    size: {x: 2, y: 2}
+  - label: "Sunrise entry"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 167
+    placement: "Floor · 2 × 1"
+    price: 80
+    model: {fileID: -8111951348829664669, guid: 69ec66979739e48409955ad855f2e748, type: 3}
+    size: {x: 2, y: 1}
+  - label: "Stripe 20s A"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 168
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: -130568777776256590, guid: 3f8c9d953a5bb8044a9a1a6c2a7ea9ba, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Stripe 20s B"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 169
+    placement: "Floor · 3 × 2"
+    price: 80
+    model: {fileID: -5783441030963803574, guid: f6600892214323c4b9a1ba8d29044601, type: 3}
+    size: {x: 3, y: 2}
+  - label: "Manga matsuri"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 91
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -6518818375506534330, guid: 0054818e19cd739438987e0f9b331f00, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Summer falls"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 92
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -1592773490995508662, guid: f2ceebd32d8f7dd47a96639b9e64a2f9, type: 3}
+    size: {x: 2, y: 0}
+  - label: "River fireworks"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 93
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 7153082767923355910, guid: e24efac470b91e24188bc9b6fb463510, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Print 90s A"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 96
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 6571587050483682705, guid: 20cd6403257d3b244b47631338a13196, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Print 90s B"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 97
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -4380581720415524169, guid: 985217298822f654cb4bbe8a56d2724d, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Sound garden"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 117
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -1448014866179278581, guid: 92f040f6f8b9f32459b040984856d089, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Bamboo hush"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 118
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 4361344242690878512, guid: 9d2b713f99803f942aabc52cf3a61dd6, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Reading break"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 119
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -6045711722680241534, guid: 4fcad92ced048d241989fcd3fe56d344, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Print 00s A"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 122
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 5317342820010216992, guid: 37488ab9b2d90fe4fbbe91dafa2d3739, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Print 00s B"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 123
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 3881132089717379168, guid: 06e24cb927160cb41883e35bb91054f7, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Kissa blend"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 144
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -3707737459416065645, guid: d80adffe01372cd4481d622ed5c6701b, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Seaside local"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 145
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -6920033051832340588, guid: 54d33a3dbe2fac145b0d8c59bf749562, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Ginkgo study"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 146
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 481899641760439930, guid: fdd4dfc3f6f2b8b4490d97f1ea2baf72, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Print 10s A"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 149
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -7607571823503666247, guid: 21202c8d41f550c44a6abf84a9413416, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Print 10s B"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 150
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 2446210565210428156, guid: 378fa0e0629c71d42b68662b54da6859, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Small press fair"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 170
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 2250999344793189436, guid: acfc256fcd9c8af47af2dfbe1a8b641b, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Cranes in mist"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 171
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -8058331865529391618, guid: 15ad5efbd2eef67408c9aecdba0cdeb4, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Spring in Kyoto"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 172
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 6360196195864160742, guid: c27c0548a291b7a45a0f05bf433dc253, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Print 20s A"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 175
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -3571252711271383620, guid: 78fa2d997e6ddfe46a5f02e205bb65c7, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Print 20s B"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 176
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -8268293328668270835, guid: 2e2925c142034524c9b7428eee240edb, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Classic print"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 182
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 2012179386372033573, guid: 805ce167d2bb38c4bae47b2ec72c9cc0, type: 3}
+    size: {x: 1, y: 0}
+  - label: "80s Arc Cherry"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 64
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -6782578869925428886, guid: 2ca29c05f69690e41be3227c5d13de27, type: 3}
+    size: {x: 1, y: 0}
+  - label: "80s Arc Honey"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 65
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -6782578869925428886, guid: 6904e6abbc31624408a45d7b273444b0, type: 3}
+    size: {x: 1, y: 0}
+  - label: "80s Arc Midnight"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 66
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -6782578869925428886, guid: 969f1128eeeab0042b32b1824d4bf07e, type: 3}
+    size: {x: 1, y: 0}
+  - label: "80s Arc Sage"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 67
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -6782578869925428886, guid: aae607ecfb9990b45b150efbe3c96bee, type: 3}
+    size: {x: 1, y: 0}
+  - label: "80s Line Cherry"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 68
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -7123992569829012028, guid: 3c7543efa34a58740bee8dd539cc9694, type: 3}
+    size: {x: 1, y: 0}
+  - label: "80s Line Honey"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 69
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -7123992569829012028, guid: d6fc21da69028d64487a78aaf9e63a02, type: 3}
+    size: {x: 1, y: 0}
+  - label: "80s Line Midnight"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 70
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -7123992569829012028, guid: 83a54a3d74614cb4684e810bed198b3b, type: 3}
+    size: {x: 1, y: 0}
+  - label: "90s Arc Cherry"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 74
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 8034522585359370785, guid: abecd22319d38db4c9344f7624895022, type: 3}
+    size: {x: 1, y: 0}
+  - label: "90s Arc Honey"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 75
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 8034522585359370785, guid: 336e72ae865ebf64eacd1cbfa0fc9056, type: 3}
+    size: {x: 1, y: 0}
+  - label: "90s Arc Midnight"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 76
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 8034522585359370785, guid: 7fd76c59fe1539a45b99b2b100b37af4, type: 3}
+    size: {x: 1, y: 0}
+  - label: "90s Arc Sage"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 77
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 8034522585359370785, guid: 3eb4d3b175584924599f69683a742b1b, type: 3}
+    size: {x: 1, y: 0}
+  - label: "90s Line Cherry"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 78
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -7385328186400460827, guid: a707719a50ef3a14d9396ebbeaabbee4, type: 3}
+    size: {x: 1, y: 0}
+  - label: "90s Line Honey"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 79
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -7385328186400460827, guid: 6b3a3a7c1b4709647833b48ae47fc840, type: 3}
+    size: {x: 1, y: 0}
+  - label: "90s Line Midnight"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 80
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -7385328186400460827, guid: 495ca2c4bf3fab94385752e01521c9dc, type: 3}
+    size: {x: 1, y: 0}
+  - label: "90s Line Sage"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 81
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -7385328186400460827, guid: abdaf060386dfad43b6b6bcbad58958d, type: 3}
+    size: {x: 1, y: 0}
+  - label: "00s Arc Cherry"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 100
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 3194202512323101213, guid: 8d09fb53fe32abd45902bcb05182a374, type: 3}
+    size: {x: 1, y: 0}
+  - label: "00s Arc Honey"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 101
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 3194202512323101213, guid: ab1edfe4e6e9e5046843739adcff1d1a, type: 3}
+    size: {x: 1, y: 0}
+  - label: "00s Arc Midnight"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 102
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 3194202512323101213, guid: 354191d341473024aa160a099b2b715b, type: 3}
+    size: {x: 1, y: 0}
+  - label: "00s Arc Sage"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 103
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 3194202512323101213, guid: 6b2767c63c923904a9088525404f5094, type: 3}
+    size: {x: 1, y: 0}
+  - label: "00s Line Cherry"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 104
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 7504087782834391342, guid: 0109d2ccfa0e5f640b79e810848f4637, type: 3}
+    size: {x: 1, y: 0}
+  - label: "00s Line Honey"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 105
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 7504087782834391342, guid: 6f1d7595f85c44f42a6f833edc82c2f1, type: 3}
+    size: {x: 1, y: 0}
+  - label: "00s Line Midnight"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 106
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 7504087782834391342, guid: 2e3bc3e7238c931488c349cee220a1fb, type: 3}
+    size: {x: 1, y: 0}
+  - label: "00s Line Sage"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 107
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 7504087782834391342, guid: c4f26cd3ce6d7e249897f6b525e98fbc, type: 3}
+    size: {x: 1, y: 0}
+  - label: "10s Arc Cherry"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 126
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -1782520069596688026, guid: 6e42b0f0b4d835548a676dc45f614954, type: 3}
+    size: {x: 1, y: 0}
+  - label: "10s Arc Honey"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 127
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -1782520069596688026, guid: 50b0cd1e4d3a4b343a0b4dfbbd229352, type: 3}
+    size: {x: 1, y: 0}
+  - label: "10s Arc Midnight"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 128
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -1782520069596688026, guid: 5359412983be4be4cb64568b4c672a83, type: 3}
+    size: {x: 1, y: 0}
+  - label: "10s Arc Sage"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 129
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -1782520069596688026, guid: 38a98f92d640c2d43bf637879f0ef10d, type: 3}
+    size: {x: 1, y: 0}
+  - label: "10s Line Cherry"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 130
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -3123479506954241487, guid: a9afe046738c2fb4bafb0b642045601b, type: 3}
+    size: {x: 1, y: 0}
+  - label: "10s Line Honey"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 131
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -3123479506954241487, guid: c14b660787f3c9f4a9f73241f1746d7d, type: 3}
+    size: {x: 1, y: 0}
+  - label: "10s Line Midnight"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 132
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -3123479506954241487, guid: a792ae7ee87123346a69b1bd91337400, type: 3}
+    size: {x: 1, y: 0}
+  - label: "10s Line Sage"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 133
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -3123479506954241487, guid: 6456c125e85d25542b3e17a5f4252748, type: 3}
+    size: {x: 1, y: 0}
+  - label: "20s Arc Cherry"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 153
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 195785871630453514, guid: 78c8678826be4724fb6810e755aa05a3, type: 3}
+    size: {x: 2, y: 0}
+  - label: "20s Arc Honey"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 154
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 195785871630453514, guid: ca059c0426b5a874593e95380e725c8b, type: 3}
+    size: {x: 2, y: 0}
+  - label: "20s Arc Midnight"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 155
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 195785871630453514, guid: e4df6de1f29d6ee40a5d5b98dc6e2c0f, type: 3}
+    size: {x: 2, y: 0}
+  - label: "20s Arc Sage"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 156
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 195785871630453514, guid: da69439ced8dfad46a61c011a591f639, type: 3}
+    size: {x: 2, y: 0}
+  - label: "20s Line Cherry"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 157
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -5922827411804937123, guid: 91cda758d53fa0247bf89cd4679c3461, type: 3}
+    size: {x: 2, y: 0}
+  - label: "20s Line Honey"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 158
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -5922827411804937123, guid: a0b637413dd17d54096045ae5fcc075a, type: 3}
+    size: {x: 2, y: 0}
+  - label: "20s Line Midnight"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 159
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -5922827411804937123, guid: 7a07263440fdefc4fac051f9a12654bf, type: 3}
+    size: {x: 2, y: 0}
+  - label: "20s Line Sage"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 160
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -5922827411804937123, guid: 09a05b747ad06f148a19ccf330ccdfaa, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Board 80s B"
+    tool: 11
+    rooms: 15
+    category: 11
+    thumbnail: 71
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -6805713311907015938, guid: ce983209988f24b499e5ecc5a70cdffc, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Clock 80s B"
+    tool: 11
+    rooms: 0
+    category: 11
+    thumbnail: 72
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 5067457100967833271, guid: b4f3d5226739f8348a00476bf61bf086, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Board 90s A"
+    tool: 11
+    rooms: 15
+    category: 11
+    thumbnail: 82
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 3122617758511775340, guid: 6fa1e792580094648a29afaf1f520d36, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Board 90s B"
+    tool: 11
+    rooms: 15
+    category: 11
+    thumbnail: 83
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -4014587425535034466, guid: 5ceef7386aa150341b6b6ee73284c597, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Clock 90s A"
+    tool: 11
+    rooms: 0
+    category: 11
+    thumbnail: 94
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 8896653099790114702, guid: 130b4fee8c495654e8a8347faeed69cc, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Clock 90s B"
+    tool: 11
+    rooms: 0
+    category: 11
+    thumbnail: 95
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -3225339499096014393, guid: d022a1828f04fa34c8308842d489c106, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Board 00s A"
+    tool: 11
+    rooms: 15
+    category: 11
+    thumbnail: 108
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 978351665158226239, guid: 89ce10a80712bde429feb39e5da22b4b, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Board 00s B"
+    tool: 11
+    rooms: 15
+    category: 11
+    thumbnail: 109
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -3837422671613192180, guid: f7150bf089793544fa7bb1ffee1436c8, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Clock 00s A"
+    tool: 11
+    rooms: 0
+    category: 11
+    thumbnail: 120
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 5023767976995075116, guid: acce3bdf99d1b114482ee44326da6d01, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Clock 00s B"
+    tool: 11
+    rooms: 0
+    category: 11
+    thumbnail: 121
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 5580275009114432376, guid: c3cf5fe30a7b0f64395654aa97ab6299, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Board 10s A"
+    tool: 11
+    rooms: 15
+    category: 11
+    thumbnail: 134
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -8929768091013390871, guid: 7b08b30695e5533479e717873e3e691e, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Board 10s B"
+    tool: 11
+    rooms: 15
+    category: 11
+    thumbnail: 135
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -884347781690824903, guid: 663c218f6173c0942a2cb9906938e4b8, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Clock 10s A"
+    tool: 11
+    rooms: 0
+    category: 11
+    thumbnail: 147
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 3047932964726029044, guid: ffb772009f13b8848a2944e21e386f09, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Clock 10s B"
+    tool: 11
+    rooms: 0
+    category: 11
+    thumbnail: 148
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -6854546189839589795, guid: 2bf95ea18feb6d342965bff7b51fcfae, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Board 20s A"
+    tool: 11
+    rooms: 15
+    category: 11
+    thumbnail: 161
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -6688391112955319163, guid: 131bf475ea6025f439a4afa2cfd253f1, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Board 20s B"
+    tool: 11
+    rooms: 15
+    category: 11
+    thumbnail: 162
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: -2241683435562601136, guid: 93ba8f6bebdf19946930e284c7f13ff0, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Clock 20s A"
+    tool: 11
+    rooms: 0
+    category: 11
+    thumbnail: 173
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 1017702370777494889, guid: 8188e5c35466fef49a972eeda8a92dca, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Clock 20s B"
+    tool: 11
+    rooms: 0
+    category: 11
+    thumbnail: 174
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 5631890701232341478, guid: eb79da7bca11bb04c90c580498a58659, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Board Classic"
+    tool: 11
+    rooms: 15
+    category: 11
+    thumbnail: 179
+    placement: "Wall · 2 tiles"
+    price: 60
+    model: {fileID: 7385702048488659339, guid: b85f8108ac1f5cd4cbd80f855bedfe6e, type: 3}
+    size: {x: 2, y: 0}
+  - label: "Toki clock"
+    tool: 11
+    rooms: 0
+    category: 11
+    thumbnail: 180
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: 7294463463929069673, guid: c30821a60384cc44288c6ab8a25cf0f9, type: 3}
+    size: {x: 1, y: 0}
+  - label: "Classic clock"
+    tool: 11
+    rooms: 0
+    category: 11
+    thumbnail: 181
+    placement: "Wall · 1 tile"
+    price: 60
+    model: {fileID: -3360031486854258156, guid: a9d7289a8645f7a4381bb57da5a810ea, type: 3}
+    size: {x: 1, y: 0}
   structure:
   - label: "Move"
     tool: 4
@@ -488,8 +1607,8 @@ MonoBehaviour:
     rooms: 0
     category: 0
     thumbnail: -1
-    placement: "Per new wall edge"
-    price: 20
+    placement: "Per room tile"
+    price: 50
   - label: "Door"
     tool: 6
     rooms: 0

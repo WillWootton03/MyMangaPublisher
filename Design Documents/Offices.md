@@ -83,6 +83,9 @@ Example above assumes $10,000 in purchases and a same-tier move to another $480/
 Each floor has a tile grid. Item dimensions are listed in tiles in the asset table.
 
 - **Walls** sit on the edges between tiles, so they don't use up floor tiles. The building's outer walls come with the office.
+- **Room construction** costs $50 × width × depth. A 3 × 4 room costs $600 regardless of how many walls already exist. Building a nested room leaves the original room’s purchase cost unchanged. Removing a room subtracts its own cost and any fixtures lost with its walls from the asset total.
+- **Rugs** can share tiles with furniture. Keep each rug within the floor and clear of walls and other rugs. A new wall cannot cut through a rug.
+- **Wall items** use one continuous wall face, centered vertically on the window opening. Opposite faces can hold separate items. Keep the exterior face of the building, doorways and windows clear. Lowering a wall hides its items while still allowing a full placement preview. Removing a shared room boundary only removes items if their supporting wall is actually removed.
 - Assign a type to each enclosed room. Only compatible furnishings can go inside it. Doors connect rooms and let staff reach facilities.
 - Place windows on outside walls. Show the full window mesh only while its wall is at full height. Lowering or hiding that wall hides the mesh and leaves the window count unchanged. The first three windows in a room each add 2 to its workers’ weekly [mood target](Employees.md#mood), up to +6. Doors provide access and have no mood bonus.
 - Stairs and later elevators connect floors.
@@ -197,9 +200,10 @@ Use distinct placement types for floor tiles, desk attachments, wall mounts and 
 | Reception | Waiting chair | 1 × 1 | | $60 | Optional visitor seating |
 | Reception | Company logo sign | On a wall | | $300 | Shows your chosen logo |
 | Any room | Plant, water cooler | 1 × 1 each | | $40 / $100 | Decorative |
-| Any room | Rug | 2 × 3 | | $80 | Decorative |
-| Any room | Wall art | On a wall | | $60 | Decorative |
-| Building | Wall | One tile edge | | $20 | |
+| Any room | Rug | 2 × 3 standard, 1 × 2, 2 × 2, 3 × 3 or 1 × 9 | | $80 | Rotatable. Furniture can stand on a rug. |
+| Any room | Wall art | 1 or 2 adjacent wall tiles | | $60 | Center at window height. |
+| Various | Wall clocks, shelves, noticeboards and mirrors | 1 or 2 adjacent wall tiles | | $60 | Prototype price per item. Use the wall art placement rules. |
+| Building | Room construction | Width × depth in tiles | | $50 per tile | Charge the full rectangle once, including rooms that share walls or sit inside another room. |
 | Building | Door | One tile edge | | $100 | Count every door. No mood bonus. |
 | Building | Window | One outer tile edge | | $150 | +2 target mood for each of the first 3 windows, up to +6 per room |
 | Building | Stairs | 2 × 4 | | $2,000 | |

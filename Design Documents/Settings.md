@@ -1644,9 +1644,10 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Reception | Waiting chair | 1 × 1 | | $60 | Optional visitor seating |
 | Reception | Company logo sign | On a wall | | $300 | Shows your chosen logo |
 | Any room | Plant, water cooler | 1 × 1 each | | $40 / $100 | Decorative |
-| Any room | Rug | 2 × 3 | | $80 | Decorative |
-| Any room | Wall art | On a wall | | $60 | Decorative |
-| Building | Wall | One tile edge | | $20 | |
+| Any room | Rug | 2 × 3 standard, 1 × 2, 2 × 2, 3 × 3 or 1 × 9 | | $80 | Rotatable. Furniture can stand on a rug. |
+| Any room | Wall art | 1 or 2 adjacent wall tiles | | $60 | Center at window height. |
+| Various | Wall clocks, shelves, noticeboards and mirrors | 1 or 2 adjacent wall tiles | | $60 | Prototype price per item. Use the wall art placement rules. |
+| Building | Room construction | Width × depth in tiles | | $50 per tile | Charge the full rectangle once, including rooms that share walls or sit inside another room. |
 | Building | Door | One tile edge | | $100 | Count every door. No mood bonus. |
 | Building | Window | One outer tile edge | | $150 | +2 target mood for each of the first 3 windows, up to +6 per room |
 | Building | Stairs | 2 × 4 | | $2,000 | |

@@ -72,7 +72,7 @@ namespace MyMangaPublisher.Offices
         string Price(BuildCatalogue.Entry entry)
         {
             if (entry.tool == BuildTool.Move) return "Tool";
-            if (entry.tool == BuildTool.Room) return "$" + TileGrid.WallPrice + " / edge";
+            if (entry.tool == BuildTool.Room) return "$" + TileGrid.RoomTilePrice + " / tile";
             var amount = office.Price(entry.tool) ?? entry.price;
             return amount < 0 ? "TBD" : "$" + amount;
         }
@@ -356,14 +356,18 @@ namespace MyMangaPublisher.Offices
                 var entry = Entries[first+n];
                 float x = 13 + n*step;
                 var tile = R(x+3,104,step-7,106);
-                bool locked = !office.Available(entry.tool);
-                bool selected = locked ? preview == entry : office.ActiveTool == entry.tool && preview == null;
+                bool decor = entry.tool == BuildTool.Rug || entry.tool == BuildTool.WallItem;
+                bool locked = !office.Available(entry.tool) || (decor && entry.model == null);
+                bool selected = locked ? preview == entry : decor ? office.SelectedDecor == entry :
+                    office.ActiveTool == entry.tool && preview == null;
                 skin.CardFace(tile,Hot(tile),selected);
                 var art = R(x+step/2-40,108,80,62);
                 if (entry.thumbnail >= 0) skin.Thumbnail(art,entry.thumbnail);
                 else skin.Symbol(R(x+step/2-20,119,40,40),entry.tool == BuildTool.Room ? Icon.Room : Icon.Move,skin.Ink);
                 skin.Text(R(x+6,169,step-12,21),entry.label,15*S,skin.Ink);
-                skin.Text(R(x+6,188,step-12,20),prices[entry],15*S,skin.Accent,true);
+                if (decor && Hot(tile))
+                    skin.Text(R(x+6,188,step-12,20),entry.placement,13*S,skin.Accent,true);
+                else skin.Text(R(x+6,188,step-12,20),prices[entry],15*S,skin.Accent,true);
                 if (locked || selected)
                 {
                     var badge = R(x+step-24,104,20,20);
@@ -377,6 +381,7 @@ namespace MyMangaPublisher.Offices
                     office.Activate(BuildTool.Move);
                     preview = selected ? null : entry;
                 }
+                else if (decor) office.BeginDecor(entry);
                 else office.Activate(entry.tool);
             }
             if (preview != null)

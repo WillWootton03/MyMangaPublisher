@@ -34,7 +34,7 @@ namespace MyMangaPublisher.Offices
         }
     }
 
-    public enum FurnitureKind { Other, Desk, Chair, Computer, Table, Bookshelf, Plant }
+    public enum FurnitureKind { Other, Desk, Chair, Computer, Table, Bookshelf, Plant, Rug, WallItem }
 
     [Flags]
     public enum SurfaceType { None = 0, Desk = 1, Table = 2, Bookshelf = 4 }

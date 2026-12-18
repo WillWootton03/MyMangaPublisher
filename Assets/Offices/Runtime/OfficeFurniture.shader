@@ -4,6 +4,7 @@ Shader "My Manga Publisher/Office Furniture"
     {
         [HideInInspector] _DisplayTex ("Computer screen", 2D) = "white" {}
         [HideInInspector] _UseDisplay ("Use screen", Float) = 0
+        [HideInInspector] _SurfaceTint ("Base color", Color) = (1,1,1,1)
         _BlockedTint ("Invalid placement tint", Color) = (1, 0.35, 0.40, 0.40)
     }
     SubShader
@@ -42,7 +43,7 @@ Shader "My Manga Publisher/Office Furniture"
             half4 _OpeningPreview;
             float3 _Desktop;
             float _Blocked;
-            half4 _BlockedTint;
+            half4 _BlockedTint, _SurfaceTint;
             struct Varyings
             {
                 float4 position : SV_POSITION;
@@ -68,7 +69,7 @@ Shader "My Manga Publisher/Office Furniture"
                 o.uv = v.texcoord.xy;
                 float3 n = UnityObjectToWorldNormal(v.normal);
                 float light = 0.48 + 0.25 * n.y + 0.38 * saturate(dot(n, normalize(float3(-0.5, 1, -0.6))));
-                o.color = _UseDisplay > 1.5 ? (0.84 + .12 * n.y + .08 * n.x + .04 * n.z).xxx : v.color.rgb * light;
+                o.color = _UseDisplay > 1.5 ? (0.84 + .12 * n.y + .08 * n.x + .04 * n.z).xxx : v.color.rgb * _SurfaceTint.rgb * light;
                 #ifdef UNITY_COLORSPACE_GAMMA
                     o.color = LinearToGammaSpace(o.color);
                 #endif

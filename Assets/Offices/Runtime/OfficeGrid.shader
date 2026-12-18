@@ -7,6 +7,9 @@ Shader "My Manga Publisher/Office Grid"
         _Major ("Five tile guides", Color) = (0.37, 0.48, 0.46, 1)
         _Cursor ("Hover", Color) = (0.08, 0.68, 0.61, 1)
         _Pin ("Selected", Color) = (0.95, 0.39, 0.16, 1)
+        [HideInInspector] _FloorPatterns ("Floor patterns", 2DArray) = "" {}
+        [HideInInspector] _RoomMask ("Room preview", 2D) = "black" {}
+        [HideInInspector] _FloorMap ("Floor finishes", 2D) = "black" {}
         [HideInInspector] _Wall ("Wall display", Float) = 0
         [HideInInspector] _Hover ("Hover cell", Vector) = (-1,-1,0,0)
         [HideInInspector] _Selection ("Pinned cell", Vector) = (-1,-1,0,0)
@@ -21,12 +24,16 @@ Shader "My Manga Publisher/Office Grid"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma target 3.0
+            #pragma target 3.5
             #include "UnityCG.cginc"
 
             float4 _Tile, _Line, _Major, _Cursor, _Pin;
             float4 _Hover, _Selection, _ChairFacing;
             float _Blocked, _Wall;
+            UNITY_DECLARE_TEX2DARRAY(_FloorPatterns);
+            sampler2D _FloorMap, _RoomMask;
+            float4 _FloorSettings; // repeat in metres, guide opacity, painting, room wall inset
+            float4 _FloorBrush;
             struct Varyings
             {
                 float4 position : SV_POSITION;
@@ -71,22 +78,59 @@ Shader "My Manga Publisher/Office Grid"
                 }
                 float2 p = (i.local.xz + 0.5) * i.size;
                 float2 pixel = max(fwidth(p), 0.0001);
-                float3 color = _Tile.rgb;
+                float2 cell = floor(p);
+                bool hovered = all(cell >= _Hover.xy) && all(cell < _Hover.xy + _Hover.zw);
+                bool painting = _FloorSettings.z > 0;
+                bool room = _FloorSettings.w > 0;
+                float4 tileUV = float4((cell + 0.5) / i.size, 0, 0);
+                float4 edges = 0;
+                if (room)
+                {
+                    edges = tex2Dlod(_RoomMask, tileUV);
+                    hovered = edges.r > 0;
+                }
+                float3 surface = _Tile.rgb;
+                float opacity = 1;
+                if (_FloorSettings.x > 0)
+                {
+                    float4 finish = tex2Dlod(_FloorMap, tileUV);
+                    if (painting && hovered) finish = _FloorBrush;
+                    // Use continuous floor coordinates so patterns line up across strokes.
+                    float slice = round(finish.a * 255) - 1;
+                    if (slice >= 0)
+                    {
+                        float2 uv = p / _FloorSettings.x;
+                        surface = UNITY_SAMPLE_TEX2DARRAY(_FloorPatterns, float3(uv, slice)).rgb;
+                        if (any(finish.rgb < 0.999))
+                        {
+                            float light = dot(surface, float3(0.299, 0.587, 0.114));
+                            surface = lerp(surface, saturate(finish.rgb * (0.38 + 0.9 * light)), 0.88);
+                        }
+                        opacity = _FloorSettings.y;
+                    }
+                }
+                float3 color = surface;
                 color = lerp(color, _Line.rgb, gridLine(p, 1, pixel, 0.52));
                 color = lerp(color, _Major.rgb, gridLine(p, 5, pixel, 0.83));
                 float2 edge = min(p, i.size - p) / pixel;
                 color = lerp(color, _Major.rgb, saturate(2.5 - min(edge.x,edge.y)));
 
-                float2 cell = floor(p);
+                color = lerp(surface, color, opacity);
                 bool pinned = all(cell >= _Selection.xy) && all(cell < _Selection.xy + _Selection.zw);
-                bool hovered = all(cell >= _Hover.xy) && all(cell < _Hover.xy + _Hover.zw);
                 if (pinned || hovered)
                 {
                     float4 area = pinned ? _Selection : _Hover;
                     float3 accent = pinned ? _Pin.rgb : lerp(_Cursor.rgb, float3(0.95,0.17,0.14), _Blocked);
                     float2 inset = min(p - area.xy, area.xy + area.zw - p) / pixel;
                     float border = saturate(2.5 - min(inset.x,inset.y));
-                    color = lerp(color, accent, lerp(pinned ? 0.58 : 0.36, 1, border));
+                    if (room)
+                    {
+                        // Follow the room's actual outline, including interior cutouts.
+                        float4 distances = float4(frac(p), 1 - frac(p)) - _FloorSettings.w;
+                        float4 rim = step(0.5, edges) * saturate(2.5 - distances / pixel.xyxy);
+                        border = max(max(rim.x, rim.y), max(rim.z, rim.w));
+                    }
+                    color = lerp(color, accent, painting ? border : lerp(pinned ? 0.58 : 0.36, 1, border));
                 }
                 // Draw a small triangle on the forward edge of the active chair's cell.
                 float2 direction = _ChairFacing.zw;

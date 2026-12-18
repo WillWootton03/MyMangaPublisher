@@ -53,6 +53,9 @@ namespace MyMangaPublisher.Offices
         WallView wallView;
         WallTool wallTool;
         bool wallMode, lowWalls;
+        FloorView floorView;
+        FloorPicker floorPicker;
+        bool floorMode;
         CommandBuffer outline;
         PlacedItem outlined;
         Furniture desk, chair, pending;
@@ -82,6 +85,7 @@ namespace MyMangaPublisher.Offices
             Vector3 size = floor.bounds.size;
             Grid = new TileGrid(Mathf.RoundToInt(size.x), Mathf.RoundToInt(size.z));
             wallView = new WallView(floor, Grid);
+            wallView.SetCutaway(lowWalls);
             wallTool = new WallTool(Grid, wallView);
             desk = new Furniture(FurnitureKind.Desk, deskModel, new Vector2Int(2, 1), 300m, CreateModel(deskModel));
             if (chairModel != null)
@@ -96,12 +100,14 @@ namespace MyMangaPublisher.Offices
         void OnDisable()
         {
             wallTool?.Cancel();
+            Grid?.Flooring.Cancel();
             Outline(null);
         }
 
         void OnDestroy()
         {
             wallView?.Dispose();
+            floorView?.Dispose();
             if (outline == null) return;
             if (view != null) view.RemoveCommandBuffer(CameraEvent.AfterForwardOpaque, outline);
             outline.Release();
@@ -148,7 +154,6 @@ namespace MyMangaPublisher.Offices
 
         void FrameFloor()
         {
-            wallView.SetCutaway(angled && (wallMode || lowWalls));
             screenSize = new Vector2Int(view.pixelWidth, view.pixelHeight);
             Quaternion rotation = angled ? Quaternion.Euler(50, 35, 0) : Quaternion.Euler(90, 0, 0);
             Bounds bounds = floor.bounds;
@@ -187,8 +192,15 @@ namespace MyMangaPublisher.Offices
             return OnFloor(tile);
         }
 
+        void ToggleWallHeight()
+        {
+            lowWalls = !lowWalls;
+            wallView.SetCutaway(lowWalls);
+        }
+
         void Update()
         {
+            if (Input.GetKeyDown(KeyCode.H)) ToggleWallHeight();
             if (Input.GetKeyDown(KeyCode.V)) ChangeView();
             if (screenSize.x != view.pixelWidth || screenSize.y != view.pixelHeight) FrameFloor();
 
@@ -199,6 +211,15 @@ namespace MyMangaPublisher.Offices
             if (Input.GetKeyDown(KeyCode.Alpha1)) BeginPlacement(desk);
             if (Input.GetKeyDown(KeyCode.Alpha2)) BeginPlacement(chair);
             if (Input.GetKeyDown(KeyCode.Alpha3)) BeginWalls();
+            if (Input.GetKeyDown(KeyCode.Alpha4)) BeginFloors();
+            if (floorMode)
+            {
+                var tileUnderMouse = overView && !floorPicker.Covers(mouse) ? ProjectCell(ray) : null;
+                PaintFloor(tileUnderMouse, Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0),
+                    Input.GetMouseButton(0), Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl),
+                    Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+                return;
+            }
             if (wallMode)
             {
                 if (wallTool.Drawing && !Input.GetMouseButton(0) && !Input.GetMouseButtonUp(0))
@@ -207,11 +228,6 @@ namespace MyMangaPublisher.Offices
                     Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0),
                     Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))) Refresh();
                 return;
-            }
-            if (angled && Input.GetKeyDown(KeyCode.H))
-            {
-                lowWalls = !lowWalls;
-                wallView.SetCutaway(lowWalls);
             }
             var tile = overView || dragging ? ProjectCell(ray) : null;
             if (tile.HasValue && OnFloor(tile.Value) && angled)
@@ -277,10 +293,52 @@ namespace MyMangaPublisher.Offices
 
         void ChangeView()
         {
-            if (dragging || wallTool.Drawing) return;
+            if (dragging || wallTool.Drawing || Grid.Flooring.Drawing) return;
             grabHeight = 0;
             angled = !angled;
             FrameFloor();
+        }
+
+        void BeginFloors()
+        {
+            if (floorMode)
+            {
+                floorPicker.Open = !floorPicker.Open;
+                Grid.Flooring.Cancel();
+                Refresh();
+                return;
+            }
+            Cancel();
+            PointAt(null);
+            if (floorView == null)
+            {
+                var palette = Resources.Load<FloorPalette>("OfficeFloors");
+                floorView = new FloorView(Grid, palette, colors);
+                floorPicker = new FloorPicker(palette);
+            }
+            floorMode = true;
+            floorPicker.Open = true;
+            Refresh();
+        }
+
+        void PaintFloor(Vector2Int? tile, bool down, bool up, bool held, bool erase, bool wholeRoom)
+        {
+            var paint = Grid.Flooring;
+            var previous = paint.Preview;
+            var previousRoom = paint.PreviewRoom;
+            var brush = paint.Brush;
+            if (paint.Drawing && !held && !up) paint.Cancel();
+            var finish = erase ? default : floorPicker.Finish;
+            paint.PointAt(tile, finish, down, wholeRoom);
+            if (down && paint.Drawing) floorPicker.Open = false;
+            if (up && paint.Drawing)
+            {
+                var area = paint.Preview;
+                if (paint.Release()) floorView.Paint(area);
+                if (wholeRoom) paint.PointAt(tile, finish, false, true);
+            }
+            if (previousRoom != paint.PreviewRoom || !previous.Equals(paint.Preview) || brush.Pattern != paint.Brush.Pattern ||
+                brush.Color != paint.Brush.Color || down || up) Refresh();
         }
 
         void BeginWalls()
@@ -288,8 +346,6 @@ namespace MyMangaPublisher.Offices
             Cancel();
             PointAt(null);
             wallMode = true;
-            // Draw on the floor plane even when looking at the board from an angle.
-            wallView.SetCutaway(angled);
         }
 
         void BeginPlacement(Furniture item)
@@ -391,11 +447,16 @@ namespace MyMangaPublisher.Offices
 
         void Cancel()
         {
+            if (floorMode)
+            {
+                floorMode = false;
+                Grid.Flooring.Cancel();
+                floorPicker.Open = false;
+            }
             if (wallMode)
             {
                 wallMode = false;
                 wallTool.Cancel();
-                wallView.SetCutaway(angled && lowWalls);
             }
             if (dragging && active != null) ShowCommitted(active);
             ClearPreview();
@@ -409,7 +470,7 @@ namespace MyMangaPublisher.Offices
         void OnApplicationFocus(bool focused)
         {
             if (focused) return;
-            if (dragging || wallMode) Cancel();
+            if (dragging || wallMode || floorMode) Cancel();
             PointAt(null);
         }
 
@@ -479,7 +540,8 @@ namespace MyMangaPublisher.Offices
                 pointedItem?.GroupArea ?? new RectInt(hovered, Vector2Int.one);
             var selection = editing || selected == None ? default :
                 active?.GroupArea ?? new RectInt(selected, Vector2Int.one);
-            colors.SetVector(Hover, BoundsOf(hoverArea));
+            floorView?.SetBrush(colors, floorMode);
+            colors.SetVector(Hover, BoundsOf(floorMode ? Grid.Flooring.Preview : hoverArea));
             colors.SetVector(Selection, BoundsOf(selection));
             colors.SetFloat(Blocked, editing && !valid ? 1 : 0);
             var pose = snapping ? new DeskLayout(plan.TargetDesk.Placement).ChairPose :
@@ -494,6 +556,20 @@ namespace MyMangaPublisher.Offices
             }
             colors.SetVector(ChairFacing, facing);
             floor.SetPropertyBlock(colors);
+
+            if (floorMode)
+            {
+                var area = Grid.Flooring.Preview;
+                var room = Grid.Flooring.PreviewRoom;
+                string size = room != null ? $"    /    Room   {room.Tiles.Count} tiles" :
+                    area.width > 0 ? $"    /    {area.width} × {area.height}" : "";
+                readout = Grid.Flooring.Brush.Pattern == 0 && area.width > 0 ? "Restore plain floor" + size :
+                    $"{floorPicker.PatternName}    /    {floorPicker.ColorName}{size}";
+                hint = floorPicker.Open ? "Choose a material, pattern and color" :
+                    room != null ? "Click to fill this room   ·   Ctrl to restore   ·   Esc to exit" :
+                    "Drag to paint   ·   Shift for room   ·   Ctrl to restore   ·   4 for finishes";
+                return;
+            }
 
             string position = hovered == None ? "—" : $"{hovered.x}, {hovered.y}";
             string angle = editing || active != null ? $"   {pose.Rotation}°" : "";
@@ -513,6 +589,9 @@ namespace MyMangaPublisher.Offices
                 "Choose furniture or walls   ·   Drag to move";
         }
 
+        internal static float ButtonWidth => Mathf.Min(Screen.width * .14f, 140);
+        internal static float ButtonTop => Screen.height * .955f - Mathf.Min(Screen.height * .065f, 40) / 2;
+
         void OnGUI()
         {
             if (label == null)
@@ -527,13 +606,13 @@ namespace MyMangaPublisher.Offices
             label.normal.textColor = new Color32(160, 224, 207, 255);
             GUI.Label(new Rect(0, line, w, line), wallMode ? wallTool.Hint : hint, label);
 
-            float width = Mathf.Min(w * .16f, 146);
+            float width = ButtonWidth;
             float height = Mathf.Min(h * .065f, 40);
-            float y = h * .955f - height / 2;
+            float y = ButtonTop;
             label.fontSize = Mathf.Clamp(Mathf.Min(w / 34, h / 41), 9, 16);
             bool Button(int index, string text, bool chosen = false, bool enabled = true)
             {
-                var rect = new Rect(w / 2f + (index - 3f) * width + 2, y, width - 4, height);
+                var rect = new Rect(w / 2f + (index - 3.5f) * width + 2, y, width - 4, height);
                 var color = chosen ? new Color32(133, 224, 195, 255) :
                     enabled && rect.Contains(Event.current.mousePosition) ? new Color32(65, 111, 116, 255) :
                     new Color32(44, 78, 86, 255);
@@ -543,12 +622,14 @@ namespace MyMangaPublisher.Offices
                 GUI.Label(rect, text, label);
                 return enabled && GUI.Button(rect, GUIContent.none, GUIStyle.none);
             }
-            if (Button(0, "Move", !IsPlacing && !wallMode)) Cancel();
+            if (Button(0, "Move", !IsPlacing && !wallMode && !floorMode)) Cancel();
             if (Button(1, "1  Desk  2×1", pending == desk)) BeginPlacement(desk);
             if (Button(2, "2  Chair  1×1", chair != null && pending == chair, chair != null)) BeginPlacement(chair);
             if (Button(3, "3  Walls", wallMode)) BeginWalls();
-            if (Button(4, "R  Rotate", false, IsPlacing || active != null && active.ConnectedDesk == null)) Rotate();
-            if (Button(5, angled ? "V  Top" : "V  Angle")) ChangeView();
+            if (Button(4, "4  Floors", floorMode)) BeginFloors();
+            if (Button(5, "R  Rotate", false, IsPlacing || active != null && active.ConnectedDesk == null)) Rotate();
+            if (Button(6, angled ? "V  Top" : "V  Angle")) ChangeView();
+            if (floorMode) floorPicker.Draw();
         }
     }
 }

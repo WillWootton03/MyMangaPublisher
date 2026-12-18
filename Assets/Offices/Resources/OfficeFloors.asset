@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c72cac5bb8d009b4386ab38d8aa92bb2, type: 3}
+  m_Name: OfficeFloors
+  m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.FloorPalette
+  categories:
+  - Carpet
+  - Hardwood
+  - Tile
+  patterns:
+  - label: "Plum Plaid  \xB7  1980s"
+    material: {fileID: 2100000, guid: 64eab41ef11608e4abc8a09a777cb83f, type: 2}
+  - label: "Jade Rib  \xB7  1990s"
+    material: {fileID: 2100000, guid: 8a9fef8904c9d9e4d8248b90bb79d69a, type: 2}
+  - label: "Oatmeal Loop  \xB7  2000s"
+    material: {fileID: 2100000, guid: 862d9f62923ab2140869c62fbc37eb51, type: 2}
+  - label: "Metro Stripe  \xB7  2010s"
+    material: {fileID: 2100000, guid: 2a41781a382ff0c4f966dce283afa3bd, type: 2}
+  - label: "Sage Lattice  \xB7  2020s"
+    material: {fileID: 2100000, guid: 558b9ceb3f5ff6844bb971591e61d3dc, type: 2}
+  - label: "Chestnut Strip  \xB7  1980s"
+    material: {fileID: 2100000, guid: 8c2a48d069e1e7f42aa75732e3f30e89, type: 2}
+  - label: "Honey Parquet  \xB7  1990s"
+    material: {fileID: 2100000, guid: 90e0467a452a22849ae25528d7a24a64, type: 2}
+  - label: "Maple Plank  \xB7  2000s"
+    material: {fileID: 2100000, guid: c83a9ddc7e61e294a8e2d844831101a3, type: 2}
+  - label: "Walnut Herringbone  \xB7  2010s"
+    material: {fileID: 2100000, guid: 29c5aeb7ab5cf7b4fbc4414cf7d5b42f, type: 2}
+  - label: "White Oak  \xB7  2020s"
+    material: {fileID: 2100000, guid: ef28c518fe58df7438dc29cc94ced9b5, type: 2}
+  - label: "Kissaten Check  \xB7  1980s"
+    material: {fileID: 2100000, guid: 3bbab8637e4ab9a48a80ad394b06adfd, type: 2}
+  - label: "Jade Inlay  \xB7  1990s"
+    material: {fileID: 2100000, guid: f50f98f8f4898af4487def4da6cf6460, type: 2}
+  - label: "Lagoon Mosaic  \xB7  2000s"
+    material: {fileID: 2100000, guid: c1920208f4363c74b92e7adff956f7b0, type: 2}
+  - label: "Graphite Slate  \xB7  2010s"
+    material: {fileID: 2100000, guid: 1f6d9ba48132b1c4b9f412ee89458401, type: 2}
+  - label: "Apricot Terrazzo  \xB7  2020s"
+    material: {fileID: 2100000, guid: 19107f3c27acbd94b8f76eaac6cadb42, type: 2}
+  colors:
+  - label: Original
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - label: Ivory
+    color: {r: 0.9647059, g: 0.89411765, b: 0.7764706, a: 1}
+  - label: Honey
+    color: {r: 0.87058824, g: 0.64705884, b: 0.36862746, a: 1}
+  - label: Clay
+    color: {r: 0.70980394, g: 0.38431373, b: 0.30980393, a: 1}
+  - label: Sage
+    color: {r: 0.5019608, g: 0.6392157, b: 0.49411765, a: 1}
+  - label: Slate
+    color: {r: 0.35686275, g: 0.5372549, b: 0.6666667, a: 1}
+  - label: Charcoal
+    color: {r: 0.2784314, g: 0.29803923, b: 0.34117648, a: 1}

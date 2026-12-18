@@ -1,0 +1,107 @@
+using UnityEngine;
+
+namespace MyMangaPublisher.Offices
+{
+    // One floor renderer. A texel per tile stores the tint in RGB and pattern ID in A.
+    // While dragging only the shader's brush and rectangle change.
+    internal sealed class FloorView
+    {
+        static readonly int Map = Shader.PropertyToID("_FloorMap");
+        static readonly int RoomMask = Shader.PropertyToID("_RoomMask");
+        static readonly int Patterns = Shader.PropertyToID("_FloorPatterns");
+        static readonly int Brush = Shader.PropertyToID("_FloorBrush");
+        static readonly int Settings = Shader.PropertyToID("_FloorSettings");
+
+        readonly FloorPalette palette;
+        readonly TileGrid grid;
+        readonly Texture2D map, roomMask;
+        readonly Color32[] roomPixels;
+        FloorRoom displayedRoom;
+        readonly Texture2DArray patterns;
+        readonly Vector2 settings;
+
+        public FloorView(TileGrid grid, FloorPalette palette, MaterialPropertyBlock properties)
+        {
+            this.grid = grid;
+            this.palette = palette;
+            var sample = palette.TextureAt(0);
+            // All imported grid finishes use the same dimensions, repeat and guide opacity.
+            var material = palette.patterns[0].material;
+            settings = new Vector2(material.GetFloat("_RepeatMetres"), material.GetFloat("_GuideOpacity"));
+            patterns = new Texture2DArray(sample.width, sample.height, palette.patterns.Length,
+                sample.format, sample.mipmapCount > 1, false)
+            {
+                name = "Office floor patterns", wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Trilinear
+            };
+            patterns.Apply(false, true);
+            for (int i = 0; i < palette.patterns.Length; i++)
+                Graphics.CopyTexture(palette.TextureAt(i), 0, patterns, i);
+
+            map = new Texture2D(grid.Width, grid.Depth, TextureFormat.RGBA32, false, true)
+            {
+                name = "Floor tile finishes", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
+            };
+            roomPixels = new Color32[grid.Width * grid.Depth];
+            map.SetPixels32(roomPixels);
+            map.Apply(false);
+            roomMask = new Texture2D(grid.Width, grid.Depth, TextureFormat.RGBA32, false, true)
+            {
+                name = "Room preview", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
+            };
+            properties.SetTexture(RoomMask, roomMask);
+            properties.SetTexture(Map, map);
+            properties.SetTexture(Patterns, patterns);
+        }
+
+        Color32 Encode(FloorFinish finish)
+        {
+            Color32 tint = palette.colors[finish.Color].color;
+            tint.a = finish.Pattern;
+            return tint;
+        }
+
+        public void Paint(RectInt area)
+        {
+            // Read the committed tiles so a subroom inside this rectangle is preserved.
+            foreach (var cell in area.allPositionsWithin)
+                map.SetPixel(cell.x, cell.y, Encode(grid.Flooring.At(cell.x, cell.y)));
+            map.Apply(false);
+        }
+
+        void ShowRoom(FloorRoom room)
+        {
+            // Each channel records one edge. Zero means outside the room, 1 means
+            // inside, and 255 marks an edge to outline beside a wall.
+            byte Edge(Vector2Int origin, bool horizontal) =>
+                grid.HasWall(origin, horizontal) ? (byte)255 : (byte)1;
+
+            System.Array.Clear(roomPixels, 0, roomPixels.Length);
+            foreach (var tile in room.Tiles)
+            {
+                roomPixels[tile.y * grid.Width + tile.x] = new Color32(
+                    Edge(tile, false), Edge(tile, true),
+                    Edge(tile + Vector2Int.right, false), Edge(tile + Vector2Int.up, true));
+            }
+            roomMask.SetPixels32(roomPixels);
+            roomMask.Apply(false);
+            displayedRoom = room;
+        }
+
+        public void SetBrush(MaterialPropertyBlock properties, bool painting)
+        {
+            var room = painting ? grid.Flooring.PreviewRoom : null;
+            if (room != null && room != displayedRoom) ShowRoom(room);
+            properties.SetVector(Settings, new Vector4(settings.x, settings.y, painting ? 1 : 0,
+                room == null ? 0 : WallView.Thickness * .5f));
+            properties.SetVector(Brush, (Color)Encode(grid.Flooring.Brush));
+        }
+
+        public void Dispose()
+        {
+            Object.Destroy(patterns);
+            Object.Destroy(map);
+            Object.Destroy(roomMask);
+        }
+    }
+}

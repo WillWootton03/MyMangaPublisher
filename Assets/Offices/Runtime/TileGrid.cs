@@ -24,11 +24,13 @@ namespace MyMangaPublisher.Offices
     public sealed class TileGrid
     {
         readonly PlacedItem[,] occupied;
+        FloorRoom[,] rooms;
         // Each shared edge is keyed once by its left or lower corner and direction.
         readonly HashSet<(Vector2Int origin, bool horizontal)> walls = new HashSet<(Vector2Int, bool)>();
         internal IEnumerable<(Vector2Int origin, bool horizontal)> Walls => walls;
         public const decimal WallPrice = 20m;
         public int WallCount => walls.Count;
+        public FloorPainting Flooring { get; }
         public decimal AssetCost { get; private set; }
         public int Width => occupied.GetLength(0);
         public int Depth => occupied.GetLength(1);
@@ -38,6 +40,7 @@ namespace MyMangaPublisher.Offices
             if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
             if (depth <= 0) throw new ArgumentOutOfRangeException(nameof(depth));
             occupied = new PlacedItem[width, depth];
+            Flooring = new FloorPainting(this);
             for (int x = 0; x < width; x++)
             {
                 walls.Add((new Vector2Int(x, 0), true));
@@ -48,6 +51,14 @@ namespace MyMangaPublisher.Offices
                 walls.Add((new Vector2Int(0, z), false));
                 walls.Add((new Vector2Int(width, z), false));
             }
+        }
+
+        // Resolve each region on first use. Subsequent hovers are a single lookup.
+        public FloorRoom RoomAt(Vector2Int tile)
+        {
+            if (tile.x < 0 || tile.y < 0 || tile.x >= Width || tile.y >= Depth) return null;
+            rooms ??= new FloorRoom[Width, Depth];
+            return rooms[tile.x, tile.y] ?? new FloorRoom(this, tile, rooms);
         }
 
         public bool HasWall(Vector2Int origin, bool horizontal) => walls.Contains((origin, horizontal));
@@ -119,6 +130,8 @@ namespace MyMangaPublisher.Offices
                 if (erase) walls.Remove(edge);
                 else walls.Add(edge);
             }
+            rooms = null;
+            Flooring.Cancel();
             AssetCost += (erase ? -count : count) * WallPrice;
             return true;
         }

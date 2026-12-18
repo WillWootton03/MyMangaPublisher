@@ -13,7 +13,7 @@ namespace MyMangaPublisher.Offices
         [InspectorName("2020s")] TwentyTwenties = 2020
     }
 
-    public enum BuildTool { Preview, Desk, Chair, Computer, Move, Room, Door, Window, Floor, WallPaint, Rug, WallItem, Prop }
+    public enum BuildTool { Preview, Desk, Chair, Computer, Move, Room, Door, Window, Floor, WallPaint, Rug, WallItem, Prop, DeskPreset, ReceptionDesk, MeetingTable }
 
     [Flags]
     public enum BuildRoom
@@ -53,6 +53,8 @@ namespace MyMangaPublisher.Offices
             [Tooltip("Leave at zero to use the item's usual footprint.")]
             public Vector2Int size;
             public int thumbnail;
+            [Tooltip("Local Y at the work surface for sets that include under-desk parts.")]
+            public float mountOrigin;
             public GameObject model;
         }
 
@@ -104,7 +106,10 @@ namespace MyMangaPublisher.Offices
 
             public GameObject ModelAt(int index) => HasVariants ? variants[index].model : model;
             public bool IsWallShelf => tool == BuildTool.WallItem && category == BuildCategory.Storage;
-            public bool UsesModel => tool == BuildTool.Rug || tool == BuildTool.WallItem || tool == BuildTool.Prop;
+            public bool IsStation => tool == BuildTool.Desk || tool == BuildTool.Chair ||
+                tool == BuildTool.Computer || tool == BuildTool.DeskPreset ||
+                tool == BuildTool.ReceptionDesk || tool == BuildTool.MeetingTable;
+            public bool UsesModel => IsStation || tool == BuildTool.Rug || tool == BuildTool.WallItem || tool == BuildTool.Prop;
             // Floor items use the full rectangle. Wall items use only its width.
             public Vector2Int size;
             [Tooltip("Rugs only. Auto uses the original footprint. Pick a type to override the name without changing the tiles.")]
@@ -160,7 +165,7 @@ namespace MyMangaPublisher.Offices
             public Texture2D tab, activeTab, primary, secondary, card;
         }
 
-        public Texture2D thumbnails, decorThumbnails, propThumbnails, symbols;
+        public Texture2D thumbnails, decorThumbnails, propThumbnails, stationThumbnails, symbols;
         public Controls[] decades;
         public Entry[] items;
         public Entry[] structure;
@@ -183,25 +188,96 @@ namespace MyMangaPublisher.Offices
 
         static BuildRoom Room(int i) => i == 0 ? BuildRoom.All : (BuildRoom)(1 << (i - 1));
 
+        readonly string[][] keywords;
+        readonly List<BuildCatalogue.Entry> matches = new List<BuildCatalogue.Entry>();
+        public string Search { get; private set; } = "";
+
         public BuildFilter(BuildCatalogue.Entry[] items)
         {
             this.items = items;
-            for (int i = 0; i < Rooms.Length; i++)
-                foreach (var item in items)
-                    if (item.Matches(Room(i), BuildCategory.All)) RoomCounts[i]++;
-            SetRoom(0);
+            keywords = new string[items.Length][];
+            for (int i = 0; i < items.Length; i++) keywords[i] = Index(items[i]);
+            SetSearch("");
+        }
+
+        // Build the search terms once. Shared decorations shouldn't match every room name.
+        static string[] Index(BuildCatalogue.Entry item)
+        {
+            var text = new System.Text.StringBuilder(item.DisplayName).Append(' ').Append(item.label);
+            for (int i = 1; i < Rooms.Length; i++)
+                if ((item.rooms & Room(i)) != 0) text.Append(' ').Append(Rooms[i]);
+            for (int i = 1; i < Categories.Length; i++)
+                if (item.Matches(BuildRoom.All, (BuildCategory)i)) text.Append(' ').Append(Categories[i]);
+            return Words(text.ToString());
+        }
+
+        static readonly char[] Separators = { ' ', '\t', '-', '&', '/', ',', '.' };
+        static string[] Words(string text) =>
+            text.ToLowerInvariant().Split(Separators, StringSplitOptions.RemoveEmptyEntries);
+
+        // Accept partial words, one missing/extra letter, a substitution or a swapped pair.
+        // Keep short searches literal so typing the first few letters stays predictable.
+        static bool Similar(string word, string term)
+        {
+            if (word.Contains(term)) return true;
+            if (term.Length < 4 || word.Length < term.Length - 1) return false;
+            int i = 0;
+            while (i < word.Length && i < term.Length && word[i] == term[i]) i++;
+            if (i == term.Length - 1) return true;
+            bool Tail(int startWord, int startTerm)
+            {
+                int length = term.Length - startTerm;
+                return startWord + length <= word.Length &&
+                    string.CompareOrdinal(word, startWord, term, startTerm, length) == 0;
+            }
+            return Tail(i, i + 1) || Tail(i + 1, i) || Tail(i + 1, i + 1) ||
+                (i + 1 < word.Length && term[i] == word[i + 1] &&
+                 term[i + 1] == word[i] && Tail(i + 2, i + 2));
+        }
+
+        static bool MatchesAll(string[] terms, string[] words)
+        {
+            foreach (string term in terms)
+            {
+                bool found = false;
+                foreach (string word in words)
+                    if (Similar(word, term)) { found = true; break; }
+                if (!found) return false;
+            }
+            return true;
+        }
+
+        public void SetSearch(string text)
+        {
+            Search = text ?? "";
+            var terms = Words(Search);
+            matches.Clear();
+            Array.Clear(RoomCounts, 0, RoomCounts.Length);
+            for (int i = 0; i < items.Length; i++)
+            {
+                if (!MatchesAll(terms, keywords[i])) continue;
+                matches.Add(items[i]);
+                for (int r = 0; r < Rooms.Length; r++)
+                    if (items[i].Matches(Room(r), BuildCategory.All)) RoomCounts[r]++;
+            }
+            RecountTypes();
+            SetType(Type);
         }
 
         public void SetRoom(int index)
         {
             RoomIndex = index;
+            RecountTypes();
+            SetType(TypeCounts[(int)Type] > 0 ? Type : BuildCategory.All);
+        }
+
+        void RecountTypes()
+        {
             Array.Clear(TypeCounts, 0, TypeCounts.Length);
-            // Count with the same rules as the results, including overlapping filters.
-            var room = Room(index);
-            foreach (var item in items)
+            var room = Room(RoomIndex);
+            foreach (var item in matches)
                 for (int i = 0; i < TypeCounts.Length; i++)
                     if (item.Matches(room, (BuildCategory)i)) TypeCounts[i]++;
-            SetType(TypeCounts[(int)Type] > 0 ? Type : BuildCategory.All);
         }
 
         public void SetType(BuildCategory type)
@@ -210,11 +286,11 @@ namespace MyMangaPublisher.Offices
             results.Clear();
             // Prioritize the room's own equipment, then append shared decorations in catalogue order.
             var room = Room(RoomIndex);
-            foreach (var item in items)
+            foreach (var item in matches)
                 if (item.Matches(room, type) && (RoomIndex == 0 || item.rooms != BuildRoom.All))
                     results.Add(item);
             if (RoomIndex == 0) return;
-            foreach (var item in items)
+            foreach (var item in matches)
                 if (item.rooms == BuildRoom.All && item.Matches(room, type)) results.Add(item);
         }
     }

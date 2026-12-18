@@ -14,9 +14,9 @@ namespace MyMangaPublisher.Offices
         [SerializeField, Min(.01f)] float deskItemScale = 1.25f;
         [SerializeField, Min(.01f)] float shelfItemScale = 1.65f;
         readonly Dictionary<GameObject, Vector3> accessorySizes = new();
+        readonly HashSet<GameObject> raisedDesks = new();
         GameObject decorPreview;
         WallItem movingWallItem;
-        Vector2 mountPress;
         bool draggingNewShelf;
 
         internal void BeginDecor(BuildCatalogue.Entry entry, int variant = 0)
@@ -56,6 +56,7 @@ namespace MyMangaPublisher.Offices
         void DiscardModel(GameObject model)
         {
             if (model == null) return;
+            raisedDesks.Remove(model);
             accessorySizes.Remove(model);
             surfaces.Remove(model);
             model.SetActive(false);
@@ -66,6 +67,8 @@ namespace MyMangaPublisher.Offices
         // Copies of the same print share their materials, including during a drag.
         Material DecorMaterial(Material source, bool tinted)
         {
+            // Equipment prefabs already use this shader and carry their own display texture.
+            if (source != null && source.shader == furnitureMaterial.shader) return source;
             if (source == null || (source.mainTexture == null && source.color == Color.white))
                 return furnitureMaterial;
             if (decorMaterials.TryGetValue((source, tinted), out var cached)) return cached;
@@ -106,6 +109,12 @@ namespace MyMangaPublisher.Offices
             var art = Instantiate(source, root.transform, false).transform;
             bool prop = entry.tool == BuildTool.Prop;
             if (prop && !entry.IsAccessory) art.Rotate(0, 180, 0, Space.World);
+            if (entry.tool == BuildTool.MeetingTable) FitMeetingSet(art);
+            if (entry.tool == BuildTool.ReceptionDesk)
+            {
+                art.localRotation = Quaternion.Euler(0, 180, 0);
+                art.localPosition = Vector3.back * .24f;
+            }
             var parts = art.GetComponentsInChildren<MeshRenderer>(true);
             surfaces.Add(root, parts);
             var bounds = parts[0].bounds;
@@ -120,6 +129,12 @@ namespace MyMangaPublisher.Offices
                 part.sharedMaterials = slots;
             }
 
+            if (entry.IsStation)
+            {
+                FitStation(root, art, entry, choice, bounds, parts);
+                return root;
+            }
+
             Vector3 scale, anchor;
             if (entry.IsAccessory)
             {
@@ -128,6 +143,8 @@ namespace MyMangaPublisher.Offices
                 scale = Vector3.one;
                 accessorySizes.Add(root, bounds.size);
                 RegisterAccessoryHeights(SurfaceType.Desk);
+                if ((entry.allowedSurfaces & SurfaceType.ReceptionDesk) != 0)
+                    RegisterAccessoryHeights(SurfaceType.ReceptionDesk);
                 RegisterAccessoryHeights(SurfaceType.Bookshelf);
                 ScaleAccessory(root, SurfaceType.Desk, 0);
 
@@ -173,6 +190,59 @@ namespace MyMangaPublisher.Offices
             if ((prop && !entry.IsAccessory) || entry.IsWallShelf)
                 Grid.RegisterHeight(source.name, bounds.size.y * scale.y);
             return root;
+        }
+
+        static void FitMeetingSet(Transform art)
+        {
+            // Preserve the three-tile length. Each unscaled chair sits in one outer row.
+            foreach (Transform part in art)
+            {
+                if (part.name == "Table")
+                    part.localScale = Vector3.Scale(part.localScale, new Vector3(1, 1, 1.94f));
+                else
+                {
+                    var seat = part.localPosition;
+                    seat.z = Mathf.Sign(seat.z) * 1.46f;
+                    part.localPosition = seat;
+                }
+            }
+        }
+
+        void FitStation(GameObject root, Transform art, BuildCatalogue.Entry entry, int choice,
+            Bounds bounds, MeshRenderer[] parts)
+        {
+            // Desks and chairs are authored at game scale, facing local +Z.
+            float top = bounds.max.y;
+            if (entry.tool == BuildTool.Desk)
+            {
+                // Only apply the desktop finish to flat tops, never to a cabinet above one.
+                if (top > DeskLayout.DesktopHeight + .01f) raisedDesks.Add(root);
+                else foreach (var surface in parts)
+                {
+                    var mesh = surface.GetComponent<MeshFilter>().sharedMesh.bounds;
+                    modelColors.Clear();
+                    modelColors.SetVector(Desktop, new Vector4(mesh.extents.x, mesh.extents.z, mesh.max.y, 0));
+                    surface.SetPropertyBlock(modelColors);
+                }
+            }
+            else if (entry.tool == BuildTool.Computer || entry.tool == BuildTool.DeskPreset)
+            {
+                // Reserve the seated worker's right corner for the accessory. A full layout
+                // owns both slots and can use the entire desk. Leave space behind for dividers.
+                bool preset = entry.tool == BuildTool.DeskPreset;
+                // Some layouts were exported at desk height. A tower can extend below that plane.
+                float origin = Mathf.Max(bounds.min.y, entry.variants[choice].mountOrigin);
+                float fit = Mathf.Min(1f, (preset ? 1.45f : 1.10f) / bounds.size.x);
+                fit = Mathf.Min(fit, .65f / bounds.size.z, .51f / (top - origin));
+                var pivot = new Vector3(bounds.center.x, origin, bounds.center.z);
+                art.localScale *= fit;
+                art.localPosition = (art.localPosition - pivot) * fit + new Vector3(preset ? 0 : .145f, 0, .045f);
+                top = (top - origin) * fit;
+            }
+
+            maxHeight = Mathf.Max(maxHeight, entry.tool == BuildTool.Computer || entry.tool == BuildTool.DeskPreset
+                ? DeskLayout.DesktopHeight + top : top);
+            Grid.RegisterHeight(root.name, top);
         }
 
         void ScaleAccessory(GameObject model, SurfaceType host, int rotation)
@@ -343,7 +413,7 @@ namespace MyMangaPublisher.Offices
                 {
                     Cancel();
                     movingWallItem = item;
-                    mountPress = mouse;
+                    BeginWallGrab(mouse);
                     hint = "Drag to another wall   ·   Delete to remove   ·   Esc to cancel";
                 }
                 return true;
@@ -356,7 +426,7 @@ namespace MyMangaPublisher.Offices
                 Cancel();
                 return true;
             }
-            if (moving && (mouse - mountPress).sqrMagnitude < 9)
+            if (moving && !WallGrabMoved(mouse))
             {
                 ShowCommitted(movingWallItem);
                 if (up)

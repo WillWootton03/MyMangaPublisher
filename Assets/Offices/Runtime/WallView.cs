@@ -32,7 +32,7 @@ namespace MyMangaPublisher.Offices
         public WallVisibility Visibility { get; private set; }
 
         public void EnableFinishes(FloorPalette palette) =>
-            Finishes ??= new WallFinishView(groups, palette, grid);
+            Finishes ??= new WallFinishView(groups, palette, this);
 
         public WallView(MeshRenderer floor, TileGrid grid, GameObject door = null, Material furniture = null,
             GameObject window = null)
@@ -87,7 +87,25 @@ namespace MyMangaPublisher.Offices
                 group.transform.localScale = new Vector3(1, height > 0 ? height : Height, 1);
             }
             // Only switching wall mode can change openings. Orbit cutaways still just hide groups.
-            if (changeOpenings) Rebuild();
+            if (changeOpenings) RebuildWalls();
+        }
+
+        // Close the source once on pickup. Moving the pointer only updates the ghost.
+        // The grid still owns the original door until the player drops it.
+        public void PreviewDoorMove(WallFace source, WallFace? target, bool handleAtEnd, bool blocked)
+        {
+            if (!Doors.Moving.HasValue)
+            {
+                Doors.Moving = source;
+                RebuildWalls();
+            }
+            Doors.Preview(target, handleAtEnd, false, Visibility, blocked);
+        }
+
+        public void CancelDoorPreview()
+        {
+            if (Doors?.Moving != null) Rebuild();
+            else Doors?.Hide();
         }
 
         // Extend the ends by half a wall to close corners and T junctions.
@@ -98,9 +116,18 @@ namespace MyMangaPublisher.Offices
             return new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(center, Quaternion.identity, size) };
         }
 
+        internal bool HasDoorCutout(Vector2Int origin, bool horizontal) =>
+            grid.HasDoor(origin, horizontal) &&
+            !(Doors?.Moving is WallFace moving && moving.Origin == origin && moving.Horizontal == horizontal);
+
+        internal bool HasWindowCutout(Vector2Int origin, bool horizontal) =>
+            Visibility.Mode != WallMode.Down && grid.HasWindow(origin, horizontal);
+
+        internal WallVisibility.Section Group(Vector2Int origin, bool horizontal) =>
+            WallVisibility.Group(horizontal, horizontal ? origin.y : origin.x, grid.Width, grid.Depth);
+
         bool HasOpening(Vector2Int origin, bool horizontal) =>
-            grid.HasDoor(origin, horizontal) ||
-            (Visibility.Mode != WallMode.Down && grid.HasWindow(origin, horizontal));
+            HasDoorCutout(origin, horizontal) || HasWindowCutout(origin, horizontal);
 
         void AddFrame(List<CombineInstance> batch, Vector2Int origin, bool horizontal, bool raised)
         {
@@ -131,11 +158,17 @@ namespace MyMangaPublisher.Offices
 
         public void Rebuild()
         {
+            if (Doors != null) Doors.Moving = null;
+            RebuildWalls();
+        }
+
+        void RebuildWalls()
+        {
             foreach (var list in strips) list.Clear();
             foreach (var (origin, horizontal) in grid.Walls)
             {
                 var step = horizontal ? Vector2Int.right : Vector2Int.up;
-                var section = WallVisibility.Group(horizontal, horizontal ? origin.y : origin.x, grid.Width, grid.Depth);
+                var section = Group(origin, horizontal);
                 var batch = strips[(int)section];
                 if (HasOpening(origin, horizontal))
                 {

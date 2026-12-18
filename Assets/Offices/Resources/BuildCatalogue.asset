@@ -15,6 +15,7 @@ MonoBehaviour:
   thumbnails: {fileID: 2800000, guid: 8422e32fa41084f1fc8553d95ccc29c8, type: 3}
   decorThumbnails: {fileID: 2800000, guid: d8896e9b0a63ec02ca6200ead314bca3, type: 3}
   propThumbnails: {fileID: 2800000, guid: a25c8ad08420533770c342a85774f153, type: 3}
+  stationThumbnails: {fileID: 2800000, guid: e13cdf923c9444d78960b79234a60c23, type: 3}
   symbols: {fileID: 2800000, guid: 623a1e36ef6c2685502b1179dbd6154b, type: 3}
   decades:
   - tab: {fileID: 2800000, guid: e09a7e21b852c8d4e8fb0f026c0348b4, type: 3}
@@ -43,27 +44,1342 @@ MonoBehaviour:
     secondary: {fileID: 2800000, guid: ea54341d0d31cd54c887b25f3eab60c0, type: 3}
     card: {fileID: 2800000, guid: 508cb7d052a82d446ad7de1b2dbcbc99, type: 3}
   items:
-  - label: "Walnut desk"
+  - label: "Office desk"
     tool: 1
     rooms: 3
     category: 1
-    thumbnail: 0
+    thumbnail: 320
     placement: "Floor · 2 × 1"
     price: 300
+    size: {x: 2, y: 1}
+    propKind: 1
+    variants:
+    - era: "1980s"
+      variant: "Manuscript"
+      style: "Walnut"
+      thumbnail: 320
+      model: {fileID: 3710508286095983393, guid: 3f404d3f6fa58d24e9c6a6fa39c297fb, type: 3}
+    - era: "1980s"
+      variant: "Chief"
+      style: "Blush"
+      thumbnail: 323
+      model: {fileID: -3333808883794664871, guid: cf60d861313c68542b84bba1fda102cb, type: 3}
+    - era: "1980s"
+      variant: "Chief"
+      style: "Navy"
+      thumbnail: 324
+      model: {fileID: -6859614919356915321, guid: 660056e08ed5d0543b09597d2cf78d0c, type: 3}
+    - era: "1980s"
+      variant: "Chief"
+      style: "Original"
+      thumbnail: 325
+      model: {fileID: -7347744063870183243, guid: 2dfece30eb8888748a5697247263fb30, type: 3}
+    - era: "1980s"
+      variant: "Chief"
+      style: "Seafoam"
+      thumbnail: 326
+      model: {fileID: 4292517127051103884, guid: 03283614bb65340478979e50b53adefa, type: 3}
+    - era: "1980s"
+      variant: "Chief"
+      style: "Walnut"
+      thumbnail: 327
+      model: {fileID: -4581438444867723043, guid: 3a1b63b6ba8a618479381f53bd929f86, type: 3}
+    - era: "1980s"
+      variant: "Executive"
+      style: "Blush"
+      thumbnail: 328
+      model: {fileID: 7244820889852584626, guid: 4f32c7253d9252549ab7ced83a22ddaf, type: 3}
+    - era: "1980s"
+      variant: "Executive"
+      style: "Maple"
+      thumbnail: 329
+      model: {fileID: -1805330967074980105, guid: 4f8c35ddd7803e249b8351b3585d277e, type: 3}
+    - era: "1980s"
+      variant: "Executive"
+      style: "Navy"
+      thumbnail: 330
+      model: {fileID: 5772296537286917697, guid: cdd6d99ed66a2564ab5c0ff3482c124f, type: 3}
+    - era: "1980s"
+      variant: "Executive"
+      style: "Seafoam"
+      thumbnail: 331
+      model: {fileID: -5509425841187504600, guid: c25de72386834e946bdc682b4b76d01a, type: 3}
+    - era: "1980s"
+      variant: "Executive"
+      style: "Walnut"
+      thumbnail: 332
+      model: {fileID: 6364227602472721005, guid: 84cb44af19105274abf2393a9fcfe99c, type: 3}
+    - era: "1980s"
+      variant: "Manuscript"
+      style: "Blush"
+      thumbnail: 333
+      model: {fileID: 2798105176642649777, guid: 9ba0ff2d4ef78bb4b901614b67edce10, type: 3}
+    - era: "1980s"
+      variant: "Manuscript"
+      style: "Navy"
+      thumbnail: 334
+      model: {fileID: -9054760308105000123, guid: c447ce8c26e248f4587fb70646585a86, type: 3}
+    - era: "1980s"
+      variant: "Manuscript"
+      style: "Original"
+      thumbnail: 335
+      model: {fileID: 1670878473119367108, guid: 56fceedba7fbea04fa16691061dc8055, type: 3}
+    - era: "1980s"
+      variant: "Manuscript"
+      style: "Seafoam"
+      thumbnail: 336
+      model: {fileID: -2799515594308439039, guid: 1ecfb40b36edaa64a950142c952f5d6d, type: 3}
+    - era: "1980s"
+      variant: "Tanker"
+      style: "Blush"
+      thumbnail: 337
+      model: {fileID: 8965394195808638403, guid: dd7103ca0c922d54ead56a0f64cb4a0c, type: 3}
+    - era: "1980s"
+      variant: "Tanker"
+      style: "Maple"
+      thumbnail: 338
+      model: {fileID: 1103681952393160753, guid: d3f01f75f4fd7ad44aec247150db48c2, type: 3}
+    - era: "1980s"
+      variant: "Tanker"
+      style: "Navy"
+      thumbnail: 339
+      model: {fileID: 7262848715029173578, guid: 348158a287804b24d9edbb48ce347049, type: 3}
+    - era: "1980s"
+      variant: "Tanker"
+      style: "Seafoam"
+      thumbnail: 340
+      model: {fileID: 3053419998045500184, guid: 502ea3e193fde164f87c6f4a0c1d879c, type: 3}
+    - era: "1980s"
+      variant: "Tanker"
+      style: "Walnut"
+      thumbnail: 341
+      model: {fileID: 75381314409269110, guid: 751f7f0a12611644bb19f70d46d32514, type: 3}
+    - era: "1990s"
+      variant: "Cubicle"
+      style: "Blush"
+      thumbnail: 342
+      model: {fileID: 5645283074895871750, guid: b0a9f3dc50a4ab3419ab4e187849fbe1, type: 3}
+    - era: "1990s"
+      variant: "Cubicle"
+      style: "Maple"
+      thumbnail: 343
+      model: {fileID: -4699501326789477436, guid: 5d20d3b12c5379247a24941d6d41495c, type: 3}
+    - era: "1990s"
+      variant: "Cubicle"
+      style: "Navy"
+      thumbnail: 344
+      model: {fileID: -6825093560453671845, guid: dd5974438c8a68848abaf5531f3ed31d, type: 3}
+    - era: "1990s"
+      variant: "Cubicle"
+      style: "Seafoam"
+      thumbnail: 345
+      model: {fileID: 1455923217902368167, guid: c19d7dc1b9f5f614292b82f46e2ab2fb, type: 3}
+    - era: "1990s"
+      variant: "Cubicle"
+      style: "Walnut"
+      thumbnail: 346
+      model: {fileID: -7387678010653812182, guid: 8fb7e3c7dcd6f2e42bf42750039eadd5, type: 3}
+    - era: "1990s"
+      variant: "Editorial OA"
+      style: "Blush"
+      thumbnail: 347
+      model: {fileID: 3379554310664387776, guid: 98ded1b68c2f2ff46bfd8ef2a7ac9d69, type: 3}
+    - era: "1990s"
+      variant: "Editorial OA"
+      style: "Navy"
+      thumbnail: 348
+      model: {fileID: 2432448139119575733, guid: c071fa372fadf21458f07c10d6b23a20, type: 3}
+    - era: "1990s"
+      variant: "Editorial OA"
+      style: "Original"
+      thumbnail: 349
+      model: {fileID: 2881765277162970833, guid: 888322395786bc2498465d1bece96878, type: 3}
+    - era: "1990s"
+      variant: "Editorial OA"
+      style: "Seafoam"
+      thumbnail: 350
+      model: {fileID: 4361611585199186573, guid: f8d974fd936ec584091c7b82a5e6e65b, type: 3}
+    - era: "1990s"
+      variant: "Editorial OA"
+      style: "Walnut"
+      thumbnail: 351
+      model: {fileID: -9174052675237308891, guid: b5c0750877689504da9c554f22368ddf, type: 3}
+    - era: "1990s"
+      variant: "Proof Rack"
+      style: "Blush"
+      thumbnail: 352
+      model: {fileID: 4213108862302454583, guid: c981a71bc78d21247b5d4191cb3d22c3, type: 3}
+    - era: "1990s"
+      variant: "Proof Rack"
+      style: "Navy"
+      thumbnail: 353
+      model: {fileID: 308951012089677518, guid: 69ba80ff3b96689478bd18ce138883b7, type: 3}
+    - era: "1990s"
+      variant: "Proof Rack"
+      style: "Original"
+      thumbnail: 354
+      model: {fileID: 5249025686177920404, guid: 8134ead5f0e053643b874b557c4352ad, type: 3}
+    - era: "1990s"
+      variant: "Proof Rack"
+      style: "Seafoam"
+      thumbnail: 355
+      model: {fileID: 204051754772678057, guid: 60068c7da11d0444ebd3b8d2030c4352, type: 3}
+    - era: "1990s"
+      variant: "Proof Rack"
+      style: "Walnut"
+      thumbnail: 356
+      model: {fileID: 6022608462548237206, guid: 0d70786f5fb0505479e1fa31547e11d9, type: 3}
+    - era: "1990s"
+      variant: "Tambour"
+      style: "Blush"
+      thumbnail: 357
+      model: {fileID: -6796300432808097298, guid: f1ef985e74a8d674e9b7991de3437550, type: 3}
+    - era: "1990s"
+      variant: "Tambour"
+      style: "Maple"
+      thumbnail: 358
+      model: {fileID: -5330435572892625244, guid: 732d89a590d9ad441b6298a49eadd5b5, type: 3}
+    - era: "1990s"
+      variant: "Tambour"
+      style: "Navy"
+      thumbnail: 359
+      model: {fileID: 5086811703137597851, guid: ee7aafdfb8d8a274589ac7a828251a00, type: 3}
+    - era: "1990s"
+      variant: "Tambour"
+      style: "Seafoam"
+      thumbnail: 360
+      model: {fileID: -1033790656309119529, guid: dd97491b29836e4409d3a26ad4bcbdb0, type: 3}
+    - era: "1990s"
+      variant: "Tambour"
+      style: "Walnut"
+      thumbnail: 361
+      model: {fileID: 8123348961197600811, guid: 260c110e0520b574991d9ca6049283d7, type: 3}
+    - era: "2000s"
+      variant: "Hutch"
+      style: "Blush"
+      thumbnail: 362
+      model: {fileID: 8549449088413421360, guid: bb9e1aaf6f709c947bea7ca51299ec1b, type: 3}
+    - era: "2000s"
+      variant: "Hutch"
+      style: "Maple"
+      thumbnail: 363
+      model: {fileID: -7516186093136716353, guid: 6a2a0881ea7051f4a8943db6fa0e07e5, type: 3}
+    - era: "2000s"
+      variant: "Hutch"
+      style: "Navy"
+      thumbnail: 364
+      model: {fileID: 2136236923045278380, guid: 552cc03788359dd4195212b4661b986e, type: 3}
+    - era: "2000s"
+      variant: "Hutch"
+      style: "Seafoam"
+      thumbnail: 365
+      model: {fileID: 7728718331269801227, guid: eca76430be5298346a9c9e50dd77d31c, type: 3}
+    - era: "2000s"
+      variant: "Hutch"
+      style: "Walnut"
+      thumbnail: 366
+      model: {fileID: 7899365283884821861, guid: c47063afb7474234c8310414ec9123da, type: 3}
+    - era: "2000s"
+      variant: "Island"
+      style: "Blush"
+      thumbnail: 367
+      model: {fileID: -1114729196353960488, guid: f0a402a6151db954297d9cf6be3bcfc4, type: 3}
+    - era: "2000s"
+      variant: "Island"
+      style: "Navy"
+      thumbnail: 368
+      model: {fileID: 3694920969323142227, guid: 858eeb59473a6994ba8dca9fdea3d33b, type: 3}
+    - era: "2000s"
+      variant: "Island"
+      style: "Original"
+      thumbnail: 369
+      model: {fileID: -819372279714613134, guid: 88096f5ee4b09d24abe15f150cf40a1c, type: 3}
+    - era: "2000s"
+      variant: "Island"
+      style: "Seafoam"
+      thumbnail: 370
+      model: {fileID: -3975044035974686354, guid: 3c17fb42d3be71a4b913142f2b188703, type: 3}
+    - era: "2000s"
+      variant: "Island"
+      style: "Walnut"
+      thumbnail: 371
+      model: {fileID: 9139768791385933399, guid: 9ef824c8385edac4e82b58dc7700f41a, type: 3}
+    - era: "2000s"
+      variant: "Open Bench"
+      style: "Blush"
+      thumbnail: 372
+      model: {fileID: -2076741912974567739, guid: 0076de6bf725b0e46ab23bdc12fce1d9, type: 3}
+    - era: "2000s"
+      variant: "Open Bench"
+      style: "Navy"
+      thumbnail: 373
+      model: {fileID: -2402162946132916128, guid: 63f97303ac643cb49afb2664d3f43b0f, type: 3}
+    - era: "2000s"
+      variant: "Open Bench"
+      style: "Original"
+      thumbnail: 374
+      model: {fileID: -1278857550152215623, guid: 52d8389908f633d429bbe9ca3a27dae3, type: 3}
+    - era: "2000s"
+      variant: "Open Bench"
+      style: "Seafoam"
+      thumbnail: 375
+      model: {fileID: -3233181999998734941, guid: 6b046d6d05062bc46a490d98603cad3e, type: 3}
+    - era: "2000s"
+      variant: "Open Bench"
+      style: "Walnut"
+      thumbnail: 376
+      model: {fileID: -8459309046782388205, guid: d95ddb50708e48f41bd90db2f77d5ed2, type: 3}
+    - era: "2000s"
+      variant: "Tech Arc"
+      style: "Blush"
+      thumbnail: 377
+      model: {fileID: 1895349572718870767, guid: 9a33b03514b3846479475f93cf20753e, type: 3}
+    - era: "2000s"
+      variant: "Tech Arc"
+      style: "Maple"
+      thumbnail: 378
+      model: {fileID: 2234413928210171062, guid: 6509a1c6fb944664e88a08fe732a7c7d, type: 3}
+    - era: "2000s"
+      variant: "Tech Arc"
+      style: "Navy"
+      thumbnail: 379
+      model: {fileID: 5924148520916084737, guid: e09c712113ee09f4a956b47e87d0d9fd, type: 3}
+    - era: "2000s"
+      variant: "Tech Arc"
+      style: "Seafoam"
+      thumbnail: 380
+      model: {fileID: -2243420898420937393, guid: 6716e9c959739814486da13f1134096a, type: 3}
+    - era: "2000s"
+      variant: "Tech Arc"
+      style: "Walnut"
+      thumbnail: 381
+      model: {fileID: 779201094325369418, guid: ee7ca5e2bb3407c40a0487340fc6e36c, type: 3}
+    - era: "2010s"
+      variant: "Loft"
+      style: "Blush"
+      thumbnail: 382
+      model: {fileID: 6740816668444772047, guid: bbc9e5a2854fa4349a93d6c30a4182f2, type: 3}
+    - era: "2010s"
+      variant: "Loft"
+      style: "Maple"
+      thumbnail: 383
+      model: {fileID: -981337978230925061, guid: 77a0b5971cd48ff40838f521e4b042d1, type: 3}
+    - era: "2010s"
+      variant: "Loft"
+      style: "Navy"
+      thumbnail: 384
+      model: {fileID: 2066091973897324672, guid: a4dec29d56c737947885f307414ee058, type: 3}
+    - era: "2010s"
+      variant: "Loft"
+      style: "Seafoam"
+      thumbnail: 385
+      model: {fileID: 1328514617813400702, guid: 1c515fa933c5af24bbeb64e24e39d93c, type: 3}
+    - era: "2010s"
+      variant: "Loft"
+      style: "Walnut"
+      thumbnail: 386
+      model: {fileID: -444497656770661158, guid: 60a4990bc909a1e4083666d01a23654a, type: 3}
+    - era: "2010s"
+      variant: "Slatted"
+      style: "Blush"
+      thumbnail: 387
+      model: {fileID: -966553459967086415, guid: 88f1c6732ce456a42a379daf003c3e25, type: 3}
+    - era: "2010s"
+      variant: "Slatted"
+      style: "Navy"
+      thumbnail: 388
+      model: {fileID: 8649116872769038207, guid: 50a5504a9ea1edd4787947138af712cd, type: 3}
+    - era: "2010s"
+      variant: "Slatted"
+      style: "Original"
+      thumbnail: 389
+      model: {fileID: -8129674523307684943, guid: 380937636ca782847a666ba1c3a8ac65, type: 3}
+    - era: "2010s"
+      variant: "Slatted"
+      style: "Seafoam"
+      thumbnail: 390
+      model: {fileID: -2547941822192823715, guid: 5f822cff5ad44214297d1ec4e465fc7b, type: 3}
+    - era: "2010s"
+      variant: "Slatted"
+      style: "Walnut"
+      thumbnail: 391
+      model: {fileID: -7913659441143652033, guid: 3f6d762aa17a8e149a03e1d77a1b6a5a, type: 3}
+    - era: "2010s"
+      variant: "Studio"
+      style: "Blush"
+      thumbnail: 392
+      model: {fileID: -286746298121661701, guid: a3a0c7c43a4d89f46a71756d50a2776e, type: 3}
+    - era: "2010s"
+      variant: "Studio"
+      style: "Navy"
+      thumbnail: 393
+      model: {fileID: -2714913942486660508, guid: 7b8701e3bc64a24429ab6aa24a2d4782, type: 3}
+    - era: "2010s"
+      variant: "Studio"
+      style: "Original"
+      thumbnail: 394
+      model: {fileID: -4081161820968982136, guid: 7ff59a09ec2f69744841116d89f83e3d, type: 3}
+    - era: "2010s"
+      variant: "Studio"
+      style: "Seafoam"
+      thumbnail: 395
+      model: {fileID: 4234250446426961602, guid: b886a5d289d282b4c8d844e6c44c06e9, type: 3}
+    - era: "2010s"
+      variant: "Studio"
+      style: "Walnut"
+      thumbnail: 396
+      model: {fileID: 4256575135859867080, guid: 63b8eccd2608bf94da46dec293a00f32, type: 3}
+    - era: "2010s"
+      variant: "Trestle"
+      style: "Blush"
+      thumbnail: 397
+      model: {fileID: 2406954388292123561, guid: 431204a2cf1fc334f9db47231721922e, type: 3}
+    - era: "2010s"
+      variant: "Trestle"
+      style: "Maple"
+      thumbnail: 398
+      model: {fileID: 4656655602307702749, guid: 917d6060723eb7e4a997d20305af9718, type: 3}
+    - era: "2010s"
+      variant: "Trestle"
+      style: "Navy"
+      thumbnail: 399
+      model: {fileID: 6914235829594541570, guid: b650137f6e156f24bb9eef533fd4ca3d, type: 3}
+    - era: "2010s"
+      variant: "Trestle"
+      style: "Seafoam"
+      thumbnail: 400
+      model: {fileID: -4952393397940500889, guid: 478bae825f95ee64091d931abf56b316, type: 3}
+    - era: "2010s"
+      variant: "Trestle"
+      style: "Walnut"
+      thumbnail: 401
+      model: {fileID: -1153554970502187628, guid: 1f77351b180fc6d49b45414ad15660c3, type: 3}
+    - era: "2020s"
+      variant: "Atelier"
+      style: "Blush"
+      thumbnail: 402
+      model: {fileID: 2486443479150533851, guid: 77edf1c74c6437f42be38527a0203c0b, type: 3}
+    - era: "2020s"
+      variant: "Atelier"
+      style: "Navy"
+      thumbnail: 403
+      model: {fileID: -973019083468694094, guid: 0286bfad842a17a4db79e508686976ff, type: 3}
+    - era: "2020s"
+      variant: "Atelier"
+      style: "Original"
+      thumbnail: 404
+      model: {fileID: -6612937227479777136, guid: a24592e5f8619d04d881c3f9bfab3de8, type: 3}
+    - era: "2020s"
+      variant: "Atelier"
+      style: "Seafoam"
+      thumbnail: 405
+      model: {fileID: -5158072794624551607, guid: 172fe6fe73ca50d419543c06572f07e2, type: 3}
+    - era: "2020s"
+      variant: "Atelier"
+      style: "Walnut"
+      thumbnail: 406
+      model: {fileID: -5290148068778417223, guid: 3be799171e534b74aab62958412d4afe, type: 3}
+    - era: "2020s"
+      variant: "Fluted"
+      style: "Blush"
+      thumbnail: 407
+      model: {fileID: 3940208480154610991, guid: 7b264fdfadb0147419b0c4afd88af4f7, type: 3}
+    - era: "2020s"
+      variant: "Fluted"
+      style: "Maple"
+      thumbnail: 408
+      model: {fileID: -6115410714808096473, guid: 47a5eb9105b3d0a43866f886dae2e486, type: 3}
+    - era: "2020s"
+      variant: "Fluted"
+      style: "Navy"
+      thumbnail: 409
+      model: {fileID: 4387304098664164527, guid: f0a77d8cefa502d44995fe79019d3dfa, type: 3}
+    - era: "2020s"
+      variant: "Fluted"
+      style: "Seafoam"
+      thumbnail: 410
+      model: {fileID: -1260908535503358686, guid: 7551738677126fa4481018255bfaf8d1, type: 3}
+    - era: "2020s"
+      variant: "Fluted"
+      style: "Walnut"
+      thumbnail: 411
+      model: {fileID: 5460134200095499344, guid: d51e63a106007454a8c4399161e3540e, type: 3}
+    - era: "2020s"
+      variant: "Focus"
+      style: "Blush"
+      thumbnail: 412
+      model: {fileID: -8392949343451148752, guid: cbfbaeba0564e7744bdc7a39b3d5814d, type: 3}
+    - era: "2020s"
+      variant: "Focus"
+      style: "Navy"
+      thumbnail: 413
+      model: {fileID: -4942959905966836700, guid: f0e38c197199d8b4c9a2a45250be9e01, type: 3}
+    - era: "2020s"
+      variant: "Focus"
+      style: "Original"
+      thumbnail: 414
+      model: {fileID: -6186260265204952646, guid: e820c1cf288b1b74e80d9cb9a9904c34, type: 3}
+    - era: "2020s"
+      variant: "Focus"
+      style: "Seafoam"
+      thumbnail: 415
+      model: {fileID: 3431239316448849529, guid: 0fde3a0c9193aa24eb4b311ea0e33fa4, type: 3}
+    - era: "2020s"
+      variant: "Focus"
+      style: "Walnut"
+      thumbnail: 416
+      model: {fileID: -5862769698022774842, guid: e15e8112b44cdb94b813861fe8cd088b, type: 3}
+    - era: "2020s"
+      variant: "Lift"
+      style: "Blush"
+      thumbnail: 417
+      model: {fileID: -6889550098254705656, guid: 50ae5249dd7d940409f2906a9ccc4378, type: 3}
+    - era: "2020s"
+      variant: "Lift"
+      style: "Maple"
+      thumbnail: 418
+      model: {fileID: -7085949960599577204, guid: b198b141f5d2a4e4fb770e67c13971b2, type: 3}
+    - era: "2020s"
+      variant: "Lift"
+      style: "Navy"
+      thumbnail: 419
+      model: {fileID: -69992028075017568, guid: 4b6fcc26b11c8c74e90ad3335cb37d7f, type: 3}
+    - era: "2020s"
+      variant: "Lift"
+      style: "Seafoam"
+      thumbnail: 420
+      model: {fileID: 6660306403551804664, guid: 538cf327c50ba7745882596ce1649970, type: 3}
+    - era: "2020s"
+      variant: "Lift"
+      style: "Walnut"
+      thumbnail: 421
+      model: {fileID: 3342544338010634182, guid: 2a6afc7ca0e2bb54c957d66c98a4ec01, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Blush"
+      thumbnail: 422
+      model: {fileID: 5420368094520705720, guid: 427ebdc4448b9694594f42e0f30e7ade, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Maple"
+      thumbnail: 423
+      model: {fileID: -7573096948081947823, guid: 98a95db319e98204c8e4524f19a39c49, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Navy"
+      thumbnail: 424
+      model: {fileID: -419531896686598884, guid: d549e683ea31ea248b5380728359c168, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Seafoam"
+      thumbnail: 425
+      model: {fileID: -3738819638506665863, guid: 06f1270483ace7c42b59f5febb4a7b1b, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Walnut"
+      thumbnail: 426
+      model: {fileID: -4006430301396889199, guid: 7f6f98238c6210040b2ed40144430683, type: 3}
   - label: "Office chair"
     tool: 2
     rooms: 259
     category: 2
-    thumbnail: 1
+    thumbnail: 321
     placement: "Floor · 1 × 1"
     price: 80
+    size: {x: 1, y: 1}
+    propKind: 2
+    variants:
+    - era: "1980s"
+      variant: "Clerk"
+      style: "Charcoal"
+      thumbnail: 321
+      model: {fileID: -1239618735503676055, guid: f2e01867ccf6dbd47ad7b1a9e3057fc2, type: 3}
+    - era: "1980s"
+      variant: "Clerk"
+      style: "Clay"
+      thumbnail: 427
+      model: {fileID: 7328489120951259200, guid: 71bb2e1c67c52314a8dab7cdff8c09f6, type: 3}
+    - era: "1980s"
+      variant: "Clerk"
+      style: "Evergreen"
+      thumbnail: 428
+      model: {fileID: -2074471065878982081, guid: cedcd0c899c6bb34b8aae8a6414d2044, type: 3}
+    - era: "1980s"
+      variant: "Clerk"
+      style: "Indigo"
+      thumbnail: 429
+      model: {fileID: -3044928118609355278, guid: 22ea1a6bca21d304590264a45410b163, type: 3}
+    - era: "1980s"
+      variant: "Clerk"
+      style: "Seafoam"
+      thumbnail: 430
+      model: {fileID: 7028172500350501705, guid: fe31c27c3217b2748901016e93991249, type: 3}
+    - era: "1980s"
+      variant: "Director"
+      style: "Charcoal"
+      thumbnail: 431
+      model: {fileID: 1205471689600498572, guid: fd8a259335c3cc14db18fbc0c6444c5c, type: 3}
+    - era: "1980s"
+      variant: "Director"
+      style: "Clay"
+      thumbnail: 432
+      model: {fileID: 8072861679819187531, guid: 7cc93ed7f7b27eb42b1ac1b700345773, type: 3}
+    - era: "1980s"
+      variant: "Director"
+      style: "Indigo"
+      thumbnail: 433
+      model: {fileID: -3356065668032640800, guid: 91cc3cf9db0fd7a47b30b3fd8a135cc1, type: 3}
+    - era: "1980s"
+      variant: "Director"
+      style: "Oxblood"
+      thumbnail: 434
+      model: {fileID: 6302822607108350985, guid: 542c9d6947083d2499a4f0ed81e141d3, type: 3}
+    - era: "1980s"
+      variant: "Director"
+      style: "Seafoam"
+      thumbnail: 435
+      model: {fileID: 8019399643028374006, guid: 2f0bfef1d6616494892ae6f884386d3b, type: 3}
+    - era: "1990s"
+      variant: "Operator"
+      style: "Charcoal"
+      thumbnail: 436
+      model: {fileID: 4274202901168224279, guid: 24b6ae914e351954680e5c30cc87dc50, type: 3}
+    - era: "1990s"
+      variant: "Operator"
+      style: "Clay"
+      thumbnail: 437
+      model: {fileID: 5601812471611184328, guid: 3505f805fe1d6474eb9b87860d5a2d07, type: 3}
+    - era: "1990s"
+      variant: "Operator"
+      style: "Cobalt"
+      thumbnail: 438
+      model: {fileID: 8102724174355401437, guid: 8afd2c40c080b9f4aac7aa38da3b17b3, type: 3}
+    - era: "1990s"
+      variant: "Operator"
+      style: "Indigo"
+      thumbnail: 439
+      model: {fileID: -7261768092266500102, guid: 94c13b8b14eab9c46a2c0e79d65a185c, type: 3}
+    - era: "1990s"
+      variant: "Operator"
+      style: "Seafoam"
+      thumbnail: 440
+      model: {fileID: 7718572311311436248, guid: 444876faddabf694f85ea3971e4bdc12, type: 3}
+    - era: "1990s"
+      variant: "Review"
+      style: "Apricot"
+      thumbnail: 441
+      model: {fileID: 54814828690536765, guid: 3a8cff649df96e04f8651e83e00e7736, type: 3}
+    - era: "1990s"
+      variant: "Review"
+      style: "Charcoal"
+      thumbnail: 442
+      model: {fileID: 2486101363228372586, guid: e0e63f8f5c78af542b81023af47b565f, type: 3}
+    - era: "1990s"
+      variant: "Review"
+      style: "Clay"
+      thumbnail: 443
+      model: {fileID: -5766231116074276988, guid: 6e6a0dc1c90a14e4686e3c216a8c3f53, type: 3}
+    - era: "1990s"
+      variant: "Review"
+      style: "Indigo"
+      thumbnail: 444
+      model: {fileID: 8171890698781335003, guid: b4cb00a2470d3584995db3c573729f8d, type: 3}
+    - era: "1990s"
+      variant: "Review"
+      style: "Seafoam"
+      thumbnail: 445
+      model: {fileID: 4704785184755821445, guid: 9b544e5a9fd328e488b240af5d7c02cb, type: 3}
+    - era: "2000s"
+      variant: "Grid"
+      style: "Charcoal"
+      thumbnail: 446
+      model: {fileID: 8739124834462705568, guid: 1f2814d97ba58b141ad5d92c2958b3bb, type: 3}
+    - era: "2000s"
+      variant: "Grid"
+      style: "Clay"
+      thumbnail: 447
+      model: {fileID: 4403894944310451761, guid: 2c5188a1b27fd7145931f2c9f7be00db, type: 3}
+    - era: "2000s"
+      variant: "Grid"
+      style: "Indigo"
+      thumbnail: 448
+      model: {fileID: -515178874241180222, guid: 90b35f08d6111d4468f6b5680c1ce4c2, type: 3}
+    - era: "2000s"
+      variant: "Grid"
+      style: "Lagoon"
+      thumbnail: 449
+      model: {fileID: -305555895890838863, guid: 202b00a3338cc254b993623302cad3e5, type: 3}
+    - era: "2000s"
+      variant: "Grid"
+      style: "Seafoam"
+      thumbnail: 450
+      model: {fileID: -7067409612569784801, guid: 8b0261916c3d8884dacc72270282f4c2, type: 3}
+    - era: "2000s"
+      variant: "Sprint"
+      style: "Charcoal"
+      thumbnail: 451
+      model: {fileID: -6371815200138330229, guid: 234db7dcd3f5279458842250acf19eb4, type: 3}
+    - era: "2000s"
+      variant: "Sprint"
+      style: "Clay"
+      thumbnail: 452
+      model: {fileID: 4614754549885182156, guid: 3f2035f4891a78d42939dd906fc9a969, type: 3}
+    - era: "2000s"
+      variant: "Sprint"
+      style: "Indigo"
+      thumbnail: 453
+      model: {fileID: -7745355400386920512, guid: c8192d910084dd846b703a259567bd67, type: 3}
+    - era: "2000s"
+      variant: "Sprint"
+      style: "Seafoam"
+      thumbnail: 454
+      model: {fileID: -968591200469716190, guid: 4165205d723dc554c9c3ba55e74ca2ed, type: 3}
+    - era: "2000s"
+      variant: "Sprint"
+      style: "Vermilion"
+      thumbnail: 455
+      model: {fileID: 6002893852129404840, guid: 304ab973a982ea44b85e04554942f335, type: 3}
+    - era: "2010s"
+      variant: "Leaf"
+      style: "Charcoal"
+      thumbnail: 456
+      model: {fileID: -6452932208984702434, guid: 21baf723925ccc44084c198fff85b337, type: 3}
+    - era: "2010s"
+      variant: "Leaf"
+      style: "Clay"
+      thumbnail: 457
+      model: {fileID: -2208991119998499706, guid: b7b949bce65a7f642b877bdde227099f, type: 3}
+    - era: "2010s"
+      variant: "Leaf"
+      style: "Indigo"
+      thumbnail: 458
+      model: {fileID: -5986344509692020955, guid: bda5f6c9e95aedd489e9acfe7435a9d0, type: 3}
+    - era: "2010s"
+      variant: "Leaf"
+      style: "Seafoam"
+      thumbnail: 459
+      model: {fileID: 276466145193923144, guid: 20aaacb79731f8444a34663d6d6005c0, type: 3}
+    - era: "2010s"
+      variant: "Leaf"
+      style: "Wasabi"
+      thumbnail: 460
+      model: {fileID: -7153097445290281350, guid: 501baa7c134ce4a42a984fe3dcc36ea9, type: 3}
+    - era: "2010s"
+      variant: "Loft"
+      style: "Charcoal"
+      thumbnail: 461
+      model: {fileID: -7354929514054578022, guid: 01f20c4436413cf4d972b026723a2a47, type: 3}
+    - era: "2010s"
+      variant: "Loft"
+      style: "Clay"
+      thumbnail: 462
+      model: {fileID: -3231882793839879602, guid: 5c07c83b58fd5114e97cdc19ac42e980, type: 3}
+    - era: "2010s"
+      variant: "Loft"
+      style: "Indigo"
+      thumbnail: 463
+      model: {fileID: 2083669035428600597, guid: 00add5a4c84aa9d418033660f2f1abb8, type: 3}
+    - era: "2010s"
+      variant: "Loft"
+      style: "Saffron"
+      thumbnail: 464
+      model: {fileID: 1460939688585824988, guid: a3fcd504b06bb974e8458ad1748a2868, type: 3}
+    - era: "2010s"
+      variant: "Loft"
+      style: "Seafoam"
+      thumbnail: 465
+      model: {fileID: 1328514617813400702, guid: 0cf2a77d24f5dc24eba5ea9de5bb9c60, type: 3}
+    - era: "2020s"
+      variant: "Cocoon"
+      style: "Charcoal"
+      thumbnail: 466
+      model: {fileID: 1996944241213543143, guid: ca2255eb7e44d31449a11e4cbf5feb76, type: 3}
+    - era: "2020s"
+      variant: "Cocoon"
+      style: "Clay"
+      thumbnail: 467
+      model: {fileID: -8992646672565762940, guid: 94fa3b19e78b1764499ee04069e986f4, type: 3}
+    - era: "2020s"
+      variant: "Cocoon"
+      style: "Indigo"
+      thumbnail: 468
+      model: {fileID: 4752397945076735212, guid: c3a5f01c3cb5ff941959240594487ad6, type: 3}
+    - era: "2020s"
+      variant: "Cocoon"
+      style: "Sakura"
+      thumbnail: 469
+      model: {fileID: -7697638536564613687, guid: 4bcef3d1477838b4a944350f6a1e1a7f, type: 3}
+    - era: "2020s"
+      variant: "Cocoon"
+      style: "Seafoam"
+      thumbnail: 470
+      model: {fileID: 8827131560071304016, guid: f7f55d73dead9c94abf2343aea914d24, type: 3}
+    - era: "2020s"
+      variant: "Contour"
+      style: "Charcoal"
+      thumbnail: 471
+      model: {fileID: 8747257265061733286, guid: 5f37d1e07aeacd545983219e46ed7b5f, type: 3}
+    - era: "2020s"
+      variant: "Contour"
+      style: "Clay"
+      thumbnail: 472
+      model: {fileID: -8285136566227217607, guid: 8417532fab1d5774cb064472d89c0f6f, type: 3}
+    - era: "2020s"
+      variant: "Contour"
+      style: "Indigo"
+      thumbnail: 473
+      model: {fileID: 4407141993741619842, guid: f01310977b4e06242875901c8d66773a, type: 3}
+    - era: "2020s"
+      variant: "Contour"
+      style: "Matcha"
+      thumbnail: 474
+      model: {fileID: 590058177191720831, guid: 3c5d3d8739d4b4d4d8d4d6a094546c68, type: 3}
+    - era: "2020s"
+      variant: "Contour"
+      style: "Seafoam"
+      thumbnail: 475
+      model: {fileID: 4878364036588842269, guid: 1fdffbc3458fbc0459f5c0be303e75b6, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Charcoal"
+      thumbnail: 476
+      model: {fileID: 398812865741077042, guid: b978cc93df6e3de4f93f161b6469ca6a, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Honey"
+      thumbnail: 477
+      model: {fileID: -6615857111772629601, guid: 251c57120713e8441b92feeb1e899721, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Indigo"
+      thumbnail: 478
+      model: {fileID: 5286063255500733595, guid: 9ece8deaa1716d247bdb559325e7d5d3, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Lagoon"
+      thumbnail: 479
+      model: {fileID: 6981045419938267158, guid: e0462f32a7cd4b743838889ecfee1c32, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Terracotta"
+      thumbnail: 480
+      model: {fileID: -1578957857413723587, guid: d15669a479ff5194cab2aa9070d20f51, type: 3}
   - label: "Computer"
     tool: 3
     rooms: 3
     category: 3
-    thumbnail: 2
+    thumbnail: 322
     placement: "Desk only"
     price: 500
+    size: {x: 1, y: 1}
+    propKind: 3
+    variants:
+    - era: "1980s"
+      variant: "Typesetter"
+      style: "Full"
+      thumbnail: 322
+      model: {fileID: 4945191197408184404, guid: 2840dcb2e971dcb419ba7046118a19cc, type: 3}
+    - era: "1980s"
+      variant: "Pocket Press"
+      style: "Full"
+      thumbnail: 481
+      model: {fileID: -1599232392797440950, guid: fb435d71350cc254e8c815925426894c, type: 3}
+    - era: "1980s"
+      variant: "Pocket Press"
+      style: "Modular"
+      thumbnail: 482
+      model: {fileID: -1599232392797440950, guid: 0b8b50f887558cf40bfc18d39d835bb2, type: 3}
+    - era: "1980s"
+      variant: "Typesetter"
+      style: "Modular"
+      thumbnail: 483
+      model: {fileID: 4945191197408184404, guid: d6270d95b8a38ce4ab3437f1dc72b098, type: 3}
+    - era: "1990s"
+      variant: "Copy Desk"
+      style: "Full"
+      thumbnail: 484
+      model: {fileID: 8456180660749080549, guid: 7a55e8f13d393244e8ffae73e8d7c56c, type: 3}
+    - era: "1990s"
+      variant: "Copy Desk"
+      style: "Modular"
+      thumbnail: 485
+      model: {fileID: 8456180660749080549, guid: 57db12efe497386408430d6d4945e634, type: 3}
+    - era: "1990s"
+      variant: "Lagoon"
+      style: "Full"
+      thumbnail: 486
+      model: {fileID: -8559797740985209097, guid: 198869064e4a93d47806c0c7af9af510, type: 3}
+    - era: "1990s"
+      variant: "Lagoon"
+      style: "Modular"
+      thumbnail: 487
+      model: {fileID: -8559797740985209097, guid: 76d42b93d0f545d4e8915ff21134bdd5, type: 3}
+    - era: "2000s"
+      variant: "Page Pro"
+      style: "Full"
+      thumbnail: 488
+      model: {fileID: -6020409208217607396, guid: f116ee2b20c0c09499ed7f54320b668f, type: 3}
+    - era: "2000s"
+      variant: "Page Pro"
+      style: "Modular"
+      thumbnail: 489
+      model: {fileID: -6020409208217607396, guid: 265e5a06e1302d14db9c120de633fd1b, type: 3}
+    - era: "2000s"
+      variant: "Roadbook"
+      style: "Full"
+      thumbnail: 490
+      model: {fileID: 7212016990050279791, guid: affb794742d585340a790e96ca9ebde8, type: 3}
+    - era: "2000s"
+      variant: "Roadbook"
+      style: "Modular"
+      thumbnail: 491
+      model: {fileID: 7212016990050279791, guid: aacf55822a824bd4d8376204b928c74a, type: 3}
+    - era: "2010s"
+      variant: "Canvas"
+      style: "Full"
+      thumbnail: 492
+      model: {fileID: 7578985250790438108, guid: ee3353d782b5b8b42853da3688119158, type: 3}
+    - era: "2010s"
+      variant: "Canvas"
+      style: "Modular"
+      thumbnail: 493
+      model: {fileID: 7578985250790438108, guid: 1302de9bf2682df4e83e40d1700282be, type: 3}
+    - era: "2010s"
+      variant: "Proof Pair"
+      style: "Full"
+      thumbnail: 494
+      model: {fileID: 430893693380828629, guid: 1de71f623f34719448c5cc2f36cecc31, type: 3}
+    - era: "2010s"
+      variant: "Proof Pair"
+      style: "Modular"
+      thumbnail: 495
+      model: {fileID: 430893693380828629, guid: aed366e0f9f62974184625e7158c3af1, type: 3}
+    - era: "2020s"
+      variant: "Matcha"
+      style: "Full"
+      thumbnail: 496
+      model: {fileID: 1621016697273604576, guid: 272a5c87432ec624db1447c78f98a19c, type: 3}
+    - era: "2020s"
+      variant: "Panorama"
+      style: "Full"
+      thumbnail: 498
+      model: {fileID: 1128722327799013180, guid: c7fcc03f2ab929843b213906d957f1a6, type: 3}
+    - era: "2020s"
+      variant: "Panorama"
+      style: "Modular"
+      thumbnail: 499
+      model: {fileID: 1128722327799013180, guid: 2bc9604fb3f11a64f8e8865cad2ac4a5, type: 3}
+    - era: "Classic"
+      variant: "Classic PC"
+      style: "Standard"
+      thumbnail: 500
+      model: {fileID: 8771091787928289351, guid: 9685205aab48d534a87f62137fadd4bc, type: 3}
+    - era: "Classic"
+      variant: "Word processor"
+      style: "Standard"
+      thumbnail: 501
+      model: {fileID: -5182645618314183918, guid: 56a0e5f1a9b5d33439b2029bafbedd1c, type: 3}
+    - era: "1980s"
+      variant: "Pocket Press"
+      style: "Essentials"
+      thumbnail: 513
+      model: {fileID: -1599232392797440950, guid: a3cc3637c3078354b8bcb4b0eaa36531, type: 3}
+    - era: "1980s"
+      variant: "Typesetter"
+      style: "Essentials"
+      thumbnail: 514
+      model: {fileID: 4945191197408184404, guid: ec5ad0333b6ba97429ce1015cb75339d, type: 3}
+    - era: "1990s"
+      variant: "Copy Desk"
+      style: "Essentials"
+      thumbnail: 516
+      model: {fileID: 8456180660749080549, guid: f3fd2a95c1714e54fb7bc39426015892, type: 3}
+    - era: "1990s"
+      variant: "Lagoon"
+      style: "Essentials"
+      thumbnail: 517
+      model: {fileID: -8559797740985209097, guid: 5e053ff7aba9d894d994fadaa8abc368, type: 3}
+    - era: "2000s"
+      variant: "Page Pro"
+      style: "Essentials"
+      thumbnail: 520
+      model: {fileID: -6020409208217607396, guid: ac429e619a92c1f4ab7448c0a8575f41, type: 3}
+    - era: "2000s"
+      variant: "Roadbook"
+      style: "Essentials"
+      thumbnail: 521
+      model: {fileID: 7212016990050279791, guid: 382f9bac9d16cf941b689190703ea252, type: 3}
+    - era: "2010s"
+      variant: "Canvas"
+      style: "Essentials"
+      thumbnail: 523
+      model: {fileID: 7578985250790438108, guid: e0a75eba2092b7443947bedc5c51d3af, type: 3}
+    - era: "2010s"
+      variant: "Proof Pair"
+      style: "Essentials"
+      thumbnail: 524
+      model: {fileID: 430893693380828629, guid: 631a622072a578b4d90f8877f98feca3, type: 3}
+    - era: "2020s"
+      variant: "Matcha"
+      style: "Essentials"
+      thumbnail: 526
+      model: {fileID: 1621016697273604576, guid: e3cfdc9cabd2a2641bcfe195fb3aa958, type: 3}
+    - era: "2020s"
+      variant: "Panorama"
+      style: "Essentials"
+      thumbnail: 527
+      model: {fileID: 1128722327799013180, guid: 4689dfde7c6b2804bbf05876456b07d7, type: 3}
+  - label: "Desk preset"
+    tool: 13
+    rooms: 3
+    category: 3
+    thumbnail: 512
+    placement: "Empty desk"
+    price: 500
+    size: {x: 1, y: 1}
+    propKind: 13
+    variants:
+    - era: "1980s"
+      variant: "Inking"
+      style: "Standard"
+      thumbnail: 512
+      model: {fileID: 5906496360022044530, guid: 2904001355e484546b5006b169c7f637, type: 3}
+    - era: "1980s"
+      variant: "Manuscript"
+      style: "Standard"
+      thumbnail: 515
+      model: {fileID: -3683551315564526901, guid: 1124052db9d57e04b8e26e2b37779493, type: 3}
+    - era: "1990s"
+      variant: "Editorial OA"
+      style: "Standard"
+      thumbnail: 519
+      model: {fileID: -1926923159274224186, guid: fcc500f6e54b480479617aa10dec2ffd, type: 3}
+    - era: "2000s"
+      variant: "Island"
+      style: "Standard"
+      thumbnail: 522
+      model: {fileID: -8798754069771813351, guid: 6fd042ec52df3ae48a3d192686139687, type: 3}
+      mountOrigin: 0.76
+    - era: "2010s"
+      variant: "Studio"
+      style: "Standard"
+      thumbnail: 525
+      model: {fileID: 6601800469971381084, guid: 5d3c6fa411f438d4fa969547c72af6cc, type: 3}
+    - era: "2020s"
+      variant: "Focus"
+      style: "Standard"
+      thumbnail: 528
+      model: {fileID: -7563294950177079640, guid: 677734eaf39703241b626324100eb287, type: 3}
+  - label: "Filing cabinet"
+    tool: 12
+    rooms: 259
+    category: 4
+    thumbnail: 502
+    placement: "Floor · 1 × 1"
+    price: 150
+    size: {x: 1, y: 1}
+    propKind: 0
+    variants:
+    - era: "1980s"
+      variant: "Vertical A"
+      style: "Standard"
+      thumbnail: 502
+      model: {fileID: -8894494726363817220, guid: 677077079681d3740933a1bbb6c517af, type: 3}
+    - era: "1980s"
+      variant: "Vertical B"
+      style: "Standard"
+      thumbnail: 503
+      model: {fileID: -1234560868593429819, guid: aafd6e9deeb104a4aa55818279075398, type: 3}
+    - era: "1990s"
+      variant: "Lateral A"
+      style: "Standard"
+      thumbnail: 504
+      model: {fileID: -590053939941877828, guid: f491dee2dfa4ba54daddb12b4ef13654, type: 3}
+    - era: "1990s"
+      variant: "Lateral B"
+      style: "Standard"
+      thumbnail: 505
+      model: {fileID: 2056324139668672836, guid: 87c2a2ac94ac7ee4b8cab2195ac1d2ae, type: 3}
+  - label: "File drawers"
+    tool: 12
+    rooms: 259
+    category: 4
+    thumbnail: 506
+    placement: "Floor · 1 × 1"
+    price: 150
+    size: {x: 1, y: 1}
+    propKind: 0
+    variants:
+    - era: "2000s"
+      variant: "Flat File A"
+      style: "Standard"
+      thumbnail: 506
+      model: {fileID: 4715452442198340008, guid: b983ed459dd581842847d9381e9fa84f, type: 3}
+    - era: "2000s"
+      variant: "Flat File B"
+      style: "Standard"
+      thumbnail: 507
+      model: {fileID: -9067583464652653348, guid: 5686e28f11ed65b4b852a7adc471a733, type: 3}
+  - label: "Credenza"
+    tool: 12
+    rooms: 259
+    category: 4
+    thumbnail: 508
+    placement: "Floor · 2 × 1"
+    price: 150
+    size: {x: 2, y: 1}
+    propKind: 4
+    variants:
+    - era: "2010s"
+      variant: "Credenza A"
+      style: "Standard"
+      thumbnail: 508
+      model: {fileID: -4269052966119188960, guid: e72eced8605abfb47aad5a099b277c40, type: 3}
+    - era: "2010s"
+      variant: "Credenza B"
+      style: "Standard"
+      thumbnail: 509
+      model: {fileID: -1739500886894238979, guid: b0bc0bb68ac90134289a68005f0de27e, type: 3}
+  - label: "Office lockers"
+    tool: 12
+    rooms: 259
+    category: 4
+    thumbnail: 510
+    placement: "Floor · 2 × 1"
+    price: 150
+    size: {x: 2, y: 1}
+    propKind: 0
+    variants:
+    - era: "2020s"
+      variant: "Lockers A"
+      style: "Standard"
+      thumbnail: 510
+      model: {fileID: 3184317021566719547, guid: 8eabe28a70ef75e4ab8d4742a562309d, type: 3}
+    - era: "2020s"
+      variant: "Lockers B"
+      style: "Standard"
+      thumbnail: 511
+      model: {fileID: 1876729023421238462, guid: df56e90195bb1744b9d98459b03e6ddd, type: 3}
+  - label: "Reception desk"
+    tool: 14
+    rooms: 256
+    category: 1
+    thumbnail: 529
+    placement: "Floor · 3 × 2"
+    price: 800
+    size: {x: 3, y: 2}
+    propKind: 14
+    variants:
+    - era: "1980s"
+      variant: "Ginza"
+      style: "Aizome"
+      thumbnail: 529
+      model: {fileID: 3330429950714161347, guid: 2d071dc388f64bd4298e3eeb8a1493ac, type: 3}
+    - era: "1980s"
+      variant: "Ginza"
+      style: "Hinoki"
+      thumbnail: 530
+      model: {fileID: 8405104508113659201, guid: f24e3a2f17d73094397436dbee08e9d3, type: 3}
+    - era: "1980s"
+      variant: "Ginza"
+      style: "Kuri"
+      thumbnail: 531
+      model: {fileID: 6401902300144419180, guid: bd00b25380574614db98a348d4b03c15, type: 3}
+    - era: "1980s"
+      variant: "Ginza"
+      style: "Matcha"
+      thumbnail: 532
+      model: {fileID: 4780637261883789369, guid: 36cbe1c8e27685c499510a8438b1e0cb, type: 3}
+    - era: "1990s"
+      variant: "Minato"
+      style: "Aizome"
+      thumbnail: 533
+      model: {fileID: 5045901301751976170, guid: 9afc342d2ffd98a44b9c91677b5a418f, type: 3}
+    - era: "1990s"
+      variant: "Minato"
+      style: "Hinoki"
+      thumbnail: 534
+      model: {fileID: 5247856050919467017, guid: 574ce7d9dcdfac44882e669f2f8fdc86, type: 3}
+    - era: "1990s"
+      variant: "Minato"
+      style: "Kuri"
+      thumbnail: 535
+      model: {fileID: 1978209802024205261, guid: 587d9dc77a8fbe54e90a8839066b0be0, type: 3}
+    - era: "1990s"
+      variant: "Minato"
+      style: "Matcha"
+      thumbnail: 536
+      model: {fileID: 7480279967587190158, guid: 49ca5f18cfef5af4fba07f8214ce8fb2, type: 3}
+    - era: "2000s"
+      variant: "Kanda"
+      style: "Aizome"
+      thumbnail: 537
+      model: {fileID: 5820412354970359233, guid: b64db7a8274d46940840fb5a96b5b028, type: 3}
+    - era: "2000s"
+      variant: "Kanda"
+      style: "Hinoki"
+      thumbnail: 538
+      model: {fileID: 500417249514474326, guid: 66e6c2c10866f7348844a994e4f2fa30, type: 3}
+    - era: "2000s"
+      variant: "Kanda"
+      style: "Kuri"
+      thumbnail: 539
+      model: {fileID: 5667542475168456333, guid: fa13c59809720994481a7bd051f07005, type: 3}
+    - era: "2000s"
+      variant: "Kanda"
+      style: "Matcha"
+      thumbnail: 540
+      model: {fileID: 1850347506488996160, guid: bdfd6eecb9044714b8bb788456e3bc10, type: 3}
+    - era: "2010s"
+      variant: "Kuramae"
+      style: "Aizome"
+      thumbnail: 541
+      model: {fileID: 7558403737649796412, guid: e648da9dfcf48bd40aed5b5e2a8ac7a8, type: 3}
+    - era: "2010s"
+      variant: "Kuramae"
+      style: "Hinoki"
+      thumbnail: 542
+      model: {fileID: 1889631232604787543, guid: 2bef08182bfdf2343a7ecaa18dc76a82, type: 3}
+    - era: "2010s"
+      variant: "Kuramae"
+      style: "Kuri"
+      thumbnail: 543
+      model: {fileID: 7548185946625368142, guid: 144a7478f07dc5142aaaf165286112ac, type: 3}
+    - era: "2010s"
+      variant: "Kuramae"
+      style: "Matcha"
+      thumbnail: 544
+      model: {fileID: 5220405755135331176, guid: a916cd5de97a3b0419f461c867b97bc7, type: 3}
+    - era: "2020s"
+      variant: "Daikanyama"
+      style: "Aizome"
+      thumbnail: 545
+      model: {fileID: 9178146525433283230, guid: 4ced8bd82dd84b742ae249aba5c79771, type: 3}
+    - era: "2020s"
+      variant: "Daikanyama"
+      style: "Hinoki"
+      thumbnail: 546
+      model: {fileID: 350141991935364927, guid: 59f9061018df9cb4ba756afdcce7b7f8, type: 3}
+    - era: "2020s"
+      variant: "Daikanyama"
+      style: "Kuri"
+      thumbnail: 547
+      model: {fileID: 646164447907182688, guid: bcb89eeb468a94e4493b2d4c461ea5df, type: 3}
+    - era: "2020s"
+      variant: "Daikanyama"
+      style: "Matcha"
+      thumbnail: 548
+      model: {fileID: 6783660195977776071, guid: ea4bad9301991824798d1cb549050a76, type: 3}
+  - label: "Meeting table"
+    tool: 15
+    rooms: 4
+    category: 1
+    thumbnail: 549
+    placement: "Floor · 3 × 4"
+    price: 600
+    size: {x: 3, y: 4}
+    propKind: 0
+    variants:
+    - era: "1980s"
+      variant: "Ginza"
+      style: "Aizome"
+      thumbnail: 549
+      model: {fileID: 8390928664487554482, guid: 83c98f09c3ee959419cc21e6b178cdda, type: 3}
+    - era: "1980s"
+      variant: "Ginza"
+      style: "Hinoki"
+      thumbnail: 550
+      model: {fileID: 5072229974699546835, guid: ad832e07ae91fbd43b89110b46dbda47, type: 3}
+    - era: "1980s"
+      variant: "Ginza"
+      style: "Kuri"
+      thumbnail: 551
+      model: {fileID: 2920294161442157814, guid: 792bb55b36f66934a9ebf5da71747ac8, type: 3}
+    - era: "1980s"
+      variant: "Ginza"
+      style: "Matcha"
+      thumbnail: 552
+      model: {fileID: 7545362384294325593, guid: d217ee6894856ac43a4b5be78dfec409, type: 3}
+    - era: "1990s"
+      variant: "Minato"
+      style: "Aizome"
+      thumbnail: 553
+      model: {fileID: 266952062881568331, guid: b602d93088e896f42809d8245d949107, type: 3}
+    - era: "1990s"
+      variant: "Minato"
+      style: "Hinoki"
+      thumbnail: 554
+      model: {fileID: 5724861354774936138, guid: faf3f1173ee19cf4b88e921538bb4a7c, type: 3}
+    - era: "1990s"
+      variant: "Minato"
+      style: "Kuri"
+      thumbnail: 555
+      model: {fileID: 6637724714778679755, guid: c26b8dafe491a5c46bbe20da90fdcc8e, type: 3}
+    - era: "1990s"
+      variant: "Minato"
+      style: "Matcha"
+      thumbnail: 556
+      model: {fileID: 4442038250958532553, guid: 4dbf284c70ee00f4190099ecdd57b8e1, type: 3}
+    - era: "2000s"
+      variant: "Kanda"
+      style: "Aizome"
+      thumbnail: 557
+      model: {fileID: 8158874253194916628, guid: 488a5c6868b68164381af4b8e2baee73, type: 3}
+    - era: "2000s"
+      variant: "Kanda"
+      style: "Hinoki"
+      thumbnail: 558
+      model: {fileID: 4752273795953385565, guid: 549b5ea29c5a64c40ac337dcc73a2c95, type: 3}
+    - era: "2000s"
+      variant: "Kanda"
+      style: "Kuri"
+      thumbnail: 559
+      model: {fileID: 8523835864408921537, guid: 3424f081526a40b45b3d2b80aac58b29, type: 3}
+    - era: "2000s"
+      variant: "Kanda"
+      style: "Matcha"
+      thumbnail: 560
+      model: {fileID: 2896962740968440572, guid: df51a2a96c6a49741b50478bd2e9a8dd, type: 3}
+    - era: "2010s"
+      variant: "Kuramae"
+      style: "Aizome"
+      thumbnail: 561
+      model: {fileID: 7444982101104018901, guid: 076b3ddda6de94b47bfd47360198d2a9, type: 3}
+    - era: "2010s"
+      variant: "Kuramae"
+      style: "Hinoki"
+      thumbnail: 562
+      model: {fileID: 4772661717449633980, guid: 715bb75514475414ba4403f7e6d17b3f, type: 3}
+    - era: "2010s"
+      variant: "Kuramae"
+      style: "Kuri"
+      thumbnail: 563
+      model: {fileID: 8145846314262982644, guid: 9a0d8008ff196dd41809eb42e8724bd8, type: 3}
+    - era: "2010s"
+      variant: "Kuramae"
+      style: "Matcha"
+      thumbnail: 564
+      model: {fileID: 6215406757057952948, guid: f95fd937ff5a0bf4a975a490ade0f1a5, type: 3}
+    - era: "2020s"
+      variant: "Daikanyama"
+      style: "Aizome"
+      thumbnail: 565
+      model: {fileID: 7833026222500381921, guid: cb69509b787bf2848aab26fbdd550de0, type: 3}
+    - era: "2020s"
+      variant: "Daikanyama"
+      style: "Hinoki"
+      thumbnail: 566
+      model: {fileID: 7489476229818992300, guid: 5e21a640f7b5dfe4a96ecc2eef61000e, type: 3}
+    - era: "2020s"
+      variant: "Daikanyama"
+      style: "Kuri"
+      thumbnail: 567
+      model: {fileID: 175849344628848528, guid: 43db989fd8e2b184a951c5619074ea97, type: 3}
+    - era: "2020s"
+      variant: "Daikanyama"
+      style: "Matcha"
+      thumbnail: 568
+      model: {fileID: 597246424127145905, guid: 5f472f196217edf4fb463d8025631797, type: 3}
   - label: "Bookshelf"
     tool: 12
     rooms: 128
@@ -701,30 +2017,16 @@ MonoBehaviour:
     price: 60
     size: {x: 1, y: 0}
     model: {fileID: 148790665783946536, guid: 3546687b69df5ca4b8f60a5f5dd16fd3, type: 3}
-  - label: "Steel desk"
-    tool: 0
-    rooms: 3
-    category: 1
-    thumbnail: 9
-    placement: "Floor · 2 × 1"
-    price: 300
-  - label: "Desk chair"
-    tool: 0
-    rooms: 259
-    category: 2
-    thumbnail: 10
-    placement: "Floor · 1 × 1"
-    price: 80
   - label: "Phone"
     tool: 12
-    rooms: 1
+    rooms: 257
     category: 5
     thumbnail: 12
-    placement: "desk"
+    placement: "office or reception desk"
     price: 100
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 1
+    allowedSurfaces: 17
     variants:
     - era: "1980s"
       variant: "Rotary"
@@ -1431,13 +2733,6 @@ MonoBehaviour:
       size: {x: 2, y: 0}
       thumbnail: 160
       model: {fileID: -5922827411804937123, guid: 09a05b747ad06f148a19ccf330ccdfaa, type: 3}
-  - label: "Filing cabinet"
-    tool: 0
-    rooms: 259
-    category: 4
-    thumbnail: 13
-    placement: "Floor"
-    price: -1
   - label: "Manga rack"
     tool: 12
     rooms: 136
@@ -1636,27 +2931,6 @@ MonoBehaviour:
       style: "Standard"
       thumbnail: 179
       model: {fileID: 7385702048488659339, guid: b85f8108ac1f5cd4cbd80f855bedfe6e, type: 3}
-  - label: "Chief desk"
-    tool: 0
-    rooms: 3
-    category: 1
-    thumbnail: 63
-    placement: "Floor · 2 × 1"
-    price: 300
-  - label: "Meeting chair"
-    tool: 0
-    rooms: 4
-    category: 2
-    thumbnail: 17
-    placement: "Floor · 1 × 1"
-    price: 50
-  - label: "Pocket Press"
-    tool: 0
-    rooms: 3
-    category: 3
-    thumbnail: 11
-    placement: "Desk only"
-    price: 500
   - label: "Pen cup"
     tool: 12
     rooms: 259
@@ -1701,13 +2975,6 @@ MonoBehaviour:
     propKind: 6
     allowedSurfaces: 1
     model: {fileID: -7070672971809746010, guid: 8d4f748dbbad1d44581cfa86726bf003, type: 3}
-  - label: "File drawers"
-    tool: 0
-    rooms: 259
-    category: 4
-    thumbnail: 61
-    placement: "Floor"
-    price: -1
   - label: "Wall shelf"
     tool: 11
     rooms: 136

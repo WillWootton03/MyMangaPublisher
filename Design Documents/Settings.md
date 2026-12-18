@@ -1569,7 +1569,7 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Facility demand | Count all office employees for kitchen, dining hall and bathroom separately | Check final functional capacity at week end. Brings Lunch, Eats at Desk and Iron Bladder protect against matching [shortage penalties](Employees.md#office-needs) only. |
 | Enrichment | Couch plus one TV, arcade or tagged game | Vending machine excluded. Dining chairs bundled with the table. |
 | Research bonuses | First 2 shelves +5% each, second complete workstation +5% once | Maximum +15% per room, independent of occupancy. No whiteboard bonus in prototype. |
-| Open asset values | Five asset rows marked TBD | Deferred. Whiteboard, reading chair and reception chair prices, dining set footprint, arcade price and footprint. Do not substitute zero. |
+| Open asset values | Four asset rows marked TBD | Deferred. Whiteboard and reading chair prices, dining set footprint, arcade price and footprint. Do not substitute zero. |
 
 ### Building size ranges
 
@@ -1595,19 +1595,19 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | --- | --- | --- | --- |
 | Office | 1 desk, 1 chair and 1 computer | Add a second workstation for another employee or a window for mood | Editors and marketers work here. Marketers also need a phone and fax machine at their station. |
 | Research room | 1 desk, 1 chair and 1 computer | Add a second complete workstation, reference bookshelves or a whiteboard | Houses one [research team](Offices.md#research-rooms). |
-| Meeting room | 1 meeting table | Add meeting chairs or a presentation board | One per [editing team with a senior editor](Teams.md#meeting-rooms). Manually managed teams without a lead are exempt. |
+| Meeting room | 1 meeting table with six included chairs | Add a presentation board | One per [editing team with a senior editor](Teams.md#meeting-rooms). Manually managed teams without a lead are exempt. |
 | Staff room | 1 couch and 1 item tagged Enrichment | Add a coffee machine, a vending machine or another game | [Staff recovery](Employees.md#stress) once per office. +5 target mood and −2 stress per week (testing). |
 | Kitchen | 1 fridge and 1 microwave | Add an oven for more capacity | Provides food for staff. |
 | Dining hall | 1 dining table with chairs included | Add another table with chairs | Provides space for staff to eat. Extra tables increase capacity. |
 | Bathroom | 1 toilet, 1 shower and 1 sink | Add another toilet or shower for more capacity | Covers staff bathroom needs. |
 | Library | 1 bookshelf and 1 reading chair | Add a reading table or lamp | Improves editor skill XP. |
-| Reception | 1 reception desk and 1 desk chair | Add waiting chairs or a company logo sign | Increases the chance of a rare walk-in candidate. |
+| Reception | 1 reception desk | Add a phone, waiting chairs or a company logo sign | Increases the chance of a rare walk-in candidate. |
 
 ### Asset prices, footprints, service capacity and effects
 
 | Room | Asset | Size (tiles) | Serves | Base cost | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Office | Desk | 1 × 2 | | $300 | Part of every editor and marketer workstation |
+| Office | Desk | 1 × 2 | | $300 | Buy the desk empty. Changing the desk’s style or decade preserves any computer already installed. Research governs future computer upgrades. |
 | Office | Office chair | 1 × 1 | | $80 | |
 | Office | Computer | On a desk | | $500 | Workstation equipment progresses from typewriter to word processor, CRT PC, flat-screen PC and laptop |
 | Office | Phone | On a desk | | $100 | Marketers use the era’s phone, from desk phone to smartphone |
@@ -1618,8 +1618,7 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Research room | Chair | 1 × 1 | | $80 | One per researcher |
 | Research room | Whiteboard | Wall | | TBD | Optional. No RP bonus in this test. |
 | Research room | Reference bookshelf | 1 × 2 | | $300 | +5% team RP each, up to two per room |
-| Meeting room | Meeting table | 2 × 4 | | $600 | Required |
-| Meeting room | Meeting chair | 1 × 1 | | $50 | |
+| Meeting room | Meeting table with six chairs | 3 × 4 | 6 | $600 | One item. The tabletop is 3 tiles long and 2 wide. Three chairs along each long side add two rows to the width. Move, rotate, change and sell the entire set together. |
 | Meeting room | Presentation board | 1 × 2, on a wall | | $300 | Optional. Progresses from blackboard to whiteboard, overhead projector, digital projector and large screen |
 | Kitchen | Oven | 1 × 1 | 4 | $800 | |
 | Kitchen | Fridge | 1 × 2 | 2 | $400 | |
@@ -1639,8 +1638,7 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Staff room | Arcade machine | TBD | | TBD | Enrichment |
 | Staff room | Coffee machine | 1 × 1 | | $200 | |
 | Staff room | Vending machine | 1 × 1 | | $500 | Optional. Does not count as Enrichment |
-| Reception | Reception desk | 2 × 3 | | $800 | Required |
-| Reception | Desk chair | 1 × 1 | | TBD | Required at the reception desk |
+| Reception | Reception desk | 3 × 2 | | $800 | Starts empty. A phone can be placed and removed separately. Computers and chairs cannot attach to this counter. |
 | Reception | Waiting chair | 1 × 1 | | $60 | Optional visitor seating |
 | Reception | Company logo sign | On a wall | | $300 | Shows your chosen logo |
 | Any room | Plant, water cooler | 1 × 1 each | | $40 / $100 | Decorative |

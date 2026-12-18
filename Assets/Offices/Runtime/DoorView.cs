@@ -6,6 +6,10 @@ namespace MyMangaPublisher.Offices
     internal sealed class DoorView : OpeningView<DoorPlacement>
     {
         readonly Mesh lowered;
+        bool blocked;
+        static readonly int Blocked = Shader.PropertyToID("_Blocked");
+        public MeshRenderer[] PreviewParts { get; private set; }
+        public WallFace? Moving { get; set; }
         protected override IEnumerable<DoorPlacement> Placements => grid.Doors;
         protected override WallFace FaceOf(DoorPlacement placement) => placement.Face;
         protected override bool IsPlaced(WallFace face) => grid.HasDoor(face.Origin, face.Horizontal);
@@ -70,7 +74,9 @@ namespace MyMangaPublisher.Offices
             // Leave the handle and trim proud of both wall faces.
             model.transform.localScale = new Vector3(.92f, 1, 1.25f);
             model.transform.localPosition = new Vector3(0, 0, -.1f);
-            foreach (var part in model.GetComponentsInChildren<MeshRenderer>())
+            var parts = model.GetComponentsInChildren<MeshRenderer>();
+            if (isPreview) PreviewParts = parts;
+            foreach (var part in parts)
             {
                 part.sharedMaterial = finish;
                 part.SetPropertyBlock(props);
@@ -95,6 +101,11 @@ namespace MyMangaPublisher.Offices
             door.Pivot.localScale = new Vector3(placement.HandleAtEnd == nativeEnd ? 1 : -1, 1, 1);
             if (!isPreview)
             {
+                if (Moving.HasValue && Moving.Value.Equals(face))
+                {
+                    door.Pivot.gameObject.SetActive(false);
+                    return;
+                }
                 bool raised = height == WallView.Height;
                 door.Model.SetActive(raised);
                 door.Base.SetActive(!raised);
@@ -106,12 +117,23 @@ namespace MyMangaPublisher.Offices
             door.Model.SetActive(!erase);
             if (!erase && height < WallView.Height) height = WallView.DoorTop * WallView.Height;
             ShowMarker(door, "Handle preview", new Vector3(erase ? 0 : -.27f, height + .018f, 0),
-                new Vector3(erase ? .84f : .25f, .025f, .22f), erase);
+                new Vector3(erase ? .84f : .25f, .025f, .22f), erase || blocked);
         }
 
-        public void Preview(WallFace? face, bool handleAtEnd, bool erase, WallVisibility visibility,
-            WallFace? moving = null) =>
-            ShowPreview(face.HasValue ? new DoorPlacement(face.Value, handleAtEnd) : null, erase, visibility, moving);
+        public void Preview(WallFace? face, bool handleAtEnd, bool erase, WallVisibility visibility, bool invalid)
+        {
+            bool changed = blocked != invalid;
+            if (changed) Hide();
+            blocked = invalid;
+            ShowPreview(face.HasValue ? new DoorPlacement(face.Value, handleAtEnd) : null, erase, visibility, null);
+            if (!changed || PreviewParts == null) return;
+            foreach (var part in PreviewParts)
+            {
+                part.GetPropertyBlock(props);
+                props.SetFloat(Blocked, blocked ? 1 : 0);
+                part.SetPropertyBlock(props);
+            }
+        }
 
         public override void Dispose()
         {

@@ -39,6 +39,18 @@ namespace MyMangaPublisher.Offices.Tests
 
         [TestCase(false)]
         [TestCase(true)]
+        public void ZoomOutFromBuildOverviewWidensTheView(bool angled)
+        {
+            controls.SetBuildMenu(true);
+            if (angled) controls.ToggleAngle();
+            float overview = view.orthographicSize;
+            controls.Zoom(-1, view.pixelRect.center);
+            Settle();
+            Assert.Greater(view.orthographicSize, overview);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
         public void ZoomKeepsThePointedAtTileUnderTheMouse(bool angled)
         {
             if (angled) controls.ToggleAngle();

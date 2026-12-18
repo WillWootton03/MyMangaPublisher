@@ -62,6 +62,32 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.AreEqual(460m, grid.AssetCost);
         }
 
+        [Test]
+        public void RotatingCoolerReleasesOnlyItsShareOfAStandingTile()
+        {
+            var grid = new TileGrid(12, 8);
+            var history = grid.StartBuildHistory();
+            var tile = new Vector2Int(10, 5);
+            var top = tile + Vector2Int.up;
+            var shared = new RectInt(tile, Vector2Int.one);
+            var rotated = Cell(top, 90);
+            var next = new RectInt(rotated.TapAccess, Vector2Int.one);
+            Assert.True(grid.TryPlace("cooler", 100, Cell(top, 0), out var a, FurnitureKind.WaterCooler));
+            Assert.True(grid.TryPlace("cooler", 100, Cell(tile + Vector2Int.down, 180), out var b, FurnitureKind.WaterCooler));
+            Assert.True(grid.TryMove(a, rotated));
+            Assert.False(grid.IsFree(shared));
+            Assert.False(grid.IsFree(next));
+            Assert.True(history.Undo());
+            Assert.True(grid.IsFree(next));
+            Assert.False(grid.IsFree(shared));
+            Assert.True(history.Redo());
+            Assert.True(grid.TryRemove(b));
+            Assert.True(grid.IsFree(shared));
+            Assert.False(grid.IsFree(next));
+            Assert.True(grid.TryRemove(a));
+            Assert.True(grid.IsFree(next));
+        }
+
         [TestCase(0)]
         [TestCase(90)]
         [TestCase(180)]
@@ -326,7 +352,8 @@ namespace MyMangaPublisher.Offices.Tests
             foreach (var entry in catalogue.items)
             {
                 if (entry.tool != BuildTool.Prop) continue;
-                var size = entry.propKind == FurnitureKind.Bookshelf ? new Vector2Int(2, 1) : Vector2Int.one;
+                var size = entry.propKind == FurnitureKind.Bookshelf || entry.label == "Credenza" ||
+                    entry.label == "Office lockers" ? new Vector2Int(2, 1) : Vector2Int.one;
                 Assert.AreEqual(size, entry.size, entry.label);
                 Assert.Positive(entry.price, entry.label);
                 int count = entry.HasVariants ? entry.variants.Length : 1;
@@ -336,7 +363,7 @@ namespace MyMangaPublisher.Offices.Tests
                     Assert.NotNull(source, entry.label);
                     Assert.True(ids.Add(source.name), source.name);
                     Assert.NotNull(source.GetComponentInChildren<MeshRenderer>(true), source.name);
-                    if (entry.HasVariants) Assert.That(entry.variants[i].thumbnail, Is.InRange(0, 319));
+                    if (entry.HasVariants) Assert.That(entry.variants[i].thumbnail, Is.InRange(0, 575));
 
                     var grid = new TileGrid(8, 8);
                     var origin = new Vector2Int(4, 4);
@@ -398,7 +425,7 @@ namespace MyMangaPublisher.Offices.Tests
                     Assert.AreEqual(i, entry.Resolve(row.era, row.variant, row.style), entry.label);
                 }
             }
-            Assert.AreEqual(260, ids.Count);
+            Assert.AreEqual(507, ids.Count);
         }
 
         BuildCatalogue.Entry Card(string label) =>

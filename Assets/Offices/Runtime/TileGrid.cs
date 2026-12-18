@@ -42,6 +42,8 @@ namespace MyMangaPublisher.Offices
     public sealed partial class TileGrid
     {
         readonly PlacedItem[,] occupied, rugs;
+        // Count shared standing space separately from solid furniture and walkable rugs.
+        readonly byte[,] reservedAccess;
         FloorRoom[,] rooms;
         // Each shared edge is keyed once by its left or lower corner and direction.
         enum WallSource { Exterior, Individual, Room }
@@ -83,6 +85,7 @@ namespace MyMangaPublisher.Offices
             if (depth <= 0) throw new ArgumentOutOfRangeException(nameof(depth));
             occupied = new PlacedItem[width, depth];
             rugs = new PlacedItem[width, depth];
+            reservedAccess = new byte[width, depth];
             Flooring = new FloorPainting(this);
             WallFinishes = new WallPainting(this);
             for (int x = 0; x < width; x++)
@@ -165,7 +168,24 @@ namespace MyMangaPublisher.Offices
         public bool CanPlaceDoor(WallFace face) =>
             walls.TryGetValue((face.Origin, face.Horizontal), out var source) && source != WallSource.Exterior &&
             !HasDoor(face.Origin, face.Horizontal) && !HasWindow(face.Origin, face.Horizontal) &&
-            !HasWallItemEitherSide(face.Origin, face.Horizontal);
+            !HasWallItemEitherSide(face.Origin, face.Horizontal) && DoorAccessClear(face);
+
+        static (Vector2Int first, Vector2Int second) DoorTiles(WallFace face) =>
+            (face.Origin, face.Origin - (face.Horizontal ? Vector2Int.up : Vector2Int.right));
+
+        // Several doors or taps may use the same walkable tile.
+        internal bool DoorAccessClear(WallFace face)
+        {
+            var (first, second) = DoorTiles(face);
+            return Walkable(first) && Walkable(second);
+        }
+
+        bool Walkable(Vector2Int tile, PlacedItem moving = null)
+        {
+            if (!TryGetTile(tile, out _) || UnderShelf(tile)) return false;
+            var occupant = ItemAt(tile);
+            return occupant == null || occupant == moving;
+        }
 
         public bool TryEditDoor(WallFace face, bool erase = false, bool handleAtEnd = false)
         {
@@ -182,6 +202,7 @@ namespace MyMangaPublisher.Offices
             if (from.Origin == target.Origin && from.Horizontal == target.Horizontal)
             {
                 // Moving within an edge changes only the hinge, even from the opposite room.
+                if (!DoorAccessClear(target)) return false;
                 if (original.Value.HandleAtEnd == handleAtEnd) return true;
                 target = original.Value.Face;
             }
@@ -209,8 +230,9 @@ namespace MyMangaPublisher.Offices
 
         void RefreshNeighbors(WallFace face)
         {
-            var first = CachedRoomAt(face.Origin);
-            var second = CachedRoomAt(face.Origin - (face.Horizontal ? Vector2Int.up : Vector2Int.right));
+            var (a, b) = DoorTiles(face);
+            var first = CachedRoomAt(a);
+            var second = CachedRoomAt(b);
             first?.RefreshOpeningCounts(this);
             if (first != second) second?.RefreshOpeningCounts(this);
         }
@@ -222,8 +244,14 @@ namespace MyMangaPublisher.Offices
         void SetDoor(DoorPlacement door, bool remove)
         {
             var key = (door.Face.Origin, door.Face.Horizontal);
-            if (remove) doors.Remove(key);
+            if (remove)
+            {
+                if (!doors.Remove(key)) return;
+            }
             else doors.Add(key, door);
+            var (first, second) = DoorTiles(door.Face);
+            UpdateAccess(first, remove);
+            UpdateAccess(second, remove);
             AssetCost += remove ? -DoorPrice : DoorPrice;
         }
 
@@ -512,21 +540,25 @@ namespace MyMangaPublisher.Offices
         static bool RequiresAccess(PlacedItem item, Vector2Int tile) =>
             item?.Kind == FurnitureKind.WaterCooler && item.Placement.TapAccess == tile;
 
-        // A standing tile can serve several coolers. It stays walkable and can hold a rug.
+        // Only committed edits (including history replay) change the counts.
+        void UpdateAccess(Vector2Int tile, bool remove)
+        {
+            ref byte count = ref reservedAccess[tile.x, tile.y];
+            count = checked((byte)(count + (remove ? -1 : 1)));
+        }
+
         bool BlocksAccess(Vector2Int tile, PlacedItem moving)
         {
-            bool Blocks(PlacedItem neighbor) => neighbor != moving && RequiresAccess(neighbor, tile);
-            return Blocks(ItemAt(tile + Vector2Int.left)) || Blocks(ItemAt(tile + Vector2Int.right)) ||
-                   Blocks(ItemAt(tile + Vector2Int.down)) || Blocks(ItemAt(tile + Vector2Int.up));
+            int count = reservedAccess[tile.x, tile.y];
+            if (count == 0) return false;
+            // A moving cooler may reuse its own standing tile only if nobody else needs it.
+            return count > 1 || !Owns(moving) || !RequiresAccess(moving, tile);
         }
 
         bool CanReachTaps(FloorPlacement pose, PlacedItem moving)
         {
             var access = pose.TapAccess;
-            if (!TryGetTile(access, out _) || UnderShelf(access) || HasWall(Vector2Int.Max(access, pose.Area.min), pose.Forward.y != 0))
-                return false;
-            var occupant = ItemAt(access);
-            return occupant == null || occupant == moving;
+            return Walkable(access, moving) && !HasWall(Vector2Int.Max(access, pose.Area.min), pose.Forward.y != 0);
         }
 
         // A desk moving with its chair may reuse any part of their original 2×2.
@@ -585,6 +617,10 @@ namespace MyMangaPublisher.Offices
                 // A compatible but occupied surface still shows a blocked preview.
                 var occupant = host.UsesSecondSlot(kind, target.Area.min) ? host.SecondaryMount : host.PrimaryMount;
                 bool free = occupant == null || occupant == moving;
+                // Full layouts span the entire desktop. A normal computer still shares it with a prop.
+                if (host.Surface == SurfaceType.Desk && (kind == FurnitureKind.DeskPreset ||
+                    host.SecondaryMount?.Kind == FurnitureKind.DeskPreset))
+                    free &= host.PrimaryMount == null && (host.SecondaryMount == null || host.SecondaryMount == moving);
                 if (free && shelf == null && lowerShelves.Count > 0)
                     free = ClearsShelves(host.Placement.Area, HeightOf(host.AssetId) +
                         HeightOf(assetId, host.Surface, target.Rotation));
@@ -688,8 +724,8 @@ namespace MyMangaPublisher.Offices
         {
             // Moving a desk carries its attachments. Moving an attachment
             // releases just its own link.
-            Fill(item.OccupiedArea, null, item.Kind);
-            if (item.ConnectedChair != null) Fill(item.ConnectedChair.OccupiedArea, null);
+            Fill(item.OccupiedArea, item, remove: true);
+            if (item.ConnectedChair != null) Fill(item.ConnectedChair.OccupiedArea, item.ConnectedChair, remove: true);
             Disconnect(item);
             if (item is SurfaceItem accessory) accessory.RotationOffset = target.Rotation;
             Put(item, target, host);
@@ -712,7 +748,7 @@ namespace MyMangaPublisher.Offices
                 pose = new DeskLayout(host.Placement).ChairPose;
             }
             item.Placement = pose;
-            Fill(item.OccupiedArea, item, item.Kind);
+            Fill(item.OccupiedArea, item);
             item.UpdateMounts();
             var chair = item.ConnectedChair;
             if (chair != null)
@@ -810,7 +846,7 @@ namespace MyMangaPublisher.Offices
             if (item.PrimaryMount != null) Remove(item.PrimaryMount);
             if (item.SecondaryMount != null) Remove(item.SecondaryMount);
             if (item is WallItem mount) IndexMount(mount, false);
-            Fill(item.OccupiedArea, null, item.Kind);
+            Fill(item.OccupiedArea, item, remove: true);
             Disconnect(item);
             item.Owner = null;
             AssetCost -= item.PurchasePrice;
@@ -819,11 +855,12 @@ namespace MyMangaPublisher.Offices
 
         bool Owns(PlacedItem item) => item != null && item.Owner == this;
 
-        void Fill(RectInt area, PlacedItem item, FurnitureKind kind = FurnitureKind.Other)
+        void Fill(RectInt area, PlacedItem item, bool remove = false)
         {
-            var layer = kind == FurnitureKind.Rug ? rugs : occupied;
+            if (item.Kind == FurnitureKind.WaterCooler) UpdateAccess(item.Placement.TapAccess, remove);
+            var layer = item.Kind == FurnitureKind.Rug ? rugs : occupied;
             foreach (var cell in area.allPositionsWithin)
-                layer[cell.x, cell.y] = item;
+                layer[cell.x, cell.y] = remove ? null : item;
         }
     }
 }

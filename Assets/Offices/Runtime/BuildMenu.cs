@@ -93,6 +93,23 @@ namespace MyMangaPublisher.Offices
             foreach (var item in catalogue.structure) prices.Add(item, Price(item));
         }
 
+        // Scene references choose the initial rows. Hotkeys and clicks then share the user's choices.
+        public void SetDefault(GameObject model)
+        {
+            if (model != null && TryGetDecor(model.name, out var row)) choices[row.entry] = row.choice;
+        }
+
+        public void BeginStation(BuildTool tool)
+        {
+            foreach (var entry in catalogue.items)
+                if (entry.tool == tool)
+                {
+                    choices.TryGetValue(entry, out int choice);
+                    office.BeginDecor(entry, choice);
+                    return;
+                }
+        }
+
         string Price(BuildCatalogue.Entry entry)
         {
             if (entry.tool == BuildTool.Move) return "Tool";
@@ -115,6 +132,8 @@ namespace MyMangaPublisher.Offices
         {
             Dismiss();
             tab = Section.Furnish;
+            Typing = false;
+            if (filter.Search.Length > 0) filter.SetSearch("");
             filter.SetType(BuildCategory.All);
             filter.SetRoom(0);
             previousPage = -1;
@@ -139,7 +158,7 @@ namespace MyMangaPublisher.Offices
         {
             if (ChoosingStyle) return StylePopup();
             int count = 0;
-            foreach (int n in Counts) if (n > 0) count++;
+            for (int i = 0; i < Counts.Length; i++) if (i == 0 || Counts[i] > 0) count++;
             return layout.Popup(popup == Popup.Room, count);
         }
 
@@ -196,11 +215,18 @@ namespace MyMangaPublisher.Offices
                 Dismiss();
                 if (!Hot(layout.Dock)) Event.current.Use();
             }
-            if (tab != Section.Finishes && popup == Popup.None && PageCount > 1 && Hot(layout.Dock) &&
+            // Changing pages cancels placement. A held item keeps wheel control with the camera.
+            if (!office.DraggingItem && tab != Section.Finishes && popup == Popup.None && PageCount > 1 && Hot(layout.Dock) &&
                 Event.current.type == EventType.ScrollWheel && Event.current.delta.y != 0)
             {
                 ChangePage(Event.current.delta.y > 0 ? 1 : -1);
                 Event.current.Use();
+            }
+            if (Typing && (tab != Section.Furnish || HasSelection || office.SelectedDecor != null ||
+                (Event.current.type == EventType.MouseDown && !Hot(R(224,47,185,41)))))
+            {
+                Typing = false;
+                GUI.FocusControl(null);
             }
             Frame();
             TabsAndTools();
@@ -291,6 +317,79 @@ namespace MyMangaPublisher.Offices
             if (Utility(R(955,0,133,31),Icon.Walls,office.WallLabel)) office.ToggleWallHeight();
         }
 
+        const string SearchName = "OfficeBuildSearch";
+        GUIStyle searchStyle;
+        public bool Typing { get; private set; }
+
+        void ApplySearch(string value)
+        {
+            filter.SetSearch(value);
+            previousPage = -1;
+            page = 0;
+            preview = null;
+        }
+
+        void SearchBox()
+        {
+            var field = R(224,47,185,41);
+            var input = R(233,49,146,37);
+            var e = Event.current;
+            bool clear = filter.Search.Length != 0;
+            if (Typing && e.type == EventType.KeyDown &&
+                (e.keyCode == KeyCode.Escape || e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter))
+            {
+                if (e.keyCode == KeyCode.Escape) ApplySearch("");
+                GUI.FocusControl(null);
+                Typing = false;
+                e.Use();
+            }
+
+            skin.CardFace(field,Hot(field) || Typing,false,true);
+            if (searchStyle == null)
+            {
+                searchStyle = new GUIStyle(GUIStyle.none) {
+                    alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Clip,
+                    fontStyle = FontStyle.Bold, font = GUI.skin.textField.font
+                };
+            }
+            searchStyle.fontSize = Mathf.Max(9, Mathf.RoundToInt(16 * S));
+            // IMGUI starts the empty caret at the top of the content area.
+            int inset = Mathf.Max(0, Mathf.FloorToInt((input.height - searchStyle.lineHeight) * .5f));
+            searchStyle.padding.top = searchStyle.padding.bottom = inset;
+            searchStyle.normal.textColor = searchStyle.focused.textColor = skin.Ink;
+            var oldCursor = GUI.skin.settings.cursorColor;
+            GUI.skin.settings.cursorColor = skin.Ink;
+            GUI.SetNextControlName(SearchName);
+            string next = GUI.TextField(input, filter.Search, 48, searchStyle);
+            GUI.skin.settings.cursorColor = oldCursor;
+            Typing = GUI.GetNameOfFocusedControl() == SearchName;
+            if (next != filter.Search) ApplySearch(next);
+            if (filter.Search.Length == 0)
+            {
+                if (!Typing) skin.Text(input,"Search items",16*S,skin.Ink,false,TextAnchor.MiddleLeft);
+                // Leave the lens transparent so the field's current fill shows through.
+                if (e.type == EventType.Repaint)
+                    GUI.DrawTexture(R(383,59,14,14), Texture2D.whiteTexture,
+                        ScaleMode.StretchToFill, true, 0, skin.Ink, 2*S, 7*S);
+                var matrix = GUI.matrix;
+                GUIUtility.RotateAroundPivot(45,R(395,71,0,0).position);
+                Box(R(394,70,9,3),skin.Ink,S);
+                GUI.matrix = matrix;
+                if (e.type == EventType.MouseDown && Hot(field) && !Hot(input))
+                {
+                    GUI.FocusControl(SearchName);
+                    Typing = true;
+                    e.Use();
+                }
+            }
+            else if (clear)
+            {
+                var reset = R(380,52,27,31);
+                skin.Symbol(R(385,59,17,17),Icon.Close,skin.Ink);
+                if (Click(reset)) { ApplySearch(""); GUI.FocusControl(null); Typing = false; }
+            }
+        }
+
         void Header()
         {
             Box(R(23,49,39,39),skin.Trim,20*S);
@@ -299,6 +398,7 @@ namespace MyMangaPublisher.Offices
             skin.Text(R(73,42,150,52),HasSelection ? "Selected" : "Build Menu",28*S,skin.Head,false,TextAnchor.MiddleLeft);
             var entry = selectedCard ?? office.SelectedDecor;
             if (entry != null && entry.HasVariants) AppearanceFields(entry);
+            else if (tab == Section.Furnish) SearchBox();
             else
             {
                 for (int i = 0; i < 2; i++)
@@ -374,7 +474,7 @@ namespace MyMangaPublisher.Offices
             float rowHeight = BuildMenuLayout.RowHeight(rooms) * S;
             for (int i=0; i<values.Length; i++)
             {
-                if (counts[i]==0) continue;
+                if (i != 0 && counts[i] == 0) continue;
                 var row = new Rect(r.x+5*S,y,r.width-10*S,rowHeight);
                 var ink = selected==i ? skin.AccentText : skin.Ink;
                 if (selected==i) skin.Primary(row,false);
@@ -399,6 +499,15 @@ namespace MyMangaPublisher.Offices
 
         void Cards()
         {
+            if (Entries.Count == 0)
+            {
+                skin.Text(R(115,112,580,60),"No matches. Try another name, room or item type.",18*S,skin.Ink);
+                var reset = R(712,122,190,40);
+                skin.Primary(reset,Hot(reset));
+                skin.Text(reset,"Clear all filters",16*S,skin.AccentText,true);
+                if (Click(reset)) Reset();
+                return;
+            }
             float t = Mathf.Clamp01((Time.unscaledTime - pageStarted) / .16f);
             if (previousPage < 0 || t >= 1 || tab != Section.Furnish)
             {

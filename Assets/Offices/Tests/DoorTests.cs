@@ -43,6 +43,183 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
+        public void RugsRemainWalkableOnBothSidesOfADoor()
+        {
+            Assert.True(grid.TryEditRoom(room));
+            var edge = room.min + Vector2Int.right;
+            foreach (var cell in new[] { edge, edge + Vector2Int.down })
+                Assert.True(grid.TryPlace("mat", 10, new FloorPlacement(cell, Vector2Int.one), out _, FurnitureKind.Rug));
+            Assert.True(grid.TryEditDoor(new WallFace(edge, true, true)));
+        }
+
+        [TestCase(true, true)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(false, false)]
+        public void EitherBlockedApproachRejectsNewAndMovedDoors(bool horizontal, bool inside)
+        {
+            Assert.True(grid.TryEditRoom(room));
+            var step = horizontal ? Vector2Int.right : Vector2Int.up;
+            var origin = room.min + step * 2;
+            var face = new WallFace(origin, horizontal, inside);
+            var back = new WallFace(origin, horizontal, !inside);
+            var source = new WallFace(room.min, horizontal, true);
+            Assert.True(grid.TryEditDoor(source, handleAtEnd: true));
+            var pose = new FloorPlacement(face.AdjacentTile, Vector2Int.one);
+            Assert.True(grid.TryPlace("bin", 25, pose, out var bin, FurnitureKind.Bin));
+            var price = grid.AssetCost;
+            int edits = history.UndoCount;
+            Assert.False(grid.CanPlaceDoor(face));
+            Assert.False(grid.CanPlaceDoor(back));
+            Assert.False(grid.TryEditDoor(back));
+            Assert.False(grid.TryMoveDoor(source, face, false));
+            Assert.True(grid.DoorAt(source).Value.HandleAtEnd);
+            Assert.IsNull(grid.DoorAt(face));
+            Assert.AreEqual(edits, history.UndoCount);
+            Assert.AreEqual(price, grid.AssetCost);
+
+            // Alongside the opening is fine. Only the two tiles across the wall matter.
+            Assert.True(grid.TryMove(bin, pose.Shift(step)));
+            Assert.True(grid.TryMoveDoor(source, back, false));
+            Assert.True(history.Undo());
+            Assert.True(grid.DoorAt(source).Value.HandleAtEnd);
+            Assert.True(history.Redo());
+            Assert.True(grid.HasDoor(origin, horizontal));
+        }
+
+        [Test]
+        public void SharedApproachStaysReservedUntilTheLastDoorLeaves()
+        {
+            Assert.True(grid.TryEditRoom(room));
+            var bottom = new WallFace(room.min, true, false);
+            var left = new WallFace(room.min, false, true);
+            var shared = new RectInt(room.min, Vector2Int.one);
+            var outside = new RectInt(room.min + Vector2Int.down, Vector2Int.one);
+            Assert.True(grid.TryEditDoor(bottom));
+            Assert.True(grid.TryEditDoor(left));
+            Assert.True(grid.TryMoveDoor(left, left, true)); // Hinge flip must leave the count unchanged.
+            Assert.True(grid.TryEditDoor(bottom, true));
+            Assert.True(grid.IsFree(outside));
+            Assert.False(grid.IsFree(shared));
+            Assert.True(grid.TryEditRoom(room, true));
+            Assert.True(grid.IsFree(shared));
+            Assert.True(history.Undo());
+            Assert.False(grid.IsFree(shared));
+            Assert.True(history.Undo());
+            Assert.False(grid.IsFree(outside));
+            Assert.True(history.Redo());
+            Assert.False(grid.IsFree(shared));
+            Assert.True(history.Redo());
+            Assert.True(grid.IsFree(shared));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void DoorAndCoolerCanShareAccessWithoutReleasingEachOthersTile(bool doorFirst)
+        {
+            Assert.True(grid.TryEditRoom(room));
+            var tile = room.min + Vector2Int.right * 2;
+            var door = new WallFace(tile, true, true);
+            var taps = new FloorPlacement(tile + Vector2Int.up, Vector2Int.one);
+            var move = new FloorPlacement(tile, Vector2Int.one, 180);
+            if (doorFirst) Assert.True(grid.TryEditDoor(door));
+            Assert.True(grid.TryPlace("cooler", 100, taps, out var cooler, FurnitureKind.WaterCooler));
+            if (!doorFirst) Assert.True(grid.TryEditDoor(door));
+            Assert.False(grid.TryMove(cooler, move));
+            Assert.True(grid.TryRemove(cooler));
+            Assert.False(grid.IsFree(move.Area));
+            Assert.True(history.Undo());
+            Assert.True(grid.TryEditDoor(door, true));
+            Assert.False(grid.IsFree(move.Area));
+            Assert.True(grid.TryMove(cooler, move));
+            Assert.False(grid.IsFree(taps.Area));
+            Assert.True(grid.TryRemove(cooler));
+            Assert.True(grid.IsFree(taps.Area));
+            Assert.True(grid.IsFree(move.Area));
+        }
+
+        [Test]
+        public void DoorClearanceFollowsMovesRemovalAndHistory()
+        {
+            Assert.True(grid.TryEditRoom(room));
+            var first = new WallFace(room.min, true, true);
+            var second = new WallFace(room.min + Vector2Int.up * 2, false, false);
+            var original = new RectInt(first.AdjacentTile, Vector2Int.one);
+            var next = new RectInt(second.AdjacentTile, Vector2Int.one);
+            Assert.True(grid.TryEditDoor(first));
+            Assert.True(grid.TryMoveDoor(first, second, false));
+            Assert.True(grid.IsFree(original));
+            Assert.False(grid.IsFree(next));
+            Assert.True(history.Undo());
+            Assert.False(grid.IsFree(original));
+            Assert.True(grid.IsFree(next));
+            Assert.True(history.Redo());
+            Assert.False(grid.IsFree(next));
+            Assert.True(grid.TryEditDoor(second, true));
+            Assert.True(grid.IsFree(next));
+            Assert.True(history.Undo());
+            Assert.False(grid.IsFree(next));
+        }
+
+        [TestCase(true, true)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(false, false)]
+        public void DoorRejectsFurnitureOnEitherApproachButAllowsRugs(bool horizontal, bool inside)
+        {
+            Assert.True(grid.TryEditRoom(room));
+            var along = horizontal ? Vector2Int.right : Vector2Int.up;
+            var door = new WallFace(room.min + along * 2, horizontal, inside);
+            Assert.True(grid.TryEditDoor(door));
+            var tile = door.AdjacentTile;
+            var pose = new FloorPlacement(tile, Vector2Int.one);
+            Assert.True(grid.TryPlace("bin", 25, pose.Shift(along), out var bin, FurnitureKind.Bin));
+            int edits = history.UndoCount;
+            var price = grid.AssetCost;
+            Assert.False(grid.Plan(FurnitureKind.Bin, pose).Valid);
+            Assert.False(grid.TryPlace("bin", 25, pose, out _, FurnitureKind.Bin));
+            Assert.False(grid.TryMove(bin, pose));
+            // Only the second cell of the desk overlaps the door.
+            var desk = new FloorPlacement(tile - along, new Vector2Int(2, 1), horizontal ? 0 : 90);
+            Assert.False(grid.TryPlace("desk", 300, desk, out _, FurnitureKind.Desk));
+            Assert.AreSame(bin, grid.ItemAt(tile + along));
+            Assert.AreEqual(edits, history.UndoCount);
+            Assert.AreEqual(price, grid.AssetCost);
+            Assert.True(grid.TryPlace("mat", 10, pose, out _, FurnitureKind.Rug));
+        }
+
+        [Test]
+        public void NoChairRowOrLowerShelfCanExtendIntoADoorway()
+        {
+            Assert.True(grid.TryEditRoom(room));
+            Assert.True(grid.TryEditDoor(new WallFace(room.min, true, true)));
+            var deskPose = new FloorPlacement(room.min + Vector2Int.down * 2, new Vector2Int(2, 1));
+            Assert.True(grid.TryPlace("desk", 300, deskPose, out _, FurnitureKind.Desk));
+            Assert.False(grid.TryPlace("seat", 100, deskPose.SurfaceAnchor, out _, FurnitureKind.Chair));
+            var side = new WallFace(room.min, false, true);
+            Assert.True(grid.TryMount("shelf", 60, side, 2, out _, MountLevel.Upper));
+            Assert.False(grid.TryMount("shelf", 60, side, 2, out _, MountLevel.Lower));
+        }
+
+        [Test]
+        public void ConnectedChairRowAndLowerShelfBlockAccess()
+        {
+            Assert.True(grid.TryEditRoom(room));
+            var face = new WallFace(room.min, true, true);
+            var deskPose = new FloorPlacement(room.min + Vector2Int.down * 2, new Vector2Int(2, 1));
+            Assert.True(grid.TryPlace("desk", 300, deskPose, out _, FurnitureKind.Desk));
+            Assert.True(grid.CanPlaceDoor(face));
+            Assert.True(grid.TryPlace("seat", 100, deskPose.SurfaceAnchor, out var chair, FurnitureKind.Chair));
+            Assert.False(grid.CanPlaceDoor(face));
+            Assert.True(grid.TryRemove(chair));
+            var side = new WallFace(room.min, false, true);
+            Assert.True(grid.TryMount("shelf", 60, side, 2, out _, MountLevel.Upper));
+            Assert.True(grid.CanPlaceDoor(face));
+            Assert.True(grid.TryMount("shelf", 60, side, 2, out _, MountLevel.Lower));
+            Assert.False(grid.CanPlaceDoor(face));
+        }
+
+        [Test]
         public void InteriorDoorUsesOneEdgeAndOnePurchase()
         {
             Assert.IsTrue(grid.TryEditRoom(room));
@@ -111,7 +288,7 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
-        public void SharedDoorsCountForBothRoomsWithoutMergingFloorsOrBlockingTiles()
+        public void SharedDoorsCountForBothRoomsAndReserveBothApproachesWithoutMergingFloors()
         {
             Assert.IsTrue(grid.TryEditRoom(room));
             var inside = grid.RoomAt(room.min);
@@ -121,8 +298,8 @@ namespace MyMangaPublisher.Offices.Tests
             {
                 var edge = room.min + Vector2Int.right * i;
                 Assert.IsTrue(grid.TryEditDoor(new WallFace(edge, true, true)));
-                Assert.IsTrue(grid.IsFree(new RectInt(edge, Vector2Int.one)));
-                Assert.IsTrue(grid.IsFree(new RectInt(edge + Vector2Int.down, Vector2Int.one)));
+                Assert.IsFalse(grid.IsFree(new RectInt(edge, Vector2Int.one)));
+                Assert.IsFalse(grid.IsFree(new RectInt(edge + Vector2Int.down, Vector2Int.one)));
             }
             Assert.AreEqual(4, inside.DoorCount);
             Assert.AreEqual(4, outside.DoorCount);

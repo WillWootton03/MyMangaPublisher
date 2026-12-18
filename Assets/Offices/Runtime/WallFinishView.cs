@@ -9,13 +9,13 @@ namespace MyMangaPublisher.Offices
     {
         readonly FloorPalette palette;
         readonly Material plain;
-        readonly TileGrid grid;
+        readonly WallView structure;
         readonly Layer[] committed = new Layer[WallVisibility.SectionCount];
         readonly Layer[] preview = new Layer[WallVisibility.SectionCount];
 
-        public WallFinishView(MeshRenderer[] walls, FloorPalette palette, TileGrid grid)
+        public WallFinishView(MeshRenderer[] walls, FloorPalette palette, WallView structure)
         {
-            this.grid = grid;
+            this.structure = structure;
             this.palette = palette;
             plain = walls[0].sharedMaterial;
             for (int i = 0; i < walls.Length; i++)
@@ -26,13 +26,12 @@ namespace MyMangaPublisher.Offices
             }
         }
 
-        int Group(WallFace face) => (int)WallVisibility.Group(face.Horizontal,
-            face.Horizontal ? face.Origin.y : face.Origin.x, grid.Width, grid.Depth);
+        int Group(WallFace face) => (int)structure.Group(face.Origin, face.Horizontal);
 
         public void Rebuild(WallPainting paint)
         {
             foreach (var layer in committed) layer.Clear();
-            foreach (var pair in paint.Painted) committed[Group(pair.Key)].Add(pair.Key, pair.Value, grid);
+            foreach (var pair in paint.Painted) committed[Group(pair.Key)].Add(pair.Key, pair.Value, structure);
             foreach (var layer in committed) layer.Show(palette, plain);
             Hide();
         }
@@ -40,7 +39,7 @@ namespace MyMangaPublisher.Offices
         public void Preview(WallPainting paint)
         {
             foreach (var layer in preview) layer.Clear();
-            foreach (var face in paint.Preview) preview[Group(face)].Add(face, paint.Brush, grid);
+            foreach (var face in paint.Preview) preview[Group(face)].Add(face, paint.Brush, structure);
             foreach (var layer in preview) layer.Show(palette, plain);
         }
 
@@ -100,9 +99,9 @@ namespace MyMangaPublisher.Offices
                 indices.Add(i); indices.Add(i + 2); indices.Add(i + 3);
             }
 
-            public void Add(WallFace face, FloorFinish finish, TileGrid grid)
+            public void Add(WallFace face, FloorFinish finish, WallView structure)
             {
-                bool door = grid.HasDoor(face.Origin, face.Horizontal);
+                bool door = structure.HasDoorCutout(face.Origin, face.Horizontal);
                 bool lowered = renderer.transform.parent.localScale.y == WallVisibility.Lowered;
                 if (door && lowered) return;
                 int key = finish.Pattern << 8 | finish.Color;
@@ -119,7 +118,7 @@ namespace MyMangaPublisher.Offices
                 // Clip both paint layers to the same opening as the wall mesh.
                 void Band(float bottom, float top) =>
                     Quad(key, start + n * width + Vector3.up * bottom, along, Vector3.up * (top - bottom), n);
-                if (!lowered && grid.HasWindow(face.Origin, face.Horizontal))
+                if (!lowered && structure.HasWindowCutout(face.Origin, face.Horizontal))
                 {
                     Band(.065f, WallView.WindowBottom);
                     Band(WallView.WindowTop, .94f);

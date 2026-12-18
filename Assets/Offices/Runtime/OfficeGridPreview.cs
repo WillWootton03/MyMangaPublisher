@@ -18,7 +18,7 @@ namespace MyMangaPublisher.Offices
         [Tooltip("Hide the preview away from compatible surfaces instead of showing it in red.")]
         [SerializeField] bool hideUnsupportedSurfacePreview;
 
-        // One reusable preview per menu item. Only confirmed placements enter the grid.
+        // Only the current catalogue choice needs a preview.
         sealed class Furniture
         {
             public readonly FurnitureKind Kind;
@@ -55,10 +55,8 @@ namespace MyMangaPublisher.Offices
             Vector3.left, Vector3.right, Vector3.up, Vector3.down
         };
 
-        readonly Dictionary<string, GameObject> prefabs = new Dictionary<string, GameObject>();
         readonly Dictionary<PlacedItem, GameObject> models = new Dictionary<PlacedItem, GameObject>();
         readonly Dictionary<GameObject, MeshRenderer[]> surfaces = new Dictionary<GameObject, MeshRenderer[]>();
-        Material computerScreen;
         MaterialPropertyBlock colors, modelColors;
         Camera view;
         OfficeCamera navigation;
@@ -67,7 +65,7 @@ namespace MyMangaPublisher.Offices
         WallTool wallTool;
         bool wallMode, doorMode, windowMode;
         WallFace? movingOpening, selectedOpening;
-        Vector2 openingPress;
+        Vector3 wallGrabPoint;
         bool openingDragged;
         WallMode wallHeight;
         FloorView floorView;
@@ -76,7 +74,8 @@ namespace MyMangaPublisher.Offices
         bool floorMode;
         CommandBuffer outline;
         PlacedItem outlined;
-        Furniture desk, chair, computer, pending;
+        bool outliningDoor;
+        Furniture pending;
         bool IsPlacing => pending != null;
         float maxHeight, grabHeight;
         Vector2Int hovered = None, selected = None, pivot, screenSize;
@@ -84,11 +83,12 @@ namespace MyMangaPublisher.Offices
         PlacedItem active, hoveredMount;
         WallItem targetShelf;
         bool dragging;
+        internal bool DraggingItem => dragging || movingWallItem != null || movingOpening.HasValue || draggingNewShelf;
         bool SurfaceToolActive => PlacingWallItem || wallMode || doorMode || windowMode || floorMode || wallPaintMode;
         bool hasPointer, attachmentLifted;
         Vector2Int? blockedPreviewCell;
         bool HoldingAttachment => dragging && active?.AttachedTo != null && !attachmentLifted;
-        bool MovingChair => pending == chair && chair != null || dragging && active?.Kind == FurnitureKind.Chair;
+        bool MovingChair => pending?.Kind == FurnitureKind.Chair || dragging && active?.Kind == FurnitureKind.Chair;
         SurfaceType MovingSurfaces => pending?.AllowedSurfaces ?? (dragging ? active?.AllowedSurfaces : null) ?? SurfaceType.None;
         bool MovingAccessory => pending?.Kind == FurnitureKind.SurfaceItem || (dragging && active is SurfaceItem);
         bool MovingSurfaceItem => MovingSurfaces != SurfaceType.None;
@@ -126,16 +126,10 @@ namespace MyMangaPublisher.Offices
             Grid.ItemChanged += SyncItem;
             Grid.WallsChanged += wallView.Rebuild;
             Grid.WallFinishes.Changed += SyncWallPaint;
-            desk = new Furniture(FurnitureKind.Desk, deskModel, new Vector2Int(2, 1), 300m, CreateModel(deskModel));
-            if (chairModel != null)
-                chair = new Furniture(FurnitureKind.Chair, chairModel, Vector2Int.one, 80m, CreateModel(chairModel));
-            else
-                Debug.LogWarning("Missing chair model. Reopen OfficeGrid to reload its scene references.", this);
-            if (computerModel != null)
-                computer = new Furniture(FurnitureKind.Computer, computerModel, Vector2Int.one, 500m, CreateModel(computerModel));
-            else
-                Debug.LogWarning("Missing computer model. Reopen OfficeGrid to reload its scene references.", this);
             menu = new BuildMenu(this);
+            menu.SetDefault(deskModel);
+            menu.SetDefault(chairModel);
+            menu.SetDefault(computerModel);
             navigation = new OfficeCamera(view, floor.bounds);
             screenSize = new Vector2Int(view.pixelWidth, view.pixelHeight);
         }
@@ -150,7 +144,7 @@ namespace MyMangaPublisher.Offices
             Grid?.WallFinishes.Cancel();
             wallView?.Finishes?.Hide();
             movingOpening = null;
-            wallView?.Doors?.Hide();
+            wallView?.CancelDoorPreview();
             wallView?.Windows?.Hide();
             Outline(null);
         }
@@ -168,7 +162,6 @@ namespace MyMangaPublisher.Offices
             menu?.Dispose();
             wallView?.Dispose();
             floorView?.Dispose();
-            if (computerScreen != null) Destroy(computerScreen);
             if (outline == null) return;
             if (view != null) view.RemoveCommandBuffer(CameraEvent.AfterForwardOpaque, outline);
             outline.Release();
@@ -176,14 +169,15 @@ namespace MyMangaPublisher.Offices
 
         // Only rebuild the draw commands when the item changes. The floor still highlights
         // the whole connected group, but only the piece that would be picked up gets a rim.
-        void Outline(PlacedItem item)
+        void Outline(PlacedItem item, bool blockedDoor = false)
         {
-            if (outlined == item) return;
+            if (outlined == item && outliningDoor == blockedDoor) return;
             outlined = item;
+            outliningDoor = blockedDoor;
             outline.Clear();
-            if (item == null) return;
+            if (item == null && !blockedDoor) return;
 
-            var parts = surfaces[models[item]];
+            var parts = blockedDoor ? wallView.Doors.PreviewParts : surfaces[models[item]];
             void DrawParts(int pass)
             {
                 foreach (var part in parts)
@@ -196,7 +190,7 @@ namespace MyMangaPublisher.Offices
             int rimPass = furnitureMaterial.FindPass("HoverRim");
             if (maskPass < 0 || rimPass < 0) return;
             DrawParts(maskPass);
-            outline.SetGlobalColor(OutlineColor, floor.sharedMaterial.GetColor("_Cursor"));
+            outline.SetGlobalColor(OutlineColor, blockedDoor ? new Color(.98f, .04f, .02f) : floor.sharedMaterial.GetColor("_Cursor"));
             foreach (var direction in OutlineDirections)
             {
                 outline.SetGlobalVector(OutlineOffset, direction);
@@ -221,8 +215,6 @@ namespace MyMangaPublisher.Offices
                 if (decorItem)
                     models.Add(item, item == active && replacementModel != null
                         ? replacementModel : CreateDecorModel(decor.entry, decor.choice));
-                else if (prefabs.TryGetValue(item.AssetId, out var source))
-                    models.Add(item, CreateModel(source));
                 else return;
             }
             ShowCommitted(item);
@@ -230,50 +222,16 @@ namespace MyMangaPublisher.Offices
 
         void SyncWallPaint() => wallView.Finishes?.Rebuild(Grid.WallFinishes);
 
-        GameObject CreateModel(GameObject source)
-        {
-            prefabs[source.name] = source;
-            var model = Instantiate(source);
-            var parts = model.GetComponentsInChildren<MeshRenderer>(true);
-            surfaces.Add(model, parts);
-            float height = 0;
-            foreach (var surface in parts)
-            {
-                // The monitor has a separate textured display alongside the vertex-colored case.
-                var slots = surface.sharedMaterials;
-                for (int i = 0; i < slots.Length; i++)
-                {
-                    var screen = source == computerModel && slots[i] != null ? slots[i].mainTexture : null;
-                    if (screen != null && computerScreen == null)
-                    {
-                        computerScreen = new Material(furnitureMaterial);
-                        computerScreen.SetTexture("_DisplayTex", screen);
-                        computerScreen.SetFloat("_UseDisplay", 1f);
-                    }
-                    slots[i] = screen != null ? computerScreen : furnitureMaterial;
-                }
-                surface.sharedMaterials = slots;
-                float top = surface.bounds.max.y;
-                height = Mathf.Max(height, top - model.transform.position.y);
-                // A mounted item can sit up to one model height above the floor.
-                maxHeight = Mathf.Max(maxHeight, 2 * top);
-                if (source != deskModel) continue;
-                var b = surface.GetComponent<MeshFilter>().sharedMesh.bounds;
-                modelColors.Clear();
-                modelColors.SetVector(Desktop, new Vector4(b.extents.x, b.extents.z, b.max.y, 0));
-                surface.SetPropertyBlock(modelColors);
-            }
-            Grid.RegisterHeight(source.name, height);
-            return model;
-        }
-
         void FrameFloor()
         {
             orbitPointer = null;
             navigation.FrameFloor();
         }
 
-        void Navigate(Vector2 mouse, bool overBoard)
+        static int Axis(KeyCode minus, KeyCode plus) =>
+            (Input.GetKey(plus) ? 1 : 0) - (Input.GetKey(minus) ? 1 : 0);
+
+        void Navigate(Vector2 mouse, bool allowPointerInput, Vector2 pan)
         {
             if (screenSize.x != view.pixelWidth || screenSize.y != view.pixelHeight)
             {
@@ -283,16 +241,8 @@ namespace MyMangaPublisher.Offices
                 else navigation.StopZoom();
             }
 
-            // Furniture uses a fixed grab height. Floor and wall strokes already
-            // keep their start in grid coordinates, so only the endpoint moves.
-            if (dragging || movingWallItem != null || movingOpening.HasValue || (BuildMenuOpen && !SurfaceToolActive && Input.GetMouseButtonDown(0)))
-            {
-                orbitPointer = null;
-                navigation.StopZoom();
-                return;
-            }
             if (Input.GetKeyDown(KeyCode.Home)) { FrameFloor(); return; }
-            if (Input.GetMouseButtonDown(2) && overBoard) orbitPointer = mouse;
+            if (Input.GetMouseButtonDown(2) && allowPointerInput) orbitPointer = mouse;
             if (!Input.GetMouseButton(2)) orbitPointer = null;
             if (orbitPointer.HasValue)
             {
@@ -300,10 +250,7 @@ namespace MyMangaPublisher.Offices
                 orbitPointer = mouse;
             }
 
-            if (overBoard) navigation.Zoom(Input.mouseScrollDelta.y, mouse);
-            int Axis(KeyCode minus, KeyCode plus) =>
-                (Input.GetKey(plus) ? 1 : 0) - (Input.GetKey(minus) ? 1 : 0);
-            var pan = new Vector2(Axis(KeyCode.A, KeyCode.D), Axis(KeyCode.S, KeyCode.W));
+            if (allowPointerInput) navigation.Zoom(Input.mouseScrollDelta.y, mouse);
             navigation.Move(pan, Axis(KeyCode.E, KeyCode.Q), Mathf.Min(Time.unscaledDeltaTime, .05f));
         }
 
@@ -387,7 +334,7 @@ namespace MyMangaPublisher.Offices
                 Grid.Flooring.Cancel();
                 Grid.WallFinishes.Cancel();
                 wallView.Finishes?.Hide();
-                wallView.Doors?.Hide();
+                wallView.CancelDoorPreview();
                 wallView.Windows?.Hide();
                 pausedBrush = Input.mousePosition;
             }
@@ -403,6 +350,9 @@ namespace MyMangaPublisher.Offices
 
         void Update()
         {
+            // IMGUI owns text editing while the search field has keyboard focus.
+            if (BuildMenuOpen && menu.Typing && !Input.GetMouseButtonDown(0) && !Input.GetMouseButtonDown(1))
+                return;
             if (Input.GetKeyDown(KeyCode.B)) { ToggleBuildMenu(); return; }
             if (Input.GetKeyDown(KeyCode.H)) ToggleWallHeight();
             if (Input.GetKeyDown(KeyCode.V)) ChangeView();
@@ -433,9 +383,11 @@ namespace MyMangaPublisher.Offices
 
             Vector3 mouse = Input.mousePosition;
             bool overMenu = menu.Covers(mouse);
-            bool overBoard = !overMenu && view.pixelRect.Contains(mouse);
+            bool inView = view.pixelRect.Contains(mouse);
+            bool overBoard = !overMenu && inView;
             // All tools must pick against the updated pose, including during wheel zoom.
-            Navigate(mouse, overBoard);
+            var pan = new Vector2(Axis(KeyCode.A, KeyCode.D), Axis(KeyCode.S, KeyCode.W));
+            Navigate(mouse, inView && (!overMenu || DraggingItem), pan);
             UpdateWallVisibility();
             if (!BuildMenuOpen) return;
             // A selected item owns Delete even over the menu or a different wall.
@@ -570,6 +522,7 @@ namespace MyMangaPublisher.Offices
 
         float SurfaceHeight(PlacedItem host)
         {
+            if (host.Kind is FurnitureKind.Desk or FurnitureKind.ReceptionDesk) return DeskLayout.DesktopHeight;
             float top = 0;
             var model = models[host];
             foreach (var part in surfaces[model]) top = Mathf.Max(top, part.bounds.max.y - model.transform.position.y);
@@ -626,7 +579,16 @@ namespace MyMangaPublisher.Offices
             {
                 foreach (var surface in surfaces[models[piece]])
                 {
-                    if (!surface.bounds.IntersectRay(ray, out float distance) || distance >= nearest) continue;
+                    var bounds = surface.bounds;
+                    // A hutch shares a mesh with its desk. Its empty space must not hide the monitor.
+                    if (piece.MountedItem != null && piece.Kind is FurnitureKind.Desk or FurnitureKind.ReceptionDesk)
+                    {
+                        var top = bounds.max;
+                        top.y = Mathf.Min(top.y, floor.bounds.max.y + DeskLayout.DesktopHeight);
+                        if (top.y <= bounds.min.y) continue;
+                        bounds.max = top;
+                    }
+                    if (!bounds.IntersectRay(ray, out float distance) || distance >= nearest) continue;
                     float height = ray.GetPoint(distance).y - floor.bounds.max.y;
                     var hit = ProjectCell(ray, height);
                     if (!hit.HasValue || !footprint.Contains(hit.Value)) continue;
@@ -651,8 +613,8 @@ namespace MyMangaPublisher.Offices
 
         internal void ChangeView()
         {
-            if (dragging || movingWallItem != null || movingOpening.HasValue) return;
-            grabHeight = 0;
+            // Keep the original pickup height when switching views mid-drag.
+            if (!dragging) grabHeight = 0;
             orbitPointer = null;
             navigation.ToggleAngle();
             UpdateWallVisibility();
@@ -810,12 +772,25 @@ namespace MyMangaPublisher.Offices
                 return;
             }
 
-            wallView.Doors.Preview(allowed ? face : null, atEnd, erase, wallView.Visibility);
+            bool blocked = !erase && face.HasValue && !allowed;
+            wallView.Doors.Preview(erase && !occupied ? null : face, atEnd, erase, wallView.Visibility, blocked);
+            Outline(null, blocked);
             hint = erase ? "Click a door to remove it   ·   Release Shift to place" :
                 occupied ? "Use Move to drag the door or change its hinge   ·   Shift-click to remove" :
                 allowed ? "Point at the handle side   ·   Click to install   ·   Shift-click to remove" :
-                "Choose a free interior wall   ·   Shift-click to remove a door   ·   Esc to exit";
+                "Choose an interior wall with one clear tile on each side   ·   Esc to exit";
         }
+
+        // Compare against the original grab in world space. Panning with a stationary
+        // mouse counts as a drag, while a simple click still has three pixels of leeway.
+        void BeginWallGrab(Vector2 mouse)
+        {
+            float depth = view.WorldToScreenPoint(floor.bounds.center).z;
+            wallGrabPoint = view.ScreenToWorldPoint(new Vector3(mouse.x, mouse.y, depth));
+        }
+
+        bool WallGrabMoved(Vector2 mouse) =>
+            (mouse - (Vector2)view.WorldToScreenPoint(wallGrabPoint)).sqrMagnitude >= 9;
 
         bool MoveOpening(Ray ray, bool overBoard, Vector2 mouse, bool down, bool held, bool up, bool delete)
         {
@@ -832,7 +807,7 @@ namespace MyMangaPublisher.Offices
                 Cancel();
                 PointAt(null);
                 movingOpening = door?.Face ?? TileGrid.WindowFace(face.Origin, face.Horizontal);
-                openingPress = mouse;
+                BeginWallGrab(mouse);
                 openingDragged = false;
                 hint = door.HasValue ? "Drag to an interior wall or the other half of this door   ·   Delete to remove" :
                     "Drag to another perimeter wall   ·   Delete to remove";
@@ -853,13 +828,16 @@ namespace MyMangaPublisher.Offices
             }
 
             // A click alone never moves an opening or changes a hinge.
-            openingDragged |= (mouse - openingPress).sqrMagnitude >= 9;
-            var target = OpeningHit(ray, overBoard, out bool atEnd,
+            openingDragged |= WallGrabMoved(mouse);
+            // Keep the actual wall hit for a red preview even when the drop is rejected.
+            var hitFace = OpeningHit(ray, overBoard, out bool atEnd,
                 wallView.Visibility.ForOpeningPlacement(perimeterOnly: window));
+            var target = hitFace;
             if (target.HasValue)
             {
                 var face = target.Value;
-                if (face.Origin == source.Origin && face.Horizontal == source.Horizontal) target = source;
+                if (face.Origin == source.Origin && face.Horizontal == source.Horizontal)
+                    target = window || Grid.DoorAccessClear(source) ? source : null;
                 else if (window ? !Grid.CanPlaceWindow(face) : !Grid.CanPlaceDoor(face))
                     target = null;
             }
@@ -882,8 +860,14 @@ namespace MyMangaPublisher.Offices
             else if (openingDragged)
             {
                 if (window) wallView.Windows.Preview(target, false, wallView.Visibility, source);
-                else wallView.Doors.Preview(target, atEnd, false, wallView.Visibility, source);
-                hint = !target.HasValue ? "Invalid edge   ·   Release to return" :
+                else
+                {
+                    bool blocked = hitFace.HasValue && !target.HasValue;
+                    wallView.PreviewDoorMove(source, target ?? hitFace, atEnd, blocked);
+                    Outline(null, blocked);
+                }
+                hint = !target.HasValue && !window ? "Choose an interior wall with one clear tile on each side   ·   Release to return" :
+                    !target.HasValue ? "Invalid edge   ·   Release to return" :
                     window ? "Release to place window   ·   Esc to cancel" :
                     "Release to place the handle on this side   ·   Esc to cancel";
             }
@@ -895,16 +879,6 @@ namespace MyMangaPublisher.Offices
             Cancel();
             PointAt(null);
             wallMode = true;
-        }
-
-        void BeginPlacement(Furniture item)
-        {
-            if (item == null) return;
-            Cancel();
-            pending = item;
-            pivot = hovered;
-            candidate = new FloorPlacement(pivot, item.Size);
-            Refresh();
         }
 
         void PointAt(Vector2Int? tile) => PointAtTarget(tile, null);
@@ -1023,7 +997,7 @@ namespace MyMangaPublisher.Offices
             {
                 movingOpening = null;
                 windowMode = doorMode = false;
-                wallView.Doors?.Hide();
+                wallView.CancelDoorPreview();
                 wallView.Windows?.Hide();
             }
             if (wallPaintMode)
@@ -1127,8 +1101,19 @@ namespace MyMangaPublisher.Offices
             }
 
             var center = pose.Area.center;
-            if (host.Kind == FurnitureKind.Desk && second)
+            if (host.Kind == FurnitureKind.Desk && second && accessorySizes.ContainsKey(model))
+            {
                 center = DeskLayout.AccessoryCenter(pose);
+                // Keep the corner clear of raised backs and side partitions.
+                if (raisedDesks.Contains(parent))
+                    center += (Vector2)pose.Forward * .115f + new Vector2(pose.Forward.y, -pose.Forward.x) * .045f;
+            }
+            if (host.Kind == FurnitureKind.ReceptionDesk)
+            {
+                // The phone rests on the staff side, below the visitor ledge.
+                var front = (Vector2)pose.Forward;
+                center += new Vector2(-front.y, front.x) * .82f - front * .07f;
+            }
             if (host.Kind == FurnitureKind.Bookshelf)
             {
                 // Follow the actual shelf, including the rear inset and the current rotation.
@@ -1233,7 +1218,7 @@ namespace MyMangaPublisher.Offices
             colors.SetVector(ChairFacing, facing);
             floor.SetPropertyBlock(colors);
 
-            if (SelectedDecor != null)
+            if (SelectedDecor != null && !SelectedDecor.IsStation)
             {
                 readout = $"{SelectedDecor.DisplayName}    /    {SelectedDecor.PlacementAt(DecorChoice)}    /    ${SelectedDecor.price}    /    Assets   ${Grid.AssetCost:0}";
                 if (SelectedDecor.tool == BuildTool.Prop)
@@ -1261,7 +1246,7 @@ namespace MyMangaPublisher.Offices
             if (doorMode)
             {
                 readout = $"Door    /    ${TileGrid.DoorPrice:0} each    /    Installed   {Grid.DoorCount}    /    Assets   ${Grid.AssetCost:0}";
-                hint = "Choose a free interior wall   ·   Shift-click to remove a door   ·   Esc to exit";
+                hint = "Choose an interior wall with one clear tile on each side   ·   Shift-click to remove a door";
                 return;
             }
             if (wallPaintMode)
@@ -1300,12 +1285,19 @@ namespace MyMangaPublisher.Offices
                 MovingSurfaceItem && !hasPointer && dragging ? "Release to return   ·   Delete to remove this item" :
                 MovingAccessory && snapping ? "Release to place   ·   R to rotate" :
                 MovingSurfaceItem && snapping ? "Release to place on this surface" :
-                MovingSurfaceItem && hasPointer && plan.TargetSurface != null ? "Blocked   ·   This slot is already occupied" :
+                MovingSurfaceItem && plan.TargetSurface != null && !valid &&
+                    (pending?.Kind == FurnitureKind.DeskPreset || active?.Kind == FurnitureKind.DeskPreset ||
+                     plan.TargetSurface.SecondaryMount?.Kind == FurnitureKind.DeskPreset) ?
+                    "Blocked   ·   A desk preset needs the entire desktop" :
+                MovingSurfaceItem && hasPointer && plan.TargetSurface != null ? "Blocked   ·   Check the slot and clearance" :
+                pending?.Kind == FurnitureKind.DeskPreset ? "Choose an empty desk   ·   Esc or Delete to cancel" :
                 MovingSurfaceItem && IsPlacing ? "Choose a compatible surface   ·   Esc or Delete to cancel" :
                 MovingSurfaceItem ? "Drag to a free surface   ·   Release elsewhere to return   ·   Delete to remove" :
                 snapping ? "Release on desk to connect   ·   Reserves 2×2 tiles" :
                 plan.TargetDesk?.ConnectedChair != null ? "Blocked   ·   This desk already has a chair" :
                 plan.TargetDesk != null ? "Blocked   ·   Clear both tiles in front of the desk" :
+                SelectedDecor?.tool == BuildTool.ReceptionDesk ? "Reception desk   ·   Optional phone   ·   R to rotate" :
+                SelectedDecor?.tool == BuildTool.MeetingTable ? "Table with six chairs   ·   3 × 4 tiles   ·   R to rotate" :
                 editing && hasPointer && !valid ? "Blocked   ·   Keep the whole item on free tiles" :
                 !editing && active?.Kind == FurnitureKind.Computer ? "Drag to another desk   ·   Click to select" :
                 !editing && active?.IsMounted == true ? "Drag to another surface   ·   R to rotate   ·   Click to select" :
@@ -1339,14 +1331,10 @@ namespace MyMangaPublisher.Offices
         internal BuildTool ActiveTool => SelectedDecor != null ? SelectedDecor.tool :
             wallMode ? BuildTool.Room : doorMode ? BuildTool.Door :
             windowMode ? BuildTool.Window : wallPaintMode ? BuildTool.WallPaint : floorMode ? BuildTool.Floor :
-            !IsPlacing ? BuildTool.Move : pending == desk ? BuildTool.Desk :
-            pending == chair ? BuildTool.Chair : BuildTool.Computer;
+            BuildTool.Move;
 
         internal decimal? Price(BuildTool tool) => tool switch
         {
-            BuildTool.Desk => desk.Price,
-            BuildTool.Chair => chair?.Price,
-            BuildTool.Computer => computer?.Price,
             BuildTool.Door => TileGrid.DoorPrice,
             BuildTool.Window => TileGrid.WindowPrice,
             _ => null
@@ -1354,8 +1342,6 @@ namespace MyMangaPublisher.Offices
 
         internal bool Available(BuildTool tool) => tool switch
         {
-            BuildTool.Chair => chair != null,
-            BuildTool.Computer => computer != null,
             BuildTool.Door => wallView.Doors != null,
             BuildTool.Window => wallView.Windows != null,
             BuildTool.Preview => false,
@@ -1368,9 +1354,12 @@ namespace MyMangaPublisher.Offices
             switch (tool)
             {
                 case BuildTool.Move: Cancel(); PointAt(null); break;
-                case BuildTool.Desk: BeginPlacement(desk); break;
-                case BuildTool.Chair: BeginPlacement(chair); break;
-                case BuildTool.Computer: BeginPlacement(computer); break;
+                case BuildTool.Desk:
+                case BuildTool.Chair:
+                case BuildTool.Computer:
+                case BuildTool.ReceptionDesk:
+                case BuildTool.MeetingTable:
+                case BuildTool.DeskPreset: menu.BeginStation(tool); break;
                 case BuildTool.Room: BeginWalls(); break;
                 case BuildTool.Door: BeginDoors(); break;
                 case BuildTool.Window: BeginWindows(); break;

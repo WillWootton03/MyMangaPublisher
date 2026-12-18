@@ -14,6 +14,19 @@ Shader "My Manga Publisher/Office Furniture"
         #include "UnityCG.cginc"
         float2 _OfficeOutlineOffset;
         half4 _OfficeOutlineColor;
+        half4 _OpeningPreview;
+        float _Blocked;
+
+        // Pull both the preview and its rim in front of the wall or blocking item.
+        // Moving along the viewing ray keeps them registered to the same footprint.
+        float4 previewPosition(float4 vertex)
+        {
+            float3 view = UnityObjectToViewPos(vertex);
+            float bias = 2.0 * _Blocked + .45 * step(.001, _OpeningPreview.a);
+            view.xy *= 1.0 + (1.0 - unity_OrthoParams.w) * bias / view.z;
+            view.z += bias;
+            return mul(UNITY_MATRIX_P, float4(view, 1));
+        }
 
         float4 maskVert(appdata_base v) : SV_POSITION
         {
@@ -22,7 +35,7 @@ Shader "My Manga Publisher/Office Furniture"
 
         float4 rimVert(appdata_base v) : SV_POSITION
         {
-            float4 clip = UnityObjectToClipPos(v.vertex);
+            float4 clip = previewPosition(v.vertex);
             float pixels = clamp(_ScreenParams.y / 600.0, 1.25, 2.0);
             clip.xy += _OfficeOutlineOffset * (2 * pixels / _ScreenParams.xy) * clip.w;
             return clip;
@@ -40,9 +53,7 @@ Shader "My Manga Publisher/Office Furniture"
             sampler2D _DisplayTex;
             // -1 = texture × vertex colors, 0 = vertex colors, 1 = texture, 2 = opening.
             float _UseDisplay;
-            half4 _OpeningPreview;
             float3 _Desktop;
-            float _Blocked;
             half4 _BlockedTint, _SurfaceTint;
             struct Varyings
             {
@@ -56,15 +67,7 @@ Shader "My Manga Publisher/Office Furniture"
             Varyings vert(appdata_full v)
             {
                 Varyings o;
-                // Draw the blocked preview in front of the occupied item, even on an exact overlap.
-                // In perspective, move along the viewing ray so the preview stays registered
-                // to its grid footprint when pulled forward.
-                float3 view = UnityObjectToViewPos(v.vertex);
-                // A preview must be visible over the wall before the opening is cut.
-                float bias = 2.0 * _Blocked + .45 * step(.001, _OpeningPreview.a);
-                view.xy *= 1.0 + (1.0 - unity_OrthoParams.w) * bias / view.z;
-                view.z += bias;
-                o.position = mul(UNITY_MATRIX_P, float4(view, 1));
+                o.position = previewPosition(v.vertex);
                 o.local = v.vertex.xyz;
                 o.uv = v.texcoord.xy;
                 float3 n = UnityObjectToWorldNormal(v.normal);
@@ -81,7 +84,8 @@ Shader "My Manga Publisher/Office Furniture"
                 if (_UseDisplay > 1.5)
                 {
                     half3 paint = tex2D(_DisplayTex, i.uv).rgb * i.color;
-                    return half4(lerp(paint, _OpeningPreview.rgb, _OpeningPreview.a), 1);
+                    half4 tint = _Blocked > 0 ? _BlockedTint : _OpeningPreview;
+                    return half4(lerp(paint, tint.rgb, tint.a), 1);
                 }
                 if (_UseDisplay < 0) i.color *= tex2D(_DisplayTex, i.uv).rgb;
                 else if (_UseDisplay > 0) i.color = tex2D(_DisplayTex, i.uv).rgb;

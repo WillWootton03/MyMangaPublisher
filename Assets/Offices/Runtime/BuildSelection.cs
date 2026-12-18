@@ -59,13 +59,14 @@ namespace MyMangaPublisher.Offices
             int index = IndexOfCard(entry);
             if (index < 0)
             {
+                if (filter.Search.Length > 0) ApplySearch("");
                 filter.SetRoom(0);
                 filter.SetType(BuildCategory.All);
                 index = IndexOfCard(entry);
             }
             page = Mathf.Max(0, index) / Mathf.Max(1, layout.Columns);
             string action = entry.HasVariants ? "Edit appearance below" : "Drag to move";
-            string removal = entry.IsWallShelf || entry.tool == BuildTool.Desk ?
+            string removal = entry.IsWallShelf || entry.propKind is FurnitureKind.Desk or FurnitureKind.ReceptionDesk ?
                 "Delete removes attached items too" : "Delete to remove";
             SelectionHint = $"{entry.DisplayName} selected   ·   {action}   ·   {removal}   ·   Esc to deselect";
         }

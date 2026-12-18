@@ -74,7 +74,14 @@ namespace MyMangaPublisher.Offices
 
         public void Thumbnail(Rect r, int slot)
         {
-            // The first sheet contains 8 rows. Additional sheets each contain 16.
+            // Workstation choices occupy a 16 × 16 sheet after the three original sheets.
+            if (slot >= 320)
+            {
+                int index = slot - 320;
+                Slice(r, art.stationThumbnails, new Rect(index % 16 / 16f, 1 - (index / 16 + 1) / 16f,
+                    1f / 16, 1f / 16), Color.white);
+                return;
+            }
             var sheet = slot >= 192 ? art.propThumbnails : slot >= 64 ? art.decorThumbnails : art.thumbnails;
             float height = slot < 64 ? 1f / 8 : 1f / 16;
             if (slot >= 64) slot = (slot - 64) % 128;

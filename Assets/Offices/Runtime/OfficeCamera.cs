@@ -149,8 +149,9 @@ namespace MyMangaPublisher.Offices
         public void Zoom(float wheel, Vector2 pointer)
         {
             if (wheel == 0) return;
-            // Use a rotation-independent limit so turning never changes magnification.
-            float limit = extent.magnitude / (.82f * Mathf.Min(1, Aspect));
+            // Use the same vertical space as FrameFloor. With the build menu open,
+            // the angled overview can already be wider than the old zoom-out limit.
+            float limit = extent.magnitude / Mathf.Min(.82f - overviewOffset, .82f * Aspect);
             zoomAnchor = pointer;
             targetSize = Mathf.Clamp(targetSize * Mathf.Pow(ZoomStep, -wheel), ClosestSize, limit);
         }

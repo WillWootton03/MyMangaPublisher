@@ -80,6 +80,8 @@ Example above assumes $10,000 in purchases and a same-tier move to another $480/
 
 ## Building
 
+In the Furnish tab, search by item name, item type or assigned room. Partial words and minor spelling mistakes are accepted. Search narrows the selected room and item type. Clearing the search preserves those filters.
+
 Each floor has a tile grid. Item dimensions are listed in tiles in the asset table.
 
 - **Walls** sit on the edges between tiles, so they don't use up floor tiles. The building's outer walls come with the office.
@@ -104,13 +106,13 @@ A functional room needs walls, a door, at least 3 × 3 tiles and space for all r
 | --- | --- | --- | --- |
 | Office | 1 desk, 1 chair and 1 computer | Add a second workstation for another employee or a window for mood | Editors and marketers work here. Marketers also need a phone and fax machine at their station. |
 | Research room | 1 desk, 1 chair and 1 computer | Add a second complete workstation, reference bookshelves or a whiteboard | Houses one [research team](#research-rooms). |
-| Meeting room | 1 meeting table | Add meeting chairs or a presentation board | One per [editing team with a senior editor](Teams.md#meeting-rooms). Manually managed teams without a lead are exempt. |
+| Meeting room | 1 meeting table with six included chairs | Add a presentation board | One per [editing team with a senior editor](Teams.md#meeting-rooms). Manually managed teams without a lead are exempt. |
 | Staff room | 1 couch and 1 item tagged Enrichment | Add a coffee machine, a vending machine or another game | [Staff recovery](Employees.md#stress) once per office. +5 target mood and −2 stress per week (testing). |
 | Kitchen | 1 fridge and 1 microwave | Add an oven for more capacity | Provides food for staff. |
 | Dining hall | 1 dining table with chairs included | Add another table with chairs | Provides space for staff to eat. Extra tables increase capacity. |
 | Bathroom | 1 toilet, 1 shower and 1 sink | Add another toilet or shower for more capacity | Covers staff bathroom needs. |
 | Library | 1 bookshelf and 1 reading chair | Add a reading table or lamp | Improves editor skill XP. |
-| Reception | 1 reception desk and 1 desk chair | Add waiting chairs or a company logo sign | Increases the chance of a rare walk-in candidate. |
+| Reception | 1 reception desk | Add a phone, waiting chairs or a company logo sign | Increases the chance of a rare walk-in candidate. |
 
 **Staff capacity.** Each complete workstation in a functional office or research room supports one employee. A workstation needs a desk, chair and computer. See [marketer equipment](#marketers-in-offices) for additional requirements. Room size sets no further staffing limit.
 
@@ -159,11 +161,15 @@ Marketers can share offices with editors. Each needs a phone and the current dec
 
 Use the table below for item footprints, base prices and service capacity. “Serves” counts staff per item. The [research system](Research.md#research-nodes) tracks each category’s unlocked equipment, including decade and building fixtures. Each gated model references a stable research node string ID. Starting equipment needs no node. Start with 1980s equipment. A new decade makes upgrades eligible for research. Validate the model against completed research for the category before placement. New models give slightly better bonuses. Keep the purchased model and price on existing items. Read the model’s era from its research definition without storing a separate decade on the item.
 
-Use distinct placement types for floor tiles, desk attachments, wall mounts and exterior-wall mounts. A computer, phone and fax can share the same desk. Windows require an exterior edge. Walls and doors occupy edges and leave floor tiles free. Check room compatibility and available space before charging.
+Use distinct placement types for floor tiles, desk attachments, wall mounts and exterior-wall mounts. A computer, phone and fax can share the same desk. Windows require an exterior edge. Walls and doors occupy tile edges. Check room compatibility and available space before charging.
+
+Doors require an interior wall and one walkable tile on each side. Enforce this in either placement order. Reject furniture, connected chairs and lower shelves that would obstruct either tile, including when moved. Rugs and upper shelves leave the tiles walkable. Moving or removing a door releases its old tiles unless another door still needs them.
+
+Show a red outline and tint when a new or moving door snaps to an invalid wall. While dragging, show the original wall with its finishes intact. Cancelling or dropping on an invalid edge restores the original door without a charge or undo entry.
 
 | Room | Asset | Size (tiles) | Serves | Base cost | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Office | Desk | 1 × 2 | | $300 | Part of every editor and marketer workstation |
+| Office | Desk | 1 × 2 | | $300 | Buy the desk empty. Changing the desk’s style or decade preserves any computer already installed. Research governs future computer upgrades. |
 | Office | Office chair | 1 × 1 | | $80 | |
 | Office | Computer | On a desk | | $500 | Workstation equipment progresses from typewriter to word processor, CRT PC, flat-screen PC and laptop |
 | Office | Phone | On a desk | | $100 | Marketers use the era’s phone, from desk phone to smartphone |
@@ -174,8 +180,7 @@ Use distinct placement types for floor tiles, desk attachments, wall mounts and 
 | Research room | Chair | 1 × 1 | | $80 | One per researcher |
 | Research room | Whiteboard | Wall | | TBD | Optional. No RP bonus in this test. |
 | Research room | Reference bookshelf | 1 × 2 | | $300 | +5% team RP each, up to two per room |
-| Meeting room | Meeting table | 2 × 4 | | $600 | Required |
-| Meeting room | Meeting chair | 1 × 1 | | $50 | |
+| Meeting room | Meeting table with six chairs | 3 × 4 | 6 | $600 | One item. The tabletop is 3 tiles long and 2 wide. Three chairs along each long side add two rows to the width. Move, rotate, change and sell the entire set together. |
 | Meeting room | Presentation board | 1 × 2, on a wall | | $300 | Optional. Progresses from blackboard to whiteboard, overhead projector, digital projector and large screen |
 | Kitchen | Oven | 1 × 1 | 4 | $800 | |
 | Kitchen | Fridge | 1 × 2 | 2 | $400 | |
@@ -195,8 +200,7 @@ Use distinct placement types for floor tiles, desk attachments, wall mounts and 
 | Staff room | Arcade machine | TBD | | TBD | Enrichment |
 | Staff room | Coffee machine | 1 × 1 | | $200 | |
 | Staff room | Vending machine | 1 × 1 | | $500 | Optional. Does not count as Enrichment |
-| Reception | Reception desk | 2 × 3 | | $800 | Required |
-| Reception | Desk chair | 1 × 1 | | TBD | Required at the reception desk |
+| Reception | Reception desk | 3 × 2 | | $800 | Starts empty. A phone can be placed and removed separately. Computers and chairs cannot attach to this counter. |
 | Reception | Waiting chair | 1 × 1 | | $60 | Optional visitor seating |
 | Reception | Company logo sign | On a wall | | $300 | Shows your chosen logo |
 | Any room | Plant, water cooler | 1 × 1 each | | $40 / $100 | Decorative |
@@ -217,4 +221,4 @@ Treat sizes, service capacities and prices as playtest values.
 
 ## Office build checklist
 
-**74A · Parked until placement testing.** Set the dining set footprint before testing Mission 6. Price the whiteboard, reading chair and reception chair. Set the arcade machine’s price and footprint. Keep the [asset table](#assets) as the source for these values. None affects the four-editor publishing test.
+**74A · Parked until placement testing.** Set the dining set footprint before testing Mission 6. Price the whiteboard and reading chair. Set the arcade machine’s price and footprint. Keep the [asset table](#assets) as the source for these values. None affects the four-editor publishing test.

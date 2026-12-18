@@ -46,16 +46,17 @@ namespace MyMangaPublisher.Offices
     }
 
     public enum FurnitureKind { Other, Desk, Chair, Computer, Table, Bookshelf, SurfaceItem, Rug, WallItem,
-        FloorPlant, WaterCooler, Bin, MangaRack }
+        FloorPlant, WaterCooler, Bin, MangaRack, DeskPreset, ReceptionDesk }
 
     [Flags]
-    public enum SurfaceType { None = 0, Desk = 1, Table = 2, Bookshelf = 4, WallShelf = 8 }
+    public enum SurfaceType { None = 0, Desk = 1, Table = 2, Bookshelf = 4, WallShelf = 8, ReceptionDesk = 16 }
 
     public static class SurfaceRules
     {
         public static SurfaceType Provides(this FurnitureKind kind) => kind switch
         {
             FurnitureKind.Desk => SurfaceType.Desk,
+            FurnitureKind.ReceptionDesk => SurfaceType.ReceptionDesk,
             FurnitureKind.Table => SurfaceType.Table,
             FurnitureKind.Bookshelf => SurfaceType.Bookshelf,
             _ => SurfaceType.None
@@ -64,7 +65,7 @@ namespace MyMangaPublisher.Offices
         // Any nonempty mask requires a matching host for both purchase and movement.
         public static SurfaceType AllowedSurfaces(this FurnitureKind kind) => kind switch
         {
-            FurnitureKind.Computer => SurfaceType.Desk,
+            FurnitureKind.Computer or FurnitureKind.DeskPreset => SurfaceType.Desk,
             FurnitureKind.SurfaceItem => SurfaceType.Desk | SurfaceType.Table | SurfaceType.Bookshelf | SurfaceType.WallShelf,
             _ => SurfaceType.None
         };
@@ -74,6 +75,8 @@ namespace MyMangaPublisher.Offices
     // row in front, and draw the chair halfway between the two rows.
     public readonly struct DeskLayout
     {
+        // All workstation models share the same writing height, including those with a hutch.
+        public const float DesktopHeight = .76f;
         public RectInt ChairRow { get; }
         public RectInt Footprint { get; }
         public FloorPlacement ChairPose { get; }

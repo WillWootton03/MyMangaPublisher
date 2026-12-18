@@ -1,41 +1,79 @@
 # My Manga Publisher
 
-Open this folder in Unity 6000.5.6f1. The name generator and weekly contract budget can be tested independently in the Editor.
+At 25, you lose your job as a mangaka in Tokyo and return to rural Japan with no savings. Your uncle lends you money and rents you his old office. You start a publishing company and manage its editors.
 
-## Try the weekly contract budget
+> **Playtesting rule for all documents.** Treat every number as a test value until explicitly confirmed. Approving a mechanic leaves its values open for tuning.
 
-Open **Tools → My Manga Publisher → Weekly Contract Budget**. Pay four weeks to see the one-shot drop off the payroll. Add, delay or end an agreement to update the budget and bailout preview. **Reset sample** restores the starting data. Changes last only for the current session.
+## How to use the design documents
 
-See the [weekly payment experiment](Benchmarks/WeeklyContracts.md) for the rules, performance results and cash flow comparison.
+The Markdown documents in the root of `Design Documents` are the source of truth. Each system’s document defines its rules. [Settings](Settings.md) collects configurable values. Balance alternatives and future ideas stay inactive until approved.
 
-## Try the name generator
+**Design flags** combine a severity and a type. Search for either or both, such as `High · Balancing` or `High · Performance`.
 
-1. Open **Tools → My Manga Publisher → Name Generator**. No scene or Play mode is required.
-2. Choose Male or Female. Click **Generate name** to draw another pair.
-3. Toggle **Family name first** to switch the display order. **Copy** puts the displayed name on the clipboard.
+- **Balancing** marks gameplay outcomes to tune during playtesting.
+- **Performance** marks processing time, memory or save size to measure. Link the concern to its [test workload](Performance.md#workloads). Use the [failure rules](Performance.md#failure-rules) to classify actual test results.
 
-## Call it from C#
+- 🟡 **Light** covers local tuning and rare edge cases.
+- 🟠 **Medium** marks recurring effects that can skew decisions, affect pacing or slow repeated operations.
+- 🔴 **High** marks potential exploits or major effects on finances, competition, progression or simulation speed.
 
-```csharp
-using MyMangaPublisher.Names;
+Use [the diagrams](Diagrams/ARCHITECTURE.md) as visual guides when implementing the systems. If a diagram conflicts with the written rule, follow the rule and correct the diagram. Record approved gameplay changes in the owning document first.
 
-// Keep a generator between calls. Omit the seed for a fresh sequence.
-var names = new NameGenerator(1980);
-PersonName person = names.Generate(Gender.Female);
-string given = person.FirstName;
-string family = person.LastName;
-string japaneseOrder = person.FamilyNameFirst;
-string givenFirst = person.ToString();
-```
+## The Campaign
 
-The runtime assembly has no Unity engine dependency. Reference **MyMangaPublisher.Names** from other assembly definitions. A seed repeats the same sequence for the same call order, data and runtime. Store the two fields with each character. Use a separate ID because two people can share a name.
+Run a Japanese publisher from January 1980 through December 2029. Each [game year](Calendar%20and%20Simulation.md#the-simulation-clock) has 48 weeks. Staff and mangaka age and retire while you stay in charge. The story covers five years. Optional achievements run throughout the Campaign.
 
-[NamePools.cs](Assets/Names/Runtime/NamePools.cs) is the editable source. It contains three hand-curated pools of 300 romanized names each. The two given-name lists are gameplay categories. Some names can be used by people of different genders. A shared surname list gives 90,000 pairs per pool. Choices are independent, equally likely and can repeat. The lists span generations and use simplified Latin spellings without long-vowel marks. No year or popularity weighting is applied.
+Choose a generated or historical world and a separate economic setting. Pitches, competitors and market events shape each run. If cash runs out, loans and a one-time family bailout can buy time. Bankruptcy ends the Campaign.
 
-For context on naming across generations and common surnames, see [Meiji Yasuda’s historical rankings](https://www.meijiyasuda.co.jp/profile/news/release/2026/pdf/20261203_01.pdf) and [名字由来net’s surname rankings](https://myoji-yurai.net/sp/prefectureRanking.htm). The game lists are not rankings.
+## What the player does
 
-## Verify
+1. Hire editors and direct their scouting. Specialize or cover several audiences. Manage the starting team yourself. In the full game, appoint a lead to delegate decisions.
+2. Review pitches and browse Japan’s 50 best-selling manga. You can [approach](Contracts.md#player-initiated-recruitment) an available mangaka you previously signed if your relation is positive. Agree on terms and assign an editor.
+3. Choose story arcs and manage each editor’s workload.
+4. Publish chapters. Track quality, popularity, sales and fans. Decide which contracts to renew and how to handle a series that ends early.
+5. Reinvest in staff, office space, marketing and research. Compete for annual awards and a place on the prestige ladder.
 
-Open **Window → General → Test Runner → EditMode** and run **MyMangaPublisher.Names.Tests**. Six cases check pool sizes and spelling uniqueness, both gender pools and all surnames over 20,000 seeded draws, seed replay, display order and invalid input.
+## Where to find the rules
 
-[Backend design and test plan](Backend-Plan.md)
+| Look up | Design documents |
+| --- | --- |
+| Campaign setup and time | [Settings and presets](Settings.md) · [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Calendar and Simulation](Calendar%20and%20Simulation.md) |
+| People and progression | [Employees](Employees.md) · [Editors](Editors.md) · [Teams](Teams.md) · [Mangaka](Mangaka.md) · [Relationships](Relationships.md) |
+| Publishing a series | [Manga](Manga.md) · [Story Arcs](Story%20Arcs.md) · [Chapter Quality](Chapter%20Quality.md) · [Contracts](Contracts.md) |
+| Audience and revenue | [Fans](Fans.md) · [Trends](Trends.md) · [Sales](Sales.md) · [Marketing](Marketing.md) |
+| Company operations | [Offices](Offices.md) · [Research](Research.md) · [Finances and Economy](Finances%20and%20Economy.md) |
+| Competition and events | [Publishers](Publishers.md) · [Events](Events.md) · [Awards](Awards.md) · [Prestige and Progression](Prestige%20and%20Progression.md) |
+| Simulation performance | [Performance budgets, debugging and retests](Performance.md) · [Simulation architecture](Diagrams/Calendar%20and%20Simulation.md) |
+| Deferred features and alternatives | [Ideas for Development](Ideas%20for%20Development.md) |
+
+## Presentation and technology
+
+Most decisions happen in the inbox, staff list, catalog, contracts panel, ledger and calendar. A low-poly 3D office shows employees at work. Covers and portraits use 2D ink illustrations. The existing character model has about 480 triangles and interchangeable parts randomized in C#.
+
+The 1980s office uses paper folders, stamps, desk calendars and Japanese music from the period. Typewriter, stamp and telephone sounds accompany actions. A fanfare marks the awards. The interface, art and music change each decade.
+
+Use Unity and C# for offline, single-player PC play on modest hardware. Keep manga, mangaka and events in editable spreadsheets or JSON. Identify every saved record, such as publishers, employees, mangaka, manga and contracts, by a GUID. Support saves from the first playable build.
+
+Game Dev Story informs the pace and annual awards, Mad Games Tycoon 2 the office and production systems, and Football Manager the use of staff for scouting.
+
+## Production
+
+Build the [Game Demo](Game%20Demo.md) first. Its 22 tutorial missions are the first playable release target. Build and test each system in isolation. Once two systems work independently, test them together. Repeat after each addition. Run the [performance checks](Performance.md#test-plan) at each stage and review failed cases before sign-off.
+
+1. **First publishing test.** Use four editors and a small group of mangaka. Assign editors to series, publish one chapter at a time, inspect the results and adjust values between releases. This test can run without weekly sales, research unlocks or annual awards. The normal Campaign starts with no staff and a choice of three first hires.
+2. **First playable year.** Add hiring, contracts, the calendar and finances as each system passes its own tests. Run one office for a year. Introduce contract unlocks and awards when the systems they rely on are ready.
+3. Add office expansion, fans, prestige, events, research, rivals, goals and lifelines. Integrate tutorial missions as their systems become playable.
+4. Verify the [demo](Game%20Demo.md#prototype-checks) through the December 1989 cutoff, including all 22 missions, saves and failure paths. Keep marketing disabled.
+5. After the demo, add marketing, extend the Campaign through December 2029 and complete historical content, art and audio.
+
+Watch for excessive pauses, crowded menus and release schedules that leave little time for other decisions. Keep the historical content budget manageable.
+
+## Editing guidelines
+
+When condensing these documents, remove repetition and material that clearly falls outside the subject. Move relevant rules to their owning document and link back. Preserve mechanics, formulas, exceptions, worked examples, compatibility tables and alternative balance values. Check the changes against the previous version. Keep uncertain details for review.
+
+## Review queue
+
+Questions through 87 are resolved. No open decisions remain for the first publishing test.
+
+Group 74 remains deferred until [office placement testing](Offices.md#office-build-checklist). [Deferred ideas](Ideas%20for%20Development.md#open-questions) stay outside this review.

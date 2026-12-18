@@ -7,6 +7,7 @@ Shader "My Manga Publisher/Office Grid"
         _Major ("Five tile guides", Color) = (0.37, 0.48, 0.46, 1)
         _Cursor ("Hover", Color) = (0.08, 0.68, 0.61, 1)
         _Pin ("Selected", Color) = (0.95, 0.39, 0.16, 1)
+        [HideInInspector] _Wall ("Wall display", Float) = 0
         [HideInInspector] _Hover ("Hover cell", Vector) = (-1,-1,0,0)
         [HideInInspector] _Selection ("Pinned cell", Vector) = (-1,-1,0,0)
         [HideInInspector] _ChairFacing ("Chair center and facing", Vector) = (0,0,0,0)
@@ -25,7 +26,7 @@ Shader "My Manga Publisher/Office Grid"
 
             float4 _Tile, _Line, _Major, _Cursor, _Pin;
             float4 _Hover, _Selection, _ChairFacing;
-            float _Blocked;
+            float _Blocked, _Wall;
             struct Varyings
             {
                 float4 position : SV_POSITION;
@@ -51,6 +52,18 @@ Shader "My Manga Publisher/Office Grid"
             }
             float4 frag(Varyings i) : SV_Target
             {
+                // Shared grid palette. The top cap remains visible in plan view.
+                if (_Wall > 0)
+                {
+                    float3 paint = _Tile.rgb;
+                    if (_Wall > 1) paint = _Wall == 2 ? _Cursor.rgb :
+                        (_Wall == 3 ? float3(0.95, 0.17, 0.14) : _Pin.rgb);
+                    if (i.normal.y > 0.5)
+                        return float4(_Wall == 1 ? _Major.rgb * .68 : paint, 1);
+                    float shade = .84 + .09 * i.normal.x + .03 * i.normal.z;
+                    if (_Wall == 1 && (i.local.y < .065 || i.local.y > .94)) paint = _Major.rgb;
+                    return float4(paint * shade, 1);
+                }
                 if (i.normal.y < 0.5)
                 {
                     float3 side = lerp(float3(0.40,0.26,0.19),float3(0.76,0.53,0.34), i.local.y + 0.5);

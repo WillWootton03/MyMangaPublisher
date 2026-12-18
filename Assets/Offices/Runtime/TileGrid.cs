@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MyMangaPublisher.Offices
@@ -17,10 +18,17 @@ namespace MyMangaPublisher.Offices
         }
     }
 
+    internal enum WallBlock { None, Boundary, Overlap, Crossing, Furniture }
+
     // One floor. Grid x,y correspond to world X,Z. Walls live on edges, outside occupancy.
     public sealed class TileGrid
     {
         readonly PlacedItem[,] occupied;
+        // Each shared edge is keyed once by its left or lower corner and direction.
+        readonly HashSet<(Vector2Int origin, bool horizontal)> walls = new HashSet<(Vector2Int, bool)>();
+        internal IEnumerable<(Vector2Int origin, bool horizontal)> Walls => walls;
+        public const decimal WallPrice = 20m;
+        public int WallCount => walls.Count;
         public decimal AssetCost { get; private set; }
         public int Width => occupied.GetLength(0);
         public int Depth => occupied.GetLength(1);
@@ -30,6 +38,89 @@ namespace MyMangaPublisher.Offices
             if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
             if (depth <= 0) throw new ArgumentOutOfRangeException(nameof(depth));
             occupied = new PlacedItem[width, depth];
+            for (int x = 0; x < width; x++)
+            {
+                walls.Add((new Vector2Int(x, 0), true));
+                walls.Add((new Vector2Int(x, depth), true));
+            }
+            for (int z = 0; z < depth; z++)
+            {
+                walls.Add((new Vector2Int(0, z), false));
+                walls.Add((new Vector2Int(width, z), false));
+            }
+        }
+
+        public bool HasWall(Vector2Int origin, bool horizontal) => walls.Contains((origin, horizontal));
+
+        // Preview and commit validate the same complete stroke before editing any edges.
+        public int WallChanges(WallRun run, bool erase = false) => WallChanges(run, erase, out _);
+
+        internal int WallChanges(WallRun run, bool erase, out WallBlock block)
+        {
+            block = WallBlock.Boundary;
+            if (!run.Fits(Width, Depth) || run.IsExterior(Width, Depth)) return 0;
+            int count = 0;
+            var across = run.Horizontal ? Vector2Int.up : Vector2Int.right;
+            for (int i = 0; i < run.Length; i++)
+            {
+                var edge = run.EdgeAt(i);
+                bool exists = HasWall(edge, run.Horizontal);
+                if (erase)
+                {
+                    if (exists) count++;
+                    continue;
+                }
+
+                if (exists)
+                {
+                    block = WallBlock.Overlap;
+                    return 0;
+                }
+
+                var other = edge - across;
+                if (ItemAt(edge)?.GroupArea.Contains(other) == true ||
+                    ItemAt(other)?.GroupArea.Contains(edge) == true)
+                {
+                    block = WallBlock.Furniture;
+                    return 0;
+                }
+                count++;
+            }
+
+            if (!erase)
+            {
+                // Corners and T joints are legal. A four-way crossing is not, even
+                // when the player tries to finish the crossing with a second stroke.
+                var along = run.Horizontal ? Vector2Int.right : Vector2Int.up;
+                for (int i = 0; i <= run.Length; i++)
+                {
+                    var corner = run.EdgeAt(i);
+                    if (i == 0 && !HasWall(corner - along, run.Horizontal)) continue;
+                    if (i == run.Length && !HasWall(corner, run.Horizontal)) continue;
+                    if (HasWall(corner - across, !run.Horizontal) && HasWall(corner, !run.Horizontal))
+                    {
+                        block = WallBlock.Crossing;
+                        return 0;
+                    }
+                }
+            }
+
+            block = WallBlock.None;
+            return count;
+        }
+
+        public bool TryEditWalls(WallRun run, bool erase = false)
+        {
+            int count = WallChanges(run, erase);
+            if (count == 0) return false;
+            for (int i = 0; i < run.Length; i++)
+            {
+                var edge = (run.EdgeAt(i), run.Horizontal);
+                if (erase) walls.Remove(edge);
+                else walls.Add(edge);
+            }
+            AssetCost += (erase ? -count : count) * WallPrice;
+            return true;
         }
 
         // The near edges are inclusive. The far edges are outside the floor.
@@ -52,10 +143,19 @@ namespace MyMangaPublisher.Offices
             tile.x >= 0 && tile.y >= 0 && tile.x < Width && tile.y < Depth
                 ? occupied[tile.x, tile.y] : null;
 
+        // Walls on the outside of a footprint leave its tiles available.
+        bool CrossesWall(RectInt area)
+        {
+            foreach (var cell in area.allPositionsWithin)
+                if ((cell.x > area.x && HasWall(cell, false)) ||
+                    (cell.y > area.y && HasWall(cell, true))) return true;
+            return false;
+        }
+
         // A desk moving with its chair may reuse any part of their original 2×2.
         public bool IsFree(RectInt area, PlacedItem moving = null)
         {
-            if (!Contains(area)) return false;
+            if (!Contains(area) || CrossesWall(area)) return false;
             foreach (var cell in area.allPositionsWithin)
             {
                 var occupant = occupied[cell.x, cell.y];
@@ -79,7 +179,8 @@ namespace MyMangaPublisher.Offices
                 {
                     var layout = new DeskLayout(desk.Placement);
                     bool available = desk.ConnectedChair == null || desk.ConnectedChair == moving;
-                    return new PlacementPlan(available && IsFree(layout.ChairRow, moving), layout.Footprint, desk);
+                    bool fits = IsFree(layout.ChairRow, moving) && !CrossesWall(layout.Footprint);
+                    return new PlacementPlan(available && fits, layout.Footprint, desk);
                 }
             }
             if (kind == FurnitureKind.Desk && target.Size != new Vector2Int(2, 1))
@@ -92,12 +193,26 @@ namespace MyMangaPublisher.Offices
         public bool TryPlace(string assetId, decimal price, FloorPlacement placement, out PlacedItem item,
             FurnitureKind kind = FurnitureKind.Other)
         {
+            item = kind switch
+            {
+                FurnitureKind.Desk => new DeskItem(assetId, price, placement),
+                FurnitureKind.Chair => new ChairItem(assetId, price, placement),
+                _ => new PlacedItem(assetId, price, placement)
+            };
+            if (TryPlace(item)) return true;
             item = null;
-            var plan = Plan(kind, placement);
+            return false;
+        }
+
+        // Custom items can be placed directly without registering a new furniture kind.
+        public bool TryPlace(PlacedItem item)
+        {
+            if (item == null || item.Owner != null) return false;
+            var plan = Plan(item.Kind, item.Placement);
             if (!plan.Valid) return false;
-            item = new PlacedItem(kind, assetId, price, placement);
-            Put(item, placement, plan.TargetDesk);
-            AssetCost += price;
+            item.Owner = this;
+            Put(item, item.Placement, plan.TargetDesk);
+            AssetCost += item.PurchasePrice;
             return true;
         }
 
@@ -154,11 +269,12 @@ namespace MyMangaPublisher.Offices
                 DisconnectChair(chair);
                 Fill(chair.OccupiedArea, chair);
             }
+            item.Owner = null;
             AssetCost -= item.PurchasePrice;
             return true;
         }
 
-        bool Owns(PlacedItem item) => item != null && ItemAt(item.Placement.Area.position) == item;
+        bool Owns(PlacedItem item) => item != null && item.Owner == this;
 
         void Fill(RectInt area, PlacedItem item)
         {

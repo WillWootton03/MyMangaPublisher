@@ -56,27 +56,4 @@ namespace MyMangaPublisher.Offices
             ChairPose = new FloorPlacement(ChairRow.position, Vector2Int.one, (desk.Rotation + 180) % 360);
         }
     }
-
-    public sealed class PlacedItem
-    {
-        public Guid Id { get; } = Guid.NewGuid();
-        public FurnitureKind Kind { get; }
-        public string AssetId { get; }
-        public decimal PurchasePrice { get; }
-        public FloorPlacement Placement { get; internal set; }
-
-        public PlacedItem ConnectedDesk { get; internal set; }
-        public PlacedItem ConnectedChair { get; internal set; }
-        public RectInt OccupiedArea => ConnectedDesk == null ? Placement.Area : new DeskLayout(ConnectedDesk.Placement).ChairRow;
-        public RectInt GroupArea => ConnectedDesk != null ? new DeskLayout(ConnectedDesk.Placement).Footprint :
-            ConnectedChair != null ? new DeskLayout(Placement).Footprint : Placement.Area;
-
-        internal PlacedItem(FurnitureKind kind, string assetId, decimal purchasePrice, FloorPlacement placement)
-        {
-            Kind = kind;
-            AssetId = assetId;
-            PurchasePrice = purchasePrice;
-            Placement = placement;
-        }
-    }
 }

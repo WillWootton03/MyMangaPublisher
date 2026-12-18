@@ -251,7 +251,8 @@ namespace MyMangaPublisher.Offices
         bool SplitsItem(Vector2Int edge, Vector2Int across)
         {
             var other = edge - across;
-            return RugAt(edge)?.GroupArea.Contains(other) == true || SplitsMount(edge, across) ||
+            return RequiresAccess(ItemAt(edge), other) || RequiresAccess(ItemAt(other), edge) ||
+                   RugAt(edge)?.GroupArea.Contains(other) == true || SplitsMount(edge, across) ||
                    ItemAt(edge)?.GroupArea.Contains(other) == true ||
                    ItemAt(other)?.GroupArea.Contains(edge) == true;
         }
@@ -445,7 +446,7 @@ namespace MyMangaPublisher.Offices
                 if (!remove && paint != null)
                     foreach (var (face, finish) in paint) WallFinishes.Set(face, finish);
                 if (decor != null)
-                    foreach (var item in decor) SetMount(item, item.Face, remove);
+                    foreach (var applyMount in decor) applyMount(remove);
                 FinishWallEdit(remove ? -cost : cost);
             }
 
@@ -508,46 +509,85 @@ namespace MyMangaPublisher.Offices
             return false;
         }
 
+        static bool RequiresAccess(PlacedItem item, Vector2Int tile) =>
+            item?.Kind == FurnitureKind.WaterCooler && item.Placement.TapAccess == tile;
+
+        // A standing tile can serve several coolers. It stays walkable and can hold a rug.
+        bool BlocksAccess(Vector2Int tile, PlacedItem moving)
+        {
+            bool Blocks(PlacedItem neighbor) => neighbor != moving && RequiresAccess(neighbor, tile);
+            return Blocks(ItemAt(tile + Vector2Int.left)) || Blocks(ItemAt(tile + Vector2Int.right)) ||
+                   Blocks(ItemAt(tile + Vector2Int.down)) || Blocks(ItemAt(tile + Vector2Int.up));
+        }
+
+        bool CanReachTaps(FloorPlacement pose, PlacedItem moving)
+        {
+            var access = pose.TapAccess;
+            if (!TryGetTile(access, out _) || UnderShelf(access) || HasWall(Vector2Int.Max(access, pose.Area.min), pose.Forward.y != 0))
+                return false;
+            var occupant = ItemAt(access);
+            return occupant == null || occupant == moving;
+        }
+
         // A desk moving with its chair may reuse any part of their original 2×2.
-        public bool IsFree(RectInt area, PlacedItem moving = null)
+        public bool IsFree(RectInt area, PlacedItem moving = null, string assetId = null) =>
+            CanOccupy(area, moving, assetId ?? moving?.AssetId, moving);
+
+        bool CanOccupy(RectInt area, PlacedItem moving, string assetId, PlacedItem contents)
         {
             if (!Contains(area) || CrossesWall(area)) return false;
             foreach (var cell in area.allPositionsWithin)
             {
+                if (BlocksAccess(cell, moving)) return false;
+                if (lowerShelves.TryGetValue(cell, out var board) &&
+                    !FitsBelow(board.AssetId, FloorTop(assetId, contents))) return false;
                 var occupant = occupied[cell.x, cell.y];
                 if (occupant != null && occupant != moving && occupant != moving?.ConnectedChair) return false;
             }
             return true;
         }
 
-        // Both the hover preview and the final drop use this read-only check.
-        public PlacementPlan Plan(FurnitureKind kind, FloorPlacement target, PlacedItem moving = null)
+        bool RugFits(RectInt bounds, PlacedItem moving)
         {
+            if (!Contains(bounds) || CrossesWall(bounds)) return false;
+            foreach (var cell in bounds.allPositionsWithin)
+            {
+                var rug = RugAt(cell);
+                if (rug != null && rug != moving) return false;
+            }
+            return true;
+        }
+
+        // Both the hover preview and the final drop use this read-only check.
+        public PlacementPlan Plan(FurnitureKind kind, FloorPlacement target, PlacedItem moving = null,
+            WallItem shelf = null, SurfaceType? surfaces = null, string assetId = null)
+        {
+            assetId ??= moving?.AssetId;
             if (moving != null && (!Owns(moving) || moving.Kind != kind || moving.Placement.Size != target.Size))
                 return new PlacementPlan(false, target.Area);
 
-            if (kind == FurnitureKind.WallItem) return new PlacementPlan(false, default);
+            var allowed = kind == FurnitureKind.SurfaceItem
+                ? moving?.AllowedSurfaces ?? surfaces ?? kind.AllowedSurfaces()
+                : kind.AllowedSurfaces();
+            if (kind == FurnitureKind.WallItem || (kind == FurnitureKind.SurfaceItem && allowed == SurfaceType.None))
+                return new PlacementPlan(false, default);
+            if (shelf != null && (!Owns(shelf) || !shelf.IsShelf || !shelf.Placement.Area.Contains(target.Area.min) ||
+                (allowed & SurfaceType.WallShelf) == 0))
+                return new PlacementPlan(false, default);
             if (kind == FurnitureKind.Rug)
-            {
-                var bounds = target.Area;
-                if (!Contains(bounds) || CrossesWall(bounds)) return new PlacementPlan(false, bounds);
-                foreach (var cell in bounds.allPositionsWithin)
-                {
-                    var rug = RugAt(cell);
-                    if (rug != null && rug != moving) return new PlacementPlan(false, bounds);
-                }
-                return new PlacementPlan(true, bounds);
-            }
-
-            var allowed = kind.AllowedSurfaces();
+                return new PlacementPlan(RugFits(target.Area, moving), target.Area);
             if (allowed != SurfaceType.None)
             {
-                var host = ItemAt(target.Area.min);
+                var host = shelf ?? ItemAt(target.Area.min);
                 if (target.Size != Vector2Int.one || host == null || (host.Surface & allowed) == 0)
                     return new PlacementPlan(false, default);
 
                 // A compatible but occupied surface still shows a blocked preview.
-                bool free = host.MountedItem == null || host.MountedItem == moving;
+                var occupant = host.UsesSecondSlot(kind, target.Area.min) ? host.SecondaryMount : host.PrimaryMount;
+                bool free = occupant == null || occupant == moving;
+                if (free && shelf == null && lowerShelves.Count > 0)
+                    free = ClearsShelves(host.Placement.Area, HeightOf(host.AssetId) +
+                        HeightOf(assetId, host.Surface, target.Rotation));
                 return new PlacementPlan(free, host.Placement.Area, host);
             }
 
@@ -560,37 +600,49 @@ namespace MyMangaPublisher.Offices
                 {
                     var layout = new DeskLayout(desk.Placement);
                     bool available = desk.ConnectedChair == null || desk.ConnectedChair == moving;
-                    bool fits = IsFree(layout.ChairRow, moving) && !CrossesWall(layout.Footprint);
+                    bool fits = IsFree(layout.ChairRow, moving, assetId) && !CrossesWall(layout.Footprint);
                     return new PlacementPlan(available && fits, layout.Footprint, desk);
                 }
             }
             if (kind == FurnitureKind.Desk && target.Size != new Vector2Int(2, 1))
                 return new PlacementPlan(false, target.Area);
 
-            var area = moving?.ConnectedChair == null ? target.Area : new DeskLayout(target).Footprint;
-            return new PlacementPlan(IsFree(area, moving), area);
+            if (kind == FurnitureKind.WaterCooler && (target.Size != Vector2Int.one || !CanReachTaps(target, moving)))
+                return new PlacementPlan(false, target.Area);
+
+            if (moving?.ConnectedChair != null)
+            {
+                // The chair has its own height, independent of the desktop and monitor.
+                var layout = new DeskLayout(target);
+                bool fits = !CrossesWall(layout.Footprint) && IsFree(target.Area, moving, assetId) &&
+                    CanOccupy(layout.ChairRow, moving, moving.ConnectedChair.AssetId, moving.ConnectedChair);
+                return new PlacementPlan(fits, layout.Footprint);
+            }
+            return new PlacementPlan(IsFree(target.Area, moving, assetId), target.Area);
         }
 
         public bool TryPlace(string assetId, decimal price, FloorPlacement placement, out PlacedItem item,
-            FurnitureKind kind = FurnitureKind.Other)
+            FurnitureKind kind = FurnitureKind.Other, WallItem shelf = null, SurfaceType? surfaces = null)
         {
+            if (kind == FurnitureKind.SurfaceItem && surfaces == SurfaceType.None) { item = null; return false; }
             item = kind switch
             {
+                FurnitureKind.SurfaceItem => new SurfaceItem(assetId, price, placement, surfaces ?? kind.AllowedSurfaces()),
                 FurnitureKind.Desk => new DeskItem(assetId, price, placement),
                 FurnitureKind.Chair => new ChairItem(assetId, price, placement),
                 FurnitureKind.Computer => new ComputerItem(assetId, price, placement),
                 _ => new PlacedItem(assetId, price, placement, kind)
             };
-            if (TryPlace(item)) return true;
+            if (TryPlace(item, shelf)) return true;
             item = null;
             return false;
         }
 
         // Custom items can be placed directly without registering a new furniture kind.
-        public bool TryPlace(PlacedItem item)
+        public bool TryPlace(PlacedItem item, WallItem shelf = null)
         {
             if (item == null || item.Owner != null) return false;
-            var plan = Plan(item.Kind, item.Placement);
+            var plan = Plan(item.Kind, item.Placement, shelf: shelf, surfaces: item.AllowedSurfaces, assetId: item.AssetId);
             if (!plan.Valid) return false;
             var pose = item.Placement;
             var host = plan.TargetSurface;
@@ -601,24 +653,31 @@ namespace MyMangaPublisher.Offices
 
         void Place(PlacedItem item, FloorPlacement pose, PlacedItem host)
         {
+            if (item is WallItem mount) IndexMount(mount, true);
             item.Owner = this;
             Put(item, pose, host);
             AssetCost += item.PurchasePrice;
             ItemChanged?.Invoke(item);
         }
 
-        public bool TryMove(PlacedItem item, FloorPlacement target)
+        public bool TryMove(PlacedItem item, FloorPlacement target, WallItem shelf = null)
         {
             if (item == null) return false;
-            var plan = Plan(item.Kind, target, item);
+            var plan = Plan(item.Kind, target, item, shelf);
             if (!plan.Valid) return false;
 
             var previous = item.Placement;
             var oldHost = item.AttachedTo;
             var nextHost = plan.TargetSurface;
-            // Picking up and putting back an item must not discard redo history.
-            if (oldHost == nextHost && (oldHost != null ||
-                (previous.Area.Equals(target.Area) && previous.Rotation == target.Rotation))) return true;
+            // Surface drags and their undo records use angles relative to the host.
+            if (item is SurfaceItem accessory)
+                previous = new FloorPlacement(previous.Area.min, Vector2Int.one, accessory.RotationOffset);
+            if (oldHost == nextHost)
+            {
+                if (oldHost == null && previous.Area.Equals(target.Area) && previous.Rotation == target.Rotation) return true;
+                bool sameSlot = shelf == null || previous.Area.min == target.Area.min;
+                if (oldHost != null && sameSlot && (item is not SurfaceItem || previous.Rotation == target.Rotation)) return true;
+            }
 
             Move(item, target, nextHost);
             History?.Record(() => Move(item, previous, oldHost), () => Move(item, target, nextHost));
@@ -632,6 +691,7 @@ namespace MyMangaPublisher.Offices
             Fill(item.OccupiedArea, null, item.Kind);
             if (item.ConnectedChair != null) Fill(item.ConnectedChair.OccupiedArea, null);
             Disconnect(item);
+            if (item is SurfaceItem accessory) accessory.RotationOffset = target.Rotation;
             Put(item, target, host);
             ItemChanged?.Invoke(item);
         }
@@ -641,20 +701,19 @@ namespace MyMangaPublisher.Offices
             if (host != null)
             {
                 item.AttachedTo = host;
-                if (item.Kind.AllowedSurfaces() != SurfaceType.None)
+                if (item.AllowedSurfaces != SurfaceType.None)
                 {
-                    host.MountedItem = item;
-                    pose = host.Placement.SurfaceAnchor;
+                    if (host.UsesSecondSlot(item.Kind, pose.Area.min)) host.SecondaryMount = item;
+                    else host.PrimaryMount = item;
+                    host.UpdateMounts();
+                    return;
                 }
-                else
-                {
-                    host.ConnectedChair = item;
-                    pose = new DeskLayout(host.Placement).ChairPose;
-                }
+                host.ConnectedChair = item;
+                pose = new DeskLayout(host.Placement).ChairPose;
             }
             item.Placement = pose;
             Fill(item.OccupiedArea, item, item.Kind);
-            if (item.MountedItem != null) item.MountedItem.Placement = pose.SurfaceAnchor;
+            item.UpdateMounts();
             var chair = item.ConnectedChair;
             if (chair != null)
             {
@@ -668,37 +727,89 @@ namespace MyMangaPublisher.Offices
         {
             var host = attachment.AttachedTo;
             if (host == null) return;
-            if (host.MountedItem == attachment) host.MountedItem = null;
+            if (host.PrimaryMount == attachment) host.PrimaryMount = null;
+            else if (host.SecondaryMount == attachment) host.SecondaryMount = null;
             else host.ConnectedChair = null;
             attachment.AttachedTo = null;
+        }
+
+        // Swap the artwork on the existing purchase. Only resize when the new model needs it.
+        public bool TryChangeAppearance(PlacedItem item, BuildCatalogue.Entry entry, int choice)
+        {
+            if (!Owns(item) || entry == null || !entry.HasVariants || choice < 0 || choice >= entry.ChoiceCount)
+                return false;
+            var source = entry.ModelAt(choice);
+            if (source == null || source.name == item.AssetId ||
+                !Array.Exists(entry.variants, row => row.model != null && row.model.name == item.AssetId))
+                return false;
+
+            var size = entry.SizeAt(choice);
+            if (item is WallItem wall)
+            {
+                if (!CanMount(wall.Face, size.x, wall, assetId: source.name)) return false;
+            }
+            // Floor styles, including rugs, must fit the original footprint.
+            else if (size != item.Placement.Size) return false;
+            else if (lowerShelves.Count > 0 && item.Kind != FurnitureKind.Rug && item.AttachedTo is not WallItem)
+            {
+                if (item is SurfaceItem prop && item.AttachedTo is PlacedItem host)
+                {
+                    if (!ClearsShelves(host.Placement.Area, HeightOf(host.AssetId) +
+                        HeightOf(source.name, host.Surface, prop.RotationOffset))) return false;
+                }
+                else if (!ClearsShelves(item.OccupiedArea, FloorTop(source.name, item))) return false;
+            }
+
+            void Apply(string id, int width)
+            {
+                item.AssetId = id;
+                if (item is WallItem mount && mount.Width != width)
+                    Relocate(mount, mount.Face, mount.Level, width);
+                else ItemChanged?.Invoke(item);
+            }
+
+            string previous = item.AssetId, next = source.name;
+            int oldWidth = item.Placement.Size.x;
+            Apply(next, size.x);
+            History?.Record(() => Apply(previous, oldWidth), () => Apply(next, size.x));
+            return true;
         }
 
         public bool TryRemove(PlacedItem item)
         {
             if (!Owns(item)) return false;
-            if (item is WallItem mount) return TryRemoveMount(mount);
+            var removeItem = CaptureRemoval(item);
+            removeItem(true);
+            History?.Record(() => removeItem(false), () => removeItem(true));
+            return true;
+        }
+
+        // A desk, wall shelf or a wall removal all restore the host first.
+        // Each child retains its original ID, price and surface slot.
+        Action<bool> CaptureRemoval(PlacedItem item)
+        {
             var pose = item.Placement;
             var host = item.AttachedTo;
             var chair = item.ConnectedChair;
-            var mounted = item.MountedItem;
-            Remove(item);
-
-            // Record one gesture. Restore the host before its attachments so the
-            // scene can rebuild each model with its original ID and purchase price.
-            History?.Record(() =>
+            var first = item.PrimaryMount;
+            var second = item.SecondaryMount;
+            return remove =>
             {
+                if (remove) { Remove(item); return; }
                 Place(item, pose, host);
                 if (chair != null) Place(chair, chair.Placement, item);
-                if (mounted != null) Place(mounted, mounted.Placement, item);
-            }, () => Remove(item));
-            return true;
+                if (first != null) Place(first, first.Placement, item);
+                if (second != null) Place(second, second.Placement, item);
+            };
         }
 
         void Remove(PlacedItem item)
         {
             // Remove only actual attachments. Nearby loose chairs are independent.
             if (item.ConnectedChair != null) Remove(item.ConnectedChair);
-            if (item.MountedItem != null) Remove(item.MountedItem);
+            if (item.PrimaryMount != null) Remove(item.PrimaryMount);
+            if (item.SecondaryMount != null) Remove(item.SecondaryMount);
+            if (item is WallItem mount) IndexMount(mount, false);
             Fill(item.OccupiedArea, null, item.Kind);
             Disconnect(item);
             item.Owner = null;

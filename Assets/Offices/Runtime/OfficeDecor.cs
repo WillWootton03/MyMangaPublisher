@@ -5,24 +5,39 @@ namespace MyMangaPublisher.Offices
 {
     public sealed partial class OfficeGridPreview
     {
-        readonly Dictionary<string, BuildCatalogue.Entry> decorEntries = new Dictionary<string, BuildCatalogue.Entry>();
-        readonly Dictionary<Material, Material> decorMaterials = new Dictionary<Material, Material>();
+        internal int DecorChoice { get; private set; }
+        readonly Dictionary<(Material source, bool tinted), Material> decorMaterials = new();
         internal BuildCatalogue.Entry SelectedDecor { get; private set; }
         bool PlacingWallItem => SelectedDecor?.tool == BuildTool.WallItem;
+        [Header("Prop scale")]
+        [SerializeField, Min(.01f)] float floorPropScale = 1f;
+        [SerializeField, Min(.01f)] float deskItemScale = 1.25f;
+        [SerializeField, Min(.01f)] float shelfItemScale = 1.65f;
+        readonly Dictionary<GameObject, Vector3> accessorySizes = new();
         GameObject decorPreview;
         WallItem movingWallItem;
         Vector2 mountPress;
+        bool draggingNewShelf;
 
-        internal void BeginDecor(BuildCatalogue.Entry entry)
+        internal void BeginDecor(BuildCatalogue.Entry entry, int variant = 0)
         {
-            if (!BuildMenuOpen || entry.model == null) return;
+            if (!BuildMenuOpen) return;
+            var source = entry.ModelAt(variant);
+            if (source == null) return;
+            int rotation = entry == SelectedDecor ? candidate.Rotation : 0;
             Cancel();
             PointAt(null);
-            decorEntries[entry.model.name] = entry;
-            var model = CreateDecorModel(entry);
+            DecorChoice = variant;
+            var size = entry.SizeAt(variant);
+            var model = CreateDecorModel(entry, variant);
             model.SetActive(false);
-            if (entry.tool == BuildTool.Rug)
-                BeginPlacement(new Furniture(FurnitureKind.Rug, entry.model, entry.size, entry.price, model));
+            if (entry.tool != BuildTool.WallItem)
+            {
+                var kind = entry.tool == BuildTool.Rug ? FurnitureKind.Rug : entry.propKind;
+                pending = new Furniture(kind, source, size, entry.price, model, entry.allowedSurfaces);
+                pivot = hovered;
+                candidate = new FloorPlacement(pivot, size, rotation);
+            }
             decorPreview = model;
             SelectedDecor = entry;
             Refresh();
@@ -32,37 +47,65 @@ namespace MyMangaPublisher.Offices
         {
             if (movingWallItem != null && movingWallItem.Owner == Grid) ShowCommitted(movingWallItem);
             movingWallItem = null;
+            draggingNewShelf = false;
             SelectedDecor = null;
-            if (decorPreview == null) return;
-            surfaces.Remove(decorPreview);
-            decorPreview.SetActive(false);
-            Destroy(decorPreview);
+            DiscardModel(decorPreview);
             decorPreview = null;
+        }
+
+        void DiscardModel(GameObject model)
+        {
+            if (model == null) return;
+            accessorySizes.Remove(model);
+            surfaces.Remove(model);
+            model.SetActive(false);
+            Destroy(model);
         }
 
         // Use the office shader for the original GLB textures, flat colors and vertex palettes.
         // Copies of the same print share their materials, including during a drag.
-        Material DecorMaterial(Material source)
+        Material DecorMaterial(Material source, bool tinted)
         {
             if (source == null || (source.mainTexture == null && source.color == Color.white))
                 return furnitureMaterial;
-            if (decorMaterials.TryGetValue(source, out var cached)) return cached;
+            if (decorMaterials.TryGetValue((source, tinted), out var cached)) return cached;
             var material = new Material(furnitureMaterial);
             if (source.mainTexture != null)
             {
                 material.SetTexture("_DisplayTex", source.mainTexture);
-                material.SetFloat("_UseDisplay", 1);
+                material.SetFloat("_UseDisplay", tinted ? -1 : 1);
             }
             else material.SetColor("_SurfaceTint", source.color);
-            decorMaterials.Add(source, material);
+            decorMaterials.Add((source, tinted), material);
             return material;
         }
 
-        GameObject CreateDecorModel(BuildCatalogue.Entry entry)
+        GameObject replacementModel;
+
+        internal bool ChangeAppearance(BuildCatalogue.Entry entry, int choice)
         {
+            if (active == null || entry == null || choice < 0 || choice >= entry.ChoiceCount ||
+                entry.ModelAt(choice) == null) return false;
+            // Measure the new style before validation. SyncItem adopts the model on success.
+            replacementModel = CreateDecorModel(entry, choice);
+            bool changed = Grid.TryChangeAppearance(active, entry, choice);
+            if (!changed) DiscardModel(replacementModel);
+            replacementModel = null;
+            blockedUntil = changed ? 0 : Time.unscaledTime + 1.2f;
+            if (changed) selected = active.Placement.Area.min;
+            Refresh();
+            return changed;
+        }
+
+        GameObject CreateDecorModel(BuildCatalogue.Entry entry, int choice)
+        {
+            var source = entry.ModelAt(choice);
+            var size = entry.SizeAt(choice);
             // Normalize around a common pivot. Imported origins vary between models.
-            var root = new GameObject(entry.model.name);
-            var art = Instantiate(entry.model, root.transform, false).transform;
+            var root = new GameObject(source.name);
+            var art = Instantiate(source, root.transform, false).transform;
+            bool prop = entry.tool == BuildTool.Prop;
+            if (prop && !entry.IsAccessory) art.Rotate(0, 180, 0, Space.World);
             var parts = art.GetComponentsInChildren<MeshRenderer>(true);
             surfaces.Add(root, parts);
             var bounds = parts[0].bounds;
@@ -70,38 +113,195 @@ namespace MyMangaPublisher.Offices
             {
                 bounds.Encapsulate(part.bounds);
                 var slots = part.sharedMaterials;
-                for (int i = 0; i < slots.Length; i++) slots[i] = DecorMaterial(slots[i]);
+                // Printed book spines combine a texture with the shelf’s vertex palette.
+                bool tinted = prop && part.GetComponent<MeshFilter>().sharedMesh.HasVertexAttribute(
+                    UnityEngine.Rendering.VertexAttribute.Color);
+                for (int i = 0; i < slots.Length; i++) slots[i] = DecorMaterial(slots[i], tinted);
                 part.sharedMaterials = slots;
             }
 
             Vector3 scale, anchor;
-            if (entry.tool == BuildTool.Rug)
+            if (entry.IsAccessory)
             {
-                scale = new Vector3((entry.size.x - .12f) / bounds.size.x, 1,
-                    (entry.size.y - .12f) / bounds.size.z);
+                // Keep the imported dimensions. Every snap starts from the same size.
+                anchor = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+                scale = Vector3.one;
+                accessorySizes.Add(root, bounds.size);
+                RegisterAccessoryHeights(SurfaceType.Desk);
+                RegisterAccessoryHeights(SurfaceType.Bookshelf);
+                ScaleAccessory(root, SurfaceType.Desk, 0);
+
+                void RegisterAccessoryHeights(SurfaceType host)
+                {
+                    Grid.RegisterHeight(source.name, bounds.size.y * AccessoryScale(bounds.size, host, 0), host);
+                    Grid.RegisterHeight(source.name, bounds.size.y * AccessoryScale(bounds.size, host, 90), host, 90);
+                }
+            }
+            else if (prop)
+            {
+                // Preserve native proportions. Even the widest leaves must clear both walls.
+                const float clearance = WallView.Thickness + .02f;
+                float fit = Mathf.Min(floorPropScale, Mathf.Min((size.x - clearance) / bounds.size.x,
+                    (size.y - clearance) / bounds.size.z));
+                scale = Vector3.one * fit;
+                anchor = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+                // The shelf front faces local -Z. Leave one centimetre between
+                // the back and a wall, even when the shelf rotates away from it.
+                if (entry.propKind == FurnitureKind.Bookshelf || entry.propKind == FurnitureKind.MangaRack)
+                    art.localPosition += Vector3.forward * ((size.y - clearance - bounds.size.z * fit) * .5f);
+                // Angled picking must reach the top of shelves and their attachments.
+                maxHeight = Mathf.Max(maxHeight, bounds.size.y * fit * (entry.propKind.Provides() == SurfaceType.None ? 1 : 2));
+            }
+            else if (entry.tool == BuildTool.Rug)
+            {
+                scale = new Vector3((size.x - .12f) / bounds.size.x, 1,
+                    (size.y - .12f) / bounds.size.z);
                 anchor = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
                 art.localPosition += Vector3.up * .006f;
             }
             else
             {
+                if (entry.IsWallShelf) maxHeight = Mathf.Max(maxHeight, WallView.Height);
                 // Preserve aspect ratio and native size for small fixtures such as clocks.
-                float fit = Mathf.Min((entry.size.x - .14f) / bounds.size.x, 1.32f / bounds.size.y);
+                float fit = Mathf.Min((size.x - .14f) / bounds.size.x, 1.32f / bounds.size.y);
                 if (entry.category != BuildCategory.WallArt) fit = Mathf.Min(1, fit);
                 scale = new Vector3(fit, fit, Mathf.Min(fit, 1));
                 anchor = new Vector3(bounds.center.x, bounds.center.y, bounds.min.z);
             }
             art.localScale = Vector3.Scale(art.localScale, scale);
             art.localPosition = Vector3.Scale(art.localPosition - anchor, scale);
+            if ((prop && !entry.IsAccessory) || entry.IsWallShelf)
+                Grid.RegisterHeight(source.name, bounds.size.y * scale.y);
             return root;
+        }
+
+        void ScaleAccessory(GameObject model, SurfaceType host, int rotation)
+        {
+            if (!accessorySizes.TryGetValue(model, out var size)) return; // Computers use their own slot.
+            model.transform.localScale = Vector3.one * AccessoryScale(size, host, rotation);
+        }
+
+        float AccessoryScale(Vector3 size, SurfaceType host, int rotation)
+        {
+            if (rotation % 180 != 0) (size.x, size.z) = (size.z, size.x);
+            bool shelf = host == SurfaceType.WallShelf || host == SurfaceType.Bookshelf;
+            // The usable desktop corner clears the monitor, papers and outer edge.
+            // A shelf allows more width but must clear the wall and the board above.
+            float scale = shelf ? shelfItemScale : deskItemScale;
+            var limit = shelf ? new Vector3(.72f, .50f, host == SurfaceType.WallShelf ? .278f : .34f)
+                              : new Vector3(.34f, .56f, .36f);
+            float fit = Mathf.Min(limit.x / size.x, Mathf.Min(limit.y / size.y, limit.z / size.z));
+            return Mathf.Min(scale, fit);
+        }
+
+        const float LowerShelf = WallItem.LowerShelfCenter, UpperShelf = 1.76f;
+
+        MountLevel ShelfLevel(Ray ray, WallFace face)
+        {
+            var normal = face.Horizontal ? Vector3.forward : Vector3.right;
+            if (!face.Positive) normal = -normal;
+            var corner = floor.bounds.min + new Vector3(face.Origin.x, 0, face.Origin.y);
+            var plane = new Plane(normal, corner + normal * (WallView.Thickness * .5f));
+            if (plane.Raycast(ray, out float distance))
+            {
+                float height = ray.GetPoint(distance).y - floor.bounds.max.y;
+                if (height >= 0 && height <= WallView.Height)
+                    return height > (LowerShelf + UpperShelf) * .5f ? MountLevel.Upper : MountLevel.Lower;
+            }
+
+            // The two heights overlap when viewed from directly above.
+            if (movingWallItem != null) return movingWallItem.Level;
+            return Grid.MountAt(face, MountLevel.Upper) == null ? MountLevel.Upper : MountLevel.Lower;
+        }
+
+        void SetShelfContentsVisible(WallItem item, bool visible)
+        {
+            void Toggle(PlacedItem child)
+            {
+                if (child != null && !(dragging && active == child && !HoldingAttachment))
+                    models[child].SetActive(visible);
+            }
+            Toggle(item.PrimaryMount);
+            Toggle(item.SecondaryMount);
+        }
+
+        // Search only wall faces alongside the pointer ray. The shelf and its
+        // contents can project in front of the wall, especially from above.
+        bool PickShelf(Ray ray, Vector2Int floorTile, bool placing, out WallItem shelf,
+            out PlacedItem picked, out Vector2Int slot)
+        {
+            WallItem nearest = null;
+            PlacedItem piece = null;
+            Vector2Int tile = default;
+            float best = float.PositiveInfinity;
+
+            void Check(WallFace face, MountLevel level)
+            {
+                var board = Grid.MountAt(face, level);
+                if (board == null || !board.IsShelf || !models[board].activeSelf) return;
+                void Hit(PlacedItem item)
+                {
+                    if (item == null || item == active && dragging) return;
+                    foreach (var part in surfaces[models[item]])
+                    {
+                        var box = part.bounds;
+                        if (placing && item == board)
+                        {
+                            // Give the thin board a target just above its top face.
+                            box.max += Vector3.up * .44f;
+                        }
+                        if (!box.IntersectRay(ray, out float d) || d >= best) continue;
+                        var local = ray.GetPoint(d) - floor.bounds.min;
+                        bool right = face.Horizontal ? local.x >= board.Face.End.x : local.z >= board.Face.End.y;
+                        tile = right ? TileGrid.NextFace(board.Face).AdjacentTile : board.Face.AdjacentTile;
+                        best = d;
+                        nearest = board;
+                        piece = item;
+                    }
+                }
+                Hit(board);
+                if (!placing)
+                {
+                    Hit(board.PrimaryMount);
+                    Hit(board.SecondaryMount);
+                }
+            }
+
+            void Scan(WallFace face)
+            {
+                Check(face, MountLevel.Lower);
+                Check(face, MountLevel.Upper);
+            }
+
+            if (Grid.HasShelves)
+            {
+                foreach (var cell in RayCells(ray, floorTile).allPositionsWithin)
+                {
+                    Scan(new WallFace(cell, true, true));
+                    Scan(new WallFace(cell, false, true));
+                    Scan(new WallFace(cell + Vector2Int.up, true, false));
+                    Scan(new WallFace(cell + Vector2Int.right, false, false));
+                }
+            }
+            shelf = nearest;
+            picked = piece;
+            slot = tile;
+            return nearest != null;
         }
 
         bool FaceVisible(WallFace face) => wallView.Visibility.HeightAt(face.Horizontal,
             face.Horizontal ? face.Origin.y : face.Origin.x, Grid.Width, Grid.Depth) == WallView.Height;
 
-        void ShowWallItem(GameObject model, WallFace face, int width, bool preview, bool invalid)
+        void ShowWallItem(GameObject model, WallFace face, int width, bool preview, bool invalid,
+            MountLevel level = MountLevel.Full, WallItem item = null)
         {
             var b = floor.bounds;
-            const float center = (WallView.WindowBottom + WallView.WindowTop) * WallView.Height * .5f;
+            float center = level switch
+            {
+                MountLevel.Lower => LowerShelf,
+                MountLevel.Upper => UpperShelf,
+                _ => (WallView.WindowBottom + WallView.WindowTop) * WallView.Height * .5f
+            };
             var position = new Vector3(b.min.x + face.Origin.x, b.max.y + center, b.min.z + face.Origin.y);
             var normal = (face.Horizontal ? Vector3.forward : Vector3.right) * (face.Positive ? 1 : -1);
             position += (face.Horizontal ? Vector3.right : Vector3.forward) * (.5f * width);
@@ -109,6 +309,7 @@ namespace MyMangaPublisher.Offices
             model.transform.SetPositionAndRotation(position, Quaternion.LookRotation(normal));
             SetBlocked(model, invalid);
             model.SetActive(preview || FaceVisible(face));
+            if (item != null && item.IsShelf) ShowAttachments(item, item.Placement, invalid);
         }
 
         // Choose the closest tile boundary to the pointer as the centre of a wide frame.
@@ -120,6 +321,17 @@ namespace MyMangaPublisher.Offices
                 // A top-down ray through a frame can land just in front of its wall.
                 var hit = OpeningHit(ray, overBoard, out _, wallView.Visibility);
                 var item = hit.HasValue ? Grid.MountAt(hit.Value) : null;
+                var cell = overBoard ? ProjectCell(ray) : null;
+                if (cell.HasValue && PickShelf(ray, cell.Value, false, out var shelf, out var piece, out _))
+                {
+                    if (piece != shelf)
+                    {
+                        PointAtTarget(piece.Placement.Area.min, piece, shelf: shelf);
+                        if (down) Press();
+                        return true;
+                    }
+                    item = shelf;
+                }
                 if (item == null || !FaceVisible(item.Face) || !models.ContainsKey(item) || !HitsModel(ray, item))
                 {
                     if (outlined is WallItem) Outline(null);
@@ -147,36 +359,62 @@ namespace MyMangaPublisher.Offices
             if (moving && (mouse - mountPress).sqrMagnitude < 9)
             {
                 ShowCommitted(movingWallItem);
-                if (up) Cancel();
+                if (up)
+                {
+                    var picked = movingWallItem;
+                    Cancel();
+                    active = picked;
+                    selected = picked.Face.AdjacentTile;
+                    menu.Reveal(active);
+                    Refresh();
+                }
                 return true;
             }
 
+            // Commit a new shelf on release so the mouse can change height during the drag.
+            bool shelfTool = moving ? movingWallItem.IsShelf : SelectedDecor.IsWallShelf;
+            bool place = shelfTool ? draggingNewShelf && up : down;
+            if (!moving && shelfTool)
+            {
+                if (down && overBoard) draggingNewShelf = true;
+                if (up || !held) draggingNewShelf = false;
+            }
             var model = moving ? models[movingWallItem] : decorPreview;
             var target = OpeningHit(ray, overBoard, out bool atEnd, wallView.Visibility.ForOpeningPlacement());
             if (!target.HasValue)
             {
                 model.SetActive(false);
+                if (moving) SetShelfContentsVisible(movingWallItem, false);
                 if (moving && up) Cancel();
                 return true;
             }
             var face = target.Value;
-            int width = moving ? movingWallItem.Width : SelectedDecor.size.x;
-            if (width == 2)
+            int width = moving ? movingWallItem.Width : SelectedDecor.SizeAt(DecorChoice).x;
+            var level = shelfTool ? ShelfLevel(ray, face) : MountLevel.Full;
+            var opposite = level == MountLevel.Upper ? MountLevel.Lower : MountLevel.Upper;
+            var partner = shelfTool ? Grid.MountAt(face, opposite) : null;
+            if (partner != null && partner.IsShelf && partner != movingWallItem)
+                face = partner.Face;
+            else if (width == 2)
             {
                 var previous = face.Origin - (face.Horizontal ? Vector2Int.right : Vector2Int.up);
                 var first = new WallFace(previous, face.Horizontal, face.Positive);
                 if ((!atEnd && Grid.HasWall(previous, face.Horizontal)) || !Grid.HasWall(face.End, face.Horizontal))
                     face = first;
             }
-            bool valid = Grid.CanMount(face, width, movingWallItem);
-            ShowWallItem(model, face, width, true, !valid);
+            bool valid = Grid.CanMount(face, width, movingWallItem, level, moving ? movingWallItem.AssetId : model.name);
+            ShowWallItem(model, face, width, true, !valid, level, movingWallItem);
+            if (shelfTool)
+                hint = level == MountLevel.Lower
+                    ? valid ? "Middle shelf   ·   Leave over 0.1 units above items below" : "Blocked   ·   Check the wall and clearance below"
+                    : valid ? "Upper shelf   ·   Floor space remains free" : "Blocked   ·   Choose two free wall tiles";
             if (moving && up)
             {
-                if (valid) Grid.TryMoveMount(movingWallItem, face);
+                if (valid) Grid.TryMoveMount(movingWallItem, face, level);
                 Cancel();
             }
-            else if (!moving && down && valid &&
-                Grid.TryMount(SelectedDecor.model.name, SelectedDecor.price, face, width, out _))
+            else if (!moving && place && valid &&
+                Grid.TryMount(SelectedDecor.ModelAt(DecorChoice).name, SelectedDecor.price, face, width, out _, level))
                 Cancel();
             return true;
         }

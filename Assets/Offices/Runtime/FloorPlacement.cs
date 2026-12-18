@@ -20,7 +20,18 @@ namespace MyMangaPublisher.Offices
             Area = new RectInt(origin, rotation % 180 == 0 ? size : new Vector2Int(size.y, size.x));
         }
 
-        // Surface items use their host's origin for grid lookup and its center for rendering.
+        public Vector2Int Forward => Rotation switch
+        {
+            0 => Vector2Int.up,
+            90 => Vector2Int.right,
+            180 => Vector2Int.down,
+            _ => Vector2Int.left
+        };
+
+        // The taps face local -Z. The standing tile is shared walkable space.
+        public Vector2Int TapAccess => Area.min - Forward;
+
+        // Floor surfaces keep a stable grid anchor regardless of the visual offset.
         public FloorPlacement SurfaceAnchor => new FloorPlacement(Area.min, Vector2Int.one, Rotation);
 
         public FloorPlacement Shift(Vector2Int delta) => new FloorPlacement(Area.position + delta, Size, Rotation);
@@ -34,10 +45,11 @@ namespace MyMangaPublisher.Offices
         }
     }
 
-    public enum FurnitureKind { Other, Desk, Chair, Computer, Table, Bookshelf, Plant, Rug, WallItem }
+    public enum FurnitureKind { Other, Desk, Chair, Computer, Table, Bookshelf, SurfaceItem, Rug, WallItem,
+        FloorPlant, WaterCooler, Bin, MangaRack }
 
     [Flags]
-    public enum SurfaceType { None = 0, Desk = 1, Table = 2, Bookshelf = 4 }
+    public enum SurfaceType { None = 0, Desk = 1, Table = 2, Bookshelf = 4, WallShelf = 8 }
 
     public static class SurfaceRules
     {
@@ -53,7 +65,7 @@ namespace MyMangaPublisher.Offices
         public static SurfaceType AllowedSurfaces(this FurnitureKind kind) => kind switch
         {
             FurnitureKind.Computer => SurfaceType.Desk,
-            FurnitureKind.Plant => SurfaceType.Desk | SurfaceType.Table | SurfaceType.Bookshelf,
+            FurnitureKind.SurfaceItem => SurfaceType.Desk | SurfaceType.Table | SurfaceType.Bookshelf | SurfaceType.WallShelf,
             _ => SurfaceType.None
         };
     }
@@ -67,15 +79,17 @@ namespace MyMangaPublisher.Offices
         public FloorPlacement ChairPose { get; }
         public Vector2 ChairCenter => Footprint.center;
 
+        // From the seated person's perspective, right is local -X and back is -Z.
+        public static Vector2 AccessoryCenter(FloorPlacement desk)
+        {
+            var front = desk.Forward;
+            var right = new Vector2(-front.y, front.x);
+            return desk.Area.center + right * .62f - (Vector2)front * .20f;
+        }
+
         public DeskLayout(FloorPlacement desk)
         {
-            Vector2Int front = desk.Rotation switch
-            {
-                0 => Vector2Int.up,
-                90 => Vector2Int.right,
-                180 => Vector2Int.down,
-                _ => Vector2Int.left
-            };
+            var front = desk.Forward;
             ChairRow = new RectInt(desk.Area.position + front, desk.Area.size);
             Footprint = new RectInt(Vector2Int.Min(desk.Area.position, ChairRow.position), Vector2Int.one * 2);
             ChairPose = new FloorPlacement(ChairRow.position, Vector2Int.one, (desk.Rotation + 180) % 360);

@@ -38,7 +38,7 @@ Shader "My Manga Publisher/Office Furniture"
             #pragma fragment frag
 
             sampler2D _DisplayTex;
-            // 0 = vertex colors, 1 = monitor screen, 2 = textured surface.
+            // -1 = texture × vertex colors, 0 = vertex colors, 1 = texture, 2 = opening.
             float _UseDisplay;
             half4 _OpeningPreview;
             float3 _Desktop;
@@ -83,7 +83,8 @@ Shader "My Manga Publisher/Office Furniture"
                     half3 paint = tex2D(_DisplayTex, i.uv).rgb * i.color;
                     return half4(lerp(paint, _OpeningPreview.rgb, _OpeningPreview.a), 1);
                 }
-                if (_UseDisplay > 0) i.color = tex2D(_DisplayTex, i.uv).rgb;
+                if (_UseDisplay < 0) i.color *= tex2D(_DisplayTex, i.uv).rgb;
+                else if (_UseDisplay > 0) i.color = tex2D(_DisplayTex, i.uv).rgb;
                 if (_Desktop.z <= 0)
                     return half4(lerp(i.color, _BlockedTint.rgb, _BlockedTint.a * _Blocked), 1);
 

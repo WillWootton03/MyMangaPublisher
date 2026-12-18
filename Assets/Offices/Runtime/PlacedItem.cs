@@ -10,20 +10,42 @@ namespace MyMangaPublisher.Offices
         public Guid Id { get; } = Guid.NewGuid();
         public virtual FurnitureKind Kind { get; }
         public virtual SurfaceType Surface => Kind.Provides();
-        public string AssetId { get; }
+        public virtual SurfaceType AllowedSurfaces => Kind.AllowedSurfaces();
+        public string AssetId { get; internal set; }
         public decimal PurchasePrice { get; }
         public FloorPlacement Placement { get; internal set; }
         internal TileGrid Owner { get; set; }
 
         public PlacedItem AttachedTo { get; internal set; }
-        public PlacedItem MountedItem { get; internal set; }
+        // Ordinary surfaces have one slot. Desks add an accessory beside the
+        // computer. Wall shelves have one independent slot per wall tile.
+        public PlacedItem PrimaryMount { get; internal set; }
+        public PlacedItem SecondaryMount { get; internal set; }
+        public PlacedItem MountedItem => PrimaryMount ?? SecondaryMount;
+        public bool IsMounted => AttachedTo != null && AllowedSurfaces != SurfaceType.None;
+
+        internal bool UsesSecondSlot(FurnitureKind kind, Vector2Int tile) =>
+            Surface == SurfaceType.WallShelf ? tile != Placement.Area.min :
+            Surface == SurfaceType.Desk && kind != FurnitureKind.Computer;
+
+        internal void UpdateMounts()
+        {
+            if (PrimaryMount != null) PrimaryMount.AnchorOn(Placement.SurfaceAnchor);
+            if (SecondaryMount != null)
+                SecondaryMount.AnchorOn(Surface == SurfaceType.WallShelf
+                    ? Placement.SurfaceAnchor.Shift(Placement.Area.size - Vector2Int.one)
+                    : Placement.SurfaceAnchor);
+        }
+
+        internal virtual void AnchorOn(FloorPlacement anchor) => Placement = anchor;
+
         public PlacedItem ConnectedDesk => AttachedTo?.Kind == FurnitureKind.Desk ? AttachedTo : null;
         public PlacedItem ConnectedChair { get; internal set; }
-        public PlacedItem ConnectedComputer => MountedItem?.Kind == FurnitureKind.Computer ? MountedItem : null;
+        public PlacedItem ConnectedComputer => PrimaryMount?.Kind == FurnitureKind.Computer ? PrimaryMount : null;
 
         // OccupiedArea identifies the tiles that pick up this piece. GroupArea is the
         // complete footprint that must stay on one side of a wall.
-        public virtual RectInt OccupiedArea => Kind.AllowedSurfaces() == SurfaceType.None ? Placement.Area : default;
+        public virtual RectInt OccupiedArea => AllowedSurfaces == SurfaceType.None ? Placement.Area : default;
         public virtual RectInt GroupArea => AttachedTo?.Placement.Area ?? OccupiedArea;
 
         public PlacedItem(string assetId, decimal price, FloorPlacement placement)
@@ -46,6 +68,24 @@ namespace MyMangaPublisher.Offices
 
         public DeskItem(string assetId, decimal price, FloorPlacement placement)
             : base(assetId, price, placement) { }
+    }
+
+    // The catalogue supplies the compatible surfaces. Subclass only for special behavior.
+    public class SurfaceItem : PlacedItem
+    {
+        public override SurfaceType AllowedSurfaces { get; }
+        public int RotationOffset { get; internal set; }
+
+        public SurfaceItem(string id, decimal price, FloorPlacement pose, SurfaceType allowed)
+            : base(id, price, pose, FurnitureKind.SurfaceItem)
+        {
+            if (allowed == SurfaceType.None) throw new ArgumentException("A surface item needs a host.", nameof(allowed));
+            AllowedSurfaces = allowed;
+            RotationOffset = pose.Rotation;
+        }
+
+        internal override void AnchorOn(FloorPlacement anchor) =>
+            Placement = new FloorPlacement(anchor.Area.min, Vector2Int.one, (anchor.Rotation + RotationOffset) % 360);
     }
 
     public sealed class ComputerItem : PlacedItem

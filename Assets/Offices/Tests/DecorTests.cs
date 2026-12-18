@@ -28,21 +28,26 @@ namespace MyMangaPublisher.Offices.Tests
             foreach (var entry in entries)
             {
                 if (entry.tool != BuildTool.WallItem && entry.tool != BuildTool.Rug) continue;
-                Assert.NotNull(entry.model, entry.label);
-                Assert.True(ids.Add(entry.model.name), entry.model.name);
-                Assert.NotNull(entry.model.GetComponentInChildren<MeshRenderer>(true), entry.label);
-                if (entry.tool == BuildTool.Rug)
+                for (int i = 0; i < entry.ChoiceCount; i++)
                 {
-                    Assert.Positive(entry.size.x);
-                    Assert.Positive(entry.size.y);
-                    rugs++;
-                }
-                else
-                {
-                    Assert.That(entry.size.x, Is.InRange(1, 2));
-                    if (entry.category != BuildCategory.WallArt) continue;
-                    if (entry.size.x == 1) narrow++;
-                    else wide++;
+                    var model = entry.ModelAt(i);
+                    var size = entry.SizeAt(i);
+                    Assert.NotNull(model, entry.label);
+                    Assert.True(ids.Add(model.name), model.name);
+                    Assert.NotNull(model.GetComponentInChildren<MeshRenderer>(true), entry.label);
+                    if (entry.tool == BuildTool.Rug)
+                    {
+                        Assert.Positive(size.x);
+                        Assert.Positive(size.y);
+                        rugs++;
+                    }
+                    else
+                    {
+                        Assert.That(size.x, Is.InRange(1, 2));
+                        if (entry.category != BuildCategory.WallArt) continue;
+                        if (size.x == 1) narrow++;
+                        else wide++;
+                    }
                 }
             }
             Assert.Positive(rugs);

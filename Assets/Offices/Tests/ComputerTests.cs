@@ -195,8 +195,8 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.IsFalse(grid.TryPlace("Computer", 500m, target, out _, FurnitureKind.Computer));
             Assert.IsFalse(grid.TryMove(pc, target));
             Assert.AreSame(pc, desk.ConnectedComputer);
-            Assert.IsFalse(grid.TryPlace("Plant", 10m, Tile(14, 14), out _, FurnitureKind.Plant));
-            Assert.IsTrue(grid.TryPlace("Plant", 10m, target, out var plant, FurnitureKind.Plant));
+            Assert.IsFalse(grid.TryPlace("Plant", 10m, Tile(14, 14), out _, FurnitureKind.SurfaceItem));
+            Assert.IsTrue(grid.TryPlace("Plant", 10m, target, out var plant, FurnitureKind.SurfaceItem));
             Assert.AreSame(host, plant.AttachedTo);
             Assert.AreSame(plant, host.MountedItem);
             Assert.AreSame(host, grid.ItemAt(target.Area.min));

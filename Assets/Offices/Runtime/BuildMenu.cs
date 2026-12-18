@@ -29,17 +29,18 @@ namespace MyMangaPublisher.Offices
         // Keep the closed controls anchored to the bottom as the expanded menu changes size.
         public Rect Footer(float x, float y, float w, float h) => R(x, DockHeight - 57 + y, w, h);
         public Rect Closed => Footer(324, 0, 440, 56);
+        public static float RowHeight(bool room) => room ? 32 : 27;
         public Rect Popup(bool room, int count)
         {
-            float height = Mathf.Min(count * 32 + 12, (Top / Scale) + 34);
+            float height = count * RowHeight(room) + 12;
             return R(room ? 420 : 651, 40 - height, 221, height);
         }
     }
 
-    internal sealed class BuildMenu
+    internal sealed partial class BuildMenu
     {
         enum Section { Furnish, Structure, Finishes }
-        enum Popup { None, Room, Type }
+        enum Popup { None, Room, Type, Era, Variant, Style }
         static readonly string[] Tabs = { "FURNISH", "STRUCTURE", "FINISHES" };
         static readonly Icon[] TabIcons = { Icon.Chair, Icon.Room, Icon.Roller };
         static readonly Color Shade = new Color(0,0,0,.32f);
@@ -47,21 +48,30 @@ namespace MyMangaPublisher.Offices
         readonly BuildCatalogue catalogue;
         readonly BuildFilter filter;
         readonly Dictionary<BuildCatalogue.Entry, string> prices = new Dictionary<BuildCatalogue.Entry, string>();
+        readonly Dictionary<BuildCatalogue.Entry, int> choices = new Dictionary<BuildCatalogue.Entry, int>();
         BuildMenuSkin skin;
         BuildDecade era;
         Section tab;
         Popup popup;
-        int page;
+        int page, previousPage = -1;
+        float pageStarted;
+        Vector2 cardOffset;
         BuildMenuLayout layout;
         BuildCatalogue.Entry preview;
         string pageText;
         int lastPage = -1, lastTotal;
         float S => layout.Scale;
-        Rect R(float x, float y, float w, float h) => layout.R(x, y, w, h);
+        Rect R(float x, float y, float w, float h)
+        {
+            var rect = layout.R(x, y, w, h);
+            rect.position += cardOffset;
+            return rect;
+        }
         static bool Hot(Rect r) => r.Contains(Event.current.mousePosition);
         bool Click(Rect r)
         {
-            if (popup != Popup.None && r.yMax > layout.Top + 40 * S && Hot(DropRect())) return false;
+            // The last option sits above the tabs and view buttons. It must win the click.
+            if (popup != Popup.None && Hot(DropRect())) return false;
             return GUI.Button(r, GUIContent.none, GUIStyle.none);
         }
 
@@ -70,7 +80,16 @@ namespace MyMangaPublisher.Offices
             this.office = office;
             catalogue = Resources.Load<BuildCatalogue>("BuildCatalogue");
             filter = new BuildFilter(catalogue.items);
-            foreach (var item in catalogue.items) prices.Add(item, Price(item));
+            foreach (var item in catalogue.items)
+            {
+                prices.Add(item, Price(item));
+                if (!item.UsesModel) continue;
+                for (int i = 0; i < item.ChoiceCount; i++)
+                {
+                    var source = item.ModelAt(i);
+                    if (source != null) decor.Add(source.name, (item, i));
+                }
+            }
             foreach (var item in catalogue.structure) prices.Add(item, Price(item));
         }
 
@@ -98,6 +117,7 @@ namespace MyMangaPublisher.Offices
             tab = Section.Furnish;
             filter.SetType(BuildCategory.All);
             filter.SetRoom(0);
+            previousPage = -1;
             page = 0;
         }
 
@@ -107,6 +127,7 @@ namespace MyMangaPublisher.Offices
             if (tool == BuildTool.Floor || tool == BuildTool.WallPaint) tab = Section.Finishes;
             else if (tool == BuildTool.Desk || tool == BuildTool.Chair || tool == BuildTool.Computer) Reset();
             else tab = Section.Structure;
+            previousPage = -1;
             page = 0;
             office.Activate(tool);
         }
@@ -116,6 +137,7 @@ namespace MyMangaPublisher.Offices
         int[] Counts => popup == Popup.Room ? filter.RoomCounts : filter.TypeCounts;
         Rect DropRect()
         {
+            if (ChoosingStyle) return StylePopup();
             int count = 0;
             foreach (int n in Counts) if (n > 0) count++;
             return layout.Popup(popup == Popup.Room, count);
@@ -135,14 +157,21 @@ namespace MyMangaPublisher.Offices
         public void ChangePage(int step)
         {
             if (tab != Section.Furnish || PageCount <= 1 || popup != Popup.None) return;
+            int next = Mathf.Clamp(page + step, 0, PageCount - 1);
+            if (next == page) return;
             office.Activate(BuildTool.Move);
-            page = (page + step + PageCount) % PageCount;
+            previousPage = page;
+            page = next;
+            pageStarted = Time.unscaledTime;
             Dismiss();
         }
 
         public void Draw(BuildDecade decade, string readout, string hint)
         {
-            layout = new BuildMenuLayout(Screen.width, Screen.height);
+            var next = new BuildMenuLayout(Screen.width, Screen.height);
+            if (layout.Columns != next.Columns && HasSelection)
+                page = Mathf.Max(0, IndexOfCard(selectedCard)) / next.Columns;
+            layout = next;
             if (skin == null || era != decade)
             {
                 skin?.Dispose();
@@ -162,7 +191,7 @@ namespace MyMangaPublisher.Offices
                 return;
             }
             if (popup != Popup.None && Event.current.type == EventType.MouseDown &&
-                !Hot(DropRect()) && !Hot(R(420,47,452,44)))
+                !Hot(DropRect()) && !Hot(R(ChoosingStyle ? 224 : 420,47,ChoosingStyle ? 648 : 452,44)))
             {
                 Dismiss();
                 if (!Hot(layout.Dock)) Event.current.Use();
@@ -179,7 +208,8 @@ namespace MyMangaPublisher.Offices
             if (!office.BuildMenuOpen) return;
             if (tab == Section.Finishes) Finishes();
             else Cards();
-            if (popup != Popup.None) Options();
+            if (ChoosingStyle) StyleOptions();
+            else if (popup != Popup.None) Options();
         }
 
         void DrawStatus(string readout, string hint)
@@ -250,6 +280,7 @@ namespace MyMangaPublisher.Offices
                 {
                     Dismiss();
                     tab = (Section)i;
+                    previousPage = -1;
                     page = 0;
                     office.Activate(tab == Section.Finishes ? BuildTool.Floor : BuildTool.Move);
                 }
@@ -265,14 +296,19 @@ namespace MyMangaPublisher.Offices
             Box(R(23,49,39,39),skin.Trim,20*S);
             Box(R(25,51,35,35),skin.PaperStyle ? skin.Accent : skin.Tab,18*S);
             skin.Symbol(R(31,57,23,23),Icon.Nib,skin.Head);
-            skin.Text(R(73,42,150,52),"Build Menu",28*S,skin.Head,false,TextAnchor.MiddleLeft);
-            for (int i = 0; i < 2; i++)
+            skin.Text(R(73,42,150,52),HasSelection ? "Selected" : "Build Menu",28*S,skin.Head,false,TextAnchor.MiddleLeft);
+            var entry = selectedCard ?? office.SelectedDecor;
+            if (entry != null && entry.HasVariants) AppearanceFields(entry);
+            else
             {
-                Box(R(232,67+3*i,74,1),skin.Trim);
-                Box(R(329,67+3*i,74,1),skin.Trim);
+                for (int i = 0; i < 2; i++)
+                {
+                    Box(R(232,67+3*i,74,1),skin.Trim);
+                    Box(R(329,67+3*i,74,1),skin.Trim);
+                }
+                skin.Text(R(308,57,20,22),"◆",11*S,skin.Trim,true);
             }
-            skin.Text(R(308,57,20,22),"◆",11*S,skin.Trim,true);
-            if (tab == Section.Furnish)
+            if (tab == Section.Furnish && entry?.HasVariants != true)
             {
                 Selector(420,Popup.Room,Icon.Room,"ROOM TYPE",BuildFilter.Rooms[filter.RoomIndex]);
                 Selector(651,Popup.Type,Icon.Box,"ITEM TYPE",BuildFilter.Categories[(int)filter.Type]);
@@ -289,8 +325,8 @@ namespace MyMangaPublisher.Offices
                     lastTotal = PageCount;
                 }
                 skin.Text(R(923,45,58,46),pageText,16*S,skin.Head,true);
-                if (Arrow(889,Icon.Left)) ChangePage(-1);
-                if (Arrow(982,Icon.Right)) ChangePage(1);
+                if (Arrow(889,false,page > 0)) ChangePage(-1);
+                if (Arrow(982,true,page+1 < PageCount)) ChangePage(1);
             }
             var close = R(1035,52,32,32);
             skin.Primary(close,Hot(close));
@@ -298,13 +334,17 @@ namespace MyMangaPublisher.Offices
             if (Click(close)) office.ToggleBuildMenu();
         }
 
-        bool Arrow(float x, Icon icon)
+        // Use the space between the title and page counter for appearance controls.
+        bool Arrow(float x, bool down, bool enabled)
         {
             var r = R(x,52,32,32);
             Box(r,skin.Trim,3*S);
-            Box(Inset(r,1),Hot(r) ? Color.Lerp(skin.Tab,skin.Trim,.2f) : skin.Tab,3*S);
-            skin.Symbol(R(x+7,58,18,20),icon,skin.Head);
-            return Click(r);
+            Box(Inset(r,1),enabled && Hot(r) ? Color.Lerp(skin.Tab,skin.Trim,.2f) : skin.Tab,3*S);
+            var matrix = GUI.matrix;
+            if (down) GUIUtility.RotateAroundPivot(180, r.center);
+            skin.Symbol(R(x+7,59,18,18),Icon.Up,enabled ? skin.Head : Color.Lerp(skin.Head,skin.Tab,.64f));
+            GUI.matrix = matrix;
+            return enabled && Click(r);
         }
 
         void Selector(float x, Popup id, Icon icon, string title, string value)
@@ -331,20 +371,22 @@ namespace MyMangaPublisher.Offices
             Box(r,skin.Edge,4*S);
             Box(Inset(r,1),skin.Paper,4*S);
             float y = r.y+6*S;
+            float rowHeight = BuildMenuLayout.RowHeight(rooms) * S;
             for (int i=0; i<values.Length; i++)
             {
                 if (counts[i]==0) continue;
-                var row = new Rect(r.x+5*S,y,r.width-10*S,32*S);
+                var row = new Rect(r.x+5*S,y,r.width-10*S,rowHeight);
                 var ink = selected==i ? skin.AccentText : skin.Ink;
                 if (selected==i) skin.Primary(row,false);
                 else if (Hot(row)) Box(row,skin.Hover);
-                if (selected==i) skin.Symbol(new Rect(r.x+11*S,y+9*S,14*S,14*S),Icon.Check,ink);
-                skin.Text(new Rect(r.x+33*S,y,144*S,32*S),values[i],15*S,ink,false,TextAnchor.MiddleLeft);
-                skin.Text(new Rect(r.xMax-43*S,y,34*S,32*S),counts[i].ToString(),14*S,ink,true);
-                y+=32*S;
-                if (!Click(row)) continue;
+                if (selected==i) skin.Symbol(new Rect(r.x+11*S,row.center.y-7*S,14*S,14*S),Icon.Check,ink);
+                skin.Text(new Rect(r.x+33*S,y,144*S,rowHeight),values[i],15*S,ink,false,TextAnchor.MiddleLeft);
+                skin.Text(new Rect(r.xMax-43*S,y,34*S,rowHeight),counts[i].ToString(),14*S,ink,true);
+                y+=rowHeight;
+                if (!GUI.Button(row, GUIContent.none, GUIStyle.none)) continue;
                 if (rooms) filter.SetRoom(i);
                 else filter.SetType((BuildCategory)i);
+                previousPage = -1;
                 page = 0;
                 Dismiss();
                 office.Activate(BuildTool.Move);
@@ -357,24 +399,50 @@ namespace MyMangaPublisher.Offices
 
         void Cards()
         {
+            float t = Mathf.Clamp01((Time.unscaledTime - pageStarted) / .16f);
+            if (previousPage < 0 || t >= 1 || tab != Section.Furnish)
+            {
+                previousPage = -1;
+                DrawPage(page, true);
+                return;
+            }
+            // Clip both rows to the card strip. Page down brings the next row up from below.
+            var strip = R(8,96,1072,101);
+            GUI.BeginGroup(strip);
+            float distance = Mathf.Sign(page - previousPage) * strip.height;
+            float offset = -distance * Mathf.SmoothStep(0, 1, t);
+            cardOffset = -strip.position + Vector2.up * offset;
+            DrawPage(previousPage, false);
+            cardOffset.y += distance;
+            DrawPage(page, true);
+            cardOffset = Vector2.zero;
+            GUI.EndGroup();
+        }
+
+        void DrawPage(int number, bool interactive)
+        {
             float step = 1062f / layout.Columns;
-            int first = page * layout.Columns;
+            int first = number * layout.Columns;
             for (int n=0; n<layout.Columns && first+n<Entries.Count; n++)
             {
                 var entry = Entries[first+n];
                 float x = 13 + n*step;
                 var tile = Card(x+3,step-7);
-                bool decor = entry.tool == BuildTool.Rug || entry.tool == BuildTool.WallItem;
-                bool locked = !office.Available(entry.tool) || (decor && entry.model == null);
-                bool selected = locked ? preview == entry : decor ? office.SelectedDecor == entry :
+                bool decor = entry.UsesModel;
+                choices.TryGetValue(entry, out int choice);
+                bool locked = !office.Available(entry.tool) || (decor && entry.ModelAt(choice) == null);
+                bool selected = HasSelection ? entry == selectedCard : locked ? preview == entry : decor ? office.SelectedDecor == entry :
                     office.ActiveTool == entry.tool && preview == null;
                 skin.CardFace(tile,Hot(tile),selected);
                 var art = R(x+step/2-34,102,68,53);
-                if (entry.thumbnail >= 0) skin.Thumbnail(art,entry.thumbnail);
+                if (entry.HasVariants) skin.Thumbnail(art,entry.variants[choice].thumbnail);
+                else if (entry.thumbnail >= 0) skin.Thumbnail(art,entry.thumbnail);
                 else skin.Symbol(R(x+step/2-20,109,40,40),entry.tool == BuildTool.Room ? Icon.Room : Icon.Move,skin.Ink);
-                skin.Text(R(x+6,153,step-12,21),entry.label,15*S,skin.Ink);
-                if (decor && Hot(tile))
-                    skin.Text(R(x+6,172,step-12,20),entry.placement,13*S,skin.Accent,true);
+                skin.Text(R(x+6,153,step-12,21),entry.DisplayName,15*S,skin.Ink);
+                if (entry.HasVariants && Hot(tile))
+                    skin.Text(R(x+6,172,step-12,20),"View options",13*S,skin.Accent,true);
+                else if (decor && Hot(tile))
+                    skin.Text(R(x+6,172,step-12,20),entry.PlacementAt(choice),13*S,skin.Accent,true);
                 else skin.Text(R(x+6,172,step-12,20),prices[entry],15*S,skin.Accent,true);
                 if (locked || selected)
                 {
@@ -382,22 +450,22 @@ namespace MyMangaPublisher.Offices
                     Box(badge,selected ? skin.Accent : skin.Paper,3*S);
                     skin.Symbol(Inset(badge,3*S),locked ? Icon.Lock : Icon.Check,selected ? skin.AccentText : skin.Ink);
                 }
-                if (!Click(tile)) continue;
+                if (!interactive || !Click(tile)) continue;
                 Dismiss();
                 if (locked)
                 {
                     office.Activate(BuildTool.Move);
                     preview = selected ? null : entry;
                 }
-                else if (decor) office.BeginDecor(entry);
+                else if (decor) office.BeginDecor(entry, choice);
                 else office.Activate(entry.tool);
             }
-            if (preview != null)
+            if (interactive && preview != null)
             {
                 var r = R(673,-45,415,41);
                 skin.CardFace(r,false,false,true);
                 skin.Symbol(R(685,-33,16,16),Icon.Lock,skin.Accent);
-                skin.Text(R(707,-45,340,41),preview.label + "    /    " + preview.placement + "    /    Preview only",15*S,skin.Ink);
+                skin.Text(R(707,-45,340,41),preview.DisplayName + "    /    " + preview.placement + "    /    Preview only",15*S,skin.Ink);
                 skin.Symbol(R(1058,-33,17,17),Icon.Close,skin.Ink);
                 if (Click(r)) Dismiss();
             }

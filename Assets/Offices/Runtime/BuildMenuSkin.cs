@@ -74,10 +74,11 @@ namespace MyMangaPublisher.Offices
 
         public void Thumbnail(Rect r, int slot)
         {
-            bool decor = slot >= 64;
-            if (decor) slot -= 64;
-            float height = decor ? 1f / 16 : 1f / 8;
-            Slice(r, decor ? art.decorThumbnails : art.thumbnails,
+            // The first sheet contains 8 rows. Additional sheets each contain 16.
+            var sheet = slot >= 192 ? art.propThumbnails : slot >= 64 ? art.decorThumbnails : art.thumbnails;
+            float height = slot < 64 ? 1f / 8 : 1f / 16;
+            if (slot >= 64) slot = (slot - 64) % 128;
+            Slice(r, sheet,
                 new Rect(slot % 8 * .125f, 1 - (slot / 8 + 1) * height, .125f, height), Color.white);
         }
 

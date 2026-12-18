@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.BuildCatalogue
   thumbnails: {fileID: 2800000, guid: 8422e32fa41084f1fc8553d95ccc29c8, type: 3}
   decorThumbnails: {fileID: 2800000, guid: d8896e9b0a63ec02ca6200ead314bca3, type: 3}
+  propThumbnails: {fileID: 2800000, guid: a25c8ad08420533770c342a85774f153, type: 3}
   symbols: {fileID: 2800000, guid: 623a1e36ef6c2685502b1179dbd6154b, type: 3}
   decades:
   - tab: {fileID: 2800000, guid: e09a7e21b852c8d4e8fb0f026c0348b4, type: 3}
@@ -64,44 +65,642 @@ MonoBehaviour:
     placement: "Desk only"
     price: 500
   - label: "Bookshelf"
-    tool: 0
+    tool: 12
     rooms: 128
     category: 4
     thumbnail: 25
     placement: "Floor · 2 × 1"
     price: 200
+    size: {x: 2, y: 1}
+    propKind: 5
+    variants:
+    - era: "1980s"
+      variant: "Library"
+      style: "Standard"
+      thumbnail: 25
+      model: {fileID: -7044891751455793006, guid: 6f86b006dc6676942b663b6f02989e7c, type: 3}
+    - era: "1990s"
+      variant: "Open stack"
+      style: "Standard"
+      thumbnail: 214
+      model: {fileID: -7980906358971418956, guid: 982d5bbc0dcb3cc40a20d92401bb9bde, type: 3}
+    - era: "2000s"
+      variant: "Proof shelf"
+      style: "Standard"
+      thumbnail: 235
+      model: {fileID: 3080646094901884340, guid: 7d1ec6cc4b0d38246889b827caa0dfad, type: 3}
+    - era: "2010s"
+      variant: "Cubbies"
+      style: "Standard"
+      thumbnail: 255
+      model: {fileID: -5326284021530448278, guid: 6ce135141a0a2404993c9fda6318d5bc, type: 3}
+    - era: "2020s"
+      variant: "Gallery"
+      style: "Standard"
+      thumbnail: 277
+      model: {fileID: 3136164081943358373, guid: 6a6f5057d15a29344a859593d5c20bc1, type: 3}
   - label: "Water cooler"
-    tool: 0
+    tool: 12
     rooms: 0
     category: 3
     thumbnail: 5
     placement: "Floor · 1 × 1"
     price: 100
-  - label: "Potted plant"
-    tool: 0
+    size: {x: 1, y: 1}
+    propKind: 10
+    variants:
+    - era: "1980s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 5
+      model: {fileID: -5574127763186306156, guid: 76ebcc09d02a7f14bb993b82f5dc27ea, type: 3}
+    - era: "1980s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 204
+      model: {fileID: -1079870717995636668, guid: dd8cdc032776d5a4788858de2be499d8, type: 3}
+    - era: "1990s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 224
+      model: {fileID: -6491133215821402369, guid: 63476efd3ec618f4b9c45750068b5504, type: 3}
+    - era: "1990s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 225
+      model: {fileID: -23886073772741458, guid: de98ee5ebec322b48a09d297d8cff40a, type: 3}
+    - era: "2000s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 244
+      model: {fileID: -7694018684639291043, guid: e5cd3e6ba1ce64e45a4f2e699e335afc, type: 3}
+    - era: "2000s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 245
+      model: {fileID: 2188428808667128576, guid: 38d7b817a0ddca041a37b994d9748a38, type: 3}
+    - era: "2010s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 265
+      model: {fileID: -8952110832693033943, guid: fb5f46f86ff126540bcc5a9140507f7f, type: 3}
+    - era: "2010s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 266
+      model: {fileID: -4589350332549611501, guid: cc54b60b8ab50f846a86c4d511a7503e, type: 3}
+    - era: "2020s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 286
+      model: {fileID: -9087661435256964877, guid: 54c132bae5823f24084dad29c1928484, type: 3}
+    - era: "2020s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 287
+      model: {fileID: -8839525455394633992, guid: 8fac5c14d91e133488e439625a0de87c, type: 3}
+    - era: "Classic"
+      variant: "Dispenser"
+      style: "Standard"
+      thumbnail: 288
+      model: {fileID: 5268536420260212948, guid: 55399ec3bdc440645b1884cec28410bb, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 294
+      model: {fileID: -4267492895392623601, guid: 4ef57e40fc3f8e04785084a12e9c6201, type: 3}
+    - era: "Classic"
+      variant: "Standard"
+      style: "Standard"
+      thumbnail: 295
+      model: {fileID: -4267492895392623601, guid: 71660df6f6717e740839a3f5d8e6c13d, type: 3}
+  - label: "Floor plant"
+    tool: 12
     rooms: 0
     category: 6
     thumbnail: 6
     placement: "Floor · 1 × 1"
     price: 40
-  - label: "Sunset rug"
+    size: {x: 1, y: 1}
+    propKind: 9
+    variants:
+    - era: "1980s"
+      variant: "Fig A"
+      style: "Standard"
+      thumbnail: 6
+      model: {fileID: -7254435250140925555, guid: 0b158537ee0d91c49b965764e56b0cf0, type: 3}
+    - era: "1980s"
+      variant: "Fan palm"
+      style: "Standard"
+      thumbnail: 28
+      model: {fileID: -2994949529062205907, guid: d83510b67452d3848b9a3d0051720776, type: 3}
+    - era: "1980s"
+      variant: "Bonsai"
+      style: "Standard"
+      thumbnail: 60
+      model: {fileID: -7504232190136849636, guid: f713926481fa32c4fa1802f269c27ced, type: 3}
+    - era: "1980s"
+      variant: "Fig B"
+      style: "Standard"
+      thumbnail: 200
+      model: {fileID: -3150584739498482812, guid: a9e7db559bc2bcb4eb5f39a2c49b8fa2, type: 3}
+    - era: "1990s"
+      variant: "Fig A"
+      style: "Standard"
+      thumbnail: 216
+      model: {fileID: 1329317485328535459, guid: d16d158789e1ab84d92a11120248d799, type: 3}
+    - era: "1990s"
+      variant: "Fig B"
+      style: "Standard"
+      thumbnail: 217
+      model: {fileID: 4898455181687782354, guid: a2b96480dc5801f4abe8732ff3355e00, type: 3}
+    - era: "1990s"
+      variant: "Jade rubber tree"
+      style: "Standard"
+      thumbnail: 220
+      model: {fileID: -3096106555185225733, guid: b36931fad9f15ad43b93e5b0cd163b46, type: 3}
+    - era: "1990s"
+      variant: "Pop steps"
+      style: "Standard"
+      thumbnail: 221
+      model: {fileID: -1562195620517390196, guid: e2a707da05b49754b88799ddc5065e58, type: 3}
+    - era: "2000s"
+      variant: "Fig A"
+      style: "Standard"
+      thumbnail: 236
+      model: {fileID: 1685586708706054862, guid: 4c6975cfec2e2004b8cd52d7f8e43ccb, type: 3}
+    - era: "2000s"
+      variant: "Fig B"
+      style: "Standard"
+      thumbnail: 237
+      model: {fileID: 3144571708589031158, guid: 152d569d49cf002469fd008502387247, type: 3}
+    - era: "2000s"
+      variant: "Bamboo"
+      style: "Standard"
+      thumbnail: 240
+      model: {fileID: -6871064387245082941, guid: d7d39760de7fcb541b0968d232d7259e, type: 3}
+    - era: "2000s"
+      variant: "Orchid display"
+      style: "Standard"
+      thumbnail: 241
+      model: {fileID: -1351662616978399309, guid: bcb738ed1018bdd4a8998bfb0d13633d, type: 3}
+    - era: "2010s"
+      variant: "Fig A"
+      style: "Standard"
+      thumbnail: 256
+      model: {fileID: 852387676416632324, guid: b14740715d766d94da33c85e58f5ebe4, type: 3}
+    - era: "2010s"
+      variant: "Fig B"
+      style: "Standard"
+      thumbnail: 257
+      model: {fileID: 1694014665078783633, guid: 9e8bb227975438643a5613e44e1d2081, type: 3}
+    - era: "2010s"
+      variant: "Split leaf basket"
+      style: "Standard"
+      thumbnail: 260
+      model: {fileID: -4793453310331877042, guid: 5a4ca68b883ba0f42afe290b394a2bf9, type: 3}
+    - era: "2010s"
+      variant: "Herb ladder"
+      style: "Standard"
+      thumbnail: 261
+      model: {fileID: 8325997425476927526, guid: 64661644544605f4abc6ad1acbd0a413, type: 3}
+    - era: "2020s"
+      variant: "Fig A"
+      style: "Standard"
+      thumbnail: 278
+      model: {fileID: 5059659572604204205, guid: 8f557408b0a2d5141b69f9565eb1e2a2, type: 3}
+    - era: "2020s"
+      variant: "Fig B"
+      style: "Standard"
+      thumbnail: 279
+      model: {fileID: -3762355211139565470, guid: 376594514c1e81540a1ae9dbe062b41b, type: 3}
+    - era: "2020s"
+      variant: "Olive tree"
+      style: "Standard"
+      thumbnail: 282
+      model: {fileID: 736724358888726076, guid: 72a31d4e97cea29488c773f14c32d9ce, type: 3}
+    - era: "2020s"
+      variant: "Momiji duo"
+      style: "Standard"
+      thumbnail: 283
+      model: {fileID: -1843503716363478348, guid: e11b8f2c926d631448591232d3f422ed, type: 3}
+    - era: "Classic"
+      variant: "Fig Classic"
+      style: "Standard"
+      thumbnail: 289
+      model: {fileID: 9126841478883339765, guid: 815092b9a3315bd49a0fcd822f5ba914, type: 3}
+  - label: "1×9 rug"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 32
+    placement: "Floor · 1 × 9"
+    price: 80
+    size: {x: 1, y: 9}
+    variants:
+    - era: "1980s"
+      variant: "1 × 9 tiles"
+      style: "Hall runner"
+      thumbnail: 32
+      model: {fileID: -7473218670655968847, guid: 26a2237fbc02e104c86d6cd4755d619f, type: 3}
+    - era: "1980s"
+      variant: "1 × 9 tiles"
+      style: "Red runner"
+      thumbnail: 35
+      model: {fileID: -4277396472374735439, guid: d6fc63ffa112ca940abdc0efb9355c01, type: 3}
+  - label: "2×1 rug"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 87
+    placement: "Floor · 2 × 1"
+    price: 80
+    size: {x: 2, y: 1}
+    variants:
+    - era: "1990s"
+      variant: "2 × 1 tiles"
+      style: "Arcade lucky cat"
+      thumbnail: 87
+      model: {fileID: -8892484355265897576, guid: a9b61cf5652c51440b702225c582e4a8, type: 3}
+    - era: "2000s"
+      variant: "2 × 1 tiles"
+      style: "Indigo waves"
+      thumbnail: 111
+      model: {fileID: -5016934988173171456, guid: da0f1b0f830465642813ec381fa9f9e8, type: 3}
+    - era: "2000s"
+      variant: "2 × 1 tiles"
+      style: "Washroom stripe"
+      thumbnail: 114
+      model: {fileID: -5745748807716380959, guid: 4394a334c8114234e9cb56a0647f3f80, type: 3}
+    - era: "2010s"
+      variant: "2 × 1 tiles"
+      style: "Kissa checker"
+      thumbnail: 138
+      model: {fileID: 3977606055490983455, guid: 9180e5abe89eb4845a733b528bb4b69c, type: 3}
+    - era: "2010s"
+      variant: "2 × 1 tiles"
+      style: "Café checker"
+      thumbnail: 139
+      model: {fileID: 6742382411750922100, guid: ea2fcec743d495f4b93d2adee545fb32, type: 3}
+    - era: "2020s"
+      variant: "2 × 1 tiles"
+      style: "Quiet coast"
+      thumbnail: 163
+      model: {fileID: -569515827723297107, guid: 20337c3149a87ef4f8a7c4f9df436532, type: 3}
+    - era: "2020s"
+      variant: "2 × 1 tiles"
+      style: "Sunrise entry"
+      thumbnail: 167
+      model: {fileID: -8111951348829664669, guid: 69ec66979739e48409955ad855f2e748, type: 3}
+  - label: "2×2 rug"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 112
+    placement: "Floor · 2 × 2"
+    price: 80
+    size: {x: 2, y: 2}
+    variants:
+    - era: "2000s"
+      variant: "2 × 2 tiles"
+      style: "Shoji grid"
+      thumbnail: 112
+      model: {fileID: -914079590698593345, guid: a4ffdbed99b628b4bbefff07bd7476fb, type: 3}
+    - era: "2020s"
+      variant: "2 × 2 tiles"
+      style: "Sakura nook"
+      thumbnail: 164
+      model: {fileID: -9089881758996147608, guid: 9e8c5669eb7246449acb10a34dae6c08, type: 3}
+    - era: "2020s"
+      variant: "2 × 2 tiles"
+      style: "Daisy nook"
+      thumbnail: 166
+      model: {fileID: 1445945030146161228, guid: 718efcf82a0d72048b98e1494c21a51f, type: 3}
+  - label: "3×2 rug"
     tool: 10
     rooms: 0
     category: 7
     thumbnail: 34
     placement: "Floor · 3 × 2"
     price: 80
-    model: {fileID: -6620978353247190111, guid: fee2ab2f41200b74086f1a2e12a0425b, type: 3}
     size: {x: 3, y: 2}
-  - label: "Pine painting"
+    variants:
+    - era: "1980s"
+      variant: "3 × 2 tiles"
+      style: "Sunset rug"
+      thumbnail: 34
+      model: {fileID: -6620978353247190111, guid: fee2ab2f41200b74086f1a2e12a0425b, type: 3}
+    - era: "1980s"
+      variant: "3 × 2 tiles"
+      style: "Lake rug"
+      thumbnail: 8
+      model: {fileID: 1258337175302708549, guid: ece2b9089a1de5c4886631f80b0ebcde, type: 3}
+    - era: "1980s"
+      variant: "3 × 2 tiles"
+      style: "Sun fan rug"
+      thumbnail: 33
+      model: {fileID: 5305971269690746074, guid: e8e03f21e77498342a6ada5ac5ae629d, type: 3}
+    - era: "1980s"
+      variant: "3 × 2 tiles"
+      style: "Deco arch"
+      thumbnail: 36
+      model: {fileID: 7548103275865085943, guid: dafe7bcdfbd3e8a41bc8d1267d2293db, type: 3}
+    - era: "1980s"
+      variant: "3 × 2 tiles"
+      style: "Ivory rug"
+      thumbnail: 37
+      model: {fileID: -790323223775171551, guid: 4761f47e08c9a0c44bfc52d14cadee9d, type: 3}
+    - era: "1980s"
+      variant: "3 × 2 tiles"
+      style: "Sage rug"
+      thumbnail: 38
+      model: {fileID: 259559596270930403, guid: a076f8cdd9d7a39438d95ac4c1ce963c, type: 3}
+    - era: "1990s"
+      variant: "3 × 2 tiles"
+      style: "Pop press"
+      thumbnail: 85
+      model: {fileID: -7205273494107752324, guid: 63a127d183de6db45886db5f5f4f6ea9, type: 3}
+    - era: "1990s"
+      variant: "3 × 2 tiles"
+      style: "Block print"
+      thumbnail: 86
+      model: {fileID: 6478340647914358140, guid: c53457d4fdf83f545abb9822aacf2da1, type: 3}
+    - era: "1990s"
+      variant: "3 × 2 tiles"
+      style: "Stripe 90s A"
+      thumbnail: 89
+      model: {fileID: -7580821291347352419, guid: 4244287a0c613d14da558e698425167a, type: 3}
+    - era: "1990s"
+      variant: "3 × 2 tiles"
+      style: "Stripe 90s B"
+      thumbnail: 90
+      model: {fileID: 469549127233585669, guid: fc701d79515d97a4988c78a20375bf03, type: 3}
+    - era: "2000s"
+      variant: "3 × 2 tiles"
+      style: "Stripe 00s A"
+      thumbnail: 115
+      model: {fileID: -4005299246897381582, guid: f018f16029414c64dbfe16227370cb2f, type: 3}
+    - era: "2000s"
+      variant: "3 × 2 tiles"
+      style: "Stripe 00s B"
+      thumbnail: 116
+      model: {fileID: -2800245711415210924, guid: 08aea0b95190b25498a3da8ccf1fc96b, type: 3}
+    - era: "2010s"
+      variant: "3 × 2 tiles"
+      style: "Sashiko diamond"
+      thumbnail: 136
+      model: {fileID: -3366274841186720826, guid: 480e4db2a6c7d3f459066b13ff2bba16, type: 3}
+    - era: "2010s"
+      variant: "3 × 2 tiles"
+      style: "Ginkgo walk"
+      thumbnail: 137
+      model: {fileID: 4530875654929305920, guid: 8a58ca03dccdbac4ba35c5a148bb3feb, type: 3}
+    - era: "2010s"
+      variant: "3 × 2 tiles"
+      style: "Kiln diamond"
+      thumbnail: 140
+      model: {fileID: 8769684287770321247, guid: 2fa0da379e20bbf4e91ebb490d88d7c0, type: 3}
+    - era: "2010s"
+      variant: "3 × 2 tiles"
+      style: "Tea garden"
+      thumbnail: 141
+      model: {fileID: -4291346239293212945, guid: f74de356feae3944e8e283830fdfccbf, type: 3}
+    - era: "2010s"
+      variant: "3 × 2 tiles"
+      style: "Stripe 10s A"
+      thumbnail: 142
+      model: {fileID: 4956723611089792862, guid: 9fe0e59828a605b4d887d32498026e9f, type: 3}
+    - era: "2010s"
+      variant: "3 × 2 tiles"
+      style: "Stripe 10s B"
+      thumbnail: 143
+      model: {fileID: -3880088771581292385, guid: 1ebdee13d49d7bb4b860ca595a60018d, type: 3}
+    - era: "2020s"
+      variant: "3 × 2 tiles"
+      style: "Moss island"
+      thumbnail: 165
+      model: {fileID: 47040726972191600, guid: b495993f013fefc408b020642e9a9449, type: 3}
+    - era: "2020s"
+      variant: "3 × 2 tiles"
+      style: "Stripe 20s A"
+      thumbnail: 168
+      model: {fileID: -130568777776256590, guid: 3f8c9d953a5bb8044a9a1a6c2a7ea9ba, type: 3}
+    - era: "2020s"
+      variant: "3 × 2 tiles"
+      style: "Stripe 20s B"
+      thumbnail: 169
+      model: {fileID: -5783441030963803574, guid: f6600892214323c4b9a1ba8d29044601, type: 3}
+    - era: "Classic"
+      variant: "3 × 2 tiles"
+      style: "Stripe rug"
+      thumbnail: 39
+      model: {fileID: 5713843267808986861, guid: d89479d5b037c744f80afcb53f043f24, type: 3}
+  - label: "3×3 rug"
+    tool: 10
+    rooms: 0
+    category: 7
+    thumbnail: 84
+    placement: "Floor · 3 × 3"
+    price: 80
+    size: {x: 3, y: 3}
+    variants:
+    - era: "1990s"
+      variant: "3 × 3 tiles"
+      style: "Midnight orbit"
+      thumbnail: 84
+      model: {fileID: -9202237394857003785, guid: 9ce6968f419eeb04983717cfcd1317e6, type: 3}
+    - era: "1990s"
+      variant: "3 × 3 tiles"
+      style: "Orbital lounge"
+      thumbnail: 88
+      model: {fileID: -3397959440695832202, guid: 63ebc8f8c8716c148aa8b013ca788b50, type: 3}
+    - era: "2000s"
+      variant: "3 × 3 tiles"
+      style: "Garden ripples"
+      thumbnail: 110
+      model: {fileID: -6465357358641997876, guid: 140ee95f4d5fb0141b8f40fc87f5ea8d, type: 3}
+    - era: "2000s"
+      variant: "3 × 3 tiles"
+      style: "Meeting circle"
+      thumbnail: 113
+      model: {fileID: 2546788690623424015, guid: dca10f905588e2b44b6fc3414146f4df, type: 3}
+  - label: "Painting"
     tool: 11
+    isPainting: 1
     rooms: 0
     category: 8
     thumbnail: 7
     placement: "Wall · 2 tiles"
     price: 60
-    model: {fileID: -4863233126852271718, guid: 3839926c20d37be44af95063de7f0d90, type: 3}
     size: {x: 2, y: 0}
+    variants:
+    - era: "1980s"
+      variant: "Pine painting"
+      style: "Standard"
+      thumbnail: 7
+      model: {fileID: -4863233126852271718, guid: 3839926c20d37be44af95063de7f0d90, type: 3}
+    - era: "1990s"
+      variant: "Summer falls"
+      style: "Standard"
+      thumbnail: 92
+      model: {fileID: -1592773490995508662, guid: f2ceebd32d8f7dd47a96639b9e64a2f9, type: 3}
+    - era: "2000s"
+      variant: "Bamboo hush"
+      style: "Standard"
+      thumbnail: 118
+      model: {fileID: 4361344242690878512, guid: 9d2b713f99803f942aabc52cf3a61dd6, type: 3}
+    - era: "2010s"
+      variant: "Seaside local"
+      style: "Standard"
+      thumbnail: 145
+      model: {fileID: -6920033051832340588, guid: 54d33a3dbe2fac145b0d8c59bf749562, type: 3}
+    - era: "2020s"
+      variant: "Cranes in mist"
+      style: "Standard"
+      thumbnail: 171
+      model: {fileID: -8058331865529391618, guid: 15ad5efbd2eef67408c9aecdba0cdeb4, type: 3}
+  - label: "Poster"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 40
+    placement: "Wall · 1 tile"
+    price: 60
+    size: {x: 1, y: 0}
+    variants:
+    - era: "1980s"
+      variant: "Train poster"
+      style: "Standard"
+      thumbnail: 40
+      model: {fileID: 3397071393568282194, guid: b37bf4bc512376447981087d5b694cc2, type: 3}
+    - era: "1990s"
+      variant: "Manga matsuri"
+      style: "Standard"
+      thumbnail: 91
+      model: {fileID: -6518818375506534330, guid: 0054818e19cd739438987e0f9b331f00, type: 3}
+    - era: "2000s"
+      variant: "Sound garden"
+      style: "Standard"
+      thumbnail: 117
+      model: {fileID: -1448014866179278581, guid: 92f040f6f8b9f32459b040984856d089, type: 3}
+    - era: "2010s"
+      variant: "Kissa blend"
+      style: "Standard"
+      thumbnail: 144
+      model: {fileID: -3707737459416065645, guid: d80adffe01372cd4481d622ed5c6701b, type: 3}
+    - era: "2020s"
+      variant: "Small press fair"
+      style: "Standard"
+      thumbnail: 170
+      model: {fileID: 2250999344793189436, guid: acfc256fcd9c8af47af2dfbe1a8b641b, type: 3}
+  - label: "Framed picture"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 41
+    placement: "Wall · 1 tile"
+    price: 60
+    size: {x: 1, y: 0}
+    variants:
+    - era: "1980s"
+      variant: "Tower print"
+      style: "Standard"
+      thumbnail: 41
+      model: {fileID: -1206919781218833126, guid: dfcb84f342bcbfa4bb234df203bd2720, type: 3}
+    - era: "1990s"
+      variant: "River fireworks"
+      style: "Standard"
+      thumbnail: 93
+      model: {fileID: 7153082767923355910, guid: e24efac470b91e24188bc9b6fb463510, type: 3}
+    - era: "2000s"
+      variant: "Reading break"
+      style: "Standard"
+      thumbnail: 119
+      model: {fileID: -6045711722680241534, guid: 4fcad92ced048d241989fcd3fe56d344, type: 3}
+    - era: "2010s"
+      variant: "Ginkgo study"
+      style: "Standard"
+      thumbnail: 146
+      model: {fileID: 481899641760439930, guid: fdd4dfc3f6f2b8b4490d97f1ea2baf72, type: 3}
+    - era: "2020s"
+      variant: "Spring in Kyoto"
+      style: "Standard"
+      thumbnail: 172
+      model: {fileID: 6360196195864160742, guid: c27c0548a291b7a45a0f05bf433dc253, type: 3}
+  - label: "Wall print"
+    tool: 11
+    rooms: 0
+    category: 8
+    thumbnail: 42
+    placement: "Wall · 1 tile"
+    price: 60
+    size: {x: 1, y: 0}
+    variants:
+    - era: "1980s"
+      variant: "Print"
+      style: "Morning print"
+      thumbnail: 42
+      model: {fileID: -8157361574259978461, guid: 9fe21d3d1fee6ca408e896b10b217f06, type: 3}
+    - era: "1980s"
+      variant: "Print"
+      style: "Panel print"
+      thumbnail: 43
+      model: {fileID: -9122002158534960931, guid: 3506359a0c9a4a04fb3e12fc01101a61, type: 3}
+    - era: "1990s"
+      variant: "Print"
+      style: "Print 90s A"
+      thumbnail: 96
+      model: {fileID: 6571587050483682705, guid: 20cd6403257d3b244b47631338a13196, type: 3}
+    - era: "1990s"
+      variant: "Print"
+      style: "Print 90s B"
+      thumbnail: 97
+      model: {fileID: -4380581720415524169, guid: 985217298822f654cb4bbe8a56d2724d, type: 3}
+    - era: "2000s"
+      variant: "Print"
+      style: "Print 00s A"
+      thumbnail: 122
+      model: {fileID: 5317342820010216992, guid: 37488ab9b2d90fe4fbbe91dafa2d3739, type: 3}
+    - era: "2000s"
+      variant: "Print"
+      style: "Print 00s B"
+      thumbnail: 123
+      model: {fileID: 3881132089717379168, guid: 06e24cb927160cb41883e35bb91054f7, type: 3}
+    - era: "2010s"
+      variant: "Print"
+      style: "Print 10s A"
+      thumbnail: 149
+      model: {fileID: -7607571823503666247, guid: 21202c8d41f550c44a6abf84a9413416, type: 3}
+    - era: "2010s"
+      variant: "Print"
+      style: "Print 10s B"
+      thumbnail: 150
+      model: {fileID: 2446210565210428156, guid: 378fa0e0629c71d42b68662b54da6859, type: 3}
+    - era: "2020s"
+      variant: "Print"
+      style: "Print 20s A"
+      thumbnail: 175
+      model: {fileID: -3571252711271383620, guid: 78fa2d997e6ddfe46a5f02e205bb65c7, type: 3}
+    - era: "2020s"
+      variant: "Print"
+      style: "Print 20s B"
+      thumbnail: 176
+      model: {fileID: -8268293328668270835, guid: 2e2925c142034524c9b7428eee240edb, type: 3}
+    - era: "Classic"
+      variant: "Print"
+      style: "Classic print"
+      thumbnail: 182
+      model: {fileID: 2012179386372033573, guid: 805ce167d2bb38c4bae47b2ec72c9cc0, type: 3}
+  - label: "Fuji print"
+    tool: 11
+    isPainting: 1
+    rooms: 0
+    category: 8
+    thumbnail: 44
+    placement: "Wall · 1 tile"
+    price: 60
+    size: {x: 1, y: 0}
+    model: {fileID: 148790665783946536, guid: 3546687b69df5ca4b8f60a5f5dd16fd3, type: 3}
   - label: "Steel desk"
     tool: 0
     rooms: 3
@@ -116,52 +715,393 @@ MonoBehaviour:
     thumbnail: 10
     placement: "Floor · 1 × 1"
     price: 80
-  - label: "Rotary phone"
-    tool: 0
+  - label: "Phone"
+    tool: 12
     rooms: 1
     category: 5
     thumbnail: 12
-    placement: "Desk only"
+    placement: "desk"
     price: 100
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 1
+    variants:
+    - era: "1980s"
+      variant: "Rotary"
+      style: "Standard"
+      thumbnail: 12
+      model: {fileID: -4682670416833714804, guid: 80ffa8068530966429ca542a65450d11, type: 3}
+    - era: "1980s"
+      variant: "Desk"
+      style: "Standard"
+      thumbnail: 3
+      model: {fileID: -7703621399301213005, guid: 7917f6872289a304b8e0535c1a0090a8, type: 3}
   - label: "Reference shelf"
-    tool: 0
+    tool: 12
     rooms: 2
     category: 4
     thumbnail: 4
     placement: "Floor · 2 × 1"
     price: 300
-  - label: "Jade plant"
-    tool: 0
+    size: {x: 2, y: 1}
+    propKind: 5
+    variants:
+    - era: "1980s"
+      variant: "Library"
+      style: "Standard"
+      thumbnail: 4
+      model: {fileID: -6212103134951871141, guid: 5d106720b1e3ecd4e9621a87c47f8346, type: 3}
+    - era: "1990s"
+      variant: "Open stack"
+      style: "Standard"
+      thumbnail: 213
+      model: {fileID: -7363955147363692464, guid: 5561c50b52f031340817fe2fca91afec, type: 3}
+    - era: "2000s"
+      variant: "Proof shelf"
+      style: "Standard"
+      thumbnail: 234
+      model: {fileID: -5479032451483443404, guid: bec12ba046d1aca4a826d9d10a86cf32, type: 3}
+    - era: "2010s"
+      variant: "Cubbies"
+      style: "Standard"
+      thumbnail: 254
+      model: {fileID: -7282204621905109888, guid: adc393bc39207434b920014405c56b64, type: 3}
+    - era: "2020s"
+      variant: "Gallery"
+      style: "Standard"
+      thumbnail: 276
+      model: {fileID: 8004767635135351051, guid: 177490a62151d8c47be8bda213fed023, type: 3}
+  - label: "Desk plant"
+    tool: 12
     rooms: 0
     category: 6
     thumbnail: 15
-    placement: "Desk or table"
-    price: -1
+    placement: "desk, table or shelf"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 15
+    variants:
+    - era: "1980s"
+      variant: "Jade plant"
+      style: "Standard"
+      thumbnail: 15
+      model: {fileID: -8340066931214432701, guid: 09fbf293d1411de49a4c4e48e2156429, type: 3}
+    - era: "1990s"
+      variant: "Cactus"
+      style: "Standard"
+      thumbnail: 215
+      model: {fileID: -4730453606315169165, guid: 8987beb0cfaec8f4ebb2bcb1a39e781b, type: 3}
+    - era: "2010s"
+      variant: "Succulent"
+      style: "Standard"
+      thumbnail: 264
+      model: {fileID: 1811197650561787106, guid: 507df8be1861e3144bb9062a042ebe23, type: 3}
+    - era: "2020s"
+      variant: "Desk bonsai"
+      style: "Standard"
+      thumbnail: 275
+      model: {fileID: 863427352892067189, guid: 3ac64cb6c8d8713438e7cb1cca36186f, type: 3}
+    - era: "Classic"
+      variant: "Small pot"
+      style: "Standard"
+      thumbnail: 291
+      model: {fileID: 5610610151336681305, guid: b66469defaa30c1408771664bdf7071c, type: 3}
+  - label: "Trash can"
+    tool: 12
+    rooms: 0
+    category: 11
+    thumbnail: 192
+    placement: "Floor · 1 × 1"
+    price: 25
+    size: {x: 1, y: 1}
+    propKind: 11
+    variants:
+    - era: "1980s"
+      variant: "Round"
+      style: "Cherry"
+      thumbnail: 192
+      model: {fileID: 8771091787928289351, guid: 0e95054b334a44d4eac92a6ea9ccb3b6, type: 3}
+    - era: "1980s"
+      variant: "Round"
+      style: "Honey"
+      thumbnail: 193
+      model: {fileID: 8771091787928289351, guid: d1479dc52a7420d43ae0ebb4ae23f429, type: 3}
+    - era: "1980s"
+      variant: "Round"
+      style: "Midnight"
+      thumbnail: 194
+      model: {fileID: 8771091787928289351, guid: fc5ceb905cc500646927d5fca1b5bd6c, type: 3}
+    - era: "1980s"
+      variant: "Round"
+      style: "Sage"
+      thumbnail: 195
+      model: {fileID: 8771091787928289351, guid: 65d5c0e7355f8ae44bfd6ac7731ae664, type: 3}
+    - era: "1980s"
+      variant: "Box"
+      style: "Cherry"
+      thumbnail: 196
+      model: {fileID: 8771091787928289351, guid: 5b248518af071c2428131b10d1aa3238, type: 3}
+    - era: "1980s"
+      variant: "Box"
+      style: "Honey"
+      thumbnail: 197
+      model: {fileID: 8771091787928289351, guid: 94016f4f94130954c90b8413418569a4, type: 3}
+    - era: "1980s"
+      variant: "Box"
+      style: "Midnight"
+      thumbnail: 198
+      model: {fileID: 8771091787928289351, guid: e465b647651756b4389913e10f6587e7, type: 3}
+    - era: "1980s"
+      variant: "Box"
+      style: "Sage"
+      thumbnail: 199
+      model: {fileID: 8771091787928289351, guid: 0a0892e4da287b145bb224169341c898, type: 3}
+    - era: "1990s"
+      variant: "Round"
+      style: "Cherry"
+      thumbnail: 205
+      model: {fileID: 8771091787928289351, guid: 43bcd535a444bc049b8e1422158b3379, type: 3}
+    - era: "1990s"
+      variant: "Round"
+      style: "Honey"
+      thumbnail: 206
+      model: {fileID: 8771091787928289351, guid: d892840d1e08d38468b669b277e74a38, type: 3}
+    - era: "1990s"
+      variant: "Round"
+      style: "Midnight"
+      thumbnail: 207
+      model: {fileID: 8771091787928289351, guid: 1c41e83307cacf9478527d25d76cbd44, type: 3}
+    - era: "1990s"
+      variant: "Round"
+      style: "Sage"
+      thumbnail: 208
+      model: {fileID: 8771091787928289351, guid: 9ce955608224a604d8b78e22d4b1ce7e, type: 3}
+    - era: "1990s"
+      variant: "Box"
+      style: "Cherry"
+      thumbnail: 209
+      model: {fileID: 8771091787928289351, guid: 1806232cbf10f2e4ab90dd77d434e755, type: 3}
+    - era: "1990s"
+      variant: "Box"
+      style: "Honey"
+      thumbnail: 210
+      model: {fileID: 8771091787928289351, guid: 1054feec543e9a7418bc72f3b4988702, type: 3}
+    - era: "1990s"
+      variant: "Box"
+      style: "Midnight"
+      thumbnail: 211
+      model: {fileID: 8771091787928289351, guid: 5e701dc66a1591749b24e0ae1971f76e, type: 3}
+    - era: "1990s"
+      variant: "Box"
+      style: "Sage"
+      thumbnail: 212
+      model: {fileID: 8771091787928289351, guid: 65e7e8f53f2b0574aa4685f213513880, type: 3}
+    - era: "2000s"
+      variant: "Round"
+      style: "Cherry"
+      thumbnail: 226
+      model: {fileID: 8771091787928289351, guid: 9a04b5cf2aeb1d746b04ba9ceb5d39b0, type: 3}
+    - era: "2000s"
+      variant: "Round"
+      style: "Honey"
+      thumbnail: 227
+      model: {fileID: 8771091787928289351, guid: 7682d6272f09df04a92ddc6862e5c78d, type: 3}
+    - era: "2000s"
+      variant: "Round"
+      style: "Midnight"
+      thumbnail: 228
+      model: {fileID: 8771091787928289351, guid: 3713bf7b127c5b8468840cf9d5bc807a, type: 3}
+    - era: "2000s"
+      variant: "Round"
+      style: "Sage"
+      thumbnail: 229
+      model: {fileID: 8771091787928289351, guid: faca941f120e92f48800822f9e799502, type: 3}
+    - era: "2000s"
+      variant: "Box"
+      style: "Cherry"
+      thumbnail: 230
+      model: {fileID: 8771091787928289351, guid: d0120f93ac84056439ffcd846af1f354, type: 3}
+    - era: "2000s"
+      variant: "Box"
+      style: "Honey"
+      thumbnail: 231
+      model: {fileID: 8771091787928289351, guid: 1d6a79f591b4bfe4abd254aef50b2275, type: 3}
+    - era: "2000s"
+      variant: "Box"
+      style: "Midnight"
+      thumbnail: 232
+      model: {fileID: 8771091787928289351, guid: cec267e307033444c865a2fd049b8a81, type: 3}
+    - era: "2000s"
+      variant: "Box"
+      style: "Sage"
+      thumbnail: 233
+      model: {fileID: 8771091787928289351, guid: b7ebd68687a95054097f899f640727c0, type: 3}
+    - era: "2010s"
+      variant: "Round"
+      style: "Cherry"
+      thumbnail: 246
+      model: {fileID: 8771091787928289351, guid: bce672baa4fed614b881bdd50f58773f, type: 3}
+    - era: "2010s"
+      variant: "Round"
+      style: "Honey"
+      thumbnail: 247
+      model: {fileID: 8771091787928289351, guid: 4478441175933c04394990a6a2606e18, type: 3}
+    - era: "2010s"
+      variant: "Round"
+      style: "Midnight"
+      thumbnail: 248
+      model: {fileID: 8771091787928289351, guid: f72e7393301d06a40ad1c79289dfcb33, type: 3}
+    - era: "2010s"
+      variant: "Round"
+      style: "Sage"
+      thumbnail: 249
+      model: {fileID: 8771091787928289351, guid: ffab8a93940049c4f93509b1bed48fe9, type: 3}
+    - era: "2010s"
+      variant: "Box"
+      style: "Cherry"
+      thumbnail: 250
+      model: {fileID: 8771091787928289351, guid: b2ca446a5c4ed5c448cf02833f3eaab0, type: 3}
+    - era: "2010s"
+      variant: "Box"
+      style: "Honey"
+      thumbnail: 251
+      model: {fileID: 8771091787928289351, guid: 6f26574a965f1b847aca555e51742641, type: 3}
+    - era: "2010s"
+      variant: "Box"
+      style: "Midnight"
+      thumbnail: 252
+      model: {fileID: 8771091787928289351, guid: 674f972935eddfd40b012d9f746be1ee, type: 3}
+    - era: "2010s"
+      variant: "Box"
+      style: "Sage"
+      thumbnail: 253
+      model: {fileID: 8771091787928289351, guid: f81f08570ee3fc64a81100fbb9ed2747, type: 3}
+    - era: "2020s"
+      variant: "Round"
+      style: "Cherry"
+      thumbnail: 267
+      model: {fileID: 8771091787928289351, guid: 1487942eab82f614b8f3a660df00a525, type: 3}
+    - era: "2020s"
+      variant: "Round"
+      style: "Honey"
+      thumbnail: 268
+      model: {fileID: 8771091787928289351, guid: 2d104b96bd8481742a82c0ee8687a3bb, type: 3}
+    - era: "2020s"
+      variant: "Round"
+      style: "Midnight"
+      thumbnail: 269
+      model: {fileID: 8771091787928289351, guid: 7cfd409390f5f92418782fe545565de0, type: 3}
+    - era: "2020s"
+      variant: "Round"
+      style: "Sage"
+      thumbnail: 270
+      model: {fileID: 8771091787928289351, guid: ef246438e21fccf41be36a83f449feb3, type: 3}
+    - era: "2020s"
+      variant: "Box"
+      style: "Cherry"
+      thumbnail: 271
+      model: {fileID: 8771091787928289351, guid: 3a5521fa3af4c7545895e3498f41f93d, type: 3}
+    - era: "2020s"
+      variant: "Box"
+      style: "Honey"
+      thumbnail: 272
+      model: {fileID: 8771091787928289351, guid: 37b556ddca6c20548a7822e45d30276b, type: 3}
+    - era: "2020s"
+      variant: "Box"
+      style: "Midnight"
+      thumbnail: 273
+      model: {fileID: 8771091787928289351, guid: eed12bbcbd6a61a43a73afdebfc1f247, type: 3}
+    - era: "2020s"
+      variant: "Box"
+      style: "Sage"
+      thumbnail: 274
+      model: {fileID: 8771091787928289351, guid: 59bdd4cf521bb7047997be9f919faf12, type: 3}
+  - label: "Recycling bin"
+    tool: 12
+    rooms: 0
+    category: 11
+    thumbnail: 23
+    placement: "Floor · 1 × 1"
+    price: 25
+    size: {x: 1, y: 1}
+    propKind: 11
+    variants:
+    - era: "1980s"
+      variant: "Recycling"
+      style: "Teal"
+      thumbnail: 23
+      model: {fileID: -1413590303223955452, guid: 836f6316583eeef49b34faa393fc1586, type: 3}
+    - era: "1980s"
+      variant: "Recycling"
+      style: "Cherry"
+      thumbnail: 203
+      model: {fileID: -3817585869229136064, guid: 9ed091c417ba3e7428ec342f9e8b2679, type: 3}
+    - era: "1990s"
+      variant: "Recycling"
+      style: "Teal"
+      thumbnail: 222
+      model: {fileID: 7017856125770833537, guid: 69d6e9a97f6effa49a1b0dc3b5511a36, type: 3}
+    - era: "1990s"
+      variant: "Recycling"
+      style: "Berry"
+      thumbnail: 223
+      model: {fileID: -5810209596799984427, guid: 9d8462ccb173c024f970ed85e38cddd0, type: 3}
+    - era: "2000s"
+      variant: "Recycling"
+      style: "Blue"
+      thumbnail: 242
+      model: {fileID: 5963078948836184543, guid: 9072b421f1b8e42478b2c535aa648b77, type: 3}
+    - era: "2000s"
+      variant: "Recycling"
+      style: "Red"
+      thumbnail: 243
+      model: {fileID: -1295450641623343978, guid: bcd717cc4ea6a0d49b445d48655af68f, type: 3}
+    - era: "2010s"
+      variant: "Recycling"
+      style: "Mint"
+      thumbnail: 262
+      model: {fileID: -6558881622800551962, guid: 9746e4b5f017d9b4fbb08a5d2acbe50e, type: 3}
+    - era: "2010s"
+      variant: "Recycling"
+      style: "Coral"
+      thumbnail: 263
+      model: {fileID: -4275256613186718162, guid: 85af6807fb9447a41b2b7818615f4bcf, type: 3}
+    - era: "2020s"
+      variant: "Recycling"
+      style: "Forest"
+      thumbnail: 284
+      model: {fileID: -6026203565281784300, guid: 303f8a071d6e9c04d806616a9100c875, type: 3}
+    - era: "2020s"
+      variant: "Recycling"
+      style: "Clay"
+      thumbnail: 285
+      model: {fileID: 7766830092441813789, guid: d6caefcf1a7a42549bc5e8e7bd29ce35, type: 3}
+    - era: "Classic"
+      variant: "Recycling"
+      style: "Standard"
+      thumbnail: 292
+      model: {fileID: -7085682466351301499, guid: b6101fabbe40a284f836bb8a17c6d036, type: 3}
   - label: "Wastebasket"
-    tool: 0
+    tool: 12
     rooms: 0
     category: 11
     thumbnail: 14
-    placement: "Floor"
-    price: -1
-  - label: "Lake rug"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 8
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: 1258337175302708549, guid: ece2b9089a1de5c4886631f80b0ebcde, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Train poster"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 40
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 3397071393568282194, guid: b37bf4bc512376447981087d5b694cc2, type: 3}
-    size: {x: 1, y: 0}
+    placement: "Floor · 1 × 1"
+    price: 25
+    size: {x: 1, y: 1}
+    propKind: 11
+    variants:
+    - era: "Classic"
+      variant: "Basket"
+      style: "Empty"
+      thumbnail: 14
+      model: {fileID: 1968887351558190447, guid: 82fd1d731ce970046b30aafa6c6b7519, type: 3}
+    - era: "Classic"
+      variant: "Basket"
+      style: "Full"
+      thumbnail: 293
+      model: {fileID: -7299053171344600772, guid: ee83258c6dc6034469320d5f95cd7c17, type: 3}
   - label: "Linen sofa"
     tool: 0
     rooms: 8
@@ -204,22 +1144,6 @@ MonoBehaviour:
     thumbnail: 62
     placement: "Floor · 2 × 1"
     price: 150
-  - label: "Fan palm"
-    tool: 0
-    rooms: 0
-    category: 6
-    thumbnail: 28
-    placement: "Floor · 1 × 1"
-    price: 40
-  - label: "Tower print"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 41
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -1206919781218833126, guid: dfcb84f342bcbfa4bb234df203bd2720, type: 3}
-    size: {x: 1, y: 0}
   - label: "Fridge"
     tool: 0
     rooms: 16
@@ -262,13 +1186,6 @@ MonoBehaviour:
     thumbnail: 22
     placement: "Floor · 1 × 1"
     price: 500
-  - label: "Recycling bin"
-    tool: 0
-    rooms: 24
-    category: 11
-    thumbnail: 23
-    placement: "Floor"
-    price: -1
   - label: "Dining set"
     tool: 0
     rooms: 32
@@ -301,11 +1218,219 @@ MonoBehaviour:
     tool: 11
     rooms: 64
     category: 10
-    thumbnail: 55
+    thumbnail: 64
     placement: "Wall · 1 tile"
     price: 60
-    model: {fileID: -7123992569829012028, guid: 15993dd5fa922664b83c46a946d2340c, type: 3}
     size: {x: 1, y: 0}
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 64
+      model: {fileID: -6782578869925428886, guid: 2ca29c05f69690e41be3227c5d13de27, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 65
+      model: {fileID: -6782578869925428886, guid: 6904e6abbc31624408a45d7b273444b0, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 66
+      model: {fileID: -6782578869925428886, guid: 969f1128eeeab0042b32b1824d4bf07e, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 67
+      model: {fileID: -6782578869925428886, guid: aae607ecfb9990b45b150efbe3c96bee, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 68
+      model: {fileID: -7123992569829012028, guid: 3c7543efa34a58740bee8dd539cc9694, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 69
+      model: {fileID: -7123992569829012028, guid: d6fc21da69028d64487a78aaf9e63a02, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 70
+      model: {fileID: -7123992569829012028, guid: 83a54a3d74614cb4684e810bed198b3b, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 55
+      model: {fileID: -7123992569829012028, guid: 15993dd5fa922664b83c46a946d2340c, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 74
+      model: {fileID: 8034522585359370785, guid: abecd22319d38db4c9344f7624895022, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 75
+      model: {fileID: 8034522585359370785, guid: 336e72ae865ebf64eacd1cbfa0fc9056, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 76
+      model: {fileID: 8034522585359370785, guid: 7fd76c59fe1539a45b99b2b100b37af4, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 77
+      model: {fileID: 8034522585359370785, guid: 3eb4d3b175584924599f69683a742b1b, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 78
+      model: {fileID: -7385328186400460827, guid: a707719a50ef3a14d9396ebbeaabbee4, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 79
+      model: {fileID: -7385328186400460827, guid: 6b3a3a7c1b4709647833b48ae47fc840, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 80
+      model: {fileID: -7385328186400460827, guid: 495ca2c4bf3fab94385752e01521c9dc, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 81
+      model: {fileID: -7385328186400460827, guid: abdaf060386dfad43b6b6bcbad58958d, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 100
+      model: {fileID: 3194202512323101213, guid: 8d09fb53fe32abd45902bcb05182a374, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 101
+      model: {fileID: 3194202512323101213, guid: ab1edfe4e6e9e5046843739adcff1d1a, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 102
+      model: {fileID: 3194202512323101213, guid: 354191d341473024aa160a099b2b715b, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 103
+      model: {fileID: 3194202512323101213, guid: 6b2767c63c923904a9088525404f5094, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 104
+      model: {fileID: 7504087782834391342, guid: 0109d2ccfa0e5f640b79e810848f4637, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 105
+      model: {fileID: 7504087782834391342, guid: 6f1d7595f85c44f42a6f833edc82c2f1, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 106
+      model: {fileID: 7504087782834391342, guid: 2e3bc3e7238c931488c349cee220a1fb, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 107
+      model: {fileID: 7504087782834391342, guid: c4f26cd3ce6d7e249897f6b525e98fbc, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 126
+      model: {fileID: -1782520069596688026, guid: 6e42b0f0b4d835548a676dc45f614954, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 127
+      model: {fileID: -1782520069596688026, guid: 50b0cd1e4d3a4b343a0b4dfbbd229352, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 128
+      model: {fileID: -1782520069596688026, guid: 5359412983be4be4cb64568b4c672a83, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 129
+      model: {fileID: -1782520069596688026, guid: 38a98f92d640c2d43bf637879f0ef10d, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 130
+      model: {fileID: -3123479506954241487, guid: a9afe046738c2fb4bafb0b642045601b, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 131
+      model: {fileID: -3123479506954241487, guid: c14b660787f3c9f4a9f73241f1746d7d, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 132
+      model: {fileID: -3123479506954241487, guid: a792ae7ee87123346a69b1bd91337400, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 133
+      model: {fileID: -3123479506954241487, guid: 6456c125e85d25542b3e17a5f4252748, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      size: {x: 2, y: 0}
+      thumbnail: 153
+      model: {fileID: 195785871630453514, guid: 78c8678826be4724fb6810e755aa05a3, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      size: {x: 2, y: 0}
+      thumbnail: 154
+      model: {fileID: 195785871630453514, guid: ca059c0426b5a874593e95380e725c8b, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      size: {x: 2, y: 0}
+      thumbnail: 155
+      model: {fileID: 195785871630453514, guid: e4df6de1f29d6ee40a5d5b98dc6e2c0f, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      size: {x: 2, y: 0}
+      thumbnail: 156
+      model: {fileID: 195785871630453514, guid: da69439ced8dfad46a61c011a591f639, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      size: {x: 2, y: 0}
+      thumbnail: 157
+      model: {fileID: -5922827411804937123, guid: 91cda758d53fa0247bf89cd4679c3461, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      size: {x: 2, y: 0}
+      thumbnail: 158
+      model: {fileID: -5922827411804937123, guid: a0b637413dd17d54096045ae5fcc075a, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      size: {x: 2, y: 0}
+      thumbnail: 159
+      model: {fileID: -5922827411804937123, guid: 7a07263440fdefc4fac051f9a12654bf, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      size: {x: 2, y: 0}
+      thumbnail: 160
+      model: {fileID: -5922827411804937123, guid: 09a05b747ad06f148a19ccf330ccdfaa, type: 3}
   - label: "Filing cabinet"
     tool: 0
     rooms: 259
@@ -314,12 +1439,70 @@ MonoBehaviour:
     placement: "Floor"
     price: -1
   - label: "Manga rack"
-    tool: 0
+    tool: 12
     rooms: 136
     category: 4
     thumbnail: 27
-    placement: "Floor"
-    price: -1
+    placement: "Floor · 1 × 1"
+    price: 200
+    size: {x: 1, y: 1}
+    propKind: 12
+    variants:
+    - era: "1980s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 27
+      model: {fileID: 4786615816461462222, guid: 9b4819d9c05e7dc498ac1bf9c600c550, type: 3}
+    - era: "1980s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 201
+      model: {fileID: 7680600544973392641, guid: b942cdfb1148bcc42bcc5f7916558338, type: 3}
+    - era: "1990s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 218
+      model: {fileID: 3035095723057674436, guid: b24fca116d897af4d86c0b44ae8c6e1e, type: 3}
+    - era: "1990s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 219
+      model: {fileID: -2776861139864212785, guid: 3199503aef301794ea9104a26aba5974, type: 3}
+    - era: "2000s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 238
+      model: {fileID: 6176172061625884710, guid: 1670e5f57acd95f43ba54138dce07b59, type: 3}
+    - era: "2000s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 239
+      model: {fileID: -3188714189982145350, guid: 0379535e6b32106448d94e053db7b24d, type: 3}
+    - era: "2010s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 258
+      model: {fileID: 6765537717762934171, guid: f9c4c269f27ebd649b68ad2d294aa5f2, type: 3}
+    - era: "2010s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 259
+      model: {fileID: -4073835422180196050, guid: 46aaa0bd2e4415a4d9d64b169e58e8cb, type: 3}
+    - era: "2020s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 280
+      model: {fileID: -3936880538951946924, guid: fc3f4fdd221c1594c86c254432f71ffc, type: 3}
+    - era: "2020s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 281
+      model: {fileID: -1295560571363118857, guid: 7765f333c6d9f4c43ba3e6eea72c3d8d, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 290
+      model: {fileID: -4680187384214459969, guid: 8d45d51a045ff2a45bad12bc516ea507, type: 3}
   - label: "Wall clock"
     tool: 11
     rooms: 0
@@ -327,8 +1510,68 @@ MonoBehaviour:
     thumbnail: 31
     placement: "Wall · 1 tile"
     price: 60
-    model: {fileID: 1386017098893278222, guid: 2608738f1a518d94993c62db80fc7173, type: 3}
     size: {x: 1, y: 0}
+    variants:
+    - era: "1980s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 31
+      model: {fileID: 1386017098893278222, guid: 2608738f1a518d94993c62db80fc7173, type: 3}
+    - era: "1980s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 72
+      model: {fileID: 5067457100967833271, guid: b4f3d5226739f8348a00476bf61bf086, type: 3}
+    - era: "1990s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 94
+      model: {fileID: 8896653099790114702, guid: 130b4fee8c495654e8a8347faeed69cc, type: 3}
+    - era: "1990s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 95
+      model: {fileID: -3225339499096014393, guid: d022a1828f04fa34c8308842d489c106, type: 3}
+    - era: "2000s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 120
+      model: {fileID: 5023767976995075116, guid: acce3bdf99d1b114482ee44326da6d01, type: 3}
+    - era: "2000s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 121
+      model: {fileID: 5580275009114432376, guid: c3cf5fe30a7b0f64395654aa97ab6299, type: 3}
+    - era: "2010s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 147
+      model: {fileID: 3047932964726029044, guid: ffb772009f13b8848a2944e21e386f09, type: 3}
+    - era: "2010s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 148
+      model: {fileID: -6854546189839589795, guid: 2bf95ea18feb6d342965bff7b51fcfae, type: 3}
+    - era: "2020s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 173
+      model: {fileID: 1017702370777494889, guid: 8188e5c35466fef49a972eeda8a92dca, type: 3}
+    - era: "2020s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 174
+      model: {fileID: 5631890701232341478, guid: eb79da7bca11bb04c90c580498a58659, type: 3}
+    - era: "Classic"
+      variant: "Toki"
+      style: "Standard"
+      thumbnail: 180
+      model: {fileID: 7294463463929069673, guid: c30821a60384cc44288c6ab8a25cf0f9, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 181
+      model: {fileID: -3360031486854258156, guid: a9d7289a8645f7a4381bb57da5a810ea, type: 3}
   - label: "Noticeboard"
     tool: 11
     rooms: 15
@@ -336,8 +1579,63 @@ MonoBehaviour:
     thumbnail: 45
     placement: "Wall · 2 tiles"
     price: 60
-    model: {fileID: -5606068303679928101, guid: 50357875af2931d459aa92658e6d9493, type: 3}
     size: {x: 2, y: 0}
+    variants:
+    - era: "1980s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 45
+      model: {fileID: -5606068303679928101, guid: 50357875af2931d459aa92658e6d9493, type: 3}
+    - era: "1980s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 71
+      model: {fileID: -6805713311907015938, guid: ce983209988f24b499e5ecc5a70cdffc, type: 3}
+    - era: "1990s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 82
+      model: {fileID: 3122617758511775340, guid: 6fa1e792580094648a29afaf1f520d36, type: 3}
+    - era: "1990s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 83
+      model: {fileID: -4014587425535034466, guid: 5ceef7386aa150341b6b6ee73284c597, type: 3}
+    - era: "2000s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 108
+      model: {fileID: 978351665158226239, guid: 89ce10a80712bde429feb39e5da22b4b, type: 3}
+    - era: "2000s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 109
+      model: {fileID: -3837422671613192180, guid: f7150bf089793544fa7bb1ffee1436c8, type: 3}
+    - era: "2010s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 134
+      model: {fileID: -8929768091013390871, guid: 7b08b30695e5533479e717873e3e691e, type: 3}
+    - era: "2010s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 135
+      model: {fileID: -884347781690824903, guid: 663c218f6173c0942a2cb9906938e4b8, type: 3}
+    - era: "2020s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 161
+      model: {fileID: -6688391112955319163, guid: 131bf475ea6025f439a4afa2cfd253f1, type: 3}
+    - era: "2020s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 162
+      model: {fileID: -2241683435562601136, guid: 93ba8f6bebdf19946930e284c7f13ff0, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 179
+      model: {fileID: 7385702048488659339, guid: b85f8108ac1f5cd4cbd80f855bedfe6e, type: 3}
   - label: "Chief desk"
     tool: 0
     rooms: 3
@@ -359,138 +1657,50 @@ MonoBehaviour:
     thumbnail: 11
     placement: "Desk only"
     price: 500
-  - label: "Desk phone"
-    tool: 0
-    rooms: 1
-    category: 5
-    thumbnail: 3
-    placement: "Desk only"
-    price: 100
   - label: "Pen cup"
-    tool: 0
+    tool: 12
     rooms: 259
     category: 5
     thumbnail: 56
-    placement: "Desk or table"
-    price: -1
+    placement: "desk, table or wall shelf"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 11
+    model: {fileID: -8904559813981302852, guid: 242e4ca89df8a244fad231c088d04637, type: 3}
   - label: "Manga stack"
-    tool: 0
+    tool: 12
     rooms: 139
     category: 5
     thumbnail: 57
-    placement: "Desk or table"
-    price: -1
+    placement: "desk, table or wall shelf"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 11
+    model: {fileID: -8862518919289779302, guid: ac4753032a266814e8a87776c95e1b95, type: 3}
   - label: "Desk clock"
-    tool: 0
+    tool: 12
     rooms: 259
     category: 5
     thumbnail: 46
-    placement: "Desk or table"
-    price: -1
+    placement: "desk, table or wall shelf"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 11
+    model: {fileID: -4615605350943617531, guid: 37debe5b2cb93424fb81a4152f6441cc, type: 3}
   - label: "Work lamp"
-    tool: 0
+    tool: 12
     rooms: 3
     category: 5
     thumbnail: 47
-    placement: "Desk only"
-    price: -1
-  - label: "Hall runner"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 32
-    placement: "Floor · 1 × 9"
-    price: 80
-    model: {fileID: -7473218670655968847, guid: 26a2237fbc02e104c86d6cd4755d619f, type: 3}
-    size: {x: 1, y: 9}
-  - label: "Sun fan rug"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 33
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: 5305971269690746074, guid: e8e03f21e77498342a6ada5ac5ae629d, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Red runner"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 35
-    placement: "Floor · 1 × 9"
-    price: 80
-    model: {fileID: -4277396472374735439, guid: d6fc63ffa112ca940abdc0efb9355c01, type: 3}
-    size: {x: 1, y: 9}
-  - label: "Deco arch"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 36
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: 7548103275865085943, guid: dafe7bcdfbd3e8a41bc8d1267d2293db, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Ivory rug"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 37
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: -790323223775171551, guid: 4761f47e08c9a0c44bfc52d14cadee9d, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Sage rug"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 38
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: 259559596270930403, guid: a076f8cdd9d7a39438d95ac4c1ce963c, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Stripe rug"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 39
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: 5713843267808986861, guid: d89479d5b037c744f80afcb53f043f24, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Bonsai"
-    tool: 0
-    rooms: 0
-    category: 6
-    thumbnail: 60
-    placement: "Floor · 1 × 1"
-    price: 40
-  - label: "Morning print"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 42
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -8157361574259978461, guid: 9fe21d3d1fee6ca408e896b10b217f06, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Panel print"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 43
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -9122002158534960931, guid: 3506359a0c9a4a04fb3e12fc01101a61, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Fuji print"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 44
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 148790665783946536, guid: 3546687b69df5ca4b8f60a5f5dd16fd3, type: 3}
-    size: {x: 1, y: 0}
+    placement: "desk"
+    price: 50
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 1
+    model: {fileID: -7070672971809746010, guid: 8d4f748dbbad1d44581cfa86726bf003, type: 3}
   - label: "File drawers"
     tool: 0
     rooms: 259
@@ -505,1095 +1715,85 @@ MonoBehaviour:
     thumbnail: 59
     placement: "Wall · 2 tiles"
     price: 60
-    model: {fileID: -1079695958020167188, guid: c0170600bbcc4c24eb003d05b1f4192e, type: 3}
     size: {x: 2, y: 0}
+    variants:
+    - era: "1980s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 59
+      model: {fileID: -1079695958020167188, guid: c0170600bbcc4c24eb003d05b1f4192e, type: 3}
+    - era: "1980s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 73
+      model: {fileID: -3616179155478242572, guid: bc6b5840af84c4f48ada2623e3c8a754, type: 3}
+    - era: "1990s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 98
+      model: {fileID: 1330422718298575751, guid: dc19c5ea59672c0478dd7c035b4fe1f1, type: 3}
+    - era: "1990s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 99
+      model: {fileID: 8053695386762937357, guid: 07fbef46ed483a44ab2dd8494e69514b, type: 3}
+    - era: "2000s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 124
+      model: {fileID: 3336986377849209976, guid: 73abebaf36e9a3f479d292c6a8c69c58, type: 3}
+    - era: "2000s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 125
+      model: {fileID: 2146670786974017571, guid: 30c4d90864ce85c42a9fda30c267003c, type: 3}
+    - era: "2010s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 151
+      model: {fileID: -1211605242403622566, guid: e3c6b03b32a395a44b5c4c681dcfe596, type: 3}
+    - era: "2010s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 152
+      model: {fileID: 6656583637863050349, guid: 6c74618b63876644f86e966039736091, type: 3}
+    - era: "2020s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 177
+      model: {fileID: -4909329038633977955, guid: b8e6f7247dc7a4d4db84a81444245268, type: 3}
+    - era: "2020s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 178
+      model: {fileID: 3186675339490521231, guid: 547043bfca943a441b091c6f681c5e4f, type: 3}
+    - era: "Classic"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 183
+      model: {fileID: 9000426819476054858, guid: c6e81b17e6ea0fe429262065e40640b1, type: 3}
   - label: "Coffee mug"
-    tool: 0
+    tool: 12
     rooms: 11
     category: 5
     thumbnail: 58
-    placement: "Desk or table"
-    price: -1
-  - label: "Shelf 80s B"
-    tool: 11
-    rooms: 136
-    category: 4
-    thumbnail: 73
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -3616179155478242572, guid: bc6b5840af84c4f48ada2623e3c8a754, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Shelf 90s A"
-    tool: 11
-    rooms: 136
-    category: 4
-    thumbnail: 98
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 1330422718298575751, guid: dc19c5ea59672c0478dd7c035b4fe1f1, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Shelf 90s B"
-    tool: 11
-    rooms: 136
-    category: 4
-    thumbnail: 99
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 8053695386762937357, guid: 07fbef46ed483a44ab2dd8494e69514b, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Shelf 00s A"
-    tool: 11
-    rooms: 136
-    category: 4
-    thumbnail: 124
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 3336986377849209976, guid: 73abebaf36e9a3f479d292c6a8c69c58, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Shelf 00s B"
-    tool: 11
-    rooms: 136
-    category: 4
-    thumbnail: 125
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 2146670786974017571, guid: 30c4d90864ce85c42a9fda30c267003c, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Shelf 10s A"
-    tool: 11
-    rooms: 136
-    category: 4
-    thumbnail: 151
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -1211605242403622566, guid: e3c6b03b32a395a44b5c4c681dcfe596, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Shelf 10s B"
-    tool: 11
-    rooms: 136
-    category: 4
-    thumbnail: 152
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 6656583637863050349, guid: 6c74618b63876644f86e966039736091, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Shelf 20s A"
-    tool: 11
-    rooms: 136
-    category: 4
-    thumbnail: 177
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -4909329038633977955, guid: b8e6f7247dc7a4d4db84a81444245268, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Shelf 20s B"
-    tool: 11
-    rooms: 136
-    category: 4
-    thumbnail: 178
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 3186675339490521231, guid: 547043bfca943a441b091c6f681c5e4f, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Shelf Classic"
-    tool: 11
-    rooms: 136
-    category: 4
-    thumbnail: 183
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 9000426819476054858, guid: c6e81b17e6ea0fe429262065e40640b1, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Midnight orbit"
-    tool: 10
+    placement: "desk, table or wall shelf"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 11
+    model: {fileID: 3362249112904898565, guid: 389cc672852baa948aed7a31a725a3e5, type: 3}
+  - label: "Manga set"
+    tool: 12
     rooms: 0
-    category: 7
-    thumbnail: 84
-    placement: "Floor · 3 × 3"
-    price: 80
-    model: {fileID: -9202237394857003785, guid: 9ce6968f419eeb04983717cfcd1317e6, type: 3}
-    size: {x: 3, y: 3}
-  - label: "Pop press"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 85
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: -7205273494107752324, guid: 63a127d183de6db45886db5f5f4f6ea9, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Block print"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 86
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: 6478340647914358140, guid: c53457d4fdf83f545abb9822aacf2da1, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Arcade lucky cat"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 87
-    placement: "Floor · 2 × 1"
-    price: 80
-    model: {fileID: -8892484355265897576, guid: a9b61cf5652c51440b702225c582e4a8, type: 3}
-    size: {x: 2, y: 1}
-  - label: "Orbital lounge"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 88
-    placement: "Floor · 3 × 3"
-    price: 80
-    model: {fileID: -3397959440695832202, guid: 63ebc8f8c8716c148aa8b013ca788b50, type: 3}
-    size: {x: 3, y: 3}
-  - label: "Stripe 90s A"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 89
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: -7580821291347352419, guid: 4244287a0c613d14da558e698425167a, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Stripe 90s B"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 90
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: 469549127233585669, guid: fc701d79515d97a4988c78a20375bf03, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Garden ripples"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 110
-    placement: "Floor · 3 × 3"
-    price: 80
-    model: {fileID: -6465357358641997876, guid: 140ee95f4d5fb0141b8f40fc87f5ea8d, type: 3}
-    size: {x: 3, y: 3}
-  - label: "Indigo waves"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 111
-    placement: "Floor · 2 × 1"
-    price: 80
-    model: {fileID: -5016934988173171456, guid: da0f1b0f830465642813ec381fa9f9e8, type: 3}
-    size: {x: 2, y: 1}
-  - label: "Shoji grid"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 112
-    placement: "Floor · 2 × 2"
-    price: 80
-    model: {fileID: -914079590698593345, guid: a4ffdbed99b628b4bbefff07bd7476fb, type: 3}
-    size: {x: 2, y: 2}
-  - label: "Meeting circle"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 113
-    placement: "Floor · 3 × 3"
-    price: 80
-    model: {fileID: 2546788690623424015, guid: dca10f905588e2b44b6fc3414146f4df, type: 3}
-    size: {x: 3, y: 3}
-  - label: "Washroom stripe"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 114
-    placement: "Floor · 2 × 1"
-    price: 80
-    model: {fileID: -5745748807716380959, guid: 4394a334c8114234e9cb56a0647f3f80, type: 3}
-    size: {x: 2, y: 1}
-  - label: "Stripe 00s A"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 115
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: -4005299246897381582, guid: f018f16029414c64dbfe16227370cb2f, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Stripe 00s B"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 116
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: -2800245711415210924, guid: 08aea0b95190b25498a3da8ccf1fc96b, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Sashiko diamond"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 136
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: -3366274841186720826, guid: 480e4db2a6c7d3f459066b13ff2bba16, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Ginkgo walk"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 137
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: 4530875654929305920, guid: 8a58ca03dccdbac4ba35c5a148bb3feb, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Kissa checker"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 138
-    placement: "Floor · 2 × 1"
-    price: 80
-    model: {fileID: 3977606055490983455, guid: 9180e5abe89eb4845a733b528bb4b69c, type: 3}
-    size: {x: 2, y: 1}
-  - label: "Café checker"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 139
-    placement: "Floor · 2 × 1"
-    price: 80
-    model: {fileID: 6742382411750922100, guid: ea2fcec743d495f4b93d2adee545fb32, type: 3}
-    size: {x: 2, y: 1}
-  - label: "Kiln diamond"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 140
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: 8769684287770321247, guid: 2fa0da379e20bbf4e91ebb490d88d7c0, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Tea garden"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 141
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: -4291346239293212945, guid: f74de356feae3944e8e283830fdfccbf, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Stripe 10s A"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 142
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: 4956723611089792862, guid: 9fe0e59828a605b4d887d32498026e9f, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Stripe 10s B"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 143
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: -3880088771581292385, guid: 1ebdee13d49d7bb4b860ca595a60018d, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Quiet coast"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 163
-    placement: "Floor · 2 × 1"
-    price: 80
-    model: {fileID: -569515827723297107, guid: 20337c3149a87ef4f8a7c4f9df436532, type: 3}
-    size: {x: 2, y: 1}
-  - label: "Sakura nook"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 164
-    placement: "Floor · 2 × 2"
-    price: 80
-    model: {fileID: -9089881758996147608, guid: 9e8c5669eb7246449acb10a34dae6c08, type: 3}
-    size: {x: 2, y: 2}
-  - label: "Moss island"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 165
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: 47040726972191600, guid: b495993f013fefc408b020642e9a9449, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Daisy nook"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 166
-    placement: "Floor · 2 × 2"
-    price: 80
-    model: {fileID: 1445945030146161228, guid: 718efcf82a0d72048b98e1494c21a51f, type: 3}
-    size: {x: 2, y: 2}
-  - label: "Sunrise entry"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 167
-    placement: "Floor · 2 × 1"
-    price: 80
-    model: {fileID: -8111951348829664669, guid: 69ec66979739e48409955ad855f2e748, type: 3}
-    size: {x: 2, y: 1}
-  - label: "Stripe 20s A"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 168
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: -130568777776256590, guid: 3f8c9d953a5bb8044a9a1a6c2a7ea9ba, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Stripe 20s B"
-    tool: 10
-    rooms: 0
-    category: 7
-    thumbnail: 169
-    placement: "Floor · 3 × 2"
-    price: 80
-    model: {fileID: -5783441030963803574, guid: f6600892214323c4b9a1ba8d29044601, type: 3}
-    size: {x: 3, y: 2}
-  - label: "Manga matsuri"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 91
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -6518818375506534330, guid: 0054818e19cd739438987e0f9b331f00, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Summer falls"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 92
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -1592773490995508662, guid: f2ceebd32d8f7dd47a96639b9e64a2f9, type: 3}
-    size: {x: 2, y: 0}
-  - label: "River fireworks"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 93
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 7153082767923355910, guid: e24efac470b91e24188bc9b6fb463510, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Print 90s A"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 96
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 6571587050483682705, guid: 20cd6403257d3b244b47631338a13196, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Print 90s B"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 97
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -4380581720415524169, guid: 985217298822f654cb4bbe8a56d2724d, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Sound garden"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 117
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -1448014866179278581, guid: 92f040f6f8b9f32459b040984856d089, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Bamboo hush"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 118
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 4361344242690878512, guid: 9d2b713f99803f942aabc52cf3a61dd6, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Reading break"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 119
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -6045711722680241534, guid: 4fcad92ced048d241989fcd3fe56d344, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Print 00s A"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 122
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 5317342820010216992, guid: 37488ab9b2d90fe4fbbe91dafa2d3739, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Print 00s B"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 123
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 3881132089717379168, guid: 06e24cb927160cb41883e35bb91054f7, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Kissa blend"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 144
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -3707737459416065645, guid: d80adffe01372cd4481d622ed5c6701b, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Seaside local"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 145
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -6920033051832340588, guid: 54d33a3dbe2fac145b0d8c59bf749562, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Ginkgo study"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 146
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 481899641760439930, guid: fdd4dfc3f6f2b8b4490d97f1ea2baf72, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Print 10s A"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 149
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -7607571823503666247, guid: 21202c8d41f550c44a6abf84a9413416, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Print 10s B"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 150
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 2446210565210428156, guid: 378fa0e0629c71d42b68662b54da6859, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Small press fair"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 170
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 2250999344793189436, guid: acfc256fcd9c8af47af2dfbe1a8b641b, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Cranes in mist"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 171
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -8058331865529391618, guid: 15ad5efbd2eef67408c9aecdba0cdeb4, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Spring in Kyoto"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 172
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 6360196195864160742, guid: c27c0548a291b7a45a0f05bf433dc253, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Print 20s A"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 175
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -3571252711271383620, guid: 78fa2d997e6ddfe46a5f02e205bb65c7, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Print 20s B"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 176
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -8268293328668270835, guid: 2e2925c142034524c9b7428eee240edb, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Classic print"
-    tool: 11
-    rooms: 0
-    category: 8
-    thumbnail: 182
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 2012179386372033573, guid: 805ce167d2bb38c4bae47b2ec72c9cc0, type: 3}
-    size: {x: 1, y: 0}
-  - label: "80s Arc Cherry"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 64
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -6782578869925428886, guid: 2ca29c05f69690e41be3227c5d13de27, type: 3}
-    size: {x: 1, y: 0}
-  - label: "80s Arc Honey"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 65
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -6782578869925428886, guid: 6904e6abbc31624408a45d7b273444b0, type: 3}
-    size: {x: 1, y: 0}
-  - label: "80s Arc Midnight"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 66
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -6782578869925428886, guid: 969f1128eeeab0042b32b1824d4bf07e, type: 3}
-    size: {x: 1, y: 0}
-  - label: "80s Arc Sage"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 67
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -6782578869925428886, guid: aae607ecfb9990b45b150efbe3c96bee, type: 3}
-    size: {x: 1, y: 0}
-  - label: "80s Line Cherry"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 68
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -7123992569829012028, guid: 3c7543efa34a58740bee8dd539cc9694, type: 3}
-    size: {x: 1, y: 0}
-  - label: "80s Line Honey"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 69
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -7123992569829012028, guid: d6fc21da69028d64487a78aaf9e63a02, type: 3}
-    size: {x: 1, y: 0}
-  - label: "80s Line Midnight"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 70
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -7123992569829012028, guid: 83a54a3d74614cb4684e810bed198b3b, type: 3}
-    size: {x: 1, y: 0}
-  - label: "90s Arc Cherry"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 74
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 8034522585359370785, guid: abecd22319d38db4c9344f7624895022, type: 3}
-    size: {x: 1, y: 0}
-  - label: "90s Arc Honey"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 75
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 8034522585359370785, guid: 336e72ae865ebf64eacd1cbfa0fc9056, type: 3}
-    size: {x: 1, y: 0}
-  - label: "90s Arc Midnight"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 76
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 8034522585359370785, guid: 7fd76c59fe1539a45b99b2b100b37af4, type: 3}
-    size: {x: 1, y: 0}
-  - label: "90s Arc Sage"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 77
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 8034522585359370785, guid: 3eb4d3b175584924599f69683a742b1b, type: 3}
-    size: {x: 1, y: 0}
-  - label: "90s Line Cherry"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 78
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -7385328186400460827, guid: a707719a50ef3a14d9396ebbeaabbee4, type: 3}
-    size: {x: 1, y: 0}
-  - label: "90s Line Honey"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 79
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -7385328186400460827, guid: 6b3a3a7c1b4709647833b48ae47fc840, type: 3}
-    size: {x: 1, y: 0}
-  - label: "90s Line Midnight"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 80
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -7385328186400460827, guid: 495ca2c4bf3fab94385752e01521c9dc, type: 3}
-    size: {x: 1, y: 0}
-  - label: "90s Line Sage"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 81
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -7385328186400460827, guid: abdaf060386dfad43b6b6bcbad58958d, type: 3}
-    size: {x: 1, y: 0}
-  - label: "00s Arc Cherry"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 100
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 3194202512323101213, guid: 8d09fb53fe32abd45902bcb05182a374, type: 3}
-    size: {x: 1, y: 0}
-  - label: "00s Arc Honey"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 101
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 3194202512323101213, guid: ab1edfe4e6e9e5046843739adcff1d1a, type: 3}
-    size: {x: 1, y: 0}
-  - label: "00s Arc Midnight"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 102
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 3194202512323101213, guid: 354191d341473024aa160a099b2b715b, type: 3}
-    size: {x: 1, y: 0}
-  - label: "00s Arc Sage"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 103
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 3194202512323101213, guid: 6b2767c63c923904a9088525404f5094, type: 3}
-    size: {x: 1, y: 0}
-  - label: "00s Line Cherry"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 104
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 7504087782834391342, guid: 0109d2ccfa0e5f640b79e810848f4637, type: 3}
-    size: {x: 1, y: 0}
-  - label: "00s Line Honey"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 105
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 7504087782834391342, guid: 6f1d7595f85c44f42a6f833edc82c2f1, type: 3}
-    size: {x: 1, y: 0}
-  - label: "00s Line Midnight"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 106
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 7504087782834391342, guid: 2e3bc3e7238c931488c349cee220a1fb, type: 3}
-    size: {x: 1, y: 0}
-  - label: "00s Line Sage"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 107
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 7504087782834391342, guid: c4f26cd3ce6d7e249897f6b525e98fbc, type: 3}
-    size: {x: 1, y: 0}
-  - label: "10s Arc Cherry"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 126
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -1782520069596688026, guid: 6e42b0f0b4d835548a676dc45f614954, type: 3}
-    size: {x: 1, y: 0}
-  - label: "10s Arc Honey"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 127
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -1782520069596688026, guid: 50b0cd1e4d3a4b343a0b4dfbbd229352, type: 3}
-    size: {x: 1, y: 0}
-  - label: "10s Arc Midnight"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 128
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -1782520069596688026, guid: 5359412983be4be4cb64568b4c672a83, type: 3}
-    size: {x: 1, y: 0}
-  - label: "10s Arc Sage"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 129
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -1782520069596688026, guid: 38a98f92d640c2d43bf637879f0ef10d, type: 3}
-    size: {x: 1, y: 0}
-  - label: "10s Line Cherry"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 130
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -3123479506954241487, guid: a9afe046738c2fb4bafb0b642045601b, type: 3}
-    size: {x: 1, y: 0}
-  - label: "10s Line Honey"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 131
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -3123479506954241487, guid: c14b660787f3c9f4a9f73241f1746d7d, type: 3}
-    size: {x: 1, y: 0}
-  - label: "10s Line Midnight"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 132
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -3123479506954241487, guid: a792ae7ee87123346a69b1bd91337400, type: 3}
-    size: {x: 1, y: 0}
-  - label: "10s Line Sage"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 133
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -3123479506954241487, guid: 6456c125e85d25542b3e17a5f4252748, type: 3}
-    size: {x: 1, y: 0}
-  - label: "20s Arc Cherry"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 153
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 195785871630453514, guid: 78c8678826be4724fb6810e755aa05a3, type: 3}
-    size: {x: 2, y: 0}
-  - label: "20s Arc Honey"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 154
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 195785871630453514, guid: ca059c0426b5a874593e95380e725c8b, type: 3}
-    size: {x: 2, y: 0}
-  - label: "20s Arc Midnight"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 155
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 195785871630453514, guid: e4df6de1f29d6ee40a5d5b98dc6e2c0f, type: 3}
-    size: {x: 2, y: 0}
-  - label: "20s Arc Sage"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 156
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 195785871630453514, guid: da69439ced8dfad46a61c011a591f639, type: 3}
-    size: {x: 2, y: 0}
-  - label: "20s Line Cherry"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 157
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -5922827411804937123, guid: 91cda758d53fa0247bf89cd4679c3461, type: 3}
-    size: {x: 2, y: 0}
-  - label: "20s Line Honey"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 158
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -5922827411804937123, guid: a0b637413dd17d54096045ae5fcc075a, type: 3}
-    size: {x: 2, y: 0}
-  - label: "20s Line Midnight"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 159
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -5922827411804937123, guid: 7a07263440fdefc4fac051f9a12654bf, type: 3}
-    size: {x: 2, y: 0}
-  - label: "20s Line Sage"
-    tool: 11
-    rooms: 64
-    category: 10
-    thumbnail: 160
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -5922827411804937123, guid: 09a05b747ad06f148a19ccf330ccdfaa, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Board 80s B"
-    tool: 11
-    rooms: 15
-    category: 11
-    thumbnail: 71
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -6805713311907015938, guid: ce983209988f24b499e5ecc5a70cdffc, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Clock 80s B"
-    tool: 11
-    rooms: 0
-    category: 11
-    thumbnail: 72
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 5067457100967833271, guid: b4f3d5226739f8348a00476bf61bf086, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Board 90s A"
-    tool: 11
-    rooms: 15
-    category: 11
-    thumbnail: 82
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 3122617758511775340, guid: 6fa1e792580094648a29afaf1f520d36, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Board 90s B"
-    tool: 11
-    rooms: 15
-    category: 11
-    thumbnail: 83
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -4014587425535034466, guid: 5ceef7386aa150341b6b6ee73284c597, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Clock 90s A"
-    tool: 11
-    rooms: 0
-    category: 11
-    thumbnail: 94
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 8896653099790114702, guid: 130b4fee8c495654e8a8347faeed69cc, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Clock 90s B"
-    tool: 11
-    rooms: 0
-    category: 11
-    thumbnail: 95
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -3225339499096014393, guid: d022a1828f04fa34c8308842d489c106, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Board 00s A"
-    tool: 11
-    rooms: 15
-    category: 11
-    thumbnail: 108
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 978351665158226239, guid: 89ce10a80712bde429feb39e5da22b4b, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Board 00s B"
-    tool: 11
-    rooms: 15
-    category: 11
-    thumbnail: 109
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -3837422671613192180, guid: f7150bf089793544fa7bb1ffee1436c8, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Clock 00s A"
-    tool: 11
-    rooms: 0
-    category: 11
-    thumbnail: 120
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 5023767976995075116, guid: acce3bdf99d1b114482ee44326da6d01, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Clock 00s B"
-    tool: 11
-    rooms: 0
-    category: 11
-    thumbnail: 121
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 5580275009114432376, guid: c3cf5fe30a7b0f64395654aa97ab6299, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Board 10s A"
-    tool: 11
-    rooms: 15
-    category: 11
-    thumbnail: 134
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -8929768091013390871, guid: 7b08b30695e5533479e717873e3e691e, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Board 10s B"
-    tool: 11
-    rooms: 15
-    category: 11
-    thumbnail: 135
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -884347781690824903, guid: 663c218f6173c0942a2cb9906938e4b8, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Clock 10s A"
-    tool: 11
-    rooms: 0
-    category: 11
-    thumbnail: 147
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 3047932964726029044, guid: ffb772009f13b8848a2944e21e386f09, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Clock 10s B"
-    tool: 11
-    rooms: 0
-    category: 11
-    thumbnail: 148
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -6854546189839589795, guid: 2bf95ea18feb6d342965bff7b51fcfae, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Board 20s A"
-    tool: 11
-    rooms: 15
-    category: 11
-    thumbnail: 161
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -6688391112955319163, guid: 131bf475ea6025f439a4afa2cfd253f1, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Board 20s B"
-    tool: 11
-    rooms: 15
-    category: 11
-    thumbnail: 162
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: -2241683435562601136, guid: 93ba8f6bebdf19946930e284c7f13ff0, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Clock 20s A"
-    tool: 11
-    rooms: 0
-    category: 11
-    thumbnail: 173
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 1017702370777494889, guid: 8188e5c35466fef49a972eeda8a92dca, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Clock 20s B"
-    tool: 11
-    rooms: 0
-    category: 11
-    thumbnail: 174
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 5631890701232341478, guid: eb79da7bca11bb04c90c580498a58659, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Board Classic"
-    tool: 11
-    rooms: 15
-    category: 11
-    thumbnail: 179
-    placement: "Wall · 2 tiles"
-    price: 60
-    model: {fileID: 7385702048488659339, guid: b85f8108ac1f5cd4cbd80f855bedfe6e, type: 3}
-    size: {x: 2, y: 0}
-  - label: "Toki clock"
-    tool: 11
-    rooms: 0
-    category: 11
-    thumbnail: 180
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: 7294463463929069673, guid: c30821a60384cc44288c6ab8a25cf0f9, type: 3}
-    size: {x: 1, y: 0}
-  - label: "Classic clock"
-    tool: 11
-    rooms: 0
-    category: 11
-    thumbnail: 181
-    placement: "Wall · 1 tile"
-    price: 60
-    model: {fileID: -3360031486854258156, guid: a9d7289a8645f7a4381bb57da5a810ea, type: 3}
-    size: {x: 1, y: 0}
+    category: 5
+    thumbnail: 202
+    placement: "desk, table or wall shelf"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 11
+    model: {fileID: -6598506406926715, guid: a227750659bd6b84d80978477a901df1, type: 3}
   structure:
   - label: "Move"
     tool: 4

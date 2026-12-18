@@ -37,7 +37,8 @@ Shader "My Manga Publisher/Office Furniture"
             #pragma fragment frag
 
             sampler2D _DisplayTex;
-            float _UseDisplay;
+            // 0 = vertex colors, 1 = monitor screen, 2 = textured surface.
+            float _UseDisplay, _DoorPreview;
             float3 _Desktop;
             float _Blocked;
             half4 _BlockedTint;
@@ -57,7 +58,8 @@ Shader "My Manga Publisher/Office Furniture"
                 // In perspective, move along the viewing ray so the preview stays registered
                 // to its grid footprint when pulled forward.
                 float3 view = UnityObjectToViewPos(v.vertex);
-                float bias = 2.0 * _Blocked;
+                // A preview must be visible over the wall before the opening is cut.
+                float bias = 2.0 * _Blocked + .45 * _DoorPreview;
                 view.xy *= 1.0 + (1.0 - unity_OrthoParams.w) * bias / view.z;
                 view.z += bias;
                 o.position = mul(UNITY_MATRIX_P, float4(view, 1));
@@ -65,7 +67,7 @@ Shader "My Manga Publisher/Office Furniture"
                 o.uv = v.texcoord.xy;
                 float3 n = UnityObjectToWorldNormal(v.normal);
                 float light = 0.48 + 0.25 * n.y + 0.38 * saturate(dot(n, normalize(float3(-0.5, 1, -0.6))));
-                o.color = v.color.rgb * light;
+                o.color = _UseDisplay > 1.5 ? (0.84 + .12 * n.y + .08 * n.x + .04 * n.z).xxx : v.color.rgb * light;
                 #ifdef UNITY_COLORSPACE_GAMMA
                     o.color = LinearToGammaSpace(o.color);
                 #endif
@@ -74,6 +76,11 @@ Shader "My Manga Publisher/Office Furniture"
 
             half4 frag(Varyings i) : SV_Target
             {
+                if (_UseDisplay > 1.5)
+                {
+                    half3 paint = tex2D(_DisplayTex, i.uv).rgb * i.color;
+                    return half4(lerp(paint, half3(.11, .81, .74), .32 * _DoorPreview), 1);
+                }
                 if (_UseDisplay > 0) i.color = tex2D(_DisplayTex, i.uv).rgb;
                 if (_Desktop.z <= 0)
                     return half4(lerp(i.color, _BlockedTint.rgb, _BlockedTint.a * _Blocked), 1);

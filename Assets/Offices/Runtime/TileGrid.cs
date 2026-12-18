@@ -19,6 +19,19 @@ namespace MyMangaPublisher.Offices
         }
     }
 
+    public readonly struct DoorPlacement
+    {
+        public WallFace Face { get; }
+        // End is the increasing grid coordinate (+X or +Z), independent of the camera.
+        public bool HandleAtEnd { get; }
+
+        public DoorPlacement(WallFace face, bool handleAtEnd)
+        {
+            Face = face;
+            HandleAtEnd = handleAtEnd;
+        }
+    }
+
     internal enum WallBlock { None, Boundary, Overlap, Crossing, Furniture }
 
     // One floor. Grid x,y correspond to world X,Z. Walls live on edges, outside occupancy.
@@ -31,6 +44,12 @@ namespace MyMangaPublisher.Offices
         readonly Dictionary<(Vector2Int origin, bool horizontal), WallSource> walls =
             new Dictionary<(Vector2Int, bool), WallSource>();
         internal IEnumerable<(Vector2Int origin, bool horizontal)> Walls => walls.Keys;
+        // One purchase per physical edge. The face records which way the door faces.
+        readonly Dictionary<(Vector2Int origin, bool horizontal), DoorPlacement> doors =
+            new Dictionary<(Vector2Int, bool), DoorPlacement>();
+        internal IEnumerable<DoorPlacement> Doors => doors.Values;
+        public int DoorCount => doors.Count;
+        public const decimal DoorPrice = 100m;
         public const decimal WallPrice = 20m;
         public int WallCount => walls.Count;
         public FloorPainting Flooring { get; }
@@ -74,6 +93,73 @@ namespace MyMangaPublisher.Offices
         }
 
         public bool HasWall(Vector2Int origin, bool horizontal) => walls.ContainsKey((origin, horizontal));
+
+        public bool HasDoor(Vector2Int origin, bool horizontal) => doors.ContainsKey((origin, horizontal));
+
+        public DoorPlacement? DoorAt(WallFace face) =>
+            doors.TryGetValue((face.Origin, face.Horizontal), out var door) ? door : null;
+
+        public bool TryEditDoor(WallFace face, bool erase = false, bool handleAtEnd = false)
+        {
+            if (!HasWall(face.Origin, face.Horizontal)) return false;
+            var current = DoorAt(face);
+            if (current.HasValue != erase) return false;
+            CommitDoor(current, erase ? null : new DoorPlacement(face, handleAtEnd));
+            return true;
+        }
+
+        public bool TryMoveDoor(WallFace from, WallFace target, bool handleAtEnd)
+        {
+            var original = DoorAt(from);
+            if (!original.HasValue || !HasWall(target.Origin, target.Horizontal)) return false;
+            var occupied = DoorAt(target);
+            if (occupied.HasValue)
+            {
+                if (!original.Value.Face.Equals(occupied.Value.Face)) return false;
+                // Moving within an edge changes only the hinge, even from the opposite room.
+                if (original.Value.HandleAtEnd == handleAtEnd) return true;
+                target = original.Value.Face;
+            }
+            CommitDoor(original, new DoorPlacement(target, handleAtEnd));
+            return true;
+        }
+
+        void CommitDoor(DoorPlacement? before, DoorPlacement? after)
+        {
+            void Apply(DoorPlacement? remove, DoorPlacement? place)
+            {
+                if (remove.HasValue) SetDoor(remove.Value, true);
+                if (place.HasValue) SetDoor(place.Value, false);
+                if (!before.HasValue || !after.HasValue || !before.Value.Face.Equals(after.Value.Face))
+                {
+                    if (remove.HasValue) RefreshNeighbors(remove.Value.Face);
+                    if (place.HasValue) RefreshNeighbors(place.Value.Face);
+                }
+                WallsChanged?.Invoke();
+            }
+            Apply(before, after);
+            History?.Record(() => Apply(after, before), () => Apply(before, after));
+        }
+
+        void RefreshNeighbors(WallFace face)
+        {
+            var first = CachedRoomAt(face.Origin);
+            var second = CachedRoomAt(face.Origin - (face.Horizontal ? Vector2Int.up : Vector2Int.right));
+            first?.RefreshDoorCount(this);
+            if (first != second) second?.RefreshDoorCount(this);
+        }
+
+        FloorRoom CachedRoomAt(Vector2Int tile) =>
+            rooms != null && tile.x >= 0 && tile.x < Width && tile.y >= 0 && tile.y < Depth
+                ? rooms[tile.x, tile.y] : null;
+
+        void SetDoor(DoorPlacement door, bool remove)
+        {
+            var key = (door.Face.Origin, door.Face.Horizontal);
+            if (remove) doors.Remove(key);
+            else doors.Add(key, door);
+            AssetCost += remove ? -DoorPrice : DoorPrice;
+        }
 
         // A room can be built inside another, so the newest rectangle at a tile
         // is always the innermost one. Painting still uses the actual floor regions.
@@ -267,6 +353,15 @@ namespace MyMangaPublisher.Offices
             int index = room.HasValue && erase ? builtRooms.IndexOf(room.Value) : builtRooms.Count;
             var source = room.HasValue ? WallSource.Room : WallSource.Individual;
             var paint = erase && History != null ? WallFinishes.Capture(edits) : null;
+            // Shared walls are absent from edits, so their doors stay in place.
+            List<DoorPlacement> openings = null;
+            if (erase && doors.Count > 0)
+            {
+                foreach (var run in edits)
+                for (int i = 0; i < run.Length; i++)
+                    if (doors.TryGetValue((run.EdgeAt(i), run.Horizontal), out var door))
+                        (openings ??= new List<DoorPlacement>()).Add(door);
+            }
 
             void Apply(bool remove)
             {
@@ -276,6 +371,8 @@ namespace MyMangaPublisher.Offices
                     else builtRooms.Insert(index, room.Value);
                 }
                 foreach (var run in edits) ApplyRun(run, remove, source);
+                if (openings != null)
+                    foreach (var door in openings) SetDoor(door, remove);
                 if (!remove && paint != null)
                     foreach (var (face, finish) in paint) WallFinishes.Set(face, finish);
                 FinishWallEdit(remove ? -count : count);
@@ -382,6 +479,7 @@ namespace MyMangaPublisher.Offices
             }
             if (kind == FurnitureKind.Desk && target.Size != new Vector2Int(2, 1))
                 return new PlacementPlan(false, target.Area);
+
             var area = moving?.ConnectedChair == null ? target.Area : new DeskLayout(target).Footprint;
             return new PlacementPlan(IsFree(area, moving), area);
         }

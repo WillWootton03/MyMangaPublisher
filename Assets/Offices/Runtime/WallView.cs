@@ -9,6 +9,8 @@ namespace MyMangaPublisher.Offices
     {
         public const float Height = 2.4f;
         public const float Thickness = .16f;
+        // The 1980s fanlight frame is 2.18 units tall. Overlap the lintel slightly.
+        public const float DoorTop = 2.16f / Height;
         static readonly int Wall = Shader.PropertyToID("_Wall");
 
         readonly Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
@@ -21,13 +23,14 @@ namespace MyMangaPublisher.Offices
         readonly MeshRenderer preview;
         readonly TileGrid grid;
 
+        public DoorView Doors { get; private set; }
         public WallFinishView Finishes { get; private set; }
         public WallVisibility Visibility { get; private set; }
 
         public void EnableFinishes(FloorPalette palette) =>
             Finishes ??= new WallFinishView(groups, palette, grid);
 
-        public WallView(MeshRenderer floor, TileGrid grid)
+        public WallView(MeshRenderer floor, TileGrid grid, GameObject door = null, Material furniture = null)
         {
             this.grid = grid;
             var bounds = floor.bounds;
@@ -43,6 +46,7 @@ namespace MyMangaPublisher.Offices
                 groups[i].transform.localScale = new Vector3(1, Height, 1);
                 strips[i] = new List<CombineInstance>();
             }
+            if (door != null) Doors = new DoorView(grid, origin, door, furniture, floor.sharedMaterial);
             previewMesh.MarkDynamic();
             preview = Create("Room preview", previewMesh, floor.sharedMaterial, origin);
             Hide();
@@ -62,7 +66,9 @@ namespace MyMangaPublisher.Offices
         public void SetVisibility(WallVisibility next)
         {
             if (Visibility.Matches(next)) return;
+            bool changeOpenings = grid.DoorCount > 0 && Visibility.Mode != next.Mode;
             Visibility = next;
+            Doors?.SetVisibility(next);
             if (preview.enabled && properties.GetFloat(Wall) == 4)
                 SetPreviewHeight(true);
             for (int i = 0; i < groups.Length; i++)
@@ -70,8 +76,10 @@ namespace MyMangaPublisher.Offices
                 float height = next.Height((WallVisibility.Section)i);
                 var group = groups[i];
                 group.gameObject.SetActive(height > 0);
-                if (height > 0) group.transform.localScale = new Vector3(1, height, 1);
+                group.transform.localScale = new Vector3(1, height > 0 ? height : Height, 1);
             }
+            // Only switching wall mode can change lintels. Orbit cutaways still just hide groups.
+            if (changeOpenings) Rebuild();
         }
 
         // Extend the ends by half a wall to close corners and T junctions.
@@ -82,17 +90,45 @@ namespace MyMangaPublisher.Offices
             return new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(center, Quaternion.identity, size) };
         }
 
+        void AddDoorFrame(List<CombineInstance> batch, Vector2Int origin, bool horizontal, bool raised)
+        {
+            var start = new Vector3(origin.x, 0, origin.y);
+            var along = horizontal ? Vector3.right : Vector3.forward;
+            // Keep the green upper trim out of the lowered door opening.
+            if (raised)
+            {
+                var width = horizontal ? Vector3.forward : Vector3.right;
+                var center = start + along * .5f + Vector3.up * ((1 + DoorTop) * .5f);
+                var size = along + width * Thickness + Vector3.up * (1 - DoorTop);
+                batch.Add(new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(center, Quaternion.identity, size) });
+            }
+            var step = horizontal ? Vector2Int.right : Vector2Int.up;
+            void Post(Vector3 corner)
+            {
+                batch.Add(new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(
+                    corner + Vector3.up * .5f, Quaternion.identity, new Vector3(Thickness, 1, Thickness)) });
+            }
+            if (!grid.HasWall(origin - step, horizontal) || grid.HasDoor(origin - step, horizontal)) Post(start);
+            if (!grid.HasWall(origin + step, horizontal)) Post(start + along);
+        }
+
         public void Rebuild()
         {
             foreach (var list in strips) list.Clear();
             foreach (var (origin, horizontal) in grid.Walls)
             {
                 var step = horizontal ? Vector2Int.right : Vector2Int.up;
-                if (grid.HasWall(origin - step, horizontal)) continue;
-                var end = origin + step;
-                while (grid.HasWall(end, horizontal)) end += step;
                 var section = WallVisibility.Group(horizontal, horizontal ? origin.y : origin.x, grid.Width, grid.Depth);
-                strips[(int)section].Add(Strip(new WallRun(origin, end), Thickness));
+                var batch = strips[(int)section];
+                if (grid.HasDoor(origin, horizontal))
+                {
+                    AddDoorFrame(batch, origin, horizontal, Visibility.Height(section) != WallVisibility.Lowered);
+                    continue;
+                }
+                if (grid.HasWall(origin - step, horizontal) && !grid.HasDoor(origin - step, horizontal)) continue;
+                var end = origin + step;
+                while (grid.HasWall(end, horizontal) && !grid.HasDoor(end, horizontal)) end += step;
+                batch.Add(Strip(new WallRun(origin, end), Thickness));
             }
             for (int i = 0; i < groups.Length; i++)
             {
@@ -101,6 +137,7 @@ namespace MyMangaPublisher.Offices
                 groups[i].enabled = strips[i].Count > 0;
                 if (groups[i].enabled) mesh.CombineMeshes(strips[i].ToArray());
             }
+            Doors?.Sync(Visibility);
             Finishes?.Rebuild(grid.WallFinishes);
         }
 
@@ -131,6 +168,7 @@ namespace MyMangaPublisher.Offices
 
         public void Dispose()
         {
+            Doors?.Dispose();
             Finishes?.Dispose();
             foreach (var mesh in meshes) Object.Destroy(mesh);
             foreach (var group in groups)

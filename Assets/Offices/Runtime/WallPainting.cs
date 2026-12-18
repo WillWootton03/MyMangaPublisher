@@ -78,14 +78,19 @@ namespace MyMangaPublisher.Offices
         // Exterior faces still block the ray, but cannot become brush targets.
         public WallFace? Pick(Vector2 top, Vector2 ground, WallVisibility visibility = default)
         {
-            var hit = Hit(top, ground, visibility);
+            var hit = PickEdge(top, ground, visibility);
             return hit.HasValue && grid.TryGetTile(hit.Value.AdjacentTile, out _) ? hit : null;
         }
 
         // Project the cursor at wall height and ground height. Only test grid
         // lines along this short ray, nearest hit first across both axes.
-        WallFace? Hit(Vector2 top, Vector2 ground, WallVisibility visibility)
+        WallFace? PickEdge(Vector2 top, Vector2 ground, WallVisibility visibility) =>
+            PickEdge(top, ground, visibility, out _);
+
+        internal WallFace? PickEdge(Vector2 top, Vector2 ground, WallVisibility visibility,
+            out bool atEnd, bool allowNear = true)
         {
+            bool secondHalf = false;
             const float half = WallView.Thickness * .5f;
             float nearest = float.PositiveInfinity;
             WallFace? hit = null;
@@ -107,19 +112,22 @@ namespace MyMangaPublisher.Offices
                     float t = topT;
                     if (Mathf.Abs(offset) > half) t += (Mathf.Abs(offset) - half) / Mathf.Abs(b - a);
                     if (t >= nearest) continue;
-                    int along = Mathf.FloorToInt(Mathf.Lerp(u, v, t));
+                    float coordinate = Mathf.Lerp(u, v, t);
+                    int along = Mathf.FloorToInt(coordinate);
                     var edge = horizontal ? new Vector2Int(along, line) : new Vector2Int(line, along);
                     if (!grid.HasWall(edge, horizontal)) continue;
                     bool positive = offset >= 0;
                     if (offset == 0 && line == (horizontal ? grid.Depth : grid.Width)) positive = false;
                     hit = new WallFace(edge, horizontal, positive);
+                    secondHalf = coordinate - along >= .5f;
                     nearest = t;
                 }
             }
 
             Scan(true, top.y, ground.y, top.x, ground.x);
             Scan(false, top.x, ground.x, top.y, ground.y);
-            if (hit.HasValue || !grid.TryGetTile(ground, out var tile)) return hit;
+            atEnd = secondHalf;
+            if (hit.HasValue || !allowNear || !grid.TryGetTile(ground, out var tile)) return hit;
 
             // Give narrow caps a wider click target on the adjoining floor.
             float reach = .3f;
@@ -135,6 +143,8 @@ namespace MyMangaPublisher.Offices
             Near(tile, false, true, ground.x - tile.x);
             Near(tile + Vector2Int.up, true, false, tile.y + 1 - ground.y);
             Near(tile + Vector2Int.right, false, false, tile.x + 1 - ground.x);
+            if (hit.HasValue)
+                atEnd = hit.Value.Horizontal ? ground.x - tile.x >= .5f : ground.y - tile.y >= .5f;
             return hit;
         }
 
@@ -151,7 +161,7 @@ namespace MyMangaPublisher.Offices
                 {
                     // In angled view, a visible face can project onto the floor
                     // behind it. Prefer the room on the visible side in that case.
-                    var visible = Hit(top.Value, ground.Value, visibility);
+                    var visible = PickEdge(top.Value, ground.Value, visibility);
                     var room = grid.RoomAt(visible?.AdjacentTile ?? Vector2Int.FloorToInt(ground.Value));
                     if (room != null)
                         selection = locked.room != null ? locked : (room, room.ConnectedWalls(visible));

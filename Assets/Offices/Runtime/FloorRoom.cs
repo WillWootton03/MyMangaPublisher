@@ -10,6 +10,20 @@ namespace MyMangaPublisher.Offices
         public IReadOnlyList<Vector2Int> Tiles { get; }
         public IReadOnlyList<WallFace> WallFaces { get; }
         public RectInt Bounds { get; }
+        public int DoorCount { get; private set; }
+
+        internal void RefreshDoorCount(TileGrid grid)
+        {
+            // Both faces of a freestanding partition can belong to this room.
+            HashSet<(Vector2Int, bool)> found = null;
+            if (grid.DoorCount > 0)
+            {
+                foreach (var face in WallFaces)
+                    if (grid.HasDoor(face.Origin, face.Horizontal))
+                        (found ??= new HashSet<(Vector2Int, bool)>()).Add((face.Origin, face.Horizontal));
+            }
+            DoorCount = found?.Count ?? 0;
+        }
 
         Dictionary<WallFace, IReadOnlyList<WallFace>> connected;
         IReadOnlyList<WallFace> enclosing;
@@ -100,6 +114,7 @@ namespace MyMangaPublisher.Offices
             }
             Tiles = tiles.AsReadOnly();
             WallFaces = faces.AsReadOnly();
+            RefreshDoorCount(grid);
             Bounds = new RectInt(min, max - min + Vector2Int.one);
         }
     }

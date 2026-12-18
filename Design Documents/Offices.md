@@ -84,7 +84,7 @@ Each floor has a tile grid. Item dimensions are listed in tiles in the asset tab
 
 - **Walls** sit on the edges between tiles, so they don't use up floor tiles. The building's outer walls come with the office.
 - Assign a type to each enclosed room. Only compatible furnishings can go inside it. Doors connect rooms and let staff reach facilities.
-- Place windows on outside walls. The first three windows in a room each add 2 to its workers’ weekly [mood target](Employees.md#mood), up to +6. Doors provide access and have no mood bonus.
+- Place windows on outside walls. Show the full window mesh only while its wall is at full height. Lowering or hiding that wall hides the mesh and leaves the window count unchanged. The first three windows in a room each add 2 to its workers’ weekly [mood target](Employees.md#mood), up to +6. Doors provide access and have no mood bonus.
 - Stairs and later elevators connect floors.
 
 ### Door and window counts

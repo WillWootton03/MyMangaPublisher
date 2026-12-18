@@ -32,7 +32,7 @@ namespace MyMangaPublisher.Offices
         public void Rebuild(WallPainting paint)
         {
             foreach (var layer in committed) layer.Clear();
-            foreach (var pair in paint.Painted) committed[Group(pair.Key)].Add(pair.Key, pair.Value);
+            foreach (var pair in paint.Painted) committed[Group(pair.Key)].Add(pair.Key, pair.Value, grid.HasDoor(pair.Key.Origin, pair.Key.Horizontal));
             foreach (var layer in committed) layer.Show(palette, plain);
             Hide();
         }
@@ -40,7 +40,7 @@ namespace MyMangaPublisher.Offices
         public void Preview(WallPainting paint)
         {
             foreach (var layer in preview) layer.Clear();
-            foreach (var face in paint.Preview) preview[Group(face)].Add(face, paint.Brush);
+            foreach (var face in paint.Preview) preview[Group(face)].Add(face, paint.Brush, grid.HasDoor(face.Origin, face.Horizontal));
             foreach (var layer in preview) layer.Show(palette, plain);
         }
 
@@ -100,8 +100,10 @@ namespace MyMangaPublisher.Offices
                 indices.Add(i); indices.Add(i + 2); indices.Add(i + 3);
             }
 
-            public void Add(WallFace face, FloorFinish finish)
+            public void Add(WallFace face, FloorFinish finish, bool door)
             {
+                // A cutaway has no wall above the door to receive paint.
+                if (door && renderer.transform.parent.localScale.y == WallVisibility.Lowered) return;
                 int key = finish.Pattern << 8 | finish.Color;
                 var n = face.Horizontal ? Vector3.forward : Vector3.right;
                 if (!face.Positive) n = -n;
@@ -113,7 +115,9 @@ namespace MyMangaPublisher.Offices
                 // shows each side's finish separately even when viewed from above.
                 float offset = preview ? .006f : .003f;
                 float width = WallView.Thickness * .5f + offset;
-                Quad(key, start + n * width + Vector3.up * .065f, along, Vector3.up * .875f, n);
+                // Preserve both stored finishes but only draw the lintel above a door.
+                float bottom = door ? WallView.DoorTop : .065f;
+                Quad(key, start + n * width + Vector3.up * bottom, along, Vector3.up * (.94f - bottom), n);
                 var cap = start + Vector3.up * (1 + offset) + n * width;
                 Quad(key, cap, along, -n * (width - .01f), Vector3.up);
                 if (preview) Quad(Rim, cap + n * .09f, along, -n * .09f, Vector3.up);

@@ -151,6 +151,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.OfficeGridPreview
   floor: {fileID: 1811164035}
   deskModel: {fileID: 3710508286095983393, guid: 3f404d3f6fa58d24e9c6a6fa39c297fb, type: 3}
+  doorModel: {fileID: 8771091787928289351, guid: 49116e185db2e3e48b3e3ea76f536c87, type: 3}
   computerModel: {fileID: 4945191197408184404, guid: 2840dcb2e971dcb419ba7046118a19cc, type: 3}
   chairModel: {fileID: -1239618735503676055, guid: f2e01867ccf6dbd47ad7b1a9e3057fc2, type: 3}
   furnitureMaterial: {fileID: 2100000, guid: 520be160b0884a9b80c6f99782477424, type: 2}

@@ -97,6 +97,7 @@ namespace MyMangaPublisher.Offices
         SurfaceType MovingSurfaces => pending?.AllowedSurfaces ?? (dragging ? active?.AllowedSurfaces : null) ?? SurfaceType.None;
         bool MovingAccessory => pending?.Kind == FurnitureKind.SurfaceItem || (dragging && active is SurfaceItem);
         bool MovingTV => pending?.Kind == FurnitureKind.Television || (dragging && active?.Kind == FurnitureKind.Television);
+        bool MovingToilet => pending?.Kind == FurnitureKind.Toilet || (dragging && active?.Kind == FurnitureKind.Toilet);
         bool MovingSurfaceItem => MovingSurfaces != SurfaceType.None;
         float blockedUntil;
         [Tooltip("Preview the build controls for a decade. This does not change placed models.")]
@@ -530,6 +531,17 @@ namespace MyMangaPublisher.Offices
                         }
                     }
                 }
+                else if (MovingToilet && overBoard)
+                {
+                    // The stall is open at the top. At an angle, its back panel can project past its tiles.
+                    if (HoldingAttachment && HitsModel(ray, active)) tile = pivot;
+                    else
+                    {
+                        if (dragging && navigation.Angled) tile = ProjectCell(ray, grabHeight) ?? tile;
+                        if (Grid.ItemAt(tile.Value)?.Kind != FurnitureKind.ToiletStall)
+                            tile = StallUnderPointer(ray, tile.Value) ?? tile;
+                    }
+                }
                 else if (MovingTV && overBoard)
                 {
                     // Snap either half of a dragged TV, even if its pivot is on the right.
@@ -595,6 +607,24 @@ namespace MyMangaPublisher.Offices
             var min = Vector2Int.Max(Vector2Int.zero, Vector2Int.Min(floorTile, upper));
             var max = Vector2Int.Min(new Vector2Int(Grid.Width - 1, Grid.Depth - 1), Vector2Int.Max(floorTile, upper));
             return new RectInt(min, Vector2Int.Max(Vector2Int.zero, max - min + Vector2Int.one));
+        }
+
+        Vector2Int? StallUnderPointer(Ray ray, Vector2Int floorTile)
+        {
+            Vector2Int? result = null;
+            float nearest = float.PositiveInfinity;
+            foreach (var tile in RayCells(ray, floorTile).allPositionsWithin)
+            {
+                var stall = Grid.ItemAt(tile);
+                if (stall?.Kind != FurnitureKind.ToiletStall) continue;
+                foreach (var part in surfaces[models[stall]])
+                {
+                    if (!part.bounds.IntersectRay(ray, out float distance) || distance >= nearest) continue;
+                    nearest = distance;
+                    result = tile;
+                }
+            }
+            return result;
         }
 
         float SurfaceHeight(PlacedItem host)
@@ -691,7 +721,10 @@ namespace MyMangaPublisher.Offices
                 if (item.Kind == FurnitureKind.DiningTable)
                     foreach (var chair in item.Seats)
                         if (chair != null) Check(chair, chair.GroupArea);
-                Check(item, item.OccupiedArea);
+                // The stall body has one solid bounding box spanning the empty interior.
+                // Let the toilet inside win a direct hit, leaving the surrounding panels selectable.
+                if (item.Kind != FurnitureKind.ToiletStall || picked?.AttachedTo != item)
+                    Check(item, item.OccupiedArea);
             }
             mounted = picked?.IsMounted == true || picked is { Kind: FurnitureKind.DiningChair, AttachedTo: not null }
                 ? picked : null;
@@ -1182,6 +1215,8 @@ namespace MyMangaPublisher.Offices
         {
             var parent = models[host];
             var t = parent.transform;
+            // The toilet rests on the floor against the back of the enclosure.
+            if (host.Kind == FurnitureKind.ToiletStall) return t.position + t.forward * .30f;
             var offset = host.Offset(slot);
             var point = t.position + Vector3.up * SurfaceHeight(host);
             if (host is WallItem)
@@ -1299,6 +1334,8 @@ namespace MyMangaPublisher.Offices
             return new Vector4(Row(3), Row(2), Row(1), Row(0));
         }
 
+        static string ToiletHint(bool valid) => valid ? "Place inside this stall" : "Blocked   ·   This stall already has a toilet";
+
         void Refresh()
         {
             bool editing = (IsPlacing || dragging) && !HoldingAttachment;
@@ -1308,10 +1345,11 @@ namespace MyMangaPublisher.Offices
             bool valid = editing && hovered != None && plan.Valid;
             bool snapping = valid && plan.TargetSurface != null;
             bool diningSeat = MovingDiningChair && plan.TargetSurface != null;
+            bool mountedPreview = MovingSurfaceItem || (MovingTV || MovingToilet) && plan.TargetSurface != null;
             if (editing)
             {
                 var model = IsPlacing ? pending.Preview : models[active];
-                if (MovingSurfaceItem || MovingTV && plan.TargetSurface != null)
+                if (mountedPreview)
                 {
                     if (plan.TargetSurface != null)
                         ShowMounted(model, plan.TargetSurface, plan.Slot, !valid, MovingAccessory ? candidate.Rotation : 0);
@@ -1358,17 +1396,19 @@ namespace MyMangaPublisher.Offices
             colors.SetVector(SelectionSeats, selection.width == 0 ? Vector4.zero :
                 DiningRows(active, active?.Placement.Rotation ?? 0));
             colors.SetFloat(Blocked, (editing && !valid) || (wallMode && wallTool.Blocked) ? 1 : 0);
-            var pose = snapping ? (MovingSurfaceItem || MovingTV ? plan.TargetSurface.Placement :
+            var pose = snapping ? (mountedPreview ? plan.TargetSurface.Placement :
                     new SeatLayout(plan.TargetSurface.Placement, plan.Slot).ChairPose) :
                 editing ? candidate : active?.Placement ?? default;
             bool showFacing = editing ? MovingChair && !snapping || MovingDiningChair && !diningSeat :
                 active is ChairItem && active.AttachedTo == null;
             bool cooler = (pending?.Kind ?? active?.Kind) == FurnitureKind.WaterCooler;
+            bool toilet = editing ? MovingToilet && plan.TargetSurface == null :
+                active is { Kind: FurnitureKind.Toilet, IsMounted: false };
             var facing = Vector4.zero;
-            if ((showFacing || cooler) && (!editing || hasPointer))
+            if ((showFacing || cooler || toilet) && (!editing || hasPointer))
             {
-                // Reuse the chair arrow to mark the tap side during placement and rotation.
-                var forward = cooler ? -pose.Forward : pose.Forward;
+                // The arrow points toward the required standing tile.
+                var forward = cooler || toilet ? -pose.Forward : pose.Forward;
                 facing = new Vector4(pose.Area.center.x, pose.Area.center.y, forward.x, forward.y);
             }
             colors.SetVector(ChairFacing, facing);
@@ -1385,6 +1425,8 @@ namespace MyMangaPublisher.Offices
                 if (SelectedDecor.tool == BuildTool.Prop)
                 {
                     hint = covered ? "Blocked   ·   Clear the wall above the entire worktop" :
+                        MovingToilet && plan.TargetSurface != null ? ToiletHint(valid) :
+                        MovingToilet ? ToiletFloorHint(hasPointer && !valid) :
                         MovingDiningChair ? DiningChairHint(plan) :
                         (MovingSurfaceItem || MovingTV) && plan.TargetSurface != null && !valid ?
                         "Blocked   ·   Check the slot and clearance" :
@@ -1396,7 +1438,8 @@ namespace MyMangaPublisher.Offices
                         "Click to place   ·   R to rotate   ·   Esc to cancel";
                     return;
                 }
-                hint = SelectedDecor.fixture == WallFixture.RangeHood ? "Choose the wall directly above an oven" :
+                hint = SelectedDecor.fixture == WallFixture.ToiletRoll ? "Choose a free wall or the side of a toilet" :
+                    SelectedDecor.fixture == WallFixture.RangeHood ? "Choose the wall directly above an oven" :
                     SelectedDecor.fixture == WallFixture.Cupboard ? "Choose a wall   ·   Blocks the counter below" :
                     SelectedDecor.IsWallShelf ? "Aim high or midway up the wall   ·   Short items fit below a middle shelf" :
                     PlacingWallItem ? "Click a free wall face   ·   Esc to cancel" :
@@ -1463,6 +1506,8 @@ namespace MyMangaPublisher.Offices
                 pending?.Kind == FurnitureKind.DeskPreset ? "Choose an empty desk   ·   Esc or Delete to cancel" :
                 MovingSurfaceItem && IsPlacing ? "Choose a compatible surface   ·   Esc or Delete to cancel" :
                 MovingSurfaceItem ? "Drag to a free surface   ·   Release elsewhere to return   ·   Delete to remove" :
+                MovingToilet && plan.TargetSurface != null ? ToiletHint(valid) :
+                MovingToilet ? ToiletFloorHint(hasPointer && !valid) :
                 MovingTV && snapping ? "Release to attach to the TV stand" :
                 snapping ? "Release on desk to connect   ·   Reserves 2×2 tiles" :
                 plan.TargetDesk?.ConnectedChair != null ? "Blocked   ·   This desk already has a chair" :
@@ -1471,6 +1516,7 @@ namespace MyMangaPublisher.Offices
                 SelectedDecor?.tool == BuildTool.MeetingTable ? "Table with six chairs   ·   3 × 4 tiles   ·   R to rotate" :
                 editing && hasPointer && !valid ? "Blocked   ·   Keep the whole item on free tiles" :
                 !editing && active?.Kind == FurnitureKind.Computer ? "Drag to another desk   ·   Click to select" :
+                !editing && active is { Kind: FurnitureKind.Toilet, IsMounted: true } ? "Drag to the floor or an empty stall" :
                 !editing && active?.IsMounted == true ? "Drag to another surface   ·   R to rotate   ·   Click to select" :
                 !editing && active?.AttachedTo != null ? "Connected   ·   Drag chair to detach   ·   Click to select" :
                 active?.HasChairs == true || active?.MountedItem != null ? "Move or rotate together   ·   Delete removes all attached items" :
@@ -1486,6 +1532,12 @@ namespace MyMangaPublisher.Offices
             plan.Valid ? "Release to attach here   ·   One chair per side" :
             plan.TargetSurface.ChairAt(plan.Slot) != null ? "This side already has a chair" :
             "Blocked   ·   Clear both tiles along this side";
+
+        string ToiletFloorHint(bool blocked) => blocked && Grid.RollConflictsWith(candidate)
+            ? "Blocked   ·   Rotate the toilet to put the roll on its left or right"
+            : blocked
+            ? "Blocked   ·   Keep the tile in front clear   ·   R to rotate"
+            : "Leave one tile clear in front or place inside an empty stall   ·   R to rotate";
 
         static string CoolerHint(bool blocked) => blocked
             ? "Blocked   ·   Keep the tile in front of the taps clear   ·   R to rotate"

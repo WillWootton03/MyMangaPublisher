@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace MyMangaPublisher.Offices
 {
-    public enum WallFixture { Decoration, Cupboard, RangeHood }
+    public enum WallFixture { Decoration, Cupboard, RangeHood, ToiletRoll, Urinal, Divider }
 
     public enum MountLevel { Full, Lower, Upper }
 
@@ -51,9 +51,15 @@ namespace MyMangaPublisher.Offices
         readonly Dictionary<Vector2Int, WallItem> overhead = new();
         int shelfCount;
 
+        static bool UsesFloorTile(WallFixture fixture) =>
+            fixture is WallFixture.Cupboard or WallFixture.RangeHood or WallFixture.ToiletRoll;
+
         internal bool HasHood(PlacedItem oven) =>
-            oven?.Kind == FurnitureKind.Oven && overhead.TryGetValue(oven.Placement.Area.min, out var mount) &&
-            mount.Fixture == WallFixture.RangeHood;
+            oven?.Kind == FurnitureKind.Oven && OverheadAt(oven.Placement.Area.min)?.Fixture == WallFixture.RangeHood;
+
+        // Rolls stay on the wall. Only a roll at the proposed destination can constrain a toilet.
+        internal bool RollConflictsWith(FloorPlacement target) =>
+            OverheadAt(target.Area.min) is { Fixture: WallFixture.ToiletRoll } roll && !target.IsSideWall(roll.Face);
 
         internal bool CoveredCounter(RectInt area)
         {
@@ -83,7 +89,7 @@ namespace MyMangaPublisher.Offices
         float FloorTop(string id, PlacedItem item)
         {
             float tallest = 0;
-            if (item != null)
+            if (item != null && item.Kind != FurnitureKind.ToiletStall)
                 foreach (var prop in item.Mounts)
                     if (prop != null)
                         tallest = Mathf.Max(tallest, item.Offset(prop.MountSlot).y +
@@ -106,8 +112,8 @@ namespace MyMangaPublisher.Offices
             return true;
         }
 
-        // Tall appliances reach the upper wall. Check only the faces bordering their tiles.
-        bool TallApplianceFits(RectInt area)
+        // Tall furniture reaches the upper wall. Check only the faces bordering their tiles.
+        bool UpperSpaceFree(RectInt area)
         {
             if (CoveredCounter(area)) return false;
             if (!HasShelves) return true;
@@ -168,13 +174,16 @@ namespace MyMangaPublisher.Offices
                 (moving != null && (!Owns(moving) || moving.IsShelf != shelf)))
                 return false;
 
-            if (fixture != WallFixture.Decoration)
+            if (UsesFloorTile(fixture))
             {
                 if (width != 1 || shelf) return false;
                 var tile = first.AdjacentTile;
                 if (overhead.TryGetValue(tile, out var existing) && existing != moving) return false;
                 var below = ItemAt(tile);
                 if (fixture == WallFixture.RangeHood && below?.Kind != FurnitureKind.Oven) return false;
+                // A free wall needs no toilet. The floor occupant of a furnished stall is still the stall.
+                if (fixture == WallFixture.ToiletRoll && below != null &&
+                    (below.Kind != FurnitureKind.Toilet || !below.Placement.IsSideWall(first))) return false;
                 // Covering either half locks the entire worktop. Never hide existing contents.
                 if (below?.Surface == SurfaceType.Counter && below.MountedItem != null) return false;
             }
@@ -195,8 +204,8 @@ namespace MyMangaPublisher.Offices
                     HasDoor(face.Origin, face.Horizontal) || HasWindow(face.Origin, face.Horizontal) ||
                     (target != MountLevel.Upper && Blocked(face, MountLevel.Lower)) ||
                     (target != MountLevel.Lower && Blocked(face, MountLevel.Upper))) return false;
-                if ((shelf || fixture != WallFixture.Decoration) &&
-                    ItemAt(face.AdjacentTile)?.Kind.IsTallAppliance() == true) return false;
+                if ((shelf || UsesFloorTile(fixture)) &&
+                    ItemAt(face.AdjacentTile)?.Kind.NeedsUpperClearance() == true) return false;
                 if (target == MountLevel.Lower)
                 {
                     var tile = face.AdjacentTile;
@@ -250,7 +259,7 @@ namespace MyMangaPublisher.Offices
 
         void IndexMount(WallItem item, bool add)
         {
-            if (item.Fixture != WallFixture.Decoration)
+            if (UsesFloorTile(item.Fixture))
             {
                 if (add) overhead.Add(item.Face.AdjacentTile, item);
                 else overhead.Remove(item.Face.AdjacentTile);

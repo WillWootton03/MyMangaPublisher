@@ -202,6 +202,14 @@ Full-size fridges and vending machines need clearance from wall cupboards and sh
 
 A range hood needs an oven on the tile directly below it, on the same side of the wall. Move the hood to another oven or remove it before moving or deleting the oven. The oven may rotate in place.
 
+### Bathroom placement
+
+Place a toilet on a free tile or over any tile in an empty toilet stall. The stall reserves its whole footprint. Its single toilet sits inside, faces the door and follows the stall when moved or rotated. Drag the toilet out to detach it. Deleting a furnished stall removes both pieces. Undo restores the pair. Only the toilet contributes toilet capacity.
+
+A standalone toilet needs one walkable tile directly in front of the bowl. The placement arrow points to that tile. Keep the tile clear of furniture and keep the edge between it and the toilet free of walls. A toilet inside a stall uses the space inside the enclosure. Sinks, urinals and showers require no extra standing tile.
+
+A toilet roll sits at the center of one wall tile. It can hang beside an empty tile. Placing, moving or removing either item leaves the other in place. When a toilet shares the wall’s room-facing tile, the roll must be on its left or right. Check this at the destination when placing or moving either item and when rotating a toilet. A roll cannot share a tile with an empty or occupied stall.
+
 ### Door placement
 
 Doors require an interior wall and one walkable tile on each side. Enforce this in either placement order. Reject furniture, connected chairs and lower shelves that would obstruct either tile, including when moved. Rugs and upper shelves leave the tiles walkable. Moving or removing a door releases its old tiles unless another door still needs them.
@@ -238,9 +246,16 @@ Show a red outline and tint when a new or moving door snaps to an invalid wall. 
 | Kitchen | Toaster | 1 × 1 | | $100 | Uses one clear counter slot. |
 | Dining hall | Dining table | 2 × 2 | 2 | $200 | Buy empty. Up to four attached dining chairs, one per side. Service capacity remains a separate testing value. |
 | Dining hall | Dining chair | 1 × 1 loose | | $60 | Buy separately. Attaching reserves both tiles along the chosen side. |
-| Bathroom | Shower stall | 2 × 2 | 4 | $800 | |
-| Bathroom | Toilet | 1 × 1 | 2 | $400 | |
+| Bathroom | Shower stall | 1 × 1 | 4 | $800 | One tile for every style. |
+| Bathroom | Toilet | 1 × 1 | 2 | $400 | Leave the tile in front clear when freestanding. |
 | Bathroom | Sink | 1 × 1 | 1 | $200 | |
+| Bathroom | Toilet stall | 2 × 2 | | $200 | Prototype. Holds one separately purchased toilet. |
+| Bathroom | Toilet roll | 1 wall tile | | $60 | Prototype. Mount independently on a free wall. Beside a toilet, use the left or right side only. |
+| Bathroom | Bench | 2 × 1 | | $100 | Prototype. |
+| Bathroom | Locker, cleaning cart | 1 × 1 | | $100 | Prototype price per item. |
+| Bathroom | Urinal | 1 wall tile | | $200 | Prototype. |
+| Bathroom | Hand dryer | 1 wall tile | | $100 | Prototype. |
+| Bathroom | Privacy divider, soap dispenser, paper towels, towel rack | 1 wall tile | | $60 | Prototype price per item. |
 | Library | Bookshelf | 1 × 2 | | $200 | Required |
 | Library | Reading chair | 1 × 1 | | $80 | Required |
 | Library | Reading table | 1 × 2 | | $150 | |

@@ -28,8 +28,12 @@ namespace MyMangaPublisher.Offices
             _ => Vector2Int.left
         };
 
-        // The taps face local -Z. The standing tile is shared walkable space.
-        public Vector2Int TapAccess => Area.min - Forward;
+        // The bowl and cooler taps both face local -Z.
+        public Vector2Int InteractionTile => Area.min - Forward;
+
+        // A side wall runs parallel to the direction the user faces.
+        internal bool IsSideWall(WallFace face) =>
+            face.AdjacentTile == Area.min && face.Horizontal == (Forward.x != 0);
 
         // Floor surfaces keep a stable grid anchor regardless of the visual offset.
         public FloorPlacement SurfaceAnchor => new FloorPlacement(Area.min, Vector2Int.one, Rotation);
@@ -48,7 +52,8 @@ namespace MyMangaPublisher.Offices
     public enum FurnitureKind { Other, Desk, Chair, Computer, Table, Bookshelf, SurfaceItem, Rug, WallItem,
         FloorPlant, WaterCooler, Bin, MangaRack, DeskPreset, ReceptionDesk,
         CoffeeTable, TVStand, Sofa, ReadingChair, Television, DiningTable, DiningChair, Counter, Oven,
-        Fridge, MiniFridge, KitchenSink, Dishwasher, VendingMachine }
+        Fridge, MiniFridge, KitchenSink, Dishwasher, VendingMachine,
+        Toilet, ToiletStall, BathroomSink, Shower, BathroomLocker }
 
     [Flags]
     public enum SurfaceType { None = 0, Desk = 1, Table = 2, Bookshelf = 4, WallShelf = 8, ReceptionDesk = 16,
@@ -94,8 +99,12 @@ namespace MyMangaPublisher.Offices
             FurnitureKind.Counter or FurnitureKind.Oven or
             FurnitureKind.KitchenSink or FurnitureKind.Dishwasher;
 
-        public static bool IsTallAppliance(this FurnitureKind kind) =>
-            kind is FurnitureKind.Fridge or FurnitureKind.VendingMachine;
+        public static bool NeedsFrontAccess(this FurnitureKind kind) =>
+            kind is FurnitureKind.WaterCooler or FurnitureKind.Toilet;
+
+        public static bool NeedsUpperClearance(this FurnitureKind kind) =>
+            kind is FurnitureKind.Fridge or FurnitureKind.VendingMachine or FurnitureKind.ToiletStall or
+                FurnitureKind.Shower or FurnitureKind.BathroomLocker;
 
         public static SurfaceType Provides(this FurnitureKind kind) => kind switch
         {

@@ -17,9 +17,10 @@ namespace MyMangaPublisher.Offices
         internal TileGrid Owner { get; set; }
 
         public PlacedItem AttachedTo { get; internal set; }
-        // Slot zero on a desk or TV stand holds its dedicated device. Every other
-        // slot has a corresponding position in the catalogue's surface layout.
-        internal int FirstAccessory => Surface is SurfaceType.Desk or SurfaceType.TVStand ? 1 : 0;
+        // Slot zero is reserved for a desk device, TV or enclosed toilet.
+        // A stall has no accessory surface and accepts only its dedicated slot.
+        internal int FirstAccessory => Surface is SurfaceType.Desk or SurfaceType.TVStand ||
+            Kind == FurnitureKind.ToiletStall ? 1 : 0;
         Vector3[] offsets = Array.Empty<Vector3>();
         internal PlacedItem[] Mounts { get; private set; } = Array.Empty<PlacedItem>();
         // Seating uses the same attachment history as surface objects, but owns floor cells.
@@ -37,7 +38,7 @@ namespace MyMangaPublisher.Offices
         {
             if (Seats.Length == 0 && Kind is FurnitureKind.Desk or FurnitureKind.DiningTable)
                 Seats = new PlacedItem[Kind == FurnitureKind.Desk ? 1 : SeatLayout.DiningSides];
-            if (Surface == SurfaceType.None || Mounts.Length != 0) return;
+            if (Mounts.Length != 0 || (Surface == SurfaceType.None && FirstAccessory == 0)) return;
             // Use the unrotated width so turning an island never loses its second slot.
             offsets = Owner.Slots.For(Surface, Placement.Size.x);
             Mounts = new PlacedItem[FirstAccessory + offsets.Length];

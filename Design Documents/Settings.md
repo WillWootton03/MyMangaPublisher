@@ -1635,9 +1635,16 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Kitchen | Toaster | 1 × 1 | | $100 | Uses one clear counter slot. |
 | Dining hall | Dining table | 2 × 2 | 2 | $200 | Buy empty. Up to four attached dining chairs, one per side. Service capacity remains a separate testing value. |
 | Dining hall | Dining chair | 1 × 1 loose | | $60 | Buy separately. Attaching reserves both tiles along the chosen side. |
-| Bathroom | Shower stall | 2 × 2 | 4 | $800 | |
-| Bathroom | Toilet | 1 × 1 | 2 | $400 | |
+| Bathroom | Shower stall | 1 × 1 | 4 | $800 | One tile for every style. |
+| Bathroom | Toilet | 1 × 1 | 2 | $400 | Leave the tile in front clear when freestanding. |
 | Bathroom | Sink | 1 × 1 | 1 | $200 | |
+| Bathroom | Toilet stall | 2 × 2 | | $200 | Prototype. Holds one separately purchased toilet. |
+| Bathroom | Toilet roll | 1 wall tile | | $60 | Prototype. Mount independently on a free wall. Beside a toilet, use the left or right side only. |
+| Bathroom | Bench | 2 × 1 | | $100 | Prototype. |
+| Bathroom | Locker, cleaning cart | 1 × 1 | | $100 | Prototype price per item. |
+| Bathroom | Urinal | 1 wall tile | | $200 | Prototype. |
+| Bathroom | Hand dryer | 1 wall tile | | $100 | Prototype. |
+| Bathroom | Privacy divider, soap dispenser, paper towels, towel rack | 1 wall tile | | $60 | Prototype price per item. |
 | Library | Bookshelf | 1 × 2 | | $200 | Required |
 | Library | Reading chair | 1 × 1 | | TBD | Required |
 | Library | Reading table | 1 × 2 | | $150 | |

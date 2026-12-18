@@ -71,7 +71,7 @@ namespace MyMangaPublisher.Offices.Tests
             var top = tile + Vector2Int.up;
             var shared = new RectInt(tile, Vector2Int.one);
             var rotated = Cell(top, 90);
-            var next = new RectInt(rotated.TapAccess, Vector2Int.one);
+            var next = new RectInt(rotated.InteractionTile, Vector2Int.one);
             Assert.True(grid.TryPlace("cooler", 100, Cell(top, 0), out var a, FurnitureKind.WaterCooler));
             Assert.True(grid.TryPlace("cooler", 100, Cell(tile + Vector2Int.down, 180), out var b, FurnitureKind.WaterCooler));
             Assert.True(grid.TryMove(a, rotated));
@@ -88,34 +88,38 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.True(grid.IsFree(next));
         }
 
-        [TestCase(0)]
-        [TestCase(90)]
-        [TestCase(180)]
-        [TestCase(270)]
-        public void TapSideMustRemainReachableFromTheFloor(int rotation)
+        [TestCase(FurnitureKind.WaterCooler, 0)]
+        [TestCase(FurnitureKind.WaterCooler, 90)]
+        [TestCase(FurnitureKind.WaterCooler, 180)]
+        [TestCase(FurnitureKind.WaterCooler, 270)]
+        [TestCase(FurnitureKind.Toilet, 0)]
+        [TestCase(FurnitureKind.Toilet, 90)]
+        [TestCase(FurnitureKind.Toilet, 180)]
+        [TestCase(FurnitureKind.Toilet, 270)]
+        public void FrontTileMustRemainReachable(FurnitureKind kind, int rotation)
         {
             var grid = new TileGrid(9, 9);
             var center = new Vector2Int(4, 4);
             var pose = Cell(center, rotation);
-            var standing = pose.TapAccess;
+            var standing = pose.InteractionTile;
             var edge = center - pose.Forward * 4;
-            Assert.False(grid.Plan(FurnitureKind.WaterCooler, Cell(edge, rotation)).Valid);
-            Assert.True(grid.Plan(FurnitureKind.WaterCooler, Cell(edge, (rotation + 180) % 360)).Valid);
+            Assert.False(grid.Plan(kind, Cell(edge, rotation)).Valid);
+            Assert.True(grid.Plan(kind, Cell(edge, (rotation + 180) % 360)).Valid);
             Assert.True(grid.TryPlace("bin", 25, Cell(standing), out var bin, FurnitureKind.Bin));
-            Assert.False(grid.TryPlace("cooler", 100, pose, out _, FurnitureKind.WaterCooler));
+            Assert.False(grid.TryPlace("fixture", 100, pose, out _, kind));
             Assert.True(grid.TryMove(bin, Cell(center + pose.Forward)));
-            Assert.True(grid.TryPlace("cooler", 100, pose, out var cooler, FurnitureKind.WaterCooler));
-            Assert.False(grid.TryMove(cooler, Cell(center, (rotation + 180) % 360)));
+            Assert.True(grid.TryPlace("fixture", 100, pose, out var fixture, kind));
+            Assert.False(grid.TryMove(fixture, Cell(center, (rotation + 180) % 360)));
             Assert.False(grid.TryMove(bin, Cell(standing)));
             Assert.True(grid.TryPlace("rug", 50, Cell(standing), out _, FurnitureKind.Rug));
             Assert.False(grid.TryEditRoom(new RectInt(standing, Vector2Int.one)));
             var origin = Vector2Int.Max(center, standing);
             var run = new WallRun(origin, origin + (pose.Forward.y == 0 ? Vector2Int.up : Vector2Int.right));
             Assert.False(grid.TryEditWalls(run));
-            Assert.True(grid.TryMove(cooler, Cell(standing, rotation)));
+            Assert.True(grid.TryMove(fixture, Cell(standing, rotation)));
             Assert.True(grid.TryEditWalls(run));
-            Assert.True(grid.TryRemove(cooler));
-            Assert.False(grid.Plan(FurnitureKind.WaterCooler, pose).Valid);
+            Assert.True(grid.TryRemove(fixture));
+            Assert.False(grid.Plan(kind, pose).Valid);
         }
 
         [TestCase(true, true)]
@@ -356,10 +360,10 @@ namespace MyMangaPublisher.Offices.Tests
                 var size = entry.label switch
                 {
                     "Sofa" => new Vector2Int(3, 1),
-                    "Dining table" => new Vector2Int(2, 2),
+                    "Dining table" or "Toilet stall" => new Vector2Int(2, 2),
                     "Credenza" or "Office lockers" or "Copier / printer" or "Standing whiteboard" or
                     "Standing presentation board" or "Waiting bench" or "Coffee table" or "TV stand" or
-                    "Television" or "Reading table" or "Kitchen island" or "Coffee bar" => new Vector2Int(2, 1),
+                    "Television" or "Reading table" or "Kitchen island" or "Coffee bar" or "Bathroom bench" => new Vector2Int(2, 1),
                     _ => entry.propKind == FurnitureKind.Bookshelf ? new Vector2Int(2, 1) : Vector2Int.one
                 };
                 Assert.AreEqual(size, entry.size, entry.label);
@@ -371,7 +375,7 @@ namespace MyMangaPublisher.Offices.Tests
                     Assert.NotNull(source, entry.label);
                     Assert.True(ids.Add(source.name), source.name);
                     Assert.NotNull(source.GetComponentInChildren<MeshRenderer>(true), source.name);
-                    if (entry.HasVariants) Assert.That(entry.variants[i].thumbnail, Is.InRange(0, 1320));
+                    if (entry.HasVariants) Assert.That(entry.variants[i].thumbnail, Is.InRange(0, 1880));
 
                     var grid = new TileGrid(8, 8);
                     var origin = new Vector2Int(4, 4);
@@ -437,7 +441,7 @@ namespace MyMangaPublisher.Offices.Tests
                     Assert.AreEqual(i, entry.Resolve(row.era, row.variant, row.style), entry.label);
                 }
             }
-            Assert.AreEqual(1233, ids.Count);
+            Assert.AreEqual(1793, ids.Count);
         }
 
         BuildCatalogue.Entry Card(string label) =>

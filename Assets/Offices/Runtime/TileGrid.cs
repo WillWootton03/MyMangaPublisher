@@ -178,7 +178,7 @@ namespace MyMangaPublisher.Offices
         static (Vector2Int first, Vector2Int second) DoorTiles(WallFace face) =>
             (face.Origin, face.Origin - (face.Horizontal ? Vector2Int.up : Vector2Int.right));
 
-        // Several doors or taps may use the same walkable tile.
+        // Several doors and fixtures may share the same walkable tile.
         internal bool DoorAccessClear(WallFace face)
         {
             var (first, second) = DoorTiles(face);
@@ -543,7 +543,7 @@ namespace MyMangaPublisher.Offices
         }
 
         static bool RequiresAccess(PlacedItem item, Vector2Int tile) =>
-            item?.Kind == FurnitureKind.WaterCooler && item.Placement.TapAccess == tile;
+            item != null && !item.IsMounted && item.Kind.NeedsFrontAccess() && item.Placement.InteractionTile == tile;
 
         // Only committed edits (including history replay) change the counts.
         void UpdateAccess(Vector2Int tile, bool remove)
@@ -556,13 +556,13 @@ namespace MyMangaPublisher.Offices
         {
             int count = reservedAccess[tile.x, tile.y];
             if (count == 0) return false;
-            // A moving cooler may reuse its own standing tile only if nobody else needs it.
+            // A moving fixture may reuse its own standing tile only if nobody else needs it.
             return count > 1 || !Owns(moving) || !RequiresAccess(moving, tile);
         }
 
-        bool CanReachTaps(FloorPlacement pose, PlacedItem moving)
+        bool FrontAccessible(FloorPlacement pose, PlacedItem moving)
         {
-            var access = pose.TapAccess;
+            var access = pose.InteractionTile;
             return Walkable(access, moving) && !HasWall(Vector2Int.Max(access, pose.Area.min), pose.Forward.y != 0);
         }
 
@@ -614,6 +614,19 @@ namespace MyMangaPublisher.Offices
                 return new PlacementPlan(false, default);
             if (kind == FurnitureKind.Rug)
                 return new PlacementPlan(RugFits(target.Area, moving), target.Area);
+            if (kind == FurnitureKind.Oven && (target.Size != Vector2Int.one ||
+                (HasHood(moving) && moving.Placement.Area.min != target.Area.min)))
+                return new PlacementPlan(false, target.Area);
+            if (kind == FurnitureKind.Toilet && (target.Size != Vector2Int.one || RollConflictsWith(target)))
+                return new PlacementPlan(false, target.Area);
+
+            if (kind == FurnitureKind.Toilet && ItemAt(target.Area.min) is { Kind: FurnitureKind.ToiletStall } stall)
+            {
+                // The enclosure already owns the four floor tiles. Only its single internal slot changes.
+                bool available = stall.PrimaryMount == null || stall.PrimaryMount == moving;
+                return new PlacementPlan(available, stall.OccupiedArea, stall, 0);
+            }
+
             // TVs can also stand on the floor. Only a stand accepts a mounted screen.
             bool screen = kind == FurnitureKind.Television && ItemAt(target.Area.min)?.Surface == SurfaceType.TVStand;
             if (allowed != SurfaceType.None || screen)
@@ -657,21 +670,21 @@ namespace MyMangaPublisher.Offices
                     return new PlacementPlan(fits, dining ? seat.ChairRow : seat.Footprint, host, slot);
                 }
             }
-            if (kind.IsTallAppliance() && (target.Size != Vector2Int.one || !TallApplianceFits(target.Area)))
-                return new PlacementPlan(false, target.Area);
+            if (kind.NeedsUpperClearance())
+            {
+                var size = kind == FurnitureKind.ToiletStall ? new Vector2Int(2, 2) : Vector2Int.one;
+                if (target.Size != size || !UpperSpaceFree(target.Area))
+                    return new PlacementPlan(false, target.Area);
+            }
             if (kind == FurnitureKind.Counter && (target.Size.y != 1 || target.Size.x is < 1 or > 2 ||
                 (moving?.MountedItem != null && CoveredCounter(target.Area))))
-                return new PlacementPlan(false, target.Area);
-            // Keep the hood supported until the player moves or removes it. In-place rotation is fine.
-            if (kind == FurnitureKind.Oven && (target.Size != Vector2Int.one ||
-                (HasHood(moving) && moving.Placement.Area.min != target.Area.min)))
                 return new PlacementPlan(false, target.Area);
             if (kind == FurnitureKind.DiningTable && target.Size != new Vector2Int(2, 2))
                 return new PlacementPlan(false, target.Area);
             if (kind == FurnitureKind.Desk && target.Size != new Vector2Int(2, 1))
                 return new PlacementPlan(false, target.Area);
 
-            if (kind == FurnitureKind.WaterCooler && (target.Size != Vector2Int.one || !CanReachTaps(target, moving)))
+            if (kind.NeedsFrontAccess() && (target.Size != Vector2Int.one || !FrontAccessible(target, moving)))
                 return new PlacementPlan(false, target.Area);
 
             if (moving != null && moving.Seats.Length > 0)
@@ -903,7 +916,9 @@ namespace MyMangaPublisher.Offices
 
         void Fill(RectInt area, PlacedItem item, bool remove = false)
         {
-            if (item.Kind == FurnitureKind.WaterCooler) UpdateAccess(item.Placement.TapAccess, remove);
+            // Stall toilets use the enclosure's interior and never reserve an outside tile.
+            if (item.Kind.NeedsFrontAccess() && !item.IsMounted)
+                UpdateAccess(item.Placement.InteractionTile, remove);
             var layer = item.Kind == FurnitureKind.Rug ? rugs : occupied;
             foreach (var cell in area.allPositionsWithin)
                 layer[cell.x, cell.y] = remove ? null : item;

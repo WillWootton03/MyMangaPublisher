@@ -19,6 +19,7 @@ MonoBehaviour:
   loungeThumbnails: {fileID: 2800000, guid: b817ae1c38b946798c34327beb27ec19, type: 3}
   diningThumbnails: {fileID: 2800000, guid: 55e88d6e18af4c7c88a04493a9b4c69e, type: 3}
   kitchenThumbnails: {fileID: 2800000, guid: 944764a1655e4a928e4669101c163b51, type: 3}
+  bathroomThumbnails: {fileID: 2800000, guid: 31a5ea26897b44c8a4ac6e236706f5aa, type: 3}
   surfaceSlots:
     counter:
     - {x: 0, y: 0, z: 0}
@@ -4674,26 +4675,2946 @@ MonoBehaviour:
       thumbnail: 957
       model: {fileID: 5721880843627761798, guid: 63cf6fb6738775c46ac831f4bb18a43b, type: 3}
   - label: "Toilet"
-    tool: 0
+    searchTerms: "WC"
+    tool: 12
     rooms: 64
     category: 10
-    thumbnail: 52
+    thumbnail: 1721
     placement: "Floor · 1 × 1"
     price: 400
-  - label: "Shower stall"
-    tool: 0
+    size: {x: 1, y: 1}
+    propKind: 29
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1721
+      model: {fileID: 8771091787928289351, guid: e73cdd0ae63d21e45b0153f7bee6a2db, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1722
+      model: {fileID: 8771091787928289351, guid: e506b3223c6765f49993d9a8d23c27b6, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1723
+      model: {fileID: 8771091787928289351, guid: 4684ce55b28c3ac4fa38eb0bd5db1f3b, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1724
+      model: {fileID: 8771091787928289351, guid: 62739c0dec4b14d48a807ab057c37b76, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1725
+      model: {fileID: 8771091787928289351, guid: 47ce099298d7c3548a1504ed274d52d1, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1726
+      model: {fileID: 8771091787928289351, guid: bbcbc3810f2cba842a7dc9dcdf4d754e, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1727
+      model: {fileID: 8771091787928289351, guid: 0844f7da7f2d28e4b992aa8281a22cbd, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1728
+      model: {fileID: 8771091787928289351, guid: 022377e2941ca784185482fd9837e672, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1729
+      model: {fileID: 8771091787928289351, guid: 28878ad0c97bc444b89b7d4899c9b379, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1730
+      model: {fileID: 8771091787928289351, guid: 81c316af3fdcc90419450db8a25b274e, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1731
+      model: {fileID: 8771091787928289351, guid: de111459b8c84f34dba3e70ba795415d, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1732
+      model: {fileID: 8771091787928289351, guid: 36e2f75d7399cfe4da6c745ec1bc71aa, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1733
+      model: {fileID: 8771091787928289351, guid: c20c124180b4a554cb33cdf7c4ed4315, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1734
+      model: {fileID: 8771091787928289351, guid: d27fe6709b4c61e4f859926961bf4677, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1735
+      model: {fileID: 8771091787928289351, guid: 49245f5b26d42684b94366d497c6e374, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1736
+      model: {fileID: 8771091787928289351, guid: 44d03330eb31bf14b8bac661ea7b39b9, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1737
+      model: {fileID: 8771091787928289351, guid: 04bf08dd83abc494bb7740a44b67869d, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1738
+      model: {fileID: 8771091787928289351, guid: 5b266a111ec6c6741a75c3aee3eb7fce, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1739
+      model: {fileID: 8771091787928289351, guid: fb48573b388e37b4cb8f5364a4ca0dbf, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1740
+      model: {fileID: 8771091787928289351, guid: 8063f035b3afa5a4f90adadfe7dabbef, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1741
+      model: {fileID: 8771091787928289351, guid: 4a6a52a5885d7034b9c544af5a2d7fd9, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1742
+      model: {fileID: 8771091787928289351, guid: 45ad8676126d24e4ebbb2e3e7830c133, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1743
+      model: {fileID: 8771091787928289351, guid: d4ec6050592ddee4186aeff539014e86, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1744
+      model: {fileID: 8771091787928289351, guid: 18dba7e2faba29f4b97035efa149d353, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1745
+      model: {fileID: 8771091787928289351, guid: 0706ecc7e2abc8641add7e81214ff239, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1746
+      model: {fileID: 8771091787928289351, guid: 056048eabaec45547a8be1257f97f65f, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1747
+      model: {fileID: 8771091787928289351, guid: abe3470b6b432aa45b01f68bcb5e2926, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1748
+      model: {fileID: 8771091787928289351, guid: f6235771ac31dae4996cec9d3ae9882d, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1749
+      model: {fileID: 8771091787928289351, guid: 954245fbca7fb784c84b339fcfa2fa86, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1750
+      model: {fileID: 8771091787928289351, guid: 8db1ba2051bf8464c916441da98d7912, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1751
+      model: {fileID: 8771091787928289351, guid: 43623673d0e4d8341a04550a2631e833, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1752
+      model: {fileID: 8771091787928289351, guid: d0680c77aef472f4e8066441027e92fa, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1753
+      model: {fileID: 8771091787928289351, guid: 0ec4e92e61e4d8546a9d3e61dfe5d7e3, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1754
+      model: {fileID: 8771091787928289351, guid: 31bddf7ae8f794d47949caaa565f71de, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1755
+      model: {fileID: 8771091787928289351, guid: a0f0eadb9b0f58141a45918b8bec98ba, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1756
+      model: {fileID: 8771091787928289351, guid: e56ae821ef19cda47b1487e7bbb7102a, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1757
+      model: {fileID: 8771091787928289351, guid: eaa5295f239d0dc4a970a9f5ba258d42, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1758
+      model: {fileID: 8771091787928289351, guid: 6197acf529ba9eb4580db5ffa9b24eff, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1759
+      model: {fileID: 8771091787928289351, guid: 9cb0c1a4a923d07498d2d05485e6b49a, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1760
+      model: {fileID: 8771091787928289351, guid: bb2b5205768df0c4fb8f8002752692d0, type: 3}
+  - label: "Toilet stall"
+    searchTerms: "cubicle partition"
+    tool: 12
     rooms: 64
     category: 10
-    thumbnail: 53
+    thumbnail: 1681
     placement: "Floor · 2 × 2"
-    price: 800
-  - label: "Washbasin"
-    tool: 0
+    price: 200
+    size: {x: 2, y: 2}
+    propKind: 30
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1681
+      model: {fileID: 8771091787928289351, guid: 408eb2950641be54b9c8d8c09389a9d9, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1682
+      model: {fileID: 8771091787928289351, guid: ee31b35909f2a144eb844e55e0a48259, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1683
+      model: {fileID: 8771091787928289351, guid: f51f7a2768b895c418e00d8fd1ece6e4, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1684
+      model: {fileID: 8771091787928289351, guid: ce224e6383c4dad4783af56ccc445558, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1685
+      model: {fileID: 8771091787928289351, guid: 27a1215f4c1d1464b918a744b0c4753f, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1686
+      model: {fileID: 8771091787928289351, guid: acae5a5da6262124c80eee2ce8ca886c, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1687
+      model: {fileID: 8771091787928289351, guid: 6641ee230166e8c4db7dbeb2157acf26, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1688
+      model: {fileID: 8771091787928289351, guid: 46cddc468e290584f939387398d2a552, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1689
+      model: {fileID: 8771091787928289351, guid: 78c78eb5404f2e146ba55a0d21e04761, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1690
+      model: {fileID: 8771091787928289351, guid: 1e2d1a9c23bf9cf4d9d65ef176604bed, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1691
+      model: {fileID: 8771091787928289351, guid: 2eea6cefad79d974484c9a3f6f49a800, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1692
+      model: {fileID: 8771091787928289351, guid: ea4f0e9674c6318468d7ee5963b92720, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1693
+      model: {fileID: 8771091787928289351, guid: 1f9a5135b949961468ccdac23c3b7ab6, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1694
+      model: {fileID: 8771091787928289351, guid: c7caf973fdc2d114da639f6c187d7b4f, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1695
+      model: {fileID: 8771091787928289351, guid: 017e73a41e0855549be11140fa8d1dfd, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1696
+      model: {fileID: 8771091787928289351, guid: d49ba0fdb6ad77c42b086be924392a48, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1697
+      model: {fileID: 8771091787928289351, guid: 4a3fb99627f4f2b40865816bf4ee2303, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1698
+      model: {fileID: 8771091787928289351, guid: 0aa1d0c81ff8fd34699594f0f255fbba, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1699
+      model: {fileID: 8771091787928289351, guid: 7a62dcb2fed1ea8479ac5904911a31fb, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1700
+      model: {fileID: 8771091787928289351, guid: 471dd32538eacbd4184e26d348f5f72c, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1701
+      model: {fileID: 8771091787928289351, guid: 57b8f224c323c1e45b12bb08cbb6269a, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1702
+      model: {fileID: 8771091787928289351, guid: 2dcb4076767edd643a1eaa89408c8e47, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1703
+      model: {fileID: 8771091787928289351, guid: ff1f9a6dbe3a95d44992f9cc1157f075, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1704
+      model: {fileID: 8771091787928289351, guid: 986f4c8d5df4907469b98b5ff4cd415c, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1705
+      model: {fileID: 8771091787928289351, guid: 1e08b4d613d9f8e4a8d4ef93c25b68a9, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1706
+      model: {fileID: 8771091787928289351, guid: 3fcce92965fdb7f4ca105b71012076f4, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1707
+      model: {fileID: 8771091787928289351, guid: 78037bed88430ee45b862d43dc7f943d, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1708
+      model: {fileID: 8771091787928289351, guid: bebd5c7bb336aab47956de37f4378188, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1709
+      model: {fileID: 8771091787928289351, guid: 97087f565fc835b45aa4ba98ae6c74e1, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1710
+      model: {fileID: 8771091787928289351, guid: c1da4c0f64d7a904bb373feb581a46f7, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1711
+      model: {fileID: 8771091787928289351, guid: 7c6041fc16fc8df48b87a9b5a478efb3, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1712
+      model: {fileID: 8771091787928289351, guid: 68e08b173ea0c46408274af5f34ec279, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1713
+      model: {fileID: 8771091787928289351, guid: 71ed7134fcf6ec84eb6280637bae5bc0, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1714
+      model: {fileID: 8771091787928289351, guid: db6b74320b2c710449bebfff8b637324, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1715
+      model: {fileID: 8771091787928289351, guid: 66b8e1015a5cd274abc7877dc69fe3c0, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1716
+      model: {fileID: 8771091787928289351, guid: 96baa1364e83d65438a6222f0c4ea731, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1717
+      model: {fileID: 8771091787928289351, guid: a1c41f2477a3ddc4283176b0173bd4bd, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1718
+      model: {fileID: 8771091787928289351, guid: 26d7adb1a4ae3f44bb97df217e9ba2d4, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1719
+      model: {fileID: 8771091787928289351, guid: 18c53d18f080e504f9e032ff75c09124, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1720
+      model: {fileID: 8771091787928289351, guid: f90ade3e67e7b294bac7c56b5a5254af, type: 3}
+  - label: "Toilet roll"
+    searchTerms: "toilet paper holder"
+    tool: 11
     rooms: 64
     category: 10
-    thumbnail: 54
+    thumbnail: 1761
+    placement: "Free wall or side of toilet"
+    price: 60
+    size: {x: 1, y: 0}
+    fixture: 3
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1761
+      model: {fileID: 230038270549733748, guid: f1dadfea2713eb64d98a750e503a554b, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1762
+      model: {fileID: 230038270549733748, guid: 3e6d2d1908cf5fa46962935110ed3a36, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1763
+      model: {fileID: 230038270549733748, guid: 1fb591b78918a00429183b06600eb592, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1764
+      model: {fileID: 230038270549733748, guid: ebc81c6dd6ea48342bc0a08188cdaefe, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1765
+      model: {fileID: 7695322408405400108, guid: 05f6660916b9ed545b047c105f185ab0, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1766
+      model: {fileID: 7695322408405400108, guid: 6ea7ca689dff7e94986e021cf5bc4a9d, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1767
+      model: {fileID: 7695322408405400108, guid: 4eebe22298ed5254e9c2e7e06db12823, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1768
+      model: {fileID: 7695322408405400108, guid: 89cada53e0327c74ca64cf5e6956790c, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1769
+      model: {fileID: -1039238347478498878, guid: 93c8859f90c968d499c22f496166e33c, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1770
+      model: {fileID: -1039238347478498878, guid: 31d64cc2d0c607c4989e83b772425146, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1771
+      model: {fileID: -1039238347478498878, guid: 429a2bb0fe6a7fc40a4ffc339dc352d6, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1772
+      model: {fileID: -1039238347478498878, guid: 24c0ff346c15a9d40a7d8e2f813f2835, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1773
+      model: {fileID: -3154646410900054703, guid: 3b5053049847c714295be1f3a1988359, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1774
+      model: {fileID: -3154646410900054703, guid: 347e9d7a1f6dc4a469146902d8773686, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1775
+      model: {fileID: -3154646410900054703, guid: c07838b8e2d9fc446840fe054ed74e11, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1776
+      model: {fileID: -3154646410900054703, guid: dc08228c9e2d3c54da63cdfa50c94ff1, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1777
+      model: {fileID: 8986701100398085799, guid: ed1f980d46ede1a499418a5c521a28fd, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1778
+      model: {fileID: 8986701100398085799, guid: b276a5e519a515a46b9a1de4cfbd9d7a, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1779
+      model: {fileID: 8986701100398085799, guid: 412892dc116613c4a8cb410e6cf1b233, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1780
+      model: {fileID: 8986701100398085799, guid: 5f640ad38f19b9446ad8695e3c509c2c, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1781
+      model: {fileID: -3514594379466743266, guid: 4bccb34c6387c9d49a65ebb85ce200a1, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1782
+      model: {fileID: -3514594379466743266, guid: 6dc61a93306e1b24f8944dc5e473ee1c, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1783
+      model: {fileID: -3514594379466743266, guid: c5981e3bce865ec4b8e51d3e1f997e6d, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1784
+      model: {fileID: -3514594379466743266, guid: 38af5e6e50af5484493bb31ab0bc9abb, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1785
+      model: {fileID: 245113141812727774, guid: b9eb5e3752d69ae408d20f2a03bd50ac, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1786
+      model: {fileID: 245113141812727774, guid: acadadc44e1aa6844a7ea248b76f39d0, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1787
+      model: {fileID: 245113141812727774, guid: 3718a6d68fac9244893eca91704a5899, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1788
+      model: {fileID: 245113141812727774, guid: 7b8d2c284c03a6f44a52bae18e8bf3be, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1789
+      model: {fileID: -326453514153205730, guid: cba095128d9d98b449c41c9833a253ee, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1790
+      model: {fileID: -326453514153205730, guid: cd9d646c90db6404197b3609ca617911, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1791
+      model: {fileID: -326453514153205730, guid: d0c66c388e8810140b536856e53f94e2, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1792
+      model: {fileID: -326453514153205730, guid: 759d15c65b048534da5c41c95b315029, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1793
+      model: {fileID: -1125268422416395345, guid: 4c74ec01f39238b4188174b4d2db2337, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1794
+      model: {fileID: -1125268422416395345, guid: aa2ac36064583ac42b7d7ff989d42498, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1795
+      model: {fileID: -1125268422416395345, guid: e448525582db1be45922b075e5871245, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1796
+      model: {fileID: -1125268422416395345, guid: 314c7f5d46b4e1742b179a6b18e83c18, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1797
+      model: {fileID: 8920018672428811042, guid: 52f3e632f391db64290bfa06f21f518a, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1798
+      model: {fileID: 8920018672428811042, guid: 7107077c234a7d04ca51bbf864ccd055, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1799
+      model: {fileID: 8920018672428811042, guid: 49b4d630e687df44d8a2bc29c0fc8390, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1800
+      model: {fileID: 8920018672428811042, guid: 9ffa7c4a86aefa946a1a650ccf5e3a33, type: 3}
+  - label: "Shower stall"
+    tool: 12
+    rooms: 64
+    category: 10
+    thumbnail: 1561
+    placement: "Floor · 1 × 1"
+    price: 800
+    size: {x: 1, y: 1}
+    propKind: 32
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1561
+      model: {fileID: -6060587534912241556, guid: f4a26aff51be07b46976bad69002c0fc, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1562
+      model: {fileID: -6060587534912241556, guid: e4941d01e1b30a649b909b37d2cf907f, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1563
+      model: {fileID: -6060587534912241556, guid: 4ddca53b7856a1745a4a64c8c91125a0, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1564
+      model: {fileID: -6060587534912241556, guid: 4e128de5119efa04993f49a049b6e03f, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1565
+      model: {fileID: -2652785396459382061, guid: c8796bf4108a9094db62211b970757c4, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1566
+      model: {fileID: -2652785396459382061, guid: e943e01d9d27b1f43b03e5e1d9b436e2, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1567
+      model: {fileID: -2652785396459382061, guid: 60576726ed57ba441ad29205030a8bda, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1568
+      model: {fileID: -2652785396459382061, guid: c53fac73592bd3b4fb510d268ac66f33, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1569
+      model: {fileID: 8771091787928289351, guid: 85869125aefaa924fb7c88912cf277e7, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1570
+      model: {fileID: 8771091787928289351, guid: 45610108c725cf84aaa8ba184a87e87a, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1571
+      model: {fileID: 8771091787928289351, guid: 5bfd1468724062b488eaea7d28cd176f, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1572
+      model: {fileID: 8771091787928289351, guid: 690af716adf19f945b335bf13df9feea, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1573
+      model: {fileID: 8771091787928289351, guid: a5c1308c9107ee74da01601dd06a43cb, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1574
+      model: {fileID: 8771091787928289351, guid: 5ae37e0d993b6f14a9b647ef2dd1add3, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1575
+      model: {fileID: 8771091787928289351, guid: c8a82c1e6ad48d244a0dc9c00fa253b7, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1576
+      model: {fileID: 8771091787928289351, guid: f4f6608985c0ea447abc03d6f078e631, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1577
+      model: {fileID: 8771091787928289351, guid: c8da1747987755d4da887f8a70a72e2b, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1578
+      model: {fileID: 8771091787928289351, guid: 7f61863af5c345b4ebb247b4087af497, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1579
+      model: {fileID: 8771091787928289351, guid: 62f32b6f7bef11e4582d697e8458218c, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1580
+      model: {fileID: 8771091787928289351, guid: e192df2a246e1bb4d88f8409acc94f2f, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1581
+      model: {fileID: 8771091787928289351, guid: 23d335c62e70eb6488f9ed01abc8912d, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1582
+      model: {fileID: 8771091787928289351, guid: 9e1ca9dac8e028646bd5f8c07bf898ba, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1583
+      model: {fileID: 8771091787928289351, guid: 83e31bb15ed83fd43aedda3cbaadfb2f, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1584
+      model: {fileID: 8771091787928289351, guid: 2047038a447654642baabc3c4b9abc57, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1585
+      model: {fileID: 8771091787928289351, guid: 9a5ef514c8b364d45a73e19f5ded36f6, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1586
+      model: {fileID: 8771091787928289351, guid: db9a719516ee107459852ecd5a92d841, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1587
+      model: {fileID: 8771091787928289351, guid: cfe54d4594caf6346a0a173fe3cb39b5, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1588
+      model: {fileID: 8771091787928289351, guid: d979bedf830b75a418074be7983a6e9f, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1589
+      model: {fileID: 8771091787928289351, guid: 1a81e8df5f7211f459b996d16706cd3d, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1590
+      model: {fileID: 8771091787928289351, guid: cdb8a8d388101404d8796da33223972b, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1591
+      model: {fileID: 8771091787928289351, guid: d62f547218a908a4c841e616789fd635, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1592
+      model: {fileID: 8771091787928289351, guid: 58a43d5e5215ee0419c5b285a75b22c9, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1593
+      model: {fileID: 8771091787928289351, guid: 1a01df61c8b36b843a45065f0546d980, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1594
+      model: {fileID: 8771091787928289351, guid: 00491c59e33949846bee89e9cf11fc50, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1595
+      model: {fileID: 8771091787928289351, guid: 50c6c5fe49f7e6049a3d4c9301a3cdee, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1596
+      model: {fileID: 8771091787928289351, guid: a3d56d8db63d8eb40bd61d84070f5d98, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1597
+      model: {fileID: 8771091787928289351, guid: 33c14210c3ea05d4484df6af83a7321c, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1598
+      model: {fileID: 8771091787928289351, guid: 7804b5956cf149946a37c1ebbd97a404, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1599
+      model: {fileID: 8771091787928289351, guid: a064bd12f34a32d488d7e75a425c2218, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1600
+      model: {fileID: 8771091787928289351, guid: 3061554ef35144648b6c3700078523bc, type: 3}
+  - label: "Bathroom sink"
+    searchTerms: "washbasin basin"
+    tool: 12
+    rooms: 64
+    category: 10
+    thumbnail: 1601
     placement: "Floor · 1 × 1"
     price: 200
+    size: {x: 1, y: 1}
+    propKind: 31
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1601
+      model: {fileID: 4264909182952570215, guid: ced31c7f11108e549a013d54e0851d48, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1602
+      model: {fileID: 4264909182952570215, guid: d2b3b93a180985946aeb3acb517c1f2d, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1603
+      model: {fileID: 4264909182952570215, guid: db0431d384fbb264583d8613baf09c3f, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1604
+      model: {fileID: 4264909182952570215, guid: 3d59c44189d840547bd614051b8229d8, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1605
+      model: {fileID: -8074306148367570304, guid: f08901ded1359e34f8602df02568aa1c, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1606
+      model: {fileID: -8074306148367570304, guid: 5b3f1b34e63bdf14cb8ca7ea7496a9c8, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1607
+      model: {fileID: -8074306148367570304, guid: 9b0bf807a51fec3468676b94957d11f8, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1608
+      model: {fileID: -8074306148367570304, guid: 77418d04b8e81764dad2a97eb9690b4c, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1609
+      model: {fileID: 3724328267403353861, guid: a43b8a8f16e0721439cbd4f87173bdb5, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1610
+      model: {fileID: 3724328267403353861, guid: 7f39612f1c558774ab1c9a45f473268c, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1611
+      model: {fileID: 3724328267403353861, guid: 5d4b71ccdd75f2a4895989fa43cf8450, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1612
+      model: {fileID: 3724328267403353861, guid: 6af75215ae9712847baddd9c16efe055, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1613
+      model: {fileID: -5386145884117163925, guid: 0008c18bddf4bfd45932c82c4c351c03, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1614
+      model: {fileID: -5386145884117163925, guid: f4c27f55c4498874ab62087b4bb448b3, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1615
+      model: {fileID: -5386145884117163925, guid: 58dee1a4a8475aa4a9bcb69b6fbffea1, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1616
+      model: {fileID: -5386145884117163925, guid: dcab51009bb093340bf96f303bc5722f, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1617
+      model: {fileID: 8771091787928289351, guid: 972f238602982924084405744ec57bb0, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1618
+      model: {fileID: 8771091787928289351, guid: a3c80660a91c81a4c818809f502dcb47, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1619
+      model: {fileID: 8771091787928289351, guid: 0b182c294c3a07a44a777c3b6020ee47, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1620
+      model: {fileID: 8771091787928289351, guid: 3373521cca897f94285c3126f264fc15, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1621
+      model: {fileID: 8771091787928289351, guid: 0b5b2b412c4472b44ad472c0c240f5ff, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1622
+      model: {fileID: 8771091787928289351, guid: 7aff8143a1f59904a831c4100953107b, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1623
+      model: {fileID: 8771091787928289351, guid: 28abd81cf5083cc4facee3246a76a782, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1624
+      model: {fileID: 8771091787928289351, guid: 6c398d88391642148823c056571f9c5f, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1625
+      model: {fileID: 8771091787928289351, guid: 930ab90290ad61d4c9bd5f2cc0806c76, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1626
+      model: {fileID: 8771091787928289351, guid: af13db14aa8a309469f0f0d618d8bc61, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1627
+      model: {fileID: 8771091787928289351, guid: 2f0d064961c12084789fbfbe9455c83e, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1628
+      model: {fileID: 8771091787928289351, guid: a973a9256471dae4fae2267627f550f1, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1629
+      model: {fileID: 8771091787928289351, guid: 21c9bdaa97025c54f8a4aeedef37df10, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1630
+      model: {fileID: 8771091787928289351, guid: 79eb7e3d7bf9afc40a2495dbae705265, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1631
+      model: {fileID: 8771091787928289351, guid: 9ceec59273746ea489b77a506cbbc38d, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1632
+      model: {fileID: 8771091787928289351, guid: 0e6b415009e7dd14d94b4268f0e1460f, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1633
+      model: {fileID: 8771091787928289351, guid: 4ae012340c1a7f44eb9488c404282a66, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1634
+      model: {fileID: 8771091787928289351, guid: 387a4b1c9d5be344a89ef6ce22ba0fd3, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1635
+      model: {fileID: 8771091787928289351, guid: c32ba914a405f9e42aaa4155c9499a09, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1636
+      model: {fileID: 8771091787928289351, guid: 4e753bc4167f73e40a891647819eee42, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1637
+      model: {fileID: 8771091787928289351, guid: 7ace0df180f660a4cb01bf44608c27e7, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1638
+      model: {fileID: 8771091787928289351, guid: 67c28ee046d52184493fdaf6d2abfe97, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1639
+      model: {fileID: 8771091787928289351, guid: d30735f6dd91d68489ca24d65e62c8d0, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1640
+      model: {fileID: 8771091787928289351, guid: c65b8c35252bba5468bb595b93cdb3e7, type: 3}
+  - label: "Urinal"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 1841
+    placement: "Wall · 1 tile"
+    price: 200
+    size: {x: 1, y: 0}
+    fixture: 4
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1841
+      model: {fileID: 5453956858248405237, guid: a96cfb427998eae45bfb9d525bfb9c88, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1842
+      model: {fileID: 5453956858248405237, guid: ce511b490d9714c47a1081f1e1ca715b, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1843
+      model: {fileID: 5453956858248405237, guid: dd413afb94994ff48a44bb53b92786c9, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1844
+      model: {fileID: 5453956858248405237, guid: aa67f7ebc64773742bd38f0577cb438a, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1845
+      model: {fileID: 5543937764646564203, guid: 488e5a70e665a2d479eaf4941020b7bb, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1846
+      model: {fileID: 5543937764646564203, guid: 73cc672a58ff1c547bf6c94048950939, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1847
+      model: {fileID: 5543937764646564203, guid: 1cbe36fc205cffb47930b232e760cf9e, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1848
+      model: {fileID: 5543937764646564203, guid: 10b40220e38cfd44096ea8e423f7d85a, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1849
+      model: {fileID: 6804071775798895509, guid: 4b73e219711e91a4fbeee65bfdf07e2d, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1850
+      model: {fileID: 6804071775798895509, guid: 409de2048910ec0449366ab2d7d47154, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1851
+      model: {fileID: 6804071775798895509, guid: 89f78ec89956a3645b810c24febe37a0, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1852
+      model: {fileID: 6804071775798895509, guid: f8aafc786848a30439c83caf9493f41d, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1853
+      model: {fileID: -4310641619169954825, guid: 31f9ad9b267dd0749a18f35483c32b01, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1854
+      model: {fileID: -4310641619169954825, guid: 71c21e7f50409c04394d87a29ab5b79b, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1855
+      model: {fileID: -4310641619169954825, guid: 17738c8c1c5e2ec47a1f73712bc34c0e, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1856
+      model: {fileID: -4310641619169954825, guid: aef6b138255f21f488eb6b0f8c218375, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1857
+      model: {fileID: 4711732442887837707, guid: 04cf3374a8a593f4cb1078f65b0ca919, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1858
+      model: {fileID: 4711732442887837707, guid: 9693fd33f084dd44d8f5d27be286a4f9, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1859
+      model: {fileID: 4711732442887837707, guid: 21dd7cca3d3457949aa39bfc71380d07, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1860
+      model: {fileID: 4711732442887837707, guid: d261c497d887f0441a5a39814fa1fffb, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1861
+      model: {fileID: 7123966254428894285, guid: d0d10d5678fcd5142bad72c043779b64, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1862
+      model: {fileID: 7123966254428894285, guid: 612b07074f5a502498d5f0496c35bf6e, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1863
+      model: {fileID: 7123966254428894285, guid: ee17eae05258ce64d9e743258da0ec78, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1864
+      model: {fileID: 7123966254428894285, guid: b39d661e27eae3d419a502575a428241, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1865
+      model: {fileID: 2273543131364377553, guid: 402784567a8a5a64abfbf28dd7eb15fe, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1866
+      model: {fileID: 2273543131364377553, guid: 48d78066121aaca498a2bc0c0af1f3fb, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1867
+      model: {fileID: 2273543131364377553, guid: a6d294e6d07fa7f42978d13702f26671, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1868
+      model: {fileID: 2273543131364377553, guid: c171c6fba589890468ff27e0b09f55c3, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1869
+      model: {fileID: -8084686417713881880, guid: b81aaa6952e89f34a831a77a9991e4ae, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1870
+      model: {fileID: -8084686417713881880, guid: 6dc87bda363eefa428bcc47f92ebf56e, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1871
+      model: {fileID: -8084686417713881880, guid: 575cd57163b18f5459d5de193fa2465f, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1872
+      model: {fileID: -8084686417713881880, guid: 042002c056e357e418535e1e1b70021a, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1873
+      model: {fileID: 3868851419330836264, guid: 3628f8756eafa674897fa0d03d4f03e3, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1874
+      model: {fileID: 3868851419330836264, guid: 3428c8b394b511647ab28e4c7f93e367, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1875
+      model: {fileID: 3868851419330836264, guid: c95c1800bedb0d749ad2d6bf563135df, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1876
+      model: {fileID: 3868851419330836264, guid: 3c6c20d6caab8f3468b7974a3e7018ee, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1877
+      model: {fileID: -3208944966979551284, guid: 0cce5de262bc5a84b9fd0a2172945385, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1878
+      model: {fileID: -3208944966979551284, guid: 3dfde292292ab9c4ba8c75abfa19170c, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1879
+      model: {fileID: -3208944966979551284, guid: 677f4c5eefada6b46b6a067fd7623fdf, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1880
+      model: {fileID: -3208944966979551284, guid: 87395db8a9bcaac49a71bd99554aa5dc, type: 3}
+  - label: "Privacy divider"
+    searchTerms: "urinal partition"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 1401
+    placement: "Wall · 1 tile"
+    price: 60
+    size: {x: 1, y: 0}
+    fixture: 5
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1401
+      model: {fileID: -7787818102702010802, guid: f124aae9412891c4c9c997247458bfda, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1402
+      model: {fileID: -7787818102702010802, guid: 8cdf1edb8dc804e44b161501e787e7a9, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1403
+      model: {fileID: -7787818102702010802, guid: c737dec32702a7f49b9645e6f991664d, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1404
+      model: {fileID: -7787818102702010802, guid: cec5c316558bb004d8b801ba6281b4a7, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1405
+      model: {fileID: 8881241961468554114, guid: 647b7b8294befd944a686a2c628e0b50, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1406
+      model: {fileID: 8881241961468554114, guid: e4e19a283f8a3724a9b09bc20fbbfc23, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1407
+      model: {fileID: 8881241961468554114, guid: 06c117e29527a7e4cb57f3b8dcb7f3d6, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1408
+      model: {fileID: 8881241961468554114, guid: 3f33de79f2379954d8eca36958a630bd, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1409
+      model: {fileID: 3244446851748853224, guid: 8fc7d9ff173d5254ebb26fc4cb66361a, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1410
+      model: {fileID: 3244446851748853224, guid: a15da91abfec5834e96024ae41e408f7, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1411
+      model: {fileID: 3244446851748853224, guid: 429d8ff9aa1d01a46845688e7a97a00e, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1412
+      model: {fileID: 3244446851748853224, guid: 98212f2df8e25cb42b0ad5c74baa3f51, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1413
+      model: {fileID: -3718167034635398304, guid: 3d6df613cc340d74dac76057f17e606f, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1414
+      model: {fileID: -3718167034635398304, guid: 5ec745ef77d908247bf5334ba272c0e4, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1415
+      model: {fileID: -3718167034635398304, guid: b2e2e49f026e97f4f83a7c49d9c26cde, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1416
+      model: {fileID: -3718167034635398304, guid: a8a24441631d0cd49bd53f4fc279477f, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1417
+      model: {fileID: -790165951477569190, guid: 2e4a031a7d1c3324fa9f145e249258a2, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1418
+      model: {fileID: -790165951477569190, guid: a14b4918129b7c341a80fc49025661b2, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1419
+      model: {fileID: -790165951477569190, guid: 8d289203b0fdb4c4f91d2cce58a286e8, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1420
+      model: {fileID: -790165951477569190, guid: a4568402ed0fce04896eb9b846ec27c6, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1421
+      model: {fileID: 3682720098758271207, guid: 67b1cc71afa78144ba6b865b80a83074, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1422
+      model: {fileID: 3682720098758271207, guid: bc82cca96e1a7c44daa6c7b71271592e, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1423
+      model: {fileID: 3682720098758271207, guid: 7f4f39fcf0c62944d801a64b3798668a, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1424
+      model: {fileID: 3682720098758271207, guid: d68debb7c5bef2841be8e567d957f2ce, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1425
+      model: {fileID: 629502741036688500, guid: 9328ea7f694850a4eb2d5c5f603009b1, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1426
+      model: {fileID: 629502741036688500, guid: f9ad79ce0a99c8c42a1573244a43875b, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1427
+      model: {fileID: 629502741036688500, guid: da82a4bfe7ff4ae4581f720e67012331, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1428
+      model: {fileID: 629502741036688500, guid: 0eee862724aad654f9fd0381114d312d, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1429
+      model: {fileID: -314829007383316081, guid: 573319ac63d823c49a2916382e22620a, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1430
+      model: {fileID: -314829007383316081, guid: 3aacfbcbd41ef7f49b44bd8f468b1d14, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1431
+      model: {fileID: -314829007383316081, guid: 99b6a1e0fd6514f45b0917722b745919, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1432
+      model: {fileID: -314829007383316081, guid: dd664c730ebb83e4693c0fa6764f4b90, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1433
+      model: {fileID: 4820860722880432144, guid: 4f1025fc195178f4a862663f4f5daedd, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1434
+      model: {fileID: 4820860722880432144, guid: 23e8fe61cee5d8b42b1029e127574bb8, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1435
+      model: {fileID: 4820860722880432144, guid: 631421be98976cb4e887af4f95f208eb, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1436
+      model: {fileID: 4820860722880432144, guid: 13f132174557c6a4ca8343ec4b862bb3, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1437
+      model: {fileID: 5602659936705367012, guid: 61e30d5c9d0844343a773c701a1e6c4a, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1438
+      model: {fileID: 5602659936705367012, guid: 70ebb3114bdb9d54f8755989557bc1b5, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1439
+      model: {fileID: 5602659936705367012, guid: 1a373a7ff835f834d97db49de13db099, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1440
+      model: {fileID: 5602659936705367012, guid: 20e882d7b89a9de489c866531e520419, type: 3}
+  - label: "Soap dispenser"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 1641
+    placement: "Wall · 1 tile"
+    price: 60
+    size: {x: 1, y: 0}
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1641
+      model: {fileID: 4784605237394262808, guid: c4e1903fa4ff4ed4680c55ddd4ed48c5, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1642
+      model: {fileID: 4784605237394262808, guid: 9216583a62cc57245b297de92ed856fb, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1643
+      model: {fileID: 4784605237394262808, guid: 16a6e9a20f7a9014ea5e3c0f283223e2, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1644
+      model: {fileID: 4784605237394262808, guid: dde39bd21cdbcbd41b24a5e7b60c3c34, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1645
+      model: {fileID: -687594194727511611, guid: caf2a2681bc3b2f41b71c94f41ac1cfa, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1646
+      model: {fileID: -687594194727511611, guid: 2131cc2c3568208438186cfbe7f65d59, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1647
+      model: {fileID: -687594194727511611, guid: ec0db9fc20bb46d43835a6d62f714e4c, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1648
+      model: {fileID: -687594194727511611, guid: 2fd96e8b31a555a4185d408955fec274, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1649
+      model: {fileID: 1989929378463805464, guid: b952c3bf7e288604d8d13189159e74e0, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1650
+      model: {fileID: 1989929378463805464, guid: 3b949e9e8da54264591e8ed7c7e3c298, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1651
+      model: {fileID: 1989929378463805464, guid: 622b4d0e1330d064bbb8773cfbc9114a, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1652
+      model: {fileID: 1989929378463805464, guid: 6c95cf79314742b49a0ee66e8de18bee, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1653
+      model: {fileID: 6046702956905562394, guid: eaebfa61614785548940854e5809f648, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1654
+      model: {fileID: 6046702956905562394, guid: c103c02e7b308a34bb19b4afa3f287ae, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1655
+      model: {fileID: 6046702956905562394, guid: 907ef229cc24b1d418bd8a27463ff60a, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1656
+      model: {fileID: 6046702956905562394, guid: 538ec3668b32aba4b8f8f2f103cbe91d, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1657
+      model: {fileID: -7834842952280566134, guid: 2bea6f55ecd201946aabe281fe4b43b2, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1658
+      model: {fileID: -7834842952280566134, guid: 38be92b6bcbfb6e468cee0daaa660fa1, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1659
+      model: {fileID: -7834842952280566134, guid: af87b92bca155734faf4b6cacb698ae9, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1660
+      model: {fileID: -7834842952280566134, guid: 3bb5f4a7a983f7447a30e27e54a38a0f, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1661
+      model: {fileID: -2740334304891153035, guid: bb2dcd441a44cca48846f25895f1796e, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1662
+      model: {fileID: -2740334304891153035, guid: d5e6daad547c90e42ac7645751406cd2, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1663
+      model: {fileID: -2740334304891153035, guid: b2c7314d3d8845c42bbef206f07273e5, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1664
+      model: {fileID: -2740334304891153035, guid: c960adb2f63aef54c8819224ad9b5c53, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1665
+      model: {fileID: -8791203664055307749, guid: b29ebcbbca5ec9b4eac2a865457895f9, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1666
+      model: {fileID: -8791203664055307749, guid: b53473b28ca244b499aa73fe36becf93, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1667
+      model: {fileID: -8791203664055307749, guid: 28f1a6cece24e5746ab99e822a8fc4a2, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1668
+      model: {fileID: -8791203664055307749, guid: ce987b0cb5291464cb28e6e68fa31862, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1669
+      model: {fileID: 7485230947911169526, guid: e33e84fd4e31646459d95250f9f6e929, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1670
+      model: {fileID: 7485230947911169526, guid: fa70794fb36271646a5f64ab7d2de2a6, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1671
+      model: {fileID: 7485230947911169526, guid: da42c9d48a64b0d45b33a767cc750f30, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1672
+      model: {fileID: 7485230947911169526, guid: f993413e1e84017498c756c25596a7d6, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1673
+      model: {fileID: 6070178935782413969, guid: bfde185f5cc07704eae553a993db4aa1, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1674
+      model: {fileID: 6070178935782413969, guid: 074e0834cb950d143870bfb23f3e0380, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1675
+      model: {fileID: 6070178935782413969, guid: aa3197c6ed1d4e14c8b65b299337ca2a, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1676
+      model: {fileID: 6070178935782413969, guid: a6dc894190b1f904789720084b210211, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1677
+      model: {fileID: 1237147239567468297, guid: e199937685dab4749ace0d8facd1c6c9, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1678
+      model: {fileID: 1237147239567468297, guid: fd5820abaa86a0b48b88ad94834855f0, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1679
+      model: {fileID: 1237147239567468297, guid: fddff686a6e712f4da672479c3fbe818, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1680
+      model: {fileID: 1237147239567468297, guid: 4cdd1706888e6424eaab2a9793ab0de3, type: 3}
+  - label: "Paper towels"
+    searchTerms: "dispenser"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 1521
+    placement: "Wall · 1 tile"
+    price: 60
+    size: {x: 1, y: 0}
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1521
+      model: {fileID: 4346003994109691513, guid: a2a0255d2c5cfa4499dd15f340b0f819, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1522
+      model: {fileID: 4346003994109691513, guid: 72a6e9ef53024534399fbaa35854d6ba, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1523
+      model: {fileID: 4346003994109691513, guid: d9997f34a0227b04a9e3685136d35ab6, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1524
+      model: {fileID: 4346003994109691513, guid: eda4fec50f11c2041afb79cccc744d6a, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1525
+      model: {fileID: 6437197246792703649, guid: 0c4aa03df6f802c4b8e0db8a4c8d54d9, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1526
+      model: {fileID: 6437197246792703649, guid: 19da3c912428d494abaaa1f3595d10ed, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1527
+      model: {fileID: 6437197246792703649, guid: 92f63274d071467438be220b5d5373ad, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1528
+      model: {fileID: 6437197246792703649, guid: d278bd4fdeef6244d84449dfc7563561, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1529
+      model: {fileID: -2204483410725221553, guid: 829dd0a7d0d40cd45a5d78ae26591d01, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1530
+      model: {fileID: -2204483410725221553, guid: d5a6ce1f882696140bccdbe489c0589d, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1531
+      model: {fileID: -2204483410725221553, guid: 60ad3dcc70518584886e3427b149531b, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1532
+      model: {fileID: -2204483410725221553, guid: a2b1eb884bdccca418e069384e5f8a0b, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1533
+      model: {fileID: -8637862740412240905, guid: 6f1590a3ab089734da3dbc14fc911e9f, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1534
+      model: {fileID: -8637862740412240905, guid: ec3f2ab9c0135b14ea198a36ae0577d9, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1535
+      model: {fileID: -8637862740412240905, guid: fe5fda137c7487d44a1c18e183fd0703, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1536
+      model: {fileID: -8637862740412240905, guid: d25335a18d5bd8c45900e96e9d533588, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1537
+      model: {fileID: -5238173174251840397, guid: 73f9a728cd32e1e4e8d59d2b7a759555, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1538
+      model: {fileID: -5238173174251840397, guid: 871fb6bcdbe4d6f43a7b0d705358efad, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1539
+      model: {fileID: -5238173174251840397, guid: a25b54c76bab32a4eb9a1c3b7b18c578, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1540
+      model: {fileID: -5238173174251840397, guid: 48f64ab923e107a458a5c108cf8d2606, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1541
+      model: {fileID: 5367377391980214700, guid: 4fc2ce5158271c84b9e944ffd25520e5, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1542
+      model: {fileID: 5367377391980214700, guid: 5e3030c61d259824981846119593caba, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1543
+      model: {fileID: 5367377391980214700, guid: d00383bf63d8a7843b120b9668065887, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1544
+      model: {fileID: 5367377391980214700, guid: e56cd7325975dc2448af52c7d3fb91a2, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1545
+      model: {fileID: -4448217176019923251, guid: 4ad105938d02ed741b5e06e5638cd109, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1546
+      model: {fileID: -4448217176019923251, guid: a4cd6637c8f6a664dbc255a1c7f2dd8a, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1547
+      model: {fileID: -4448217176019923251, guid: 3953799e7b3c4a8479332217bb06d8fe, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1548
+      model: {fileID: -4448217176019923251, guid: c5e84212566aeb2418e9173415f4cc9c, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1549
+      model: {fileID: 7465647771965537478, guid: cb1c7716ba8d004458dcb6c6f64d2c5c, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1550
+      model: {fileID: 7465647771965537478, guid: 352145ef7ea69c7419603a6c1f7dd47e, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1551
+      model: {fileID: 7465647771965537478, guid: dcec6bae1e9e3184788cc47191a4a2d4, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1552
+      model: {fileID: 7465647771965537478, guid: 1d7b86b67556fed4495b226558fa8cc0, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1553
+      model: {fileID: -835930517100655328, guid: 2aa99956043cff644bd42477456ab61d, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1554
+      model: {fileID: -835930517100655328, guid: 62330af079b6d3e46b340fc9f8ee6be6, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1555
+      model: {fileID: -835930517100655328, guid: 68f8ba823d2885243b70218548144057, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1556
+      model: {fileID: -835930517100655328, guid: d5f554470611b9b48a54e37f45926a2d, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1557
+      model: {fileID: 8851061916266715950, guid: 9fb506e3a88e755488222b94e6234e9f, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1558
+      model: {fileID: 8851061916266715950, guid: cd031cea0c6f7ea47a97d23066a8606f, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1559
+      model: {fileID: 8851061916266715950, guid: 3a66ce82f95793f4cbe454b9ae7c9c57, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1560
+      model: {fileID: 8851061916266715950, guid: 14ad70ce7bb3ea746a0340eacd18bae3, type: 3}
+  - label: "Hand dryer"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 1441
+    placement: "Wall · 1 tile"
+    price: 100
+    size: {x: 1, y: 0}
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1441
+      model: {fileID: -2395357291898713278, guid: b7b73ff2fb5ae374bb945c8e0ee88d8c, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1442
+      model: {fileID: -2395357291898713278, guid: 27fd470182e43b540afd46e85b02e70d, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1443
+      model: {fileID: -2395357291898713278, guid: a2ebe6d5bfd463946820fac7868e5af8, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1444
+      model: {fileID: -2395357291898713278, guid: 88310842473902f47a6672a42958e1f0, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1445
+      model: {fileID: -3810342566074930090, guid: b96bab0aefa1d004094be1e5fd1ab34c, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1446
+      model: {fileID: -3810342566074930090, guid: b137c71effedcf24fad728340b32ef38, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1447
+      model: {fileID: -3810342566074930090, guid: ecc1fada7a1b21c4fb739e798d968391, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1448
+      model: {fileID: -3810342566074930090, guid: 44ca9bd983e0f0f44887fde940533657, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1449
+      model: {fileID: 7472548790191609637, guid: bff01882b3d34b44aac974963cf3cfd6, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1450
+      model: {fileID: 7472548790191609637, guid: 2281168c84951e943a35f47a5ffa08cf, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1451
+      model: {fileID: 7472548790191609637, guid: 8fd8a5794026dfe4d859cbae8a3ba6f5, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1452
+      model: {fileID: 7472548790191609637, guid: b8c71b9ad91e4d042975dd9f81b8109a, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1453
+      model: {fileID: -3636804701254576925, guid: a12e703db7af7014d8effca2a5308acd, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1454
+      model: {fileID: -3636804701254576925, guid: e04decb30b5612f4ca47f733a72d6cc9, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1455
+      model: {fileID: -3636804701254576925, guid: 836366f7d29e38d4db1aec3715b5239d, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1456
+      model: {fileID: -3636804701254576925, guid: efc5b8540df136948b1574317a9c9121, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1457
+      model: {fileID: -1083819884348947695, guid: 9d450e86e841ba344b4a3a32e10d6529, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1458
+      model: {fileID: -1083819884348947695, guid: cda0fd2283828ee4eb0e48f06684d09b, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1459
+      model: {fileID: -1083819884348947695, guid: ba3ae8c0528a39d45b768c2146c73f17, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1460
+      model: {fileID: -1083819884348947695, guid: e7a3700fd7b2db040b4c5cd09ea14ec0, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1461
+      model: {fileID: 4989489751843471041, guid: 933472317ca509a4189bdd5ede9eb533, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1462
+      model: {fileID: 4989489751843471041, guid: eaa62debc0fe6934ab53d5fcc7ebf944, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1463
+      model: {fileID: 4989489751843471041, guid: 55fff63e13615514e8168ef519609787, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1464
+      model: {fileID: 4989489751843471041, guid: 4a0f94a36e0351243b5964c44e8054ed, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1465
+      model: {fileID: -2567298054923048381, guid: 5b46a518f28870c499b62f3edf86bddf, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1466
+      model: {fileID: -2567298054923048381, guid: 31ed1a3fb8abc5b49891038f10b342f3, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1467
+      model: {fileID: -2567298054923048381, guid: aea906da6a8aa5547abe569e9f3291e7, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1468
+      model: {fileID: -2567298054923048381, guid: 3d230085592b13345b911735188b057e, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1469
+      model: {fileID: 6321292067997030006, guid: 387864e16dd411245ba16a354d6079e2, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1470
+      model: {fileID: 6321292067997030006, guid: 45f7a29de7064e24da55aa02da2dcdcf, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1471
+      model: {fileID: 6321292067997030006, guid: ad4c0a0ea05074344a984bc808967ec6, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1472
+      model: {fileID: 6321292067997030006, guid: 44cfbbff1e7b6554c99e0519b229b32f, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1473
+      model: {fileID: -4961286397151178643, guid: 600d4d0d4582f7548852b7172c87778d, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1474
+      model: {fileID: -4961286397151178643, guid: ea3449ed651df654d8551c6f36995b3a, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1475
+      model: {fileID: -4961286397151178643, guid: a8c326d315bf7184c89b61ebdd0b45c0, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1476
+      model: {fileID: -4961286397151178643, guid: e5a1ccdd0104c5d40bc298fc560833d3, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1477
+      model: {fileID: 157287787630663112, guid: 77d43239d4740d940bda52785bebdb1f, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1478
+      model: {fileID: 157287787630663112, guid: 42dfefecb32ee83468246c9891d384ee, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1479
+      model: {fileID: 157287787630663112, guid: b22835e43ce0c564c94a1e7b2d7da8d9, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1480
+      model: {fileID: 157287787630663112, guid: 7c8985844d47c524588692d98fbc3713, type: 3}
+  - label: "Towel rack"
+    tool: 11
+    rooms: 64
+    category: 10
+    thumbnail: 1801
+    placement: "Wall · 1 tile"
+    price: 60
+    size: {x: 1, y: 0}
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1801
+      model: {fileID: 1519825710632394667, guid: b633595393d22f44e8e60ba3fa7e4d5c, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1802
+      model: {fileID: 1519825710632394667, guid: c41b4dafc8c7fcf4fbffa652f2e590e6, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1803
+      model: {fileID: 1519825710632394667, guid: 6d1640cf0d5ca6048a1328dd85cbb21f, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1804
+      model: {fileID: 1519825710632394667, guid: bfc2aaf97ff6f664895509d6c905003d, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1805
+      model: {fileID: -6547351674714827472, guid: cf368e82468054041a7b0a0dd35fbb1c, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1806
+      model: {fileID: -6547351674714827472, guid: 12510d9bbc5b82f49afb67b69b3cc869, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1807
+      model: {fileID: -6547351674714827472, guid: a110e73808eeb1044b985f09450a1cc8, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1808
+      model: {fileID: -6547351674714827472, guid: 1455585191c47f042a8b1ed243d0cb10, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1809
+      model: {fileID: 8805111652238313142, guid: dba15085ec0241440b4ea44552ef5edd, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1810
+      model: {fileID: 8805111652238313142, guid: 055fbf348f915c041b6073934679cabc, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1811
+      model: {fileID: 8805111652238313142, guid: 4d4d0e656701b32439155dcdc7064fa3, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1812
+      model: {fileID: 8805111652238313142, guid: d40dc2910265cc249b8d3c6200d41698, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1813
+      model: {fileID: -6529292895990807281, guid: 317977c96bead0343905dc037e26a6e7, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1814
+      model: {fileID: -6529292895990807281, guid: 522501227d03a4a47aac9ec2e83bec7b, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1815
+      model: {fileID: -6529292895990807281, guid: d248b77c74c3d6a4bb2cfb68c4e282f9, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1816
+      model: {fileID: -6529292895990807281, guid: 56003b082ba9d7e47945667cd18b0a27, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1817
+      model: {fileID: -2321477180649139694, guid: 28857f1c8b1a09141ac180a23f8455a1, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1818
+      model: {fileID: -2321477180649139694, guid: fba40f4b3cc7e5440b020f1730bb0e3f, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1819
+      model: {fileID: -2321477180649139694, guid: ce491bd1249adc541b01119351b3e80c, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1820
+      model: {fileID: -2321477180649139694, guid: 08ff912499586084682867cb5b99ea26, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1821
+      model: {fileID: 875022789776776945, guid: 257fec321a977414ea8b8706f6a8639f, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1822
+      model: {fileID: 875022789776776945, guid: 6205f1c54986cd84888a346c59422c74, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1823
+      model: {fileID: 875022789776776945, guid: bae9c113077a8c1418bbf8c619e2a76b, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1824
+      model: {fileID: 875022789776776945, guid: cb86da525f1cdd446898176441f6388b, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1825
+      model: {fileID: -4873122101130758688, guid: 112f02f25801b5f49ba3ac01187808fc, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1826
+      model: {fileID: -4873122101130758688, guid: cf09454897ecfea4f9bd8ab7e6578c0d, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1827
+      model: {fileID: -4873122101130758688, guid: 52dcf4989de7d0549addc9cff7304f4f, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1828
+      model: {fileID: -4873122101130758688, guid: 484d6a5295058a846857658545ff8096, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1829
+      model: {fileID: -7003727296476889898, guid: 85be1a18aef574746b32809bfac0914f, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1830
+      model: {fileID: -7003727296476889898, guid: 5e6201bcba61b5b4c9fd58309cc8b38d, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1831
+      model: {fileID: -7003727296476889898, guid: 53a75e3ed277eb844a9f9e9569de0fd0, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1832
+      model: {fileID: -7003727296476889898, guid: 5496b486ddc59d044a66f6c24cecb308, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1833
+      model: {fileID: -8875989059198630003, guid: 12e23c17bb022bc43a7d1a1f124bedda, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1834
+      model: {fileID: -8875989059198630003, guid: 3c74bf3c57d060147bb945d8950609d7, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1835
+      model: {fileID: -8875989059198630003, guid: 9b169d19702df6645abfa722f98fbdb1, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1836
+      model: {fileID: -8875989059198630003, guid: 8aa0364e7f2c1ae43a2083cf28c13656, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1837
+      model: {fileID: 2846006380769238283, guid: 5c9b4e04239466640976fd874d9c880d, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1838
+      model: {fileID: 2846006380769238283, guid: 8b7bf666201245b4f9c849ef37542b9d, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1839
+      model: {fileID: 2846006380769238283, guid: 3815b3fe6ea67584d8ee88f649c0f042, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1840
+      model: {fileID: 2846006380769238283, guid: b1213fa705608b545b5d9521f580b37d, type: 3}
+  - label: "Bathroom locker"
+    tool: 12
+    rooms: 64
+    category: 4
+    thumbnail: 1481
+    placement: "Floor · 1 × 1"
+    price: 100
+    size: {x: 1, y: 1}
+    propKind: 33
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1481
+      model: {fileID: 8771091787928289351, guid: 6086966049fbd974590f904471011ee4, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1482
+      model: {fileID: 8771091787928289351, guid: 4f9b1c9ef9dafee4b992a43195436a5a, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1483
+      model: {fileID: 8771091787928289351, guid: 8d23af1705032f64fbda2563ffe28b14, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1484
+      model: {fileID: 8771091787928289351, guid: 4cd954beb4bca104d9ab03d000bd0247, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1485
+      model: {fileID: 8771091787928289351, guid: c93222164dd87a8469a240a0fa9b0661, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1486
+      model: {fileID: 8771091787928289351, guid: 46c23adedcde41f4fa4678913bd3e5bc, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1487
+      model: {fileID: 8771091787928289351, guid: 9aecf39dcff7449418a18cda43902eed, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1488
+      model: {fileID: 8771091787928289351, guid: d9ea1ee895a296e409525dcde0408b36, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1489
+      model: {fileID: 8771091787928289351, guid: 8e59dc7cbc35bd24da39a52faa8eae90, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1490
+      model: {fileID: 8771091787928289351, guid: af21f309ae21f944eb219dfca1b6289a, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1491
+      model: {fileID: 8771091787928289351, guid: 14d29ab65a3538742b8c4153460f782c, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1492
+      model: {fileID: 8771091787928289351, guid: d5b25855c3c48e248af531bd024fb37c, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1493
+      model: {fileID: 8771091787928289351, guid: 620644cd8aa46b744a08e440a962b1f0, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1494
+      model: {fileID: 8771091787928289351, guid: d2c9e29dab0be734283d34a28fe956db, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1495
+      model: {fileID: 8771091787928289351, guid: 1f2fdf4a6cbb71f49a0f3e9a956c7fac, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1496
+      model: {fileID: 8771091787928289351, guid: 5a8c0915da2cee54699cd34ccccd888d, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1497
+      model: {fileID: 8771091787928289351, guid: 781b8cc350b908343ac89b9be29c6104, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1498
+      model: {fileID: 8771091787928289351, guid: 490849e119a086943860bba37f1e9ff8, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1499
+      model: {fileID: 8771091787928289351, guid: 350ccccfa5dbda648a3dbde2184974f1, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1500
+      model: {fileID: 8771091787928289351, guid: e0846a9bef5fd5349a0ceb1fdf5d38c4, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1501
+      model: {fileID: 8771091787928289351, guid: 5928a460cc2239146a39252b0dc12ae6, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1502
+      model: {fileID: 8771091787928289351, guid: 4a590283e6d640f408eec84b20573e65, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1503
+      model: {fileID: 8771091787928289351, guid: 3b81a51c3255d1a4eb1eb2a0155ff563, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1504
+      model: {fileID: 8771091787928289351, guid: 370685659b5b7494cace9f1fdb6ea590, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1505
+      model: {fileID: 8771091787928289351, guid: 4676c3c5adb983d4da1b4be3f1e598dd, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1506
+      model: {fileID: 8771091787928289351, guid: 88a8b5e7620ca0e45a1e565084f914a6, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1507
+      model: {fileID: 8771091787928289351, guid: ef113db3ca10f25429a330b1fcfeb39b, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1508
+      model: {fileID: 8771091787928289351, guid: 6e74d94cf00897247973fcdbe1452c76, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1509
+      model: {fileID: 8771091787928289351, guid: be3a5b05b10caea4aa7ef32061a1a638, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1510
+      model: {fileID: 8771091787928289351, guid: 766894907273a4647a2b1af5dc5faeb1, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1511
+      model: {fileID: 8771091787928289351, guid: 628573472bb53dc41905f58c1cc15994, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1512
+      model: {fileID: 8771091787928289351, guid: 5ac4af97d8c927f40a7720719598769d, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1513
+      model: {fileID: 8771091787928289351, guid: 1c8f57f04b9714b4a889df899074f354, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1514
+      model: {fileID: 8771091787928289351, guid: 1bb7e5f51e20f7f4593f0e6213a6e77d, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1515
+      model: {fileID: 8771091787928289351, guid: 89cdb776136880b4ea355f3b5711d662, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1516
+      model: {fileID: 8771091787928289351, guid: 194abf0c6bfdbf1439909269c6cb0deb, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1517
+      model: {fileID: 8771091787928289351, guid: a980816d3a1f4a046ab12f1a19014032, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1518
+      model: {fileID: 8771091787928289351, guid: d7a1a964fc798034caf8cad4a86914e0, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1519
+      model: {fileID: 8771091787928289351, guid: da755385eb25e4341a9fe2a48f2c9cc4, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1520
+      model: {fileID: 8771091787928289351, guid: 3f029e1a0bd35dc4fb67c5c6bd98725a, type: 3}
+  - label: "Bathroom bench"
+    tool: 12
+    rooms: 64
+    category: 2
+    thumbnail: 1321
+    placement: "Floor · 2 × 1"
+    price: 100
+    size: {x: 2, y: 1}
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1321
+      model: {fileID: -4884349988502040726, guid: 7dbad38eb2b228048a32bfff13d3a500, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1322
+      model: {fileID: -4884349988502040726, guid: 5484b78dbc9fc2a48876fb0d3320b858, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1323
+      model: {fileID: -4884349988502040726, guid: 6261a20be22b664479a9a7a65adea10a, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1324
+      model: {fileID: -4884349988502040726, guid: f1c59aa7a344b0046a3538067361cbc6, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1325
+      model: {fileID: 8529884658520455076, guid: ce336ba51ca13814e8d86efcdf674457, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1326
+      model: {fileID: 8529884658520455076, guid: 7b5ca2cb725486a4ea727bdc4a2ad3be, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1327
+      model: {fileID: 8529884658520455076, guid: d7cccdf917f56cd48b7bd67acf672715, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1328
+      model: {fileID: 8529884658520455076, guid: 0763cc4c89b93f746959ba9c5deb990a, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1329
+      model: {fileID: 832593350905275570, guid: 12b3849967a3644438299373ac77c8b7, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1330
+      model: {fileID: 832593350905275570, guid: f7ba7c3e0e48cf046b594637b0e4687c, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1331
+      model: {fileID: 832593350905275570, guid: bfda634084ef4474dbb8d662cdd22b4d, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1332
+      model: {fileID: 832593350905275570, guid: ee18e27d8cea8224cbd474eb004bd145, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1333
+      model: {fileID: 4307155316813455836, guid: 5982c72e743314249b401e8c4c750003, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1334
+      model: {fileID: 4307155316813455836, guid: 02360e7fa39c84e40a31b597a352bcc1, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1335
+      model: {fileID: 4307155316813455836, guid: aeeecef70e2e9c945b331b186dd1b7aa, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1336
+      model: {fileID: 4307155316813455836, guid: d8f6b1e6b2cd27d4bade3e0e0e9f8170, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1337
+      model: {fileID: -6580028937437107249, guid: eef3d073a45193847bfc1392431d927f, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1338
+      model: {fileID: -6580028937437107249, guid: a6e74a1a7e828a24da59719a75f4365c, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1339
+      model: {fileID: -6580028937437107249, guid: a3483a0a409616c43a69c9557bd56126, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1340
+      model: {fileID: -6580028937437107249, guid: 8400282e82884e540b9c2e6f28d7bf02, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1341
+      model: {fileID: -491112690222997459, guid: 5bb79eb700f64874ebfad77a224291e4, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1342
+      model: {fileID: -491112690222997459, guid: 0d55203911eb21244adf9936450def2f, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1343
+      model: {fileID: -491112690222997459, guid: 0c2f67a45eb3ad44ab568ebf68440205, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1344
+      model: {fileID: -491112690222997459, guid: c6be62d46f88c8548984e7c4a2dfa9bc, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1345
+      model: {fileID: 5319420479399938189, guid: f15a0a4597fc4b941a19c5041d61ce23, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1346
+      model: {fileID: 5319420479399938189, guid: 81f03cb546355714cbfc94bba6165dd0, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1347
+      model: {fileID: 5319420479399938189, guid: 639303eaee7dda649850807565fdb2e8, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1348
+      model: {fileID: 5319420479399938189, guid: 53120b012310dd44498e2ef6c32ee92b, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1349
+      model: {fileID: -9048278707428672953, guid: f9ae7dcc44eb0394ba97b669324449e3, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1350
+      model: {fileID: -9048278707428672953, guid: 721c6d5a40a48ee438e8868fafb6808a, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1351
+      model: {fileID: -9048278707428672953, guid: 365f3fd8d480c2c49845cac3189600a3, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1352
+      model: {fileID: -9048278707428672953, guid: 67f52db25f474e740b280ef374efe4d7, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1353
+      model: {fileID: 8793369646154170725, guid: 195f5f1ab9d0ea746b35a100433ddcbd, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1354
+      model: {fileID: 8793369646154170725, guid: 7c8436d226ed3de45a39d2a31bef03fb, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1355
+      model: {fileID: 8793369646154170725, guid: ed423031578aef348b350372cdba03d8, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1356
+      model: {fileID: 8793369646154170725, guid: 4721add2cf3fbbd4e99cdfc14c344e5b, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1357
+      model: {fileID: 8650844524298904000, guid: 3638badf941303b428178cb552467d97, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1358
+      model: {fileID: 8650844524298904000, guid: 56d2a82a51e7d194a915235a1a6100e4, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1359
+      model: {fileID: 8650844524298904000, guid: 38b49be2006314c478bab97e246e28a2, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1360
+      model: {fileID: 8650844524298904000, guid: 558623f827a039748868ac2fd4ca976e, type: 3}
+  - label: "Cleaning cart"
+    searchTerms: "janitor trolley"
+    tool: 12
+    rooms: 64
+    category: 3
+    thumbnail: 1361
+    placement: "Floor · 1 × 1"
+    price: 100
+    size: {x: 1, y: 1}
+    variants:
+    - era: "1980s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1361
+      model: {fileID: 6774500436549708066, guid: 358f0be2b8a71b945ac32780a8b95850, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1362
+      model: {fileID: 6774500436549708066, guid: d93e37fd39c21604c88c821cc315a5f2, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1363
+      model: {fileID: 6774500436549708066, guid: 759658f29ffb65d4f9bfb2c8e32a6f8e, type: 3}
+    - era: "1980s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1364
+      model: {fileID: 6774500436549708066, guid: e8495400565647d4e86e49cfa1c44e80, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1365
+      model: {fileID: -1873506222978350241, guid: 24f71f19bedcc3d4b9b3f7be1755c2bd, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1366
+      model: {fileID: -1873506222978350241, guid: 7e1bfefe541ee5e439dc127a9e82fc3f, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1367
+      model: {fileID: -1873506222978350241, guid: 88a4618c12bf3074cb7c1be7e0538321, type: 3}
+    - era: "1980s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1368
+      model: {fileID: -1873506222978350241, guid: 8b9c10255480902458b38d651f57eba7, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1369
+      model: {fileID: -5032901103049441199, guid: ce50e9d714bed0648a48adf63eb46470, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1370
+      model: {fileID: -5032901103049441199, guid: 5c35d811fa7a2c94899fe79f36b112af, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1371
+      model: {fileID: -5032901103049441199, guid: 8f0be5247b0e923498b414000e12606c, type: 3}
+    - era: "1990s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1372
+      model: {fileID: -5032901103049441199, guid: bbeda0f9ca6dbf5459cc8cb42f08a68f, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1373
+      model: {fileID: 8214664834939327420, guid: c98fb600a1a256e48880e319b6de0c8a, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1374
+      model: {fileID: 8214664834939327420, guid: 0f4a792be17915d4da1e35fed49af686, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1375
+      model: {fileID: 8214664834939327420, guid: c011f62cecb347f4fa71bf6f62ee17b0, type: 3}
+    - era: "1990s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1376
+      model: {fileID: 8214664834939327420, guid: e7f5bc6ab0dc03640a15ca7024119457, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1377
+      model: {fileID: -6190376858638437656, guid: fe4442fcde0da864cbeba14d1c40592a, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1378
+      model: {fileID: -6190376858638437656, guid: 97313ac3cba89c34eb6644ab20d2229c, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1379
+      model: {fileID: -6190376858638437656, guid: 6d245cc020e859d4889a6693947f7ec3, type: 3}
+    - era: "2000s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1380
+      model: {fileID: -6190376858638437656, guid: 8a790497ab308da4b81fbc84dbaeb34c, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1381
+      model: {fileID: 4129667948221114754, guid: 95bfb732e49d56a45aabba1f59c12063, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1382
+      model: {fileID: 4129667948221114754, guid: 083235de268921d4d8e93b730a5f3511, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1383
+      model: {fileID: 4129667948221114754, guid: f15c3cb27765db94b8c27c9e5a42102c, type: 3}
+    - era: "2000s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1384
+      model: {fileID: 4129667948221114754, guid: a42455efdb307dc4e867a2dcd650084e, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1385
+      model: {fileID: -4188696354536773175, guid: 08861bdb708d45b4a893d829d0762f75, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1386
+      model: {fileID: -4188696354536773175, guid: 2fab77b7caca6924999dbd40314e67ad, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1387
+      model: {fileID: -4188696354536773175, guid: c7d6e20d85d69f9418a52d76619c0c9c, type: 3}
+    - era: "2010s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1388
+      model: {fileID: -4188696354536773175, guid: 46c0dd193461ba3499e119074adcc99a, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1389
+      model: {fileID: 1916123871029768243, guid: 1844091114f558d46b98202a3edb3850, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1390
+      model: {fileID: 1916123871029768243, guid: b1d1e5428de32b9418e4fa246476d0a2, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1391
+      model: {fileID: 1916123871029768243, guid: 278215630dc498241aa576544aadd464, type: 3}
+    - era: "2010s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1392
+      model: {fileID: 1916123871029768243, guid: 5544c60ce8818eb4c94b66dafd4c3f96, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Cherry"
+      thumbnail: 1393
+      model: {fileID: -7100540824007791317, guid: 42260f350623b93448d7c1ea334464fb, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Honey"
+      thumbnail: 1394
+      model: {fileID: -7100540824007791317, guid: 7d2e537fc7940e04bb2b5ff31ea5f47e, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Midnight"
+      thumbnail: 1395
+      model: {fileID: -7100540824007791317, guid: be29074f29846054bb9bad9e87ba02e9, type: 3}
+    - era: "2020s"
+      variant: "Arc"
+      style: "Sage"
+      thumbnail: 1396
+      model: {fileID: -7100540824007791317, guid: 85c66f5df04af8f448dd9dc958ccf889, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Cherry"
+      thumbnail: 1397
+      model: {fileID: 7858653953166165942, guid: 2c900b397445be8439686bdc32c5691e, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Honey"
+      thumbnail: 1398
+      model: {fileID: 7858653953166165942, guid: 2d2b51265e08ccf49930442a39a04d31, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Midnight"
+      thumbnail: 1399
+      model: {fileID: 7858653953166165942, guid: 1283fcc1e0a69484e926dbf257b5f15d, type: 3}
+    - era: "2020s"
+      variant: "Line"
+      style: "Sage"
+      thumbnail: 1400
+      model: {fileID: 7858653953166165942, guid: de353b4f325d0a94b9e87f6fd20b8d83, type: 3}
   - label: "Mirror"
     tool: 11
     rooms: 64

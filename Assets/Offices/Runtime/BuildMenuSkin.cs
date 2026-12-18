@@ -74,6 +74,14 @@ namespace MyMangaPublisher.Offices
 
         public void Thumbnail(Rect r, int slot)
         {
+            if (slot >= 1321)
+            {
+                int index = slot - 1321;
+                const int columns = 20, rows = 28;
+                Slice(r, art.bathroomThumbnails, new Rect(index % columns / (float)columns,
+                    1 - (index / columns + 1f) / rows, 1f / columns, 1f / rows), Color.white);
+                return;
+            }
             if (slot >= 960)
             {
                 int index = slot - 960;

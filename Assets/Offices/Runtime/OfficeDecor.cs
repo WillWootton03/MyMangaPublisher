@@ -198,13 +198,21 @@ namespace MyMangaPublisher.Offices
                     // Keep the freestanding fridge's side clearance beside counters.
                     scale.y = 2f / bounds.size.y;
                 }
+                else if (entry.propKind == FurnitureKind.Shower)
+                {
+                    // Fit the tray within one tile without lowering the shower head.
+                    scale.y = 1f;
+                }
                 else if (entry.propKind.FitsKitchenRun())
                 {
                     // Span the tile to the side seams. The sink's faucet rises above the 0.9-unit rim.
                     float height = entry.propKind == FurnitureKind.KitchenSink ? bounds.size.y : .9f;
                     scale = new Vector3(size.x / bounds.size.x, height / bounds.size.y, (1 - clearance) / bounds.size.z);
                 }
-                anchor = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+                // Some basin models have a raised underside. Keep the authored rim height.
+                anchor = new Vector3(bounds.center.x, entry.propKind == FurnitureKind.BathroomSink ? 0 : bounds.min.y, bounds.center.z);
+                if (entry.propKind == FurnitureKind.BathroomSink)
+                    art.localPosition += Vector3.forward * ((size.y - clearance - bounds.size.z * fit) * .5f);
                 // Measure the usable plane below the built-in lamps and seat backs.
                 if (entry.propKind == FurnitureKind.Table) surfaceHeights[root] = .764f * fit;
                 if (entry.propKind is FurnitureKind.Sofa or FurnitureKind.ReadingChair)
@@ -216,7 +224,7 @@ namespace MyMangaPublisher.Offices
                 if (entry.propKind == FurnitureKind.Bookshelf || entry.propKind == FurnitureKind.MangaRack)
                     art.localPosition += Vector3.forward * ((size.y - clearance - bounds.size.z * fit) * .5f);
                 // Angled picking must reach the top of shelves and their attachments.
-                maxHeight = Mathf.Max(maxHeight, bounds.size.y * scale.y * (entry.propKind.Provides() == SurfaceType.None ? 1 : 2));
+                maxHeight = Mathf.Max(maxHeight, (bounds.max.y - anchor.y) * scale.y * (entry.propKind.Provides() == SurfaceType.None ? 1 : 2));
             }
             else if (entry.tool == BuildTool.Rug)
             {
@@ -239,7 +247,7 @@ namespace MyMangaPublisher.Offices
             art.localScale = Vector3.Scale(art.localScale, scale);
             art.localPosition = Vector3.Scale(art.localPosition - anchor, scale);
             if ((prop && !entry.IsAccessory) || entry.IsWallShelf)
-                Grid.RegisterHeight(source.name, bounds.size.y * scale.y);
+                Grid.RegisterHeight(source.name, entry.propKind == FurnitureKind.BathroomSink ? bounds.max.y * scale.y : bounds.size.y * scale.y);
             return root;
         }
 
@@ -432,6 +440,9 @@ namespace MyMangaPublisher.Offices
             {
                 MountLevel.Lower => LowerShelf,
                 MountLevel.Upper => UpperShelf,
+                _ when fixture == WallFixture.ToiletRoll => .83f,
+                _ when fixture == WallFixture.Urinal => .72f,
+                _ when fixture == WallFixture.Divider => 1f,
                 _ when fixture != WallFixture.Decoration => 1.85f,
                 _ => (WallView.WindowBottom + WallView.WindowTop) * WallView.Height * .5f
             };
@@ -540,7 +551,9 @@ namespace MyMangaPublisher.Offices
             var fixture = moving ? movingWallItem.Fixture : SelectedDecor.fixture;
             bool valid = Grid.CanMount(face, width, movingWallItem, level, model.name, fixture);
             ShowWallItem(model, face, width, true, !valid, level, movingWallItem);
-            if (fixture == WallFixture.RangeHood)
+            if (fixture == WallFixture.ToiletRoll)
+                hint = valid ? "Place toilet roll" : "Blocked   ·   Choose a free wall or the side of a toilet";
+            else if (fixture == WallFixture.RangeHood)
                 hint = valid ? "Place above the oven" : "Blocked   ·   Choose a free wall directly above an oven";
             else if (fixture == WallFixture.Cupboard)
                 hint = valid ? "Cupboard   ·   Blocks the counter below" : "Blocked   ·   Clear the wall and any items on the counter";

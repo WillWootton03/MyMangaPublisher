@@ -13,6 +13,8 @@ Shader "My Manga Publisher/Office Grid"
         [HideInInspector] _Wall ("Wall display", Float) = 0
         [HideInInspector] _Hover ("Hover cell", Vector) = (-1,-1,0,0)
         [HideInInspector] _Selection ("Pinned cell", Vector) = (-1,-1,0,0)
+        [HideInInspector] _HoverSeats ("Hovered chair rows", Vector) = (0,0,0,0)
+        [HideInInspector] _SelectionSeats ("Selected chair rows", Vector) = (0,0,0,0)
         [HideInInspector] _ChairFacing ("Chair center and facing", Vector) = (0,0,0,0)
         [HideInInspector] _Blocked ("Placement blocked", Float) = 0
     }
@@ -29,6 +31,7 @@ Shader "My Manga Publisher/Office Grid"
 
             float4 _Tile, _Line, _Major, _Cursor, _Pin;
             float4 _Hover, _Selection, _ChairFacing;
+            float4 _HoverSeats, _SelectionSeats;
             float _Blocked, _Wall;
             UNITY_DECLARE_TEX2DARRAY(_FloorPatterns);
             sampler2D _FloorMap, _RoomMask;
@@ -57,6 +60,15 @@ Shader "My Manga Publisher/Office Grid"
                 float2 d = abs(frac(p / period + 0.5) - 0.5) * period / pixel;
                 return saturate(thickness + 0.5 - min(d.x, d.y));
             }
+            // Only extend a side within the table's original span. The four
+            // diagonal corners stay free, and shared edges get no inner border.
+            float4 withSeatRows(float2 cell, float4 area, float4 rows)
+            {
+                if (!any(rows)) return area;
+                float2 span = step(area.xy, cell) * (1 - step(area.xy + area.zw, cell));
+                return float4(area.xy - rows.xy * span.yx, area.zw + (rows.xy + rows.zw) * span.yx);
+            }
+
             float4 frag(Varyings i) : SV_Target
             {
                 // Shared grid palette. The top cap remains visible in plan view.
@@ -79,7 +91,8 @@ Shader "My Manga Publisher/Office Grid"
                 float2 p = (i.local.xz + 0.5) * i.size;
                 float2 pixel = max(fwidth(p), 0.0001);
                 float2 cell = floor(p);
-                bool hovered = all(cell >= _Hover.xy) && all(cell < _Hover.xy + _Hover.zw);
+                float4 hoverArea = withSeatRows(cell, _Hover, _HoverSeats);
+                bool hovered = all(cell >= hoverArea.xy) && all(cell < hoverArea.xy + hoverArea.zw);
                 bool painting = _FloorSettings.z > 0;
                 bool room = _FloorSettings.w > 0;
                 float4 tileUV = float4((cell + 0.5) / i.size, 0, 0);
@@ -116,10 +129,11 @@ Shader "My Manga Publisher/Office Grid"
                 color = lerp(color, _Major.rgb, saturate(2.5 - min(edge.x,edge.y)));
 
                 color = lerp(surface, color, opacity);
-                bool pinned = all(cell >= _Selection.xy) && all(cell < _Selection.xy + _Selection.zw);
+                float4 selectedArea = withSeatRows(cell, _Selection, _SelectionSeats);
+                bool pinned = all(cell >= selectedArea.xy) && all(cell < selectedArea.xy + selectedArea.zw);
                 if (pinned || hovered)
                 {
-                    float4 area = pinned ? _Selection : _Hover;
+                    float4 area = pinned ? selectedArea : hoverArea;
                     float3 accent = pinned ? _Pin.rgb : lerp(_Cursor.rgb, float3(0.95,0.17,0.14), _Blocked);
                     float2 inset = min(p - area.xy, area.xy + area.zw - p) / pixel;
                     float border = saturate(2.5 - min(inset.x,inset.y));

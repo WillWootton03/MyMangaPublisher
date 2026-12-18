@@ -47,11 +47,11 @@ namespace MyMangaPublisher.Offices
 
     public enum FurnitureKind { Other, Desk, Chair, Computer, Table, Bookshelf, SurfaceItem, Rug, WallItem,
         FloorPlant, WaterCooler, Bin, MangaRack, DeskPreset, ReceptionDesk,
-        CoffeeTable, TVStand, Sofa, ReadingChair, Television }
+        CoffeeTable, TVStand, Sofa, ReadingChair, Television, DiningTable, DiningChair }
 
     [Flags]
     public enum SurfaceType { None = 0, Desk = 1, Table = 2, Bookshelf = 4, WallShelf = 8, ReceptionDesk = 16,
-        CoffeeTable = 32, TVStand = 64, Sofa = 128, ReadingChair = 256 }
+        CoffeeTable = 32, TVStand = 64, Sofa = 128, ReadingChair = 256, DiningTable = 512 }
 
     // One layout per surface type. Only the occupants belong to individual purchases.
     [Serializable]
@@ -62,6 +62,7 @@ namespace MyMangaPublisher.Offices
         public Vector3[] coffeeTable = { new(-.30f, 0, 0), new(.30f, 0, 0) };
         public Vector3[] tvStand = { new(-.54f, 0, 0), new(.54f, 0, 0) };
         public Vector3[] table = { new(-.43f, 0, -.12f), new(.43f, 0, -.12f) };
+        public Vector3[] diningTable = { Vector3.zero };
         public Vector3[] bookshelf = { Vector3.zero };
         public Vector3[] receptionDesk = { new(-.82f, 0, -.07f) };
         public Vector3[] sofa = { new(-.58f, 0, 0), new(.58f, 0, 0) };
@@ -74,6 +75,7 @@ namespace MyMangaPublisher.Offices
             SurfaceType.CoffeeTable => coffeeTable,
             SurfaceType.TVStand => tvStand,
             SurfaceType.Table => table,
+            SurfaceType.DiningTable => diningTable,
             SurfaceType.Bookshelf => bookshelf,
             SurfaceType.ReceptionDesk => receptionDesk,
             SurfaceType.Sofa => sofa,
@@ -89,6 +91,7 @@ namespace MyMangaPublisher.Offices
             FurnitureKind.Desk => SurfaceType.Desk,
             FurnitureKind.ReceptionDesk => SurfaceType.ReceptionDesk,
             FurnitureKind.Table => SurfaceType.Table,
+            FurnitureKind.DiningTable => SurfaceType.DiningTable,
             FurnitureKind.CoffeeTable => SurfaceType.CoffeeTable,
             FurnitureKind.TVStand => SurfaceType.TVStand,
             FurnitureKind.Sofa => SurfaceType.Sofa,
@@ -102,13 +105,51 @@ namespace MyMangaPublisher.Offices
         {
             FurnitureKind.Computer or FurnitureKind.DeskPreset => SurfaceType.Desk,
             FurnitureKind.SurfaceItem => SurfaceType.Desk | SurfaceType.Table | SurfaceType.Bookshelf |
-                SurfaceType.WallShelf | SurfaceType.CoffeeTable | SurfaceType.TVStand,
+                SurfaceType.WallShelf | SurfaceType.CoffeeTable | SurfaceType.TVStand | SurfaceType.DiningTable,
             _ => SurfaceType.None
         };
     }
 
-    // Attached chairs keep a single-tile anchor for detaching. Reserve the full
-    // row in front, and draw the chair halfway between the two rows.
+    // Sides are clockwise from local +Z. The chair keeps its side when the table turns.
+    public readonly struct SeatLayout
+    {
+        public const int DiningSides = 4;
+        public RectInt ChairRow { get; }
+        public RectInt Footprint { get; }
+        public FloorPlacement ChairPose { get; }
+
+        public static int NearestSide(FloorPlacement table, Vector2 point, Vector2? topSize = null)
+        {
+            Vector2 delta = point - table.Area.center;
+            // Compare progress toward each edge. A wide table's long edge should
+            // remain selectable all the way out toward its corners.
+            if (topSize.HasValue)
+                delta = Vector2.Scale(delta, new Vector2(topSize.Value.y, topSize.Value.x));
+            int worldSide = Mathf.Abs(delta.x) > Mathf.Abs(delta.y)
+                ? (delta.x > 0 ? 1 : 3) : (delta.y >= 0 ? 0 : 2);
+            return (worldSide - table.Rotation / 90 + DiningSides) % DiningSides;
+        }
+
+        public SeatLayout(FloorPlacement host, int side)
+        {
+            int angle = (host.Rotation + side * 90) % 360;
+            var area = host.Area;
+            var start = area.min;
+            var size = area.size;
+            switch (angle)
+            {
+                case 0: start.y = area.yMax; size.y = 1; break;
+                case 90: start.x = area.xMax; size.x = 1; break;
+                case 180: start.y--; size.y = 1; break;
+                case 270: start.x--; size.x = 1; break;
+            }
+            ChairRow = new RectInt(start, size);
+            var min = Vector2Int.Min(area.min, start);
+            Footprint = new RectInt(min, Vector2Int.Max(area.max, ChairRow.max) - min);
+            ChairPose = new FloorPlacement(start, Vector2Int.one, (angle + 180) % 360);
+        }
+    }
+
     public readonly struct DeskLayout
     {
         // All workstation models share the same writing height, including those with a hutch.
@@ -128,10 +169,10 @@ namespace MyMangaPublisher.Offices
 
         public DeskLayout(FloorPlacement desk)
         {
-            var front = desk.Forward;
-            ChairRow = new RectInt(desk.Area.position + front, desk.Area.size);
-            Footprint = new RectInt(Vector2Int.Min(desk.Area.position, ChairRow.position), Vector2Int.one * 2);
-            ChairPose = new FloorPlacement(ChairRow.position, Vector2Int.one, (desk.Rotation + 180) % 360);
+            var seat = new SeatLayout(desk, 0);
+            ChairRow = seat.ChairRow;
+            Footprint = seat.Footprint;
+            ChairPose = seat.ChairPose;
         }
     }
 }

@@ -64,7 +64,7 @@ All ranges are placeholders until playtesting.
 
 ## Moving buildings
 
-Track the **total purchase cost of currently owned assets** for each building. Add the actual price paid on purchase and subtract that same amount on sale. Count each owned item once, including purchased fixtures. A bundled dining set counts once. Repositioning an item, changing the catalog price or unlocking research leaves the total unchanged. Rebuild the total from item records on load.
+Track the **total purchase cost of currently owned assets** for each building. Add the actual price paid on purchase and subtract that same amount on sale. Count each owned item once, including purchased fixtures. Count the dining table and each purchased chair separately, even when attached. Repositioning an item, changing the catalog price or unlocking research leaves the total unchanged. Rebuild the total from item records on load.
 
 **Resale value = current assets’ total purchase cost × 60%.** Use this value for the move quote and [bank calculations](Finances%20and%20Economy.md#bank-borrowing-limit). The quote also shows the destination lease fee separately.
 
@@ -109,7 +109,7 @@ A functional room needs walls, a door, at least 3 × 3 tiles and space for all r
 | Meeting room | 1 meeting table with six included chairs | Add a presentation board | One per [editing team with a senior editor](Teams.md#meeting-rooms). Manually managed teams without a lead are exempt. |
 | Staff room | 1 couch and 1 item tagged Enrichment | Add a coffee machine, a vending machine or another game | [Staff recovery](Employees.md#stress) once per office. +5 target mood and −2 stress per week (testing). |
 | Kitchen | 1 fridge and 1 microwave | Add an oven for more capacity | Provides food for staff. |
-| Dining hall | 1 dining table with chairs included | Add another table with chairs | Provides space for staff to eat. Extra tables increase capacity. |
+| Dining hall | 1 dining table with attached dining chairs | Attach more chairs or add a furnished table | Provides space for staff to eat. Extra tables increase capacity. |
 | Bathroom | 1 toilet, 1 shower and 1 sink | Add another toilet or shower for more capacity | Covers staff bathroom needs. |
 | Library | 1 bookshelf and 1 reading chair | Add a reading table or lamp | Improves editor skill XP. |
 | Reception | 1 reception desk | Add a phone, waiting chairs or a company logo sign | Increases the chance of a rare walk-in candidate. |
@@ -163,12 +163,21 @@ Use the table below for item footprints, base prices and service capacity. “Se
 
 Use distinct placement types for floor tiles, surface attachments, wall mounts and exterior-wall mounts. Windows require an exterior edge. Walls and doors occupy tile edges. Check room compatibility and available space before charging.
 
+### Dining tables and chairs
+
+Choose a dining chair and hover over a 2 × 2 dining table. The preview faces inward on the side nearest the pointer, accounting for the tabletop shape and rotation. A loose chair takes one floor tile. An attached chair reserves the two tiles along its side. Keep both tiles free of obstructions and check for walls between the chair and table. An occupied or blocked side shows a red preview. The other sides and corner tiles remain independent.
+
+Hovering, selecting or moving a table highlights the four table tiles plus two tiles for each attached chair. With one chair the shape is 3 × 2. Opposite chairs give 4 × 2, adjacent chairs give 3 × 3 with the outside corner missing, and all four chairs give 12 tiles in a 4 × 4 cross. The highlight rotates with the table.
+
+Drag a chair to a different side, another dining table or an empty floor tile. Moving or rotating the table carries its chairs and accessories. Reject the entire move if any part is blocked. Deleting a table removes its attached items, and undo restores them. Remove a chair alone to free its side. Meeting tables still include their chairs.
+
 ### Surface placement
 
 | Surface | Accessory slots | Other attachments |
 | --- | ---: | --- |
 | Office or research desk | 1 | Dedicated computer mount. A full desk preset occupies the whole desktop. |
 | Wall shelf | 2 per shelf | Upper and middle shelves have independent slots. |
+| Dining table | 1 | Centered on the tabletop. The DiningTable surface has its own layout, independent of its four chairs. |
 | Coffee table or reading table | 2 | Keep the reading lamps clear. |
 | TV stand | 2 | A TV fits between the accessories. |
 | Reception desk | 1 | Phone only. |
@@ -206,7 +215,8 @@ Show a red outline and tint when a new or moving door snaps to an invalid wall. 
 | Kitchen | Fridge | 1 × 2 | 2 | $400 | |
 | Kitchen | Microwave | 1 × 1 | 2 | $300 | |
 | Kitchen | Counter, sink, cupboard | 1 × 1 each | | $100 each | Decorative |
-| Dining hall | Dining table with chairs | TBD | 2 | $200 | Required. Buy, place, move and sell the entire set as one asset. Chairs appear automatically. |
+| Dining hall | Dining table | 2 × 2 | 2 | $200 | Buy empty. Up to four attached dining chairs, one per side. Service capacity remains a separate testing value. |
+| Dining hall | Dining chair | 1 × 1 loose | | $60 | Buy separately. Attaching reserves both tiles along the chosen side. |
 | Bathroom | Shower stall | 2 × 2 | 4 | $800 | |
 | Bathroom | Toilet | 1 × 1 | 2 | $400 | |
 | Bathroom | Sink | 1 × 1 | 1 | $200 | |
@@ -245,4 +255,4 @@ Treat sizes, service capacities and prices as playtest values.
 
 ## Office build checklist
 
-**74A · Parked until placement testing.** Set the dining set footprint before testing Mission 6. Keep the [asset table](#assets) as the source for these values. This does not affect the four-editor publishing test.
+**74A · Placement test.** For Mission 6, check separate purchases and attached dining chairs. Verify all four sides on round and rectangular tables. See [footprints and prices](#footprints-and-prices).

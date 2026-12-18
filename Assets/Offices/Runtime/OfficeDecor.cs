@@ -122,7 +122,9 @@ namespace MyMangaPublisher.Offices
                 art = pair;
             }
             bool prop = entry.tool == BuildTool.Prop;
-            if (prop && !entry.IsAccessory) art.Rotate(0, 180, 0, Space.World);
+            // Like office chairs, cafe chairs are authored facing local +Z.
+            if (prop && !entry.IsAccessory && entry.propKind != FurnitureKind.DiningChair)
+                art.Rotate(0, 180, 0, Space.World);
             if (entry.tool == BuildTool.MeetingTable) FitMeetingSet(art);
             if (entry.tool == BuildTool.ReceptionDesk)
             {
@@ -163,6 +165,7 @@ namespace MyMangaPublisher.Offices
                 RegisterAccessoryHeights(SurfaceType.CoffeeTable);
                 RegisterAccessoryHeights(SurfaceType.TVStand);
                 RegisterAccessoryHeights(SurfaceType.Table);
+                RegisterAccessoryHeights(SurfaceType.DiningTable);
                 if ((entry.allowedSurfaces & SurfaceType.Sofa) != 0)
                 {
                     RegisterAccessoryHeights(SurfaceType.Sofa);
@@ -290,7 +293,7 @@ namespace MyMangaPublisher.Offices
             {
                 SurfaceType.WallShelf => new Vector3(.72f, .50f, .278f),
                 SurfaceType.Bookshelf => new Vector3(.72f, .50f, .34f),
-                SurfaceType.CoffeeTable or SurfaceType.Table => new Vector3(.48f, .6f, .42f),
+                SurfaceType.CoffeeTable or SurfaceType.Table or SurfaceType.DiningTable => new Vector3(.48f, .6f, .42f),
                 SurfaceType.TVStand => new Vector3(.28f, .45f, .32f),
                 SurfaceType.Sofa or SurfaceType.ReadingChair => new Vector3(.40f, .38f, .32f),
                 _ => new Vector3(.34f, .56f, .36f)

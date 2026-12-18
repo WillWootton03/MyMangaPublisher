@@ -200,6 +200,10 @@ After the prototype, consider letting the publisher offer an ordinary contract t
 
 After the prototype, let the player keep furnishings in the build menu when moving instead of [automatically selling everything](Offices.md#moving-buildings). Preserve each stored item’s model and purchase price. Count it once toward owned resale value and exclude it from room functionality until placed again.
 
+## Compact 2 × 2 dining set
+
+Try shrinking the [dining table](Offices.md#dining-tables-and-chairs) horizontally and tucking all four chairs inside the original four tiles. Keep one chair per side and one centered tabletop accessory. Compare the chair spacing, leg clearance, selection and staff access on round and rectangular tables with the current layout, which reserves an extra row for each occupied side.
+
 ## Room size and staffing
 
 After testing [workstation capacity](Offices.md#rooms), consider a maximum worker count based on room area. Use the lower of the room’s size limit and the number of complete workstations. Leave the tile thresholds for later testing.

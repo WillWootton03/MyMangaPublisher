@@ -66,7 +66,7 @@ Complete every required mission in a stage to unlock the next. Optional room imp
 | 3 | Hire your first regular editor. | 1 |
 | 4 | Build a staff room and place a couch and one Enrichment item | 1 |
 | 5 | Build a kitchen and place a fridge and microwave | 1 |
-| 6 | Build a dining hall and place a dining table with its included chairs | 1 |
+| 6 | Build a dining hall, place a dining table and attach dining chairs | 1 |
 | 7 | Build a bathroom and place a toilet, shower and sink | 1 |
 | 8 | Accept the first pitch using a known genre and topic | 1 |
 | 9 | Sign a one-shot contract with the mangaka ([Contracts](Contracts.md)) | 1 |
@@ -147,7 +147,7 @@ Build Food Facilities groups two required missions. Complete the kitchen (5) bef
 Use the [room checklist](Offices.md#rooms) for all building missions, including future library and reception objectives. Credit existing work immediately. Mission 2 checks the supplied office and asks only for missing requirements if the player dismantled it.
 
 1. Check enclosure, door, room type and minimum size.
-2. Show one checkbox per required placement. A bundled dining set counts once. The room becomes functional and the mission completes as soon as all requirements are met.
+2. Show one checkbox per required placement. Track the dining table and attached chairs separately. Loose chairs do not count toward the table. The room becomes functional and the mission completes as soon as all requirements are met.
 3. List optional upgrades separately with their benefits. Neither upgrading nor assigning an editor is required for room completion.
 
 ## Achievements

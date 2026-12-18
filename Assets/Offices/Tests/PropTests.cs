@@ -356,6 +356,7 @@ namespace MyMangaPublisher.Offices.Tests
                 var size = entry.label switch
                 {
                     "Sofa" => new Vector2Int(3, 1),
+                    "Dining table" => new Vector2Int(2, 2),
                     "Credenza" or "Office lockers" or "Copier / printer" or "Standing whiteboard" or
                     "Standing presentation board" or "Waiting bench" or "Coffee table" or "TV stand" or
                     "Television" or "Reading table" => new Vector2Int(2, 1),
@@ -370,7 +371,7 @@ namespace MyMangaPublisher.Offices.Tests
                     Assert.NotNull(source, entry.label);
                     Assert.True(ids.Add(source.name), source.name);
                     Assert.NotNull(source.GetComponentInChildren<MeshRenderer>(true), source.name);
-                    if (entry.HasVariants) Assert.That(entry.variants[i].thumbnail, Is.InRange(0, 921));
+                    if (entry.HasVariants) Assert.That(entry.variants[i].thumbnail, Is.InRange(0, 957));
 
                     var grid = new TileGrid(8, 8);
                     var origin = new Vector2Int(4, 4);
@@ -434,7 +435,7 @@ namespace MyMangaPublisher.Offices.Tests
                     Assert.AreEqual(i, entry.Resolve(row.era, row.variant, row.style), entry.label);
                 }
             }
-            Assert.AreEqual(850, ids.Count);
+            Assert.AreEqual(872, ids.Count);
         }
 
         BuildCatalogue.Entry Card(string label) =>

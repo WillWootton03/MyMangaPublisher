@@ -158,6 +158,8 @@ classDiagram
     +Vector2Int Position
     +int Rotation
     +Guid? MountId
+    +int AttachmentSlot
+    +ChairAt(int side) PlacedItem
     +decimal PurchasePrice
     +ResaleValue() decimal
   }
@@ -177,6 +179,7 @@ classDiagram
     <<enumeration>>
     Floor
     Desk
+    DiningSeat
     Wall
     ExteriorWall
   }
@@ -211,7 +214,8 @@ classDiagram
   OfficeService ..> AssetCatalog : checks unlocks
 ```
 
-- **Placement** supplies the tile, rotation and relevant desk or wall edge. Verify room compatibility, required research and available space before charging. Rugs occupy a separate layer beneath floor furniture. A wall item claims one or two adjacent edges on one face at window height. Doors and windows reserve both faces. Desk attachments and wall mounts use their support. Exterior windows require an outside edge. A dining table and its chairs move and sell as one item.
+- **Placement** supplies the tile, rotation and relevant desk or wall edge. Verify room compatibility, required research and available space before charging. Rugs occupy a separate layer beneath floor furniture. A wall item claims one or two adjacent edges on one face at window height. Doors and windows reserve both faces. Desk attachments and wall mounts use their support. Exterior windows require an outside edge.
+- **Dining chairs** use [four table-relative sides](../Offices.md#dining-tables-and-chairs), independent of accessory slots. Each chair is a separate purchase. Moving or removing the table includes its attached chairs. A chair can also be moved or removed individually. Highlight the table and occupied rows only. The DiningTable surface accepts one centered accessory.
 - **Research** owns equipment progression. The purchased asset identifies its model. Check its research requirement or starting availability. Never save a decade per item or replace placed equipment automatically. A later unlock cannot change an earlier purchase price.
 - **Costs** use `decimal`. Unknown prices and footprints stay [deferred](../Offices.md#office-build-checklist). Use the same resale rate for an individual sale and a whole-building sale.
 
@@ -271,7 +275,7 @@ classDiagram
 
 | Input | Rule |
 | --- | --- |
-| Capacity | Sum service in functional rooms. Oven 4, fridge 2, microwave 2, dining set 2, shower 4, toilet 2 and sink 1. |
+| Capacity | Sum service in functional rooms. Oven 4, fridge 2, microwave 2, furnished dining table 2, shower 4, toilet 2 and sink 1. |
 | Shortages | Compare all three totals to full headcount. With 10 staff and 9 kitchen places, two Brings Lunch holders still count. Only the other eight take the kitchen penalties. A tenth place restored before close prevents all kitchen penalties. |
 | Staff room and windows | Pass functional staff room availability once per office and window count per employee’s room to [Employees](../Employees.md#office-needs). |
 | Research | `Room.ResearchMultiplier()` returns 1.00–1.15 for a functional research room. Count the first two reference bookshelves and the second complete station [even if vacant](../Offices.md#research-rooms). Recompute when furnishings change. |

@@ -566,7 +566,7 @@ namespace MyMangaPublisher.Offices
             return Walkable(access, moving) && !HasWall(Vector2Int.Max(access, pose.Area.min), pose.Forward.y != 0);
         }
 
-        // A desk moving with its chair may reuse any part of their original 2×2.
+        // A desk or table moving with its seats can reuse their current cells.
         public bool IsFree(RectInt area, PlacedItem moving = null, string assetId = null) =>
             CanOccupy(area, moving, assetId ?? moving?.AssetId, moving);
 
@@ -579,7 +579,8 @@ namespace MyMangaPublisher.Offices
                 if (lowerShelves.TryGetValue(cell, out var board) &&
                     !FitsBelow(board.AssetId, FloorTop(assetId, contents))) return false;
                 var occupant = occupied[cell.x, cell.y];
-                if (occupant != null && occupant != moving && occupant != moving?.ConnectedChair) return false;
+                if (occupant != null && occupant != moving &&
+                    !(moving != null && occupant is ChairItem && occupant.AttachedTo == moving)) return false;
             }
             return true;
         }
@@ -638,32 +639,44 @@ namespace MyMangaPublisher.Offices
                 return new PlacementPlan(free, host.Placement.Area, host, slot);
             }
 
-            if (kind == FurnitureKind.Chair)
+            if (kind is FurnitureKind.Chair or FurnitureKind.DiningChair)
             {
                 if (target.Size != Vector2Int.one) return new PlacementPlan(false, target.Area);
-                // The desk itself is the only snap target. An empty neighboring tile stays independent.
-                var desk = ItemAt(target.Area.position);
-                if (desk?.Kind == FurnitureKind.Desk)
+                var host = ItemAt(target.Area.min);
+                bool dining = kind == FurnitureKind.DiningChair;
+                if (host?.Kind == (dining ? FurnitureKind.DiningTable : FurnitureKind.Desk))
                 {
-                    var layout = new DeskLayout(desk.Placement);
-                    bool available = desk.ConnectedChair == null || desk.ConnectedChair == moving;
-                    bool fits = IsFree(layout.ChairRow, moving, assetId) && !CrossesWall(layout.Footprint);
-                    return new PlacementPlan(available && fits, layout.Footprint, desk);
+                    if (!dining) slot = 0;
+                    else if (slot == -1) slot = SeatLayout.NearestSide(host.Placement, target.Area.center);
+                    if (slot < 0 || slot >= host.Seats.Length) return new PlacementPlan(false, target.Area);
+                    var seat = new SeatLayout(host.Placement, slot);
+                    bool fits = (host.Seats[slot] == null || host.Seats[slot] == moving) &&
+                        IsFree(seat.ChairRow, moving, assetId) && !CrossesWall(seat.Footprint);
+                    return new PlacementPlan(fits, dining ? seat.ChairRow : seat.Footprint, host, slot);
                 }
             }
+            if (kind == FurnitureKind.DiningTable && target.Size != new Vector2Int(2, 2))
+                return new PlacementPlan(false, target.Area);
             if (kind == FurnitureKind.Desk && target.Size != new Vector2Int(2, 1))
                 return new PlacementPlan(false, target.Area);
 
             if (kind == FurnitureKind.WaterCooler && (target.Size != Vector2Int.one || !CanReachTaps(target, moving)))
                 return new PlacementPlan(false, target.Area);
 
-            if (moving?.ConnectedChair != null)
+            if (moving != null && moving.Seats.Length > 0)
             {
-                // The chair has its own height, independent of the desktop and monitor.
-                var layout = new DeskLayout(target);
-                bool fits = !CrossesWall(layout.Footprint) && IsFree(target.Area, moving, assetId) &&
-                    CanOccupy(layout.ChairRow, moving, moving.ConnectedChair.AssetId, moving.ConnectedChair);
-                return new PlacementPlan(fits, layout.Footprint);
+                // Check each occupied side independently. Empty sides and corner tiles stay free.
+                bool fits = IsFree(target.Area, moving, assetId);
+                var highlight = target.Area;
+                for (int side = 0; side < moving.Seats.Length; side++)
+                {
+                    var chair = moving.Seats[side];
+                    if (chair == null) continue;
+                    var seat = new SeatLayout(target, side);
+                    if (kind == FurnitureKind.Desk) highlight = seat.Footprint;
+                    fits = fits && CanOccupy(seat.ChairRow, moving, chair.AssetId, chair) && !CrossesWall(seat.Footprint);
+                }
+                return new PlacementPlan(fits, highlight);
             }
             return new PlacementPlan(IsFree(target.Area, moving, assetId), target.Area);
         }
@@ -676,7 +689,7 @@ namespace MyMangaPublisher.Offices
             {
                 FurnitureKind.SurfaceItem => new SurfaceItem(assetId, price, placement, surfaces ?? kind.AllowedSurfaces()),
                 FurnitureKind.Desk => new DeskItem(assetId, price, placement),
-                FurnitureKind.Chair => new ChairItem(assetId, price, placement),
+                FurnitureKind.Chair or FurnitureKind.DiningChair => new ChairItem(assetId, price, placement, kind),
                 FurnitureKind.Computer => new ComputerItem(assetId, price, placement),
                 _ => new PlacedItem(assetId, price, placement, kind)
             };
@@ -716,7 +729,7 @@ namespace MyMangaPublisher.Offices
 
             var previous = item.Placement;
             var oldHost = item.AttachedTo;
-            int oldSlot = item.MountSlot;
+            int oldSlot = item.AttachmentSlot;
             var nextHost = plan.TargetSurface;
             // Surface drags and their undo records use angles relative to the host.
             if (item is SurfaceItem accessory)
@@ -738,7 +751,8 @@ namespace MyMangaPublisher.Offices
             // Moving a desk carries its attachments. Moving an attachment
             // releases just its own link.
             Fill(item.OccupiedArea, item, remove: true);
-            if (item.ConnectedChair != null) Fill(item.ConnectedChair.OccupiedArea, item.ConnectedChair, remove: true);
+            foreach (var chair in item.Seats)
+                if (chair != null) Fill(chair.OccupiedArea, chair, remove: true);
             Disconnect(item);
             if (item is SurfaceItem accessory) accessory.RotationOffset = target.Rotation;
             Put(item, target, host, slot);
@@ -750,23 +764,27 @@ namespace MyMangaPublisher.Offices
             if (host != null)
             {
                 item.AttachedTo = host;
-                if (slot >= 0)
+                item.AttachmentSlot = slot;
+                if (item is ChairItem)
                 {
-                    item.MountSlot = slot;
+                    host.Seats[slot] = item;
+                    pose = new SeatLayout(host.Placement, slot).ChairPose;
+                }
+                else
+                {
                     host.Mounts[slot] = item;
                     host.UpdateMounts();
                     return;
                 }
-                host.ConnectedChair = item;
-                pose = new DeskLayout(host.Placement).ChairPose;
             }
             item.Placement = pose;
             Fill(item.OccupiedArea, item);
             item.UpdateMounts();
-            var chair = item.ConnectedChair;
-            if (chair != null)
+            for (int side = 0; side < item.Seats.Length; side++)
             {
-                var layout = new DeskLayout(pose);
+                var chair = item.Seats[side];
+                if (chair == null) continue;
+                var layout = new SeatLayout(pose, side);
                 chair.Placement = layout.ChairPose;
                 Fill(layout.ChairRow, chair);
             }
@@ -776,12 +794,9 @@ namespace MyMangaPublisher.Offices
         {
             var host = attachment.AttachedTo;
             if (host == null) return;
-            if (attachment.IsMounted)
-            {
-                host.Mounts[attachment.MountSlot] = null;
-                attachment.MountSlot = -1;
-            }
-            else host.ConnectedChair = null;
+            var slots = attachment is ChairItem ? host.Seats : host.Mounts;
+            slots[attachment.AttachmentSlot] = null;
+            attachment.AttachmentSlot = -1;
             attachment.AttachedTo = null;
         }
 
@@ -842,14 +857,16 @@ namespace MyMangaPublisher.Offices
         {
             var pose = item.Placement;
             var host = item.AttachedTo;
-            var chair = item.ConnectedChair;
-            int slot = item.MountSlot;
+            var chairs = item.HasChairs ? (PlacedItem[])item.Seats.Clone() : null;
+            int slot = item.AttachmentSlot;
             var contents = item.MountedItem == null ? null : (PlacedItem[])item.Mounts.Clone();
             return remove =>
             {
                 if (remove) { Remove(item); return; }
                 Place(item, pose, host, slot);
-                if (chair != null) Place(chair, chair.Placement, item);
+                if (chairs != null)
+                    for (int i = 0; i < chairs.Length; i++)
+                        if (chairs[i] != null) Place(chairs[i], chairs[i].Placement, item, i);
                 if (contents == null) return;
                 for (int i = 0; i < contents.Length; i++)
                     if (contents[i] != null) Place(contents[i], contents[i].Placement, item, i);
@@ -859,7 +876,8 @@ namespace MyMangaPublisher.Offices
         void Remove(PlacedItem item)
         {
             // Remove only actual attachments. Nearby loose chairs are independent.
-            if (item.ConnectedChair != null) Remove(item.ConnectedChair);
+            foreach (var chair in item.Seats)
+                if (chair != null) Remove(chair);
             foreach (var child in item.Mounts)
                 if (child != null) Remove(child);
             if (item is WallItem mount) IndexMount(mount, false);

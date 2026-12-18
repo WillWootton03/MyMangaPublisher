@@ -17,7 +17,10 @@ MonoBehaviour:
   propThumbnails: {fileID: 2800000, guid: a25c8ad08420533770c342a85774f153, type: 3}
   stationThumbnails: {fileID: 2800000, guid: e13cdf923c9444d78960b79234a60c23, type: 3}
   loungeThumbnails: {fileID: 2800000, guid: b817ae1c38b946798c34327beb27ec19, type: 3}
+  diningThumbnails: {fileID: 2800000, guid: 55e88d6e18af4c7c88a04493a9b4c69e, type: 3}
   surfaceSlots:
+    diningTable:
+    - {x: 0, y: 0, z: 0}
     desk:
     - {x: -0.62, y: 0, z: -0.2}
     wallShelf:
@@ -2051,7 +2054,7 @@ MonoBehaviour:
     price: 100
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 123
+    allowedSurfaces: 635
     variants:
     - era: "1980s"
       variant: "Rotary"
@@ -2112,7 +2115,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 111
+    allowedSurfaces: 623
     variants:
     - era: "1980s"
       variant: "Jade plant"
@@ -2871,13 +2874,136 @@ MonoBehaviour:
     thumbnail: 22
     placement: "Floor · 1 × 1"
     price: 500
-  - label: "Dining set"
-    tool: 0
+  - label: "Dining table"
+    tool: 12
     rooms: 32
     category: 1
-    thumbnail: 16
-    placement: "Floor · table and chairs"
+    thumbnail: 936
+    placement: "Floor · 2 × 2"
     price: 200
+    size: {x: 2, y: 2}
+    propKind: 20
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 936
+      model: {fileID: -6508002734202289577, guid: c22ea8cb880502847a51a204fd75b9e5, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 937
+      model: {fileID: 5570228982204392786, guid: b27ab2a007c5f3d48b4dda4be74c4d83, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 938
+      model: {fileID: 3655622019004031715, guid: c1faeb1d74c289f46af11ab5d1b9d5fd, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 939
+      model: {fileID: 4273523135800152860, guid: e13b3f37e12348c4e81d5e751032f217, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 940
+      model: {fileID: 2571389162646444904, guid: 258900d9e1abec1478726c13bc513e27, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 941
+      model: {fileID: -8342457558997761048, guid: 72d4af92ec67258469001f89cff9d3e9, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 942
+      model: {fileID: -1495992752797410470, guid: 200018b1fd2d61f4aaf7eac4b972e767, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 943
+      model: {fileID: 3891547612458564486, guid: 9f7827fb6fa43e54bb18c6306fe3c269, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 944
+      model: {fileID: 4706001969902303587, guid: d0d7ca871a11c8a4696217c284af0e13, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 945
+      model: {fileID: -1716830415898504043, guid: 06a37f4a133939d40b91cc9da2075e2a, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 946
+      model: {fileID: -550072590190363883, guid: a427ccfad2d324344b5e6f1dd6d20b4e, type: 3}
+  - label: "Dining chair"
+    tool: 12
+    rooms: 32
+    category: 2
+    thumbnail: 947
+    placement: "Floor · 1 × 1 or dining table"
+    price: 60
+    size: {x: 1, y: 1}
+    propKind: 21
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 947
+      model: {fileID: -1886503775638064176, guid: 6af598efa95e7854586be716390a805a, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 948
+      model: {fileID: -1132627584710182387, guid: 2a9239b3fbf17504ab31f714674b17f8, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 949
+      model: {fileID: 8952162423376956581, guid: 5b1a88fbf57d55542a70e67dfe808e32, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 950
+      model: {fileID: 3379087171370410788, guid: 9bf8c386668de594ca42f7190707a89c, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 951
+      model: {fileID: -8471292748848882686, guid: 60a5afcde0e019a48977e5d93993f0b4, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 952
+      model: {fileID: 4143285480375622842, guid: 8ef78b1f20782e8449631db63c849f48, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 953
+      model: {fileID: 9042987340309967237, guid: df87cd22eb2e3a942b2c8938d656c30b, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 954
+      model: {fileID: -3949265915061862024, guid: 1b7ac663e29eaff44bc850d4ead919a4, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 955
+      model: {fileID: -8451900136211193263, guid: 9449049d58921c94381c546b67f80bc1, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 956
+      model: {fileID: 2194697631533595930, guid: d4d2271e2976e954aad630fbf48dd9c4, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 957
+      model: {fileID: 5721880843627761798, guid: 63cf6fb6738775c46ac831f4bb18a43b, type: 3}
   - label: "Toilet"
     tool: 0
     rooms: 64
@@ -3323,7 +3449,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: -8904559813981302852, guid: 242e4ca89df8a244fad231c088d04637, type: 3}
   - label: "Manga stack"
     tool: 12
@@ -3334,7 +3460,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "1980s"
       variant: "A"
@@ -3400,7 +3526,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "1980s"
       variant: "Analog"
@@ -3421,7 +3547,7 @@ MonoBehaviour:
     price: 50
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: -7070672971809746010, guid: 8d4f748dbbad1d44581cfa86726bf003, type: 3}
   - label: "Wall shelf"
     tool: 11
@@ -3496,7 +3622,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: 3362249112904898565, guid: 389cc672852baa948aed7a31a725a3e5, type: 3}
   - label: "Manga set"
     tool: 12
@@ -3507,7 +3633,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: -6598506406926715, guid: a227750659bd6b84d80978477a901df1, type: 3}
   - label: "Manuscript pages"
     tool: 12
@@ -3518,7 +3644,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "1980s"
       variant: "Manuscript Pocket Press"
@@ -3549,7 +3675,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "1980s"
       variant: "Manga Proofs"
@@ -3570,7 +3696,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: -1854579949264365865, guid: a8fdd9d0e23448847b755494bfc1f697, type: 3}
   - label: "Binders"
     tool: 12
@@ -3581,7 +3707,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: -2900576838018743876, guid: e09363f1abfddd3438aac379feea5440, type: 3}
   - label: "Paper trays"
     tool: 12
@@ -3592,7 +3718,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: -8990051640522778947, guid: a15daebdf44de1d4596ac26f23aef386, type: 3}
   - label: "Cutting mat"
     tool: 12
@@ -3603,7 +3729,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: -6360301716758735373, guid: f53cf2626ab5d2f4fbd4b7eceef7d83c, type: 3}
   - label: "Writing kit"
     tool: 12
@@ -3614,7 +3740,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "1990s"
       variant: "Red Pencil"
@@ -3637,7 +3763,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: 6155119499189027080, guid: 9a4445a29d9ba574281bdaed162f4ff2, type: 3}
   - label: "Memo board"
     tool: 12
@@ -3648,7 +3774,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: -3616521758104211456, guid: 1896f290fdc9fe7438b8001728141b08, type: 3}
   - label: "Photo frame"
     tool: 12
@@ -3659,7 +3785,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: -3032758294420662660, guid: 975ac6668d4cff847832f1e84e6f66ea, type: 3}
   - label: "Lucky cat"
     tool: 12
@@ -3670,7 +3796,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: 2652080847786106051, guid: ffc44624bc01e8948b75f2b8c7dfb030, type: 3}
   - label: "Desk robot"
     tool: 12
@@ -3681,7 +3807,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: 6320225342160645848, guid: d9506bf60aba2b84cb496774683d8890, type: 3}
   - label: "Mouse"
     tool: 12
@@ -3692,7 +3818,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "1980s"
       variant: "Mouse Pocket Press"
@@ -3773,7 +3899,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "2010s"
       variant: "Canvas"
@@ -3794,7 +3920,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "2000s"
       variant: "Side Monitor"
@@ -3815,7 +3941,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: 7966995329742909093, guid: 7fe1d83e911742143a429f4fe23f7567, type: 3}
   - label: "Speakers"
     tool: 12
@@ -3826,7 +3952,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "1990s"
       variant: "Copy Desk"
@@ -3849,7 +3975,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "2010s"
       variant: "Studio Headphones"
@@ -3870,7 +3996,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: 5694470275765283012, guid: 153af939e4c10594d865baf310ba3e26, type: 3}
   - label: "Camera"
     tool: 12
@@ -3881,7 +4007,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: 4093148048101712075, guid: 115f6b7dadec3124f901aadcc60f7ef8, type: 3}
   - label: "External drive"
     tool: 12
@@ -3892,7 +4018,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "1980s"
       variant: "Disk Drive Pocket Press"
@@ -3913,7 +4039,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "1990s"
       variant: "Lagoon"
@@ -3934,7 +4060,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     model: {fileID: -4654474691545473099, guid: fb453aac4b67d75458402d59a1b372ac, type: 3}
   - label: "Fax machine"
     tool: 12
@@ -3945,7 +4071,7 @@ MonoBehaviour:
     price: 300
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "1980s"
       variant: "Roll Phone"
@@ -4927,7 +5053,7 @@ MonoBehaviour:
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 107
+    allowedSurfaces: 619
     variants:
     - era: "1980s"
       variant: "A"

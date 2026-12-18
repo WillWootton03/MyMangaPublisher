@@ -1567,9 +1567,10 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Workstation | Desk, chair and computer, $880 at base prices | Editors and marketers use offices. Marketers also need phone and fax. Researchers use research rooms. Founder off-map. Mangaka work from home. |
 | [Workstation loss](Offices.md#workstation-assignments) | 12A · A. Idle with pay | Pause affected production or research contributions. Unassign the marketer and suspend campaigns. |
 | Facility demand | Count all office employees for kitchen, dining hall and bathroom separately | Check final functional capacity at week end. Brings Lunch, Eats at Desk and Iron Bladder protect against matching [shortage penalties](Employees.md#office-needs) only. |
-| Enrichment | Couch plus one TV, arcade or tagged game | Vending machine excluded. Dining chairs bundled with the table. |
+| Enrichment | Couch plus one TV, arcade or tagged game | Vending machine excluded. |
 | Research bonuses | First 2 shelves +5% each, second complete workstation +5% once | Maximum +15% per room, independent of occupancy. No whiteboard bonus in prototype. |
-| Open asset values | Four asset rows marked TBD | Deferred. Whiteboard and reading chair prices, dining set footprint, arcade price and footprint. Do not substitute zero. |
+| Open asset values | Whiteboard, reading chair and arcade machine | For TBD entries, use the [current playtest values](Offices.md#footprints-and-prices). Do not substitute zero. |
+| Dining placement | 4 chairs, 1 per side | A chair reserves 2 adjacent tiles when attached. The DiningTable surface holds one centered accessory, independent of seating. |
 
 ### Building size ranges
 
@@ -1598,7 +1599,7 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Meeting room | 1 meeting table with six included chairs | Add a presentation board | One per [editing team with a senior editor](Teams.md#meeting-rooms). Manually managed teams without a lead are exempt. |
 | Staff room | 1 couch and 1 item tagged Enrichment | Add a coffee machine, a vending machine or another game | [Staff recovery](Employees.md#stress) once per office. +5 target mood and −2 stress per week (testing). |
 | Kitchen | 1 fridge and 1 microwave | Add an oven for more capacity | Provides food for staff. |
-| Dining hall | 1 dining table with chairs included | Add another table with chairs | Provides space for staff to eat. Extra tables increase capacity. |
+| Dining hall | 1 dining table with attached dining chairs | Attach more chairs or add a furnished table | Provides space for staff to eat. Extra tables increase capacity. |
 | Bathroom | 1 toilet, 1 shower and 1 sink | Add another toilet or shower for more capacity | Covers staff bathroom needs. |
 | Library | 1 bookshelf and 1 reading chair | Add a reading table or lamp | Improves editor skill XP. |
 | Reception | 1 reception desk | Add a phone, waiting chairs or a company logo sign | Increases the chance of a rare walk-in candidate. |
@@ -1624,7 +1625,8 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Kitchen | Fridge | 1 × 2 | 2 | $400 | |
 | Kitchen | Microwave | 1 × 1 | 2 | $300 | |
 | Kitchen | Counter, sink, cupboard | 1 × 1 each | | $100 each | Decorative |
-| Dining hall | Dining table with chairs | TBD | 2 | $200 | Required. Buy, place, move and sell the entire set as one asset. Chairs appear automatically. |
+| Dining hall | Dining table | 2 × 2 | 2 | $200 | Buy empty. Up to four attached dining chairs, one per side. Service capacity remains a separate testing value. |
+| Dining hall | Dining chair | 1 × 1 loose | | $60 | Buy separately. Attaching reserves both tiles along the chosen side. |
 | Bathroom | Shower stall | 2 × 2 | 4 | $800 | |
 | Bathroom | Toilet | 1 × 1 | 2 | $400 | |
 | Bathroom | Sink | 1 × 1 | 1 | $200 | |

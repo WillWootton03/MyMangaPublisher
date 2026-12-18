@@ -74,6 +74,13 @@ namespace MyMangaPublisher.Offices
 
         public void Thumbnail(Rect r, int slot)
         {
+            if (slot >= 936)
+            {
+                int index = slot - 936;
+                Slice(r, art.diningThumbnails, new Rect(index % 8 / 8f, 1 - (index / 8 + 1) / 3f,
+                    1f / 8, 1f / 3), Color.white);
+                return;
+            }
             if (slot >= 576)
             {
                 int index = slot - 576;

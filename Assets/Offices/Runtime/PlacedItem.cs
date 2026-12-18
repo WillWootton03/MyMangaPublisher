@@ -22,7 +22,12 @@ namespace MyMangaPublisher.Offices
         internal int FirstAccessory => Surface is SurfaceType.Desk or SurfaceType.TVStand ? 1 : 0;
         Vector3[] offsets = Array.Empty<Vector3>();
         internal PlacedItem[] Mounts { get; private set; } = Array.Empty<PlacedItem>();
-        public int MountSlot { get; internal set; } = -1;
+        // Seating uses the same attachment history as surface objects, but owns floor cells.
+        internal int AttachmentSlot { get; set; } = -1;
+        public int MountSlot => this is ChairItem ? -1 : AttachmentSlot;
+        internal PlacedItem[] Seats { get; private set; } = Array.Empty<PlacedItem>();
+        public PlacedItem ChairAt(int side) => side >= 0 && side < Seats.Length ? Seats[side] : null;
+        public bool HasChairs => Array.Exists(Seats, chair => chair != null);
         public PlacedItem PrimaryMount => Mounts.Length > 0 ? Mounts[0] : null;
         public PlacedItem SecondaryMount => Mounts.Length > 1 ? Mounts[1] : null;
         public PlacedItem MountedItem => Array.Find(Mounts, item => item != null);
@@ -30,6 +35,8 @@ namespace MyMangaPublisher.Offices
 
         internal void PrepareSlots()
         {
+            if (Seats.Length == 0 && Kind is FurnitureKind.Desk or FurnitureKind.DiningTable)
+                Seats = new PlacedItem[Kind == FurnitureKind.Desk ? 1 : SeatLayout.DiningSides];
             if (Surface == SurfaceType.None || Mounts.Length != 0) return;
             offsets = Owner.Slots.For(Surface);
             Mounts = new PlacedItem[FirstAccessory + offsets.Length];
@@ -75,7 +82,7 @@ namespace MyMangaPublisher.Offices
         internal virtual void AnchorOn(FloorPlacement anchor) => Placement = anchor;
 
         public PlacedItem ConnectedDesk => AttachedTo?.Kind == FurnitureKind.Desk ? AttachedTo : null;
-        public PlacedItem ConnectedChair { get; internal set; }
+        public PlacedItem ConnectedChair => Kind == FurnitureKind.Desk ? ChairAt(0) : null;
         public PlacedItem ConnectedComputer => PrimaryMount?.Kind == FurnitureKind.Computer ? PrimaryMount : null;
 
         // OccupiedArea identifies the tiles that pick up this piece. GroupArea is the
@@ -133,12 +140,16 @@ namespace MyMangaPublisher.Offices
 
     public sealed class ChairItem : PlacedItem
     {
-        public override FurnitureKind Kind => FurnitureKind.Chair;
-        public override RectInt OccupiedArea => ConnectedDesk == null
-            ? Placement.Area : new DeskLayout(ConnectedDesk.Placement).ChairRow;
-        public override RectInt GroupArea => ConnectedDesk?.GroupArea ?? OccupiedArea;
+        public int SeatIndex => AttachmentSlot;
+        public override RectInt OccupiedArea => AttachedTo == null
+            ? Placement.Area : new SeatLayout(AttachedTo.Placement, SeatIndex).ChairRow;
+        public override RectInt GroupArea => AttachedTo == null
+            ? Placement.Area : new SeatLayout(AttachedTo.Placement, SeatIndex).Footprint;
 
         public ChairItem(string assetId, decimal price, FloorPlacement placement)
-            : base(assetId, price, placement) { }
+            : this(assetId, price, placement, FurnitureKind.Chair) { }
+
+        internal ChairItem(string assetId, decimal price, FloorPlacement placement, FurnitureKind kind)
+            : base(assetId, price, placement, kind) { }
     }
 }

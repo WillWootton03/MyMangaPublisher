@@ -215,6 +215,7 @@ classDiagram
 ```
 
 - **Placement** supplies the tile, rotation and relevant desk or wall edge. Verify room compatibility, required research and available space before charging. Rugs occupy a separate layer beneath floor furniture. A wall item claims one or two adjacent edges on one face at window height. Doors and windows reserve both faces. Desk attachments and wall mounts use their support. Exterior windows require an outside edge.
+- **Kitchen placement** uses [counter slots and overhead checks](../Offices.md#kitchen-placement). TileGrid checks both the wall fixture and the floor item against the same room-facing tile. A range hood requires an oven. A covered island loses access to both slots.
 - **Dining chairs** use [four table-relative sides](../Offices.md#dining-tables-and-chairs), independent of accessory slots. Each chair is a separate purchase. Moving or removing the table includes its attached chairs. A chair can also be moved or removed individually. Highlight the table and occupied rows only. The DiningTable surface accepts one centered accessory.
 - **Research** owns equipment progression. The purchased asset identifies its model. Check its research requirement or starting availability. Never save a decade per item or replace placed equipment automatically. A later unlock cannot change an earlier purchase price.
 - **Costs** use `decimal`. Unknown prices and footprints stay [deferred](../Offices.md#office-build-checklist). Use the same resale rate for an individual sale and a whole-building sale.

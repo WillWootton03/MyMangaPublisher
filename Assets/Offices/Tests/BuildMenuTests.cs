@@ -26,6 +26,7 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.IsNotNull(catalogue.stationThumbnails);
             Assert.IsNotNull(catalogue.loungeThumbnails);
             Assert.IsNotNull(catalogue.diningThumbnails);
+            Assert.IsNotNull(catalogue.kitchenThumbnails);
             Assert.IsNotNull(catalogue.symbols);
             Assert.AreEqual(System.Enum.GetValues(typeof(BuildDecade)).Length, catalogue.decades.Length);
             foreach (var skin in catalogue.decades)
@@ -33,7 +34,7 @@ namespace MyMangaPublisher.Offices.Tests
                 Assert.IsTrue(skin.tab && skin.activeTab && skin.primary && skin.secondary && skin.card);
             }
             foreach (var entry in catalogue.items)
-                Assert.That(entry.thumbnail, Is.InRange(0, 957), entry.label);
+                Assert.That(entry.thumbnail, Is.InRange(0, 1320), entry.label);
         }
 
         [TestCase(0)]
@@ -175,6 +176,11 @@ namespace MyMangaPublisher.Offices.Tests
             }
         }
 
+        [TestCase("fridge", "Fridge")]
+        [TestCase("refrigerator", "Fridge")]
+        [TestCase("mini fridge", "Mini fridge")]
+        [TestCase("coffee machine", "Coffee maker")]
+        [TestCase("slab", "Counter")]
         [TestCase("plant", "Floor plant")]
         [TestCase("PLANT", "Desk plant")]
         [TestCase("plnat", "Desk plant")]

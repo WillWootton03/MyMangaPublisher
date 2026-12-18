@@ -132,6 +132,7 @@ namespace MyMangaPublisher.Offices
             wallTool = new WallTool(Grid, wallView);
             Grid.ItemChanged += SyncItem;
             Grid.WallsChanged += wallView.Rebuild;
+            Grid.WallsChanged += RefreshKitchenEnds;
             Grid.WallFinishes.Changed += SyncWallPaint;
             menu = new BuildMenu(this);
             menu.SetDefault(deskModel);
@@ -162,6 +163,7 @@ namespace MyMangaPublisher.Offices
             {
                 Grid.ItemChanged -= SyncItem;
                 Grid.WallsChanged -= wallView.Rebuild;
+                Grid.WallsChanged -= RefreshKitchenEnds;
                 Grid.WallFinishes.Changed -= SyncWallPaint;
                 if (floorView != null) Grid.Flooring.Changed -= floorView.Paint;
             }
@@ -493,7 +495,7 @@ namespace MyMangaPublisher.Offices
                         shelf = active.AttachedTo as WallItem;
                     }
                     else if ((MovingSurfaces & SurfaceType.WallShelf) != 0 &&
-                        PickShelf(ray, tile.Value, true, out shelf, out _, out var slot))
+                        PickWallProjection(ray, tile.Value, true, out shelf, out _, out var slot))
                         tile = slot;
                     else
                     {
@@ -1156,7 +1158,7 @@ namespace MyMangaPublisher.Offices
             else
             {
                 if (item.Kind == FurnitureKind.Television) models[item].transform.localScale = Vector3.one;
-                ShowAt(models[item], item.Placement);
+                ShowAt(models[item], item.Placement, kind: item.Kind);
                 ShowAttachments(item, item.Placement, false);
             }
         }
@@ -1211,7 +1213,7 @@ namespace MyMangaPublisher.Offices
             {
                 // These floor models face local -Z. Let a new accessory face the
                 // reader, while keeping R relative to the surface as it turns.
-                if (host.Surface is SurfaceType.Table or SurfaceType.DiningTable or SurfaceType.CoffeeTable or SurfaceType.TVStand)
+                if (host.Surface is SurfaceType.Table or SurfaceType.DiningTable or SurfaceType.CoffeeTable or SurfaceType.TVStand or SurfaceType.Counter)
                     rotation += 180;
                 ScaleAccessory(model, host.Surface, rotation);
             }
@@ -1243,11 +1245,34 @@ namespace MyMangaPublisher.Offices
             ShowAt(model, seat.ChairPose, invalid, center);
         }
 
-        void ShowAt(GameObject model, FloorPlacement pose, bool invalid = false, Vector2? snapCenter = null, float elevation = 0)
+        void RefreshKitchenEnds()
+        {
+            foreach (var item in models.Keys)
+                if (item.Kind.FitsKitchenRun() ||
+                    item is WallItem { Fixture: WallFixture.Cupboard })
+                    ShowCommitted(item);
+        }
+
+        // The art is full width. Trim only ends against a perpendicular wall, keeping
+        // the opposite seam fixed. No neighbor scan or change to the grid footprint.
+        void FitKitchenEnds(GameObject model, Vector2Int start, bool alongX, int width, ref Vector3 center)
+        {
+            var end = start + (alongX ? Vector2Int.right : Vector2Int.up) * width;
+            const float inset = WallView.Thickness * .5f + .01f;
+            float low = Grid.HasWall(start, !alongX) ? inset : 0;
+            float high = Grid.HasWall(end, !alongX) ? inset : 0;
+            model.transform.localScale = new Vector3(1 - (low + high) / width, 1, 1);
+            center += (alongX ? Vector3.right : Vector3.forward) * ((low - high) * .5f);
+        }
+
+        void ShowAt(GameObject model, FloorPlacement pose, bool invalid = false, Vector2? snapCenter = null,
+            float elevation = 0, FurnitureKind kind = FurnitureKind.Other)
         {
             Vector2 center = snapCenter ?? pose.Area.center;
             Bounds b = floor.bounds;
             var position = new Vector3(b.min.x + center.x, b.max.y + elevation, b.min.z + center.y);
+            if (kind.FitsKitchenRun())
+                FitKitchenEnds(model, pose.Area.min, pose.Rotation % 180 == 0, pose.Size.x, ref position);
             model.transform.SetPositionAndRotation(position, Quaternion.Euler(0, pose.Rotation, 0));
             SetBlocked(model, invalid);
         }
@@ -1294,7 +1319,7 @@ namespace MyMangaPublisher.Offices
                     {
                         var cell = blockedPreviewCell ?? candidate.Area.position;
                         model.SetActive(true);
-                        ScaleAccessory(model, SurfaceType.Desk, candidate.Rotation);
+                        ScaleAccessory(model, MovingSurfaces == SurfaceType.Counter ? SurfaceType.Counter : SurfaceType.Desk, candidate.Rotation);
                         ShowAt(model, new FloorPlacement(cell, candidate.Size, candidate.Rotation), invalid: true);
                     }
                     else model.SetActive(false);
@@ -1307,7 +1332,7 @@ namespace MyMangaPublisher.Offices
                         if (MovingTV) model.transform.localScale = Vector3.one;
                         if (snapping || diningSeat)
                             ShowSeat(model, plan.TargetSurface, plan.TargetSurface.Placement, plan.Slot, !valid);
-                        else ShowAt(model, candidate, !valid);
+                        else ShowAt(model, candidate, !valid, kind: pending?.Kind ?? active.Kind);
                         if (active != null) ShowAttachments(active, candidate, !valid);
                     }
                 }
@@ -1349,12 +1374,18 @@ namespace MyMangaPublisher.Offices
             colors.SetVector(ChairFacing, facing);
             floor.SetPropertyBlock(colors);
 
+            bool covered = editing && (plan.TargetSurface?.Surface == SurfaceType.Counter
+                ? Grid.CoveredCounter(plan.TargetSurface.Placement.Area)
+                : dragging && active?.Surface == SurfaceType.Counter && active.MountedItem != null &&
+                  Grid.CoveredCounter(candidate.Area));
+
             if (SelectedDecor != null && !SelectedDecor.IsStation)
             {
                 readout = $"{SelectedDecor.DisplayName}    /    {SelectedDecor.PlacementAt(DecorChoice)}    /    ${SelectedDecor.price}    /    Assets   ${Grid.AssetCost:0}";
                 if (SelectedDecor.tool == BuildTool.Prop)
                 {
-                    hint = MovingDiningChair ? DiningChairHint(plan) :
+                    hint = covered ? "Blocked   ·   Clear the wall above the entire worktop" :
+                        MovingDiningChair ? DiningChairHint(plan) :
                         (MovingSurfaceItem || MovingTV) && plan.TargetSurface != null && !valid ?
                         "Blocked   ·   Check the slot and clearance" :
                         targetShelf != null ? "Click to place in this shelf slot   ·   R to rotate" :
@@ -1365,7 +1396,9 @@ namespace MyMangaPublisher.Offices
                         "Click to place   ·   R to rotate   ·   Esc to cancel";
                     return;
                 }
-                hint = SelectedDecor.IsWallShelf ? "Aim high or midway up the wall   ·   Short items fit below a middle shelf" :
+                hint = SelectedDecor.fixture == WallFixture.RangeHood ? "Choose the wall directly above an oven" :
+                    SelectedDecor.fixture == WallFixture.Cupboard ? "Choose a wall   ·   Blocks the counter below" :
+                    SelectedDecor.IsWallShelf ? "Aim high or midway up the wall   ·   Short items fit below a middle shelf" :
                     PlacingWallItem ? "Click a free wall face   ·   Esc to cancel" :
                     editing && hasPointer && !valid ? "Keep the rug inside one room, clear of other rugs" :
                     "Click to place   ·   R to rotate   ·   Alt-drag to grab a rug under furniture";
@@ -1414,6 +1447,8 @@ namespace MyMangaPublisher.Offices
             readout = $"{Grid.Width} × {Grid.Depth}    /    X, Z   {position}    /    Items   {models.Count}    /    Walls   {Grid.WallCount}    /    Doors   {Grid.DoorCount}    /    Windows   {Grid.WindowCount}    /    ${Grid.AssetCost:0}{angle}";
             hint = !BuildMenuOpen ? "B to build   ·   Wheel zoom   ·   WASD pan   ·   Middle drag orbit   ·   Q/E turn   ·   Home reset" :
                 blockedUntil > 0 ? "Blocked   ·   Item unchanged" :
+                covered ? "Blocked   ·   Clear the wall above the entire worktop" :
+                Grid.HasHood(active) ? "Move or remove the range hood before moving or deleting this oven" :
                 menu.HasSelection ? menu.SelectionHint :
                 MovingDiningChair ? DiningChairHint(plan) :
                 cooler && editing ? CoolerHint(hasPointer && !valid) :

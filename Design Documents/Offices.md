@@ -178,6 +178,8 @@ Drag a chair to a different side, another dining table or an empty floor tile. M
 | Office or research desk | 1 | Dedicated computer mount. A full desk preset occupies the whole desktop. |
 | Wall shelf | 2 per shelf | Upper and middle shelves have independent slots. |
 | Dining table | 1 | Centered on the tabletop. The DiningTable surface has its own layout, independent of its four chairs. |
+| Floor counter or base cabinet | 1 | Includes floor cupboards. Center the item on the worktop. |
+| Kitchen island or coffee bar | 2 | One slot per tile across the 2 × 1 top. |
 | Coffee table or reading table | 2 | Keep the reading lamps clear. |
 | TV stand | 2 | A TV fits between the accessories. |
 | Reception desk | 1 | Phone only. |
@@ -187,6 +189,18 @@ Drag a chair to a different side, another dining table or an empty floor tile. M
 In the placement prototype, the phone and fax compete for the same desk slot. The planned [marketer equipment](#marketers-in-offices) requirement needs a separate solution when staffing is implemented. A writing tool and ink pot use one slot together, as does a speaker pair. Accessories need a compatible surface and move, rotate and sell with it. Move or remove an accessory individually to free just its slot.
 
 Edit **BuildCatalogue → Surface Slots** before starting play. Each array entry adds one target. X and Z offset it from the surface center, Y raises it above the top. Positions turn with the furniture. On shelves, X follows the wall grid and Z projects into the room. Each placed surface stores its own occupants. Leave enough space between positions for the models.
+
+### Kitchen placement
+
+Adjacent floor cabinets, counters and ovens meet side to side at a common worktop height of 0.9 units. Wall cupboards also meet along their sides. Trim the ends against perpendicular walls. Each piece remains independently movable.
+
+Counters, base cabinets, islands and coffee bars sit on the floor and share the Counter surface type. Microwaves, coffee makers and toasters require this surface. Regular small surface items, including food and drink accessories, can also go here.
+
+Wall cupboards and range hoods have no slots. A fixture over either tile blocks the entire worktop. An empty counter can sit under a cupboard. Reject placing or moving a cupboard above a loaded counter and moving a loaded counter under a cupboard. Removing the cupboard frees the worktop if no other fixture covers it.
+
+Full-size fridges and vending machines need clearance from wall cupboards and shelves. Check both placement orders and every occupied tile when moving or rotating them.
+
+A range hood needs an oven on the tile directly below it, on the same side of the wall. Move the hood to another oven or remove it before moving or deleting the oven. The oven may rotate in place.
 
 ### Door placement
 
@@ -212,9 +226,16 @@ Show a red outline and tint when a new or moving door snaps to an invalid wall. 
 | Meeting room | Meeting table with six chairs | 3 × 4 | 6 | $600 | One item. The tabletop is 3 tiles long and 2 wide. Three chairs along each long side add two rows to the width. Move, rotate, change and sell the entire set together. |
 | Meeting room | Presentation board | 2 wall tiles or 1 × 2 standing | | $300 | Optional. Progresses from blackboard to whiteboard, overhead projector, digital projector and large screen |
 | Kitchen | Oven | 1 × 1 | 4 | $800 | |
-| Kitchen | Fridge | 1 × 2 | 2 | $400 | |
-| Kitchen | Microwave | 1 × 1 | 2 | $300 | |
-| Kitchen | Counter, sink, cupboard | 1 × 1 each | | $100 each | Decorative |
+| Kitchen | Fridge | 1 × 1 | 2 | $400 | Two units tall. Keep the space above it clear. |
+| Kitchen | Mini fridge | 1 × 1 | | $200 | Separate compact model. Prototype price. |
+| Kitchen | Dishwasher | 1 × 1 | | $300 | Fits alongside counters. Prototype price. |
+| Kitchen | Microwave | 1 × 1 | 2 | $300 | Uses one clear counter slot. |
+| Kitchen | Counter, base cabinet | 1 × 1 each | | $100 each | One centered slot. Slab variants include the counter base. |
+| Kitchen | Kitchen island | 2 × 1 | | $200 | Two slots, one per tile. |
+| Kitchen | Sink | 1 × 1 | | $100 | Decorative |
+| Kitchen | Wall cupboard | 1 wall tile | | $100 | Blocks the entire worktop below. |
+| Kitchen | Range hood | 1 wall tile | | $100 | Only above an oven. |
+| Kitchen | Toaster | 1 × 1 | | $100 | Uses one clear counter slot. |
 | Dining hall | Dining table | 2 × 2 | 2 | $200 | Buy empty. Up to four attached dining chairs, one per side. Service capacity remains a separate testing value. |
 | Dining hall | Dining chair | 1 × 1 loose | | $60 | Buy separately. Attaching reserves both tiles along the chosen side. |
 | Bathroom | Shower stall | 2 × 2 | 4 | $800 | |
@@ -232,8 +253,10 @@ Show a red outline and tint when a new or moving door snaps to an invalid wall. 
 | Staff room | Pouf | 1 × 1 | | $60 | |
 | Reception | Waiting bench | 1 × 2 | | $120 | |
 | Various | Editorial supplies, small desk equipment, remote or cushion | On a compatible surface | | $40 | Unless individually priced above |
-| Staff room | Coffee machine | 1 × 1 | | $200 | |
-| Staff room | Vending machine | 1 × 1 | | $500 | Optional. Does not count as Enrichment |
+| Staff room, kitchen, dining hall | Coffee bar | 2 × 1 | | $200 | Two counter slots. Prototype price. |
+| Staff room, kitchen, dining hall | Coffee maker | 1 × 1 | | $200 | Uses one clear counter slot. |
+| Staff room, kitchen, dining hall | Coffee supplies | 1 × 1 | | $40 | Small surface item. Prototype price. |
+| Staff room, kitchen, dining hall | Vending machine | 1 × 1 | | $500 | Optional. Does not count as Enrichment |
 | Reception | Reception desk | 3 × 2 | | $800 | Starts empty. A phone can be placed and removed separately. Computers and chairs cannot attach to this counter. |
 | Reception | Waiting chair | 1 × 1 | | $60 | Optional visitor seating |
 | Reception | Company logo sign | On a wall | | $300 | Shows your chosen logo |

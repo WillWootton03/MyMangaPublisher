@@ -56,7 +56,7 @@ namespace MyMangaPublisher.Offices
             [Tooltip("Local Y at the work surface for sets that include under-desk parts.")]
             public float mountOrigin;
             public GameObject model;
-            [Tooltip("Optional second piece placed beside the first as one purchase.")]
+            [Tooltip("Optional second piece included with the same purchase. A counter slab uses its companion as the base.")]
             public GameObject companion;
         }
 
@@ -64,6 +64,8 @@ namespace MyMangaPublisher.Offices
         public sealed class Entry
         {
             public string label;
+            [Tooltip("Additional words used by the build menu search.")]
+            public string searchTerms;
             public BuildTool tool;
             public BuildRoom rooms;
             public BuildCategory category;
@@ -107,7 +109,9 @@ namespace MyMangaPublisher.Offices
             }
 
             public GameObject ModelAt(int index) => HasVariants ? variants[index].model : model;
-            public bool IsWallShelf => tool == BuildTool.WallItem && category == BuildCategory.Storage;
+            public WallFixture fixture;
+            public bool IsWallShelf => tool == BuildTool.WallItem && category == BuildCategory.Storage &&
+                fixture == WallFixture.Decoration;
             public bool IsStation => tool == BuildTool.Desk || tool == BuildTool.Chair ||
                 tool == BuildTool.Computer || tool == BuildTool.DeskPreset ||
                 tool == BuildTool.ReceptionDesk || tool == BuildTool.MeetingTable;
@@ -167,7 +171,7 @@ namespace MyMangaPublisher.Offices
             public Texture2D tab, activeTab, primary, secondary, card;
         }
 
-        public Texture2D thumbnails, decorThumbnails, propThumbnails, stationThumbnails, loungeThumbnails, diningThumbnails, symbols;
+        public Texture2D thumbnails, decorThumbnails, propThumbnails, stationThumbnails, loungeThumbnails, diningThumbnails, kitchenThumbnails, symbols;
         [Header("Accessory positions • edit before starting a game")]
         [Tooltip("One XYZ offset per slot from the surface centre. Y is height above the top. Shelf X follows the wall grid. Computer and TV mounts are separate.")]
         public SurfaceSlots surfaceSlots = new();
@@ -208,7 +212,7 @@ namespace MyMangaPublisher.Offices
         // Build the search terms once. Shared decorations shouldn't match every room name.
         static string[] Index(BuildCatalogue.Entry item)
         {
-            var text = new System.Text.StringBuilder(item.DisplayName).Append(' ').Append(item.label);
+            var text = new System.Text.StringBuilder(item.DisplayName).Append(' ').Append(item.label).Append(' ').Append(item.searchTerms);
             for (int i = 1; i < Rooms.Length; i++)
                 if ((item.rooms & Room(i)) != 0) text.Append(' ').Append(Rooms[i]);
             for (int i = 1; i < Categories.Length; i++)

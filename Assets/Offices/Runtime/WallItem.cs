@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace MyMangaPublisher.Offices
 {
+    public enum WallFixture { Decoration, Cupboard, RangeHood }
+
     public enum MountLevel { Full, Lower, Upper }
 
     public sealed class WallItem : PlacedItem
@@ -13,14 +15,16 @@ namespace MyMangaPublisher.Offices
 
         public WallFace Face { get; private set; }
         public int Width { get; private set; }
+        public WallFixture Fixture { get; }
         public MountLevel Level { get; private set; }
         public bool IsShelf => Level != MountLevel.Full;
         public override SurfaceType Surface => IsShelf ? SurfaceType.WallShelf : SurfaceType.None;
         public override RectInt OccupiedArea => default;
 
-        internal WallItem(string id, decimal price, WallFace face, int width, MountLevel level)
+        internal WallItem(string id, decimal price, WallFace face, int width, MountLevel level, WallFixture fixture)
             : base(id, price, default, FurnitureKind.WallItem)
         {
+            Fixture = fixture;
             Width = width;
             SetPose(face, level);
         }
@@ -43,7 +47,22 @@ namespace MyMangaPublisher.Offices
         readonly Dictionary<(WallFace face, MountLevel level), WallItem> mounts = new();
         // Keep wall storage out of ItemAt so picking it never grabs a floor object.
         readonly Dictionary<Vector2Int, WallItem> lowerShelves = new();
+        // Index the room-facing tile only. The opposite side of the wall stays independent.
+        readonly Dictionary<Vector2Int, WallItem> overhead = new();
         int shelfCount;
+
+        internal bool HasHood(PlacedItem oven) =>
+            oven?.Kind == FurnitureKind.Oven && overhead.TryGetValue(oven.Placement.Area.min, out var mount) &&
+            mount.Fixture == WallFixture.RangeHood;
+
+        internal bool CoveredCounter(RectInt area)
+        {
+            if (overhead.Count == 0) return false;
+            foreach (var tile in area.allPositionsWithin)
+                if (overhead.ContainsKey(tile)) return true;
+            return false;
+        }
+
         // Cache scaled model heights once, never query renderers during a grid check.
         // Surface props can use different scales on a desktop and a bookcase.
         readonly Dictionary<(string id, SurfaceType host, bool sideways), float> heights = new();
@@ -87,11 +106,27 @@ namespace MyMangaPublisher.Offices
             return true;
         }
 
+        // Tall appliances reach the upper wall. Check only the faces bordering their tiles.
+        bool TallApplianceFits(RectInt area)
+        {
+            if (CoveredCounter(area)) return false;
+            if (!HasShelves) return true;
+            foreach (var cell in area.allPositionsWithin)
+                if (MountAt(new WallFace(cell, true, true), MountLevel.Upper)?.IsShelf == true ||
+                    MountAt(new WallFace(cell, false, true), MountLevel.Upper)?.IsShelf == true ||
+                    MountAt(new WallFace(cell + Vector2Int.up, true, false), MountLevel.Upper)?.IsShelf == true ||
+                    MountAt(new WallFace(cell + Vector2Int.right, false, false), MountLevel.Upper)?.IsShelf == true)
+                    return false;
+            return true;
+        }
+
         bool UnderShelf(Vector2Int tile, WallItem moving = null) =>
             lowerShelves.TryGetValue(tile, out var shelf) && shelf != moving;
 
 
         internal bool HasShelves => shelfCount > 0;
+        internal bool HasOverhead => overhead.Count != 0;
+        internal WallItem OverheadAt(Vector2Int tile) => overhead.TryGetValue(tile, out var fixture) ? fixture : null;
         internal bool HasWallItems => mounts.Count != 0;
         public WallItem MountAt(WallFace face, MountLevel level = MountLevel.Full)
         {
@@ -124,13 +159,25 @@ namespace MyMangaPublisher.Offices
         }
 
         public bool CanMount(WallFace first, int width, WallItem moving = null, MountLevel? level = null,
-            string assetId = null)
+            string assetId = null, WallFixture fixture = WallFixture.Decoration)
         {
+            fixture = moving?.Fixture ?? fixture;
             var target = level ?? moving?.Level ?? MountLevel.Full;
             bool shelf = target != MountLevel.Full;
             if (width < 1 || width > 2 || (shelf && width != 2) ||
                 (moving != null && (!Owns(moving) || moving.IsShelf != shelf)))
                 return false;
+
+            if (fixture != WallFixture.Decoration)
+            {
+                if (width != 1 || shelf) return false;
+                var tile = first.AdjacentTile;
+                if (overhead.TryGetValue(tile, out var existing) && existing != moving) return false;
+                var below = ItemAt(tile);
+                if (fixture == WallFixture.RangeHood && below?.Kind != FurnitureKind.Oven) return false;
+                // Covering either half locks the entire worktop. Never hide existing contents.
+                if (below?.Surface == SurfaceType.Counter && below.MountedItem != null) return false;
+            }
 
             // Shelves can stand alone at either height. If they overlap vertically,
             // keep the two boards aligned to the same pair of wall tiles.
@@ -148,6 +195,8 @@ namespace MyMangaPublisher.Offices
                     HasDoor(face.Origin, face.Horizontal) || HasWindow(face.Origin, face.Horizontal) ||
                     (target != MountLevel.Upper && Blocked(face, MountLevel.Lower)) ||
                     (target != MountLevel.Lower && Blocked(face, MountLevel.Upper))) return false;
+                if ((shelf || fixture != WallFixture.Decoration) &&
+                    ItemAt(face.AdjacentTile)?.Kind.IsTallAppliance() == true) return false;
                 if (target == MountLevel.Lower)
                 {
                     var tile = face.AdjacentTile;
@@ -167,11 +216,11 @@ namespace MyMangaPublisher.Offices
         }
 
         public bool TryMount(string id, decimal price, WallFace face, int width, out WallItem item,
-            MountLevel level = MountLevel.Full)
+            MountLevel level = MountLevel.Full, WallFixture fixture = WallFixture.Decoration)
         {
             item = null;
-            if (!CanMount(face, width, level: level, assetId: id)) return false;
-            var placed = new WallItem(id, price, face, width, level);
+            if (!CanMount(face, width, level: level, assetId: id, fixture: fixture)) return false;
+            var placed = new WallItem(id, price, face, width, level, fixture);
             item = placed;
             Place(placed, placed.Placement, null);
             History?.Record(() => Remove(placed), () => Place(placed, placed.Placement, null));
@@ -201,6 +250,11 @@ namespace MyMangaPublisher.Offices
 
         void IndexMount(WallItem item, bool add)
         {
+            if (item.Fixture != WallFixture.Decoration)
+            {
+                if (add) overhead.Add(item.Face.AdjacentTile, item);
+                else overhead.Remove(item.Face.AdjacentTile);
+            }
             if (item.IsShelf) shelfCount += add ? 1 : -1;
             void Set(WallFace face, MountLevel level)
             {

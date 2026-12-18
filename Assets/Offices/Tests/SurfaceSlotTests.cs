@@ -49,7 +49,7 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.True(grid.TryMount("shelf", 60, face, 2, out var shelf, MountLevel.Upper));
             foreach (var entry in book.items)
             {
-                if (!entry.IsAccessory || entry.label == "Cushion") continue;
+                if (!entry.IsAccessory || (entry.allowedSurfaces & SurfaceType.Desk) == 0) continue;
                 var allowed = entry.allowedSurfaces;
                 Assert.True(allowed.HasFlag(SurfaceType.CoffeeTable | SurfaceType.TVStand | SurfaceType.Table), entry.label);
                 Assert.False(grid.TryPlace(entry.label, 1, Cell.Shift(Vector2Int.down), out _, entry.propKind, surfaces: allowed));

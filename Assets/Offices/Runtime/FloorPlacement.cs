@@ -47,11 +47,12 @@ namespace MyMangaPublisher.Offices
 
     public enum FurnitureKind { Other, Desk, Chair, Computer, Table, Bookshelf, SurfaceItem, Rug, WallItem,
         FloorPlant, WaterCooler, Bin, MangaRack, DeskPreset, ReceptionDesk,
-        CoffeeTable, TVStand, Sofa, ReadingChair, Television, DiningTable, DiningChair }
+        CoffeeTable, TVStand, Sofa, ReadingChair, Television, DiningTable, DiningChair, Counter, Oven,
+        Fridge, MiniFridge, KitchenSink, Dishwasher, VendingMachine }
 
     [Flags]
     public enum SurfaceType { None = 0, Desk = 1, Table = 2, Bookshelf = 4, WallShelf = 8, ReceptionDesk = 16,
-        CoffeeTable = 32, TVStand = 64, Sofa = 128, ReadingChair = 256, DiningTable = 512 }
+        CoffeeTable = 32, TVStand = 64, Sofa = 128, ReadingChair = 256, DiningTable = 512, Counter = 1024 }
 
     // One layout per surface type. Only the occupants belong to individual purchases.
     [Serializable]
@@ -62,13 +63,15 @@ namespace MyMangaPublisher.Offices
         public Vector3[] coffeeTable = { new(-.30f, 0, 0), new(.30f, 0, 0) };
         public Vector3[] tvStand = { new(-.54f, 0, 0), new(.54f, 0, 0) };
         public Vector3[] table = { new(-.43f, 0, -.12f), new(.43f, 0, -.12f) };
+        public Vector3[] counter = { Vector3.zero };
+        public Vector3[] kitchenIsland = { new(-.4f, 0, 0), new(.4f, 0, 0) };
         public Vector3[] diningTable = { Vector3.zero };
         public Vector3[] bookshelf = { Vector3.zero };
         public Vector3[] receptionDesk = { new(-.82f, 0, -.07f) };
         public Vector3[] sofa = { new(-.58f, 0, 0), new(.58f, 0, 0) };
         public Vector3[] readingChair = { Vector3.zero };
 
-        public Vector3[] For(SurfaceType type) => type switch
+        public Vector3[] For(SurfaceType type, int width = 1) => type switch
         {
             SurfaceType.Desk => desk,
             SurfaceType.WallShelf => wallShelf,
@@ -76,6 +79,7 @@ namespace MyMangaPublisher.Offices
             SurfaceType.TVStand => tvStand,
             SurfaceType.Table => table,
             SurfaceType.DiningTable => diningTable,
+            SurfaceType.Counter => width == 2 ? kitchenIsland : counter,
             SurfaceType.Bookshelf => bookshelf,
             SurfaceType.ReceptionDesk => receptionDesk,
             SurfaceType.Sofa => sofa,
@@ -86,11 +90,19 @@ namespace MyMangaPublisher.Offices
 
     public static class SurfaceRules
     {
+        public static bool FitsKitchenRun(this FurnitureKind kind) => kind is
+            FurnitureKind.Counter or FurnitureKind.Oven or
+            FurnitureKind.KitchenSink or FurnitureKind.Dishwasher;
+
+        public static bool IsTallAppliance(this FurnitureKind kind) =>
+            kind is FurnitureKind.Fridge or FurnitureKind.VendingMachine;
+
         public static SurfaceType Provides(this FurnitureKind kind) => kind switch
         {
             FurnitureKind.Desk => SurfaceType.Desk,
             FurnitureKind.ReceptionDesk => SurfaceType.ReceptionDesk,
             FurnitureKind.Table => SurfaceType.Table,
+            FurnitureKind.Counter => SurfaceType.Counter,
             FurnitureKind.DiningTable => SurfaceType.DiningTable,
             FurnitureKind.CoffeeTable => SurfaceType.CoffeeTable,
             FurnitureKind.TVStand => SurfaceType.TVStand,
@@ -105,7 +117,7 @@ namespace MyMangaPublisher.Offices
         {
             FurnitureKind.Computer or FurnitureKind.DeskPreset => SurfaceType.Desk,
             FurnitureKind.SurfaceItem => SurfaceType.Desk | SurfaceType.Table | SurfaceType.Bookshelf |
-                SurfaceType.WallShelf | SurfaceType.CoffeeTable | SurfaceType.TVStand | SurfaceType.DiningTable,
+                SurfaceType.WallShelf | SurfaceType.CoffeeTable | SurfaceType.TVStand | SurfaceType.DiningTable | SurfaceType.Counter,
             _ => SurfaceType.None
         };
     }

@@ -633,6 +633,8 @@ namespace MyMangaPublisher.Offices
                     foreach (var child in host.Mounts)
                         if (child != null && child != moving) free = false;
                 if (host.PrimaryMount?.Kind == FurnitureKind.DeskPreset && host.PrimaryMount != moving) free = false;
+                if (free && host.Surface == SurfaceType.Counter && CoveredCounter(host.Placement.Area))
+                    free = false;
                 if (free && shelf == null && lowerShelves.Count > 0)
                     free = ClearsShelves(host.Placement.Area, HeightOf(host.AssetId) + host.Offset(slot).y +
                         HeightOf(assetId, host.Surface, target.Rotation));
@@ -655,6 +657,15 @@ namespace MyMangaPublisher.Offices
                     return new PlacementPlan(fits, dining ? seat.ChairRow : seat.Footprint, host, slot);
                 }
             }
+            if (kind.IsTallAppliance() && (target.Size != Vector2Int.one || !TallApplianceFits(target.Area)))
+                return new PlacementPlan(false, target.Area);
+            if (kind == FurnitureKind.Counter && (target.Size.y != 1 || target.Size.x is < 1 or > 2 ||
+                (moving?.MountedItem != null && CoveredCounter(target.Area))))
+                return new PlacementPlan(false, target.Area);
+            // Keep the hood supported until the player moves or removes it. In-place rotation is fine.
+            if (kind == FurnitureKind.Oven && (target.Size != Vector2Int.one ||
+                (HasHood(moving) && moving.Placement.Area.min != target.Area.min)))
+                return new PlacementPlan(false, target.Area);
             if (kind == FurnitureKind.DiningTable && target.Size != new Vector2Int(2, 2))
                 return new PlacementPlan(false, target.Area);
             if (kind == FurnitureKind.Desk && target.Size != new Vector2Int(2, 1))
@@ -844,7 +855,7 @@ namespace MyMangaPublisher.Offices
 
         public bool TryRemove(PlacedItem item)
         {
-            if (!Owns(item)) return false;
+            if (!Owns(item) || HasHood(item)) return false;
             var removeItem = CaptureRemoval(item);
             removeItem(true);
             History?.Record(() => removeItem(false), () => removeItem(true));

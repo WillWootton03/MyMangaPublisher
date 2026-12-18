@@ -118,7 +118,12 @@ namespace MyMangaPublisher.Offices
                 var other = Instantiate(entry.variants[choice].companion, pair, false).transform;
                 var first = art.GetComponentInChildren<MeshRenderer>().bounds;
                 var next = other.GetComponentInChildren<MeshRenderer>().bounds;
-                other.localPosition += Vector3.right * (first.max.x - next.min.x + .035f);
+                if (entry.propKind == FurnitureKind.Counter)
+                {
+                    // The finish is a thin slab. Fit its matching support beneath it as one purchase.
+                    other.localPosition += Vector3.up * (first.min.y - next.max.y);
+                }
+                else other.localPosition += Vector3.right * (first.max.x - next.min.x + .035f);
                 art = pair;
             }
             bool prop = entry.tool == BuildTool.Prop;
@@ -139,7 +144,7 @@ namespace MyMangaPublisher.Offices
                 bounds.Encapsulate(part.bounds);
                 var slots = part.sharedMaterials;
                 // Printed book spines combine a texture with the shelf’s vertex palette.
-                bool tinted = prop && part.GetComponent<MeshFilter>().sharedMesh.HasVertexAttribute(
+                bool tinted = (prop || entry.fixture != WallFixture.Decoration) && part.GetComponent<MeshFilter>().sharedMesh.HasVertexAttribute(
                     UnityEngine.Rendering.VertexAttribute.Color);
                 for (int i = 0; i < slots.Length; i++) slots[i] = DecorMaterial(slots[i], tinted);
                 part.sharedMaterials = slots;
@@ -166,12 +171,14 @@ namespace MyMangaPublisher.Offices
                 RegisterAccessoryHeights(SurfaceType.TVStand);
                 RegisterAccessoryHeights(SurfaceType.Table);
                 RegisterAccessoryHeights(SurfaceType.DiningTable);
+                if ((entry.allowedSurfaces & SurfaceType.Counter) != 0)
+                    RegisterAccessoryHeights(SurfaceType.Counter);
                 if ((entry.allowedSurfaces & SurfaceType.Sofa) != 0)
                 {
                     RegisterAccessoryHeights(SurfaceType.Sofa);
                     RegisterAccessoryHeights(SurfaceType.ReadingChair);
                 }
-                ScaleAccessory(root, SurfaceType.Desk, 0);
+                ScaleAccessory(root, entry.allowedSurfaces == SurfaceType.Counter ? SurfaceType.Counter : SurfaceType.Desk, 0);
 
                 void RegisterAccessoryHeights(SurfaceType host)
                 {
@@ -186,6 +193,17 @@ namespace MyMangaPublisher.Offices
                 float fit = Mathf.Min(floorPropScale, Mathf.Min((size.x - clearance) / bounds.size.x,
                     (size.y - clearance) / bounds.size.z));
                 scale = Vector3.one * fit;
+                if (entry.propKind == FurnitureKind.Fridge)
+                {
+                    // Keep the freestanding fridge's side clearance beside counters.
+                    scale.y = 2f / bounds.size.y;
+                }
+                else if (entry.propKind.FitsKitchenRun())
+                {
+                    // Span the tile to the side seams. The sink's faucet rises above the 0.9-unit rim.
+                    float height = entry.propKind == FurnitureKind.KitchenSink ? bounds.size.y : .9f;
+                    scale = new Vector3(size.x / bounds.size.x, height / bounds.size.y, (1 - clearance) / bounds.size.z);
+                }
                 anchor = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
                 // Measure the usable plane below the built-in lamps and seat backs.
                 if (entry.propKind == FurnitureKind.Table) surfaceHeights[root] = .764f * fit;
@@ -198,7 +216,7 @@ namespace MyMangaPublisher.Offices
                 if (entry.propKind == FurnitureKind.Bookshelf || entry.propKind == FurnitureKind.MangaRack)
                     art.localPosition += Vector3.forward * ((size.y - clearance - bounds.size.z * fit) * .5f);
                 // Angled picking must reach the top of shelves and their attachments.
-                maxHeight = Mathf.Max(maxHeight, bounds.size.y * fit * (entry.propKind.Provides() == SurfaceType.None ? 1 : 2));
+                maxHeight = Mathf.Max(maxHeight, bounds.size.y * scale.y * (entry.propKind.Provides() == SurfaceType.None ? 1 : 2));
             }
             else if (entry.tool == BuildTool.Rug)
             {
@@ -209,11 +227,13 @@ namespace MyMangaPublisher.Offices
             }
             else
             {
-                if (entry.IsWallShelf) maxHeight = Mathf.Max(maxHeight, WallView.Height);
+                if (entry.IsWallShelf || entry.fixture != WallFixture.Decoration) maxHeight = Mathf.Max(maxHeight, WallView.Height);
                 // Preserve aspect ratio and native size for small fixtures such as clocks.
                 float fit = Mathf.Min((size.x - .14f) / bounds.size.x, 1.32f / bounds.size.y);
                 if (entry.category != BuildCategory.WallArt) fit = Mathf.Min(1, fit);
                 scale = new Vector3(fit, fit, Mathf.Min(fit, 1));
+                if (entry.fixture == WallFixture.Cupboard) scale.x = size.x / bounds.size.x;
+                if (entry.fixture == WallFixture.RangeHood) scale.x = .90f / bounds.size.x;
                 anchor = new Vector3(bounds.center.x, bounds.center.y, bounds.min.z);
             }
             art.localScale = Vector3.Scale(art.localScale, scale);
@@ -294,6 +314,7 @@ namespace MyMangaPublisher.Offices
                 SurfaceType.WallShelf => new Vector3(.72f, .50f, .278f),
                 SurfaceType.Bookshelf => new Vector3(.72f, .50f, .34f),
                 SurfaceType.CoffeeTable or SurfaceType.Table or SurfaceType.DiningTable => new Vector3(.48f, .6f, .42f),
+                SurfaceType.Counter => new Vector3(.66f, .6f, .56f),
                 SurfaceType.TVStand => new Vector3(.28f, .45f, .32f),
                 SurfaceType.Sofa or SurfaceType.ReadingChair => new Vector3(.40f, .38f, .32f),
                 _ => new Vector3(.34f, .56f, .36f)
@@ -334,7 +355,7 @@ namespace MyMangaPublisher.Offices
 
         // Search only wall faces alongside the pointer ray. The shelf and its
         // contents can project in front of the wall, especially from above.
-        bool PickShelf(Ray ray, Vector2Int floorTile, bool placing, out WallItem shelf,
+        bool PickWallProjection(Ray ray, Vector2Int floorTile, bool placing, out WallItem shelf,
             out PlacedItem picked, out Vector2Int slot)
         {
             WallItem nearest = null;
@@ -342,10 +363,10 @@ namespace MyMangaPublisher.Offices
             Vector2Int tile = default;
             float best = float.PositiveInfinity;
 
-            void Check(WallFace face, MountLevel level)
+            void Check(WallItem board)
             {
-                var board = Grid.MountAt(face, level);
-                if (board == null || !board.IsShelf || !models[board].activeSelf) return;
+                if (board == null || !models[board].activeSelf) return;
+                var face = board.Face;
                 void Hit(PlacedItem item)
                 {
                     if (item == null || item == active && dragging) return;
@@ -376,14 +397,17 @@ namespace MyMangaPublisher.Offices
 
             void Scan(WallFace face)
             {
-                Check(face, MountLevel.Lower);
-                Check(face, MountLevel.Upper);
+                if (Grid.MountAt(face, MountLevel.Lower) is { IsShelf: true } lower) Check(lower);
+                if (Grid.MountAt(face, MountLevel.Upper) is { IsShelf: true } upper) Check(upper);
             }
 
-            if (Grid.HasShelves)
+            bool fixtures = !placing && Grid.HasOverhead;
+            if (Grid.HasShelves || fixtures)
             {
                 foreach (var cell in RayCells(ray, floorTile).allPositionsWithin)
                 {
+                    if (fixtures) Check(Grid.OverheadAt(cell));
+                    if (!Grid.HasShelves) continue;
                     Scan(new WallFace(cell, true, true));
                     Scan(new WallFace(cell, false, true));
                     Scan(new WallFace(cell + Vector2Int.up, true, false));
@@ -403,16 +427,20 @@ namespace MyMangaPublisher.Offices
             MountLevel level = MountLevel.Full, WallItem item = null)
         {
             var b = floor.bounds;
+            var fixture = item?.Fixture ?? SelectedDecor?.fixture ?? WallFixture.Decoration;
             float center = level switch
             {
                 MountLevel.Lower => LowerShelf,
                 MountLevel.Upper => UpperShelf,
+                _ when fixture != WallFixture.Decoration => 1.85f,
                 _ => (WallView.WindowBottom + WallView.WindowTop) * WallView.Height * .5f
             };
             var position = new Vector3(b.min.x + face.Origin.x, b.max.y + center, b.min.z + face.Origin.y);
             var normal = (face.Horizontal ? Vector3.forward : Vector3.right) * (face.Positive ? 1 : -1);
             position += (face.Horizontal ? Vector3.right : Vector3.forward) * (.5f * width);
             position += normal * (WallView.Thickness * .5f + .012f);
+            if (fixture == WallFixture.Cupboard)
+                FitKitchenEnds(model, face.AdjacentTile, face.Horizontal, width, ref position);
             model.transform.SetPositionAndRotation(position, Quaternion.LookRotation(normal));
             SetBlocked(model, invalid);
             model.SetActive(preview || FaceVisible(face));
@@ -429,7 +457,7 @@ namespace MyMangaPublisher.Offices
                 var hit = OpeningHit(ray, overBoard, out _, wallView.Visibility);
                 var item = hit.HasValue ? Grid.MountAt(hit.Value) : null;
                 var cell = overBoard ? ProjectCell(ray) : null;
-                if (cell.HasValue && PickShelf(ray, cell.Value, false, out var shelf, out var piece, out _))
+                if (cell.HasValue && PickWallProjection(ray, cell.Value, false, out var shelf, out var piece, out _))
                 {
                     if (piece != shelf)
                     {
@@ -509,9 +537,14 @@ namespace MyMangaPublisher.Offices
                 if ((!atEnd && Grid.HasWall(previous, face.Horizontal)) || !Grid.HasWall(face.End, face.Horizontal))
                     face = first;
             }
-            bool valid = Grid.CanMount(face, width, movingWallItem, level, moving ? movingWallItem.AssetId : model.name);
+            var fixture = moving ? movingWallItem.Fixture : SelectedDecor.fixture;
+            bool valid = Grid.CanMount(face, width, movingWallItem, level, model.name, fixture);
             ShowWallItem(model, face, width, true, !valid, level, movingWallItem);
-            if (shelfTool)
+            if (fixture == WallFixture.RangeHood)
+                hint = valid ? "Place above the oven" : "Blocked   ·   Choose a free wall directly above an oven";
+            else if (fixture == WallFixture.Cupboard)
+                hint = valid ? "Cupboard   ·   Blocks the counter below" : "Blocked   ·   Clear the wall and any items on the counter";
+            else if (shelfTool)
                 hint = level == MountLevel.Lower
                     ? valid ? "Middle shelf   ·   Leave over 0.1 units above items below" : "Blocked   ·   Check the wall and clearance below"
                     : valid ? "Upper shelf   ·   Floor space remains free" : "Blocked   ·   Choose two free wall tiles";
@@ -521,7 +554,7 @@ namespace MyMangaPublisher.Offices
                 Cancel();
             }
             else if (!moving && place && valid &&
-                Grid.TryMount(SelectedDecor.ModelAt(DecorChoice).name, SelectedDecor.price, face, width, out _, level))
+                Grid.TryMount(SelectedDecor.ModelAt(DecorChoice).name, SelectedDecor.price, face, width, out _, level, fixture))
                 Cancel();
             return true;
         }

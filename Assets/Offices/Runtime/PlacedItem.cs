@@ -38,7 +38,8 @@ namespace MyMangaPublisher.Offices
             if (Seats.Length == 0 && Kind is FurnitureKind.Desk or FurnitureKind.DiningTable)
                 Seats = new PlacedItem[Kind == FurnitureKind.Desk ? 1 : SeatLayout.DiningSides];
             if (Surface == SurfaceType.None || Mounts.Length != 0) return;
-            offsets = Owner.Slots.For(Surface);
+            // Use the unrotated width so turning an island never loses its second slot.
+            offsets = Owner.Slots.For(Surface, Placement.Size.x);
             Mounts = new PlacedItem[FirstAccessory + offsets.Length];
         }
 

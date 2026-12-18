@@ -1570,6 +1570,7 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Enrichment | Couch plus one TV, arcade or tagged game | Vending machine excluded. |
 | Research bonuses | First 2 shelves +5% each, second complete workstation +5% once | Maximum +15% per room, independent of occupancy. No whiteboard bonus in prototype. |
 | Open asset values | Whiteboard, reading chair and arcade machine | For TBD entries, use the [current playtest values](Offices.md#footprints-and-prices). Do not substitute zero. |
+| Kitchen placement | 1 slot per floor cabinet or counter, 2 per two-tile island or coffee bar | Edit the Counter and Kitchen Island offsets in BuildCatalogue. Use the [overhead clearance rules](Offices.md#kitchen-placement). |
 | Dining placement | 4 chairs, 1 per side | A chair reserves 2 adjacent tiles when attached. The DiningTable surface holds one centered accessory, independent of seating. |
 
 ### Building size ranges
@@ -1622,9 +1623,16 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Meeting room | Meeting table with six chairs | 3 × 4 | 6 | $600 | One item. The tabletop is 3 tiles long and 2 wide. Three chairs along each long side add two rows to the width. Move, rotate, change and sell the entire set together. |
 | Meeting room | Presentation board | 1 × 2, on a wall | | $300 | Optional. Progresses from blackboard to whiteboard, overhead projector, digital projector and large screen |
 | Kitchen | Oven | 1 × 1 | 4 | $800 | |
-| Kitchen | Fridge | 1 × 2 | 2 | $400 | |
-| Kitchen | Microwave | 1 × 1 | 2 | $300 | |
-| Kitchen | Counter, sink, cupboard | 1 × 1 each | | $100 each | Decorative |
+| Kitchen | Fridge | 1 × 1 | 2 | $400 | Two units tall. Keep the space above it clear. |
+| Kitchen | Mini fridge | 1 × 1 | | $200 | Separate compact model. Prototype price. |
+| Kitchen | Dishwasher | 1 × 1 | | $300 | Fits alongside counters. Prototype price. |
+| Kitchen | Microwave | 1 × 1 | 2 | $300 | Uses one clear counter slot. |
+| Kitchen | Counter, base cabinet | 1 × 1 each | | $100 each | One centered slot. Slab variants include the counter base. |
+| Kitchen | Kitchen island | 2 × 1 | | $200 | Two slots, one per tile. |
+| Kitchen | Sink | 1 × 1 | | $100 | Decorative |
+| Kitchen | Wall cupboard | 1 wall tile | | $100 | Blocks the entire worktop below. |
+| Kitchen | Range hood | 1 wall tile | | $100 | Only above an oven. |
+| Kitchen | Toaster | 1 × 1 | | $100 | Uses one clear counter slot. |
 | Dining hall | Dining table | 2 × 2 | 2 | $200 | Buy empty. Up to four attached dining chairs, one per side. Service capacity remains a separate testing value. |
 | Dining hall | Dining chair | 1 × 1 loose | | $60 | Buy separately. Attaching reserves both tiles along the chosen side. |
 | Bathroom | Shower stall | 2 × 2 | 4 | $800 | |
@@ -1638,8 +1646,10 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Staff room | Coffee table | 1 × 2 | | $100 | |
 | Staff room | TV | 1 × 2 | | $300 | Enrichment. By decade |
 | Staff room | Arcade machine | TBD | | TBD | Enrichment |
-| Staff room | Coffee machine | 1 × 1 | | $200 | |
-| Staff room | Vending machine | 1 × 1 | | $500 | Optional. Does not count as Enrichment |
+| Staff room, kitchen, dining hall | Coffee bar | 2 × 1 | | $200 | Two counter slots. Prototype price. |
+| Staff room, kitchen, dining hall | Coffee maker | 1 × 1 | | $200 | Uses one clear counter slot. |
+| Staff room, kitchen, dining hall | Coffee supplies | 1 × 1 | | $40 | Small surface item. Prototype price. |
+| Staff room, kitchen, dining hall | Vending machine | 1 × 1 | | $500 | Optional. Does not count as Enrichment |
 | Reception | Reception desk | 3 × 2 | | $800 | Starts empty. A phone can be placed and removed separately. Computers and chairs cannot attach to this counter. |
 | Reception | Waiting chair | 1 × 1 | | $60 | Optional visitor seating |
 | Reception | Company logo sign | On a wall | | $300 | Shows your chosen logo |

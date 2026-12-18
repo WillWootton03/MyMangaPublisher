@@ -18,7 +18,13 @@ MonoBehaviour:
   stationThumbnails: {fileID: 2800000, guid: e13cdf923c9444d78960b79234a60c23, type: 3}
   loungeThumbnails: {fileID: 2800000, guid: b817ae1c38b946798c34327beb27ec19, type: 3}
   diningThumbnails: {fileID: 2800000, guid: 55e88d6e18af4c7c88a04493a9b4c69e, type: 3}
+  kitchenThumbnails: {fileID: 2800000, guid: 944764a1655e4a928e4669101c163b51, type: 3}
   surfaceSlots:
+    counter:
+    - {x: 0, y: 0, z: 0}
+    kitchenIsland:
+    - {x: -0.4, y: 0, z: 0}
+    - {x: 0.4, y: 0, z: 0}
     diningTable:
     - {x: 0, y: 0, z: 0}
     desk:
@@ -2054,7 +2060,7 @@ MonoBehaviour:
     price: 100
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 635
+    allowedSurfaces: 1659
     variants:
     - era: "1980s"
       variant: "Rotary"
@@ -2111,11 +2117,11 @@ MonoBehaviour:
     rooms: 0
     category: 6
     thumbnail: 15
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 623
+    allowedSurfaces: 1647
     variants:
     - era: "1980s"
       variant: "Jade plant"
@@ -2833,47 +2839,1710 @@ MonoBehaviour:
       thumbnail: 891
       model: {fileID: 4286394076193660101, guid: e998869e9f809a34a81e9d6d7d25aeed, type: 3}
   - label: "Fridge"
-    tool: 0
+    searchTerms: "refrigerator"
+    tool: 12
     rooms: 16
     category: 9
-    thumbnail: 48
-    placement: "Floor · 2 × 1"
+    thumbnail: 1242
+    placement: "Floor · 1 × 1"
     price: 400
-  - label: "Microwave"
-    tool: 0
-    rooms: 16
+    size: {x: 1, y: 1}
+    propKind: 24
+    variants:
+    - era: "1980s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1242
+      model: {fileID: 8771091787928289351, guid: 4d4945e2b5a001c4c982298f9b0c938b, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1243
+      model: {fileID: 8771091787928289351, guid: 36eedffede5443a47bc78f844e1f7420, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1244
+      model: {fileID: 8771091787928289351, guid: ebcf60de1f3995e45ba7a2499f61851e, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1245
+      model: {fileID: 8771091787928289351, guid: 164ddf441ff07f84084f49a2cb8c96dc, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1246
+      model: {fileID: 8771091787928289351, guid: e07cdfaf26c941e44b503b4b1e1068ce, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1247
+      model: {fileID: 8771091787928289351, guid: 4cb45b20f8facaf4a805d11158a3428b, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1248
+      model: {fileID: 8771091787928289351, guid: 8334a90304caef54a85f6690b7727a53, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1249
+      model: {fileID: 8771091787928289351, guid: 27df49ad59d764c439fd6f94f2ff3ec8, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1250
+      model: {fileID: 8771091787928289351, guid: 9902ddc8ffe5b224891be657b8742962, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1251
+      model: {fileID: 8771091787928289351, guid: 8ba4134b7f6c4a14fa4f136c946fcf21, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1252
+      model: {fileID: 8771091787928289351, guid: 69cb209d6cae15a47821ba276e4df80e, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1253
+      model: {fileID: 8771091787928289351, guid: e3bcef09df0d2d64eb301f5004cdedda, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1254
+      model: {fileID: 8771091787928289351, guid: 5f43e57bbeac34641b1942fbcbbd9386, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1255
+      model: {fileID: 8771091787928289351, guid: a6764c3cf10f54d4592de30c701c8f8f, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1256
+      model: {fileID: 8771091787928289351, guid: a56ae32f29f82104096e9143b284eee3, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1257
+      model: {fileID: 8771091787928289351, guid: fab6496909702a545885be1d9ade49f5, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Cherry"
+      thumbnail: 1258
+      model: {fileID: 8771091787928289351, guid: 3d3fbce563b7a4245bb01fb56d9a13e2, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Honey"
+      thumbnail: 1259
+      model: {fileID: 8771091787928289351, guid: 1e61f0abb44ec5a4eb607289d6af56a9, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Midnight"
+      thumbnail: 1260
+      model: {fileID: 8771091787928289351, guid: 9f618badc7f130e4db2c2c73e02cfddd, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Sage"
+      thumbnail: 1261
+      model: {fileID: 8771091787928289351, guid: 024c4d7f2a12c4d42838c0ee138ecae3, type: 3}
+  - label: "Mini fridge"
+    searchTerms: "refrigerator"
+    tool: 12
+    rooms: 24
     category: 9
-    thumbnail: 49
-    placement: "Floor · 1 × 1"
-    price: 300
-  - label: "Oven"
-    tool: 0
-    rooms: 16
-    category: 9
-    thumbnail: 50
-    placement: "Floor · 1 × 1"
-    price: 800
-  - label: "Kitchen sink"
-    tool: 0
-    rooms: 16
-    category: 10
-    thumbnail: 51
-    placement: "Floor · 1 × 1"
-    price: 100
-  - label: "Coffee maker"
-    tool: 0
-    rooms: 8
-    category: 9
-    thumbnail: 21
+    thumbnail: 1262
     placement: "Floor · 1 × 1"
     price: 200
-  - label: "Vending unit"
-    tool: 0
-    rooms: 8
+    size: {x: 1, y: 1}
+    propKind: 25
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1262
+      model: {fileID: 1338861806743663618, guid: f2b0414519d10c54b9c4d659fb885e2f, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1263
+      model: {fileID: 6302685936316892544, guid: 559d3c6a89a2d344a8647835cab0c278, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1264
+      model: {fileID: 5263445654108550589, guid: 6be5b006ba91322439a329d27e2445dc, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1265
+      model: {fileID: -7312936534117450098, guid: 0faaf4bc84047c542a529953f0a502ad, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1266
+      model: {fileID: -1497685793753393880, guid: d4c05e7b066426a4d8f25914ad4e70b1, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1267
+      model: {fileID: 1819647196998653518, guid: 0736d0c982467114883b2a15f225409f, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1268
+      model: {fileID: -4306348615174492720, guid: ee0bd415bfaa1f34a9a6ccea40df77e2, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1269
+      model: {fileID: -6369482276416659720, guid: 9de2530dbd7545047b1ce744041f3c7c, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1270
+      model: {fileID: -284697218722220795, guid: a84270e314f52334c85a96b4ca05c141, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1271
+      model: {fileID: 8440066428334104212, guid: 7ed0d527669d5e04b8c7a096b76dcda5, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 1272
+      model: {fileID: -6986202786623458093, guid: d4266584f034d7b4ea405188f6757f06, type: 3}
+  - label: "Base cabinet"
+    tool: 12
+    rooms: 16
+    category: 4
+    thumbnail: 1100
+    placement: "Floor · 1 × 1"
+    price: 100
+    size: {x: 1, y: 1}
+    propKind: 22
+    variants:
+    - era: "1980s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1100
+      model: {fileID: 8771091787928289351, guid: ef1e0a97421f7c04e819c70da837fa4c, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1101
+      model: {fileID: 8771091787928289351, guid: 34277b84ee0c7d24499ec03e83422c48, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1102
+      model: {fileID: 8771091787928289351, guid: 51373ac960bed4c41b9135d4080d7572, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1103
+      model: {fileID: 8771091787928289351, guid: 3b75c6a16e0b7114bad38acddd33aeef, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1104
+      model: {fileID: 8771091787928289351, guid: 9aa7e111b071af14fb8060bf144aa199, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1105
+      model: {fileID: 8771091787928289351, guid: 0515b1299008cd949a615d6a3da266f9, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1106
+      model: {fileID: 8771091787928289351, guid: 41fc0a935ebbda4448745f3cb07974ba, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1107
+      model: {fileID: 8771091787928289351, guid: c072866803fdd9e4683d564104c13cae, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1108
+      model: {fileID: 8771091787928289351, guid: 103a138eef9cd664b8ecf7062966cd54, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1109
+      model: {fileID: 8771091787928289351, guid: b4d9c9ac6c0455f438bbd074aca18e14, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1110
+      model: {fileID: 8771091787928289351, guid: bed76ff54e6497d49b43f619c1d88c07, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1111
+      model: {fileID: 8771091787928289351, guid: 41dcb4b7eb17975488f5bc727bbcce1b, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1112
+      model: {fileID: 8771091787928289351, guid: 9f5d4790f1cc5414db5f70ae68b15bee, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1113
+      model: {fileID: 8771091787928289351, guid: 5fcda306cf857d84692730f20d020aec, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1114
+      model: {fileID: 8771091787928289351, guid: a8bcdf4a6cd67ff4eaf8b1f57d006468, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1115
+      model: {fileID: 8771091787928289351, guid: 272839d35e8ba2e4691f1ab4c90a9f74, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Cherry"
+      thumbnail: 1116
+      model: {fileID: 8771091787928289351, guid: e2cb6ec0589465841bf4ef701c87dd31, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Honey"
+      thumbnail: 1117
+      model: {fileID: 8771091787928289351, guid: 1659e19580b4cc246a105136e96c420f, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Midnight"
+      thumbnail: 1118
+      model: {fileID: 8771091787928289351, guid: 73c0fcfc1e5007e4e96d998654f0eaf4, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Sage"
+      thumbnail: 1119
+      model: {fileID: 8771091787928289351, guid: b73fcf61e57edf34dbef7114a0f218ca, type: 3}
+  - label: "Counter"
+    searchTerms: "slab"
+    tool: 12
+    rooms: 16
+    category: 10
+    thumbnail: 1140
+    placement: "Floor · 1 × 1"
+    price: 100
+    size: {x: 1, y: 1}
+    propKind: 22
+    variants:
+    - era: "1980s"
+      variant: "Countertop"
+      style: "Cherry"
+      thumbnail: 1140
+      model: {fileID: 4450292110943632877, guid: fa8ef4498bd5f3e49802d8fe1da8c9c7, type: 3}
+    - era: "1980s"
+      variant: "Countertop"
+      style: "Honey"
+      thumbnail: 1141
+      model: {fileID: 4450292110943632877, guid: 9d6a1cb78f8268442bf7d48b83f62f27, type: 3}
+    - era: "1980s"
+      variant: "Countertop"
+      style: "Midnight"
+      thumbnail: 1142
+      model: {fileID: 4450292110943632877, guid: 83caa5d55a4f2eb4cac69934cacaf46d, type: 3}
+    - era: "1980s"
+      variant: "Countertop"
+      style: "Sage"
+      thumbnail: 1143
+      model: {fileID: 4450292110943632877, guid: 1b025972f4a1eb141b15fd48a11e470b, type: 3}
+    - era: "1990s"
+      variant: "Countertop"
+      style: "Cherry"
+      thumbnail: 1144
+      model: {fileID: 1830766645921152298, guid: 2305bd9852a963e409c8150dff00a0b8, type: 3}
+    - era: "1990s"
+      variant: "Countertop"
+      style: "Honey"
+      thumbnail: 1145
+      model: {fileID: 1830766645921152298, guid: c52844e20667a514fb90a796aceecd95, type: 3}
+    - era: "1990s"
+      variant: "Countertop"
+      style: "Midnight"
+      thumbnail: 1146
+      model: {fileID: 1830766645921152298, guid: 14bc3aa74655ba54395971a0d8811eb7, type: 3}
+    - era: "1990s"
+      variant: "Countertop"
+      style: "Sage"
+      thumbnail: 1147
+      model: {fileID: 1830766645921152298, guid: a7cda94333f760146865cc7320a1efbe, type: 3}
+    - era: "2000s"
+      variant: "Countertop"
+      style: "Cherry"
+      thumbnail: 1148
+      model: {fileID: 3688155055424407184, guid: 6b51f041c69406748935e7e61ef57718, type: 3}
+    - era: "2000s"
+      variant: "Countertop"
+      style: "Honey"
+      thumbnail: 1149
+      model: {fileID: 3688155055424407184, guid: b46e99dba585744418ccfe08c9471fb8, type: 3}
+    - era: "2000s"
+      variant: "Countertop"
+      style: "Midnight"
+      thumbnail: 1150
+      model: {fileID: 3688155055424407184, guid: 3a838ddb72ef073468cd0d4d168049be, type: 3}
+    - era: "2000s"
+      variant: "Countertop"
+      style: "Sage"
+      thumbnail: 1151
+      model: {fileID: 3688155055424407184, guid: 4d381574d3a532445accc00ea7e0a4b9, type: 3}
+    - era: "2010s"
+      variant: "Countertop"
+      style: "Cherry"
+      thumbnail: 1152
+      model: {fileID: 4512846601835566421, guid: 067169f963734264b833e64f27cc6c32, type: 3}
+    - era: "2010s"
+      variant: "Countertop"
+      style: "Honey"
+      thumbnail: 1153
+      model: {fileID: 4512846601835566421, guid: 34317f9c6f8d13143b4e2efe75ad9bd6, type: 3}
+    - era: "2010s"
+      variant: "Countertop"
+      style: "Midnight"
+      thumbnail: 1154
+      model: {fileID: 4512846601835566421, guid: b5acd3c496899c341b74b2f4b07398cd, type: 3}
+    - era: "2010s"
+      variant: "Countertop"
+      style: "Sage"
+      thumbnail: 1155
+      model: {fileID: 4512846601835566421, guid: d7bcf2cb6ba9f4243b6dc8a1dfd8bfe0, type: 3}
+    - era: "1980s"
+      variant: "Slab"
+      style: "Cherry"
+      thumbnail: 1305
+      model: {fileID: -3289519238102893588, guid: eaf4d10cfa38bc64a884c310c40ad7e8, type: 3}
+      companion: {fileID: 4450292110943632877, guid: fa8ef4498bd5f3e49802d8fe1da8c9c7, type: 3}
+    - era: "1980s"
+      variant: "Slab"
+      style: "Honey"
+      thumbnail: 1306
+      model: {fileID: -3289519238102893588, guid: e357ff0df81a0a74bba794f960c7bda1, type: 3}
+      companion: {fileID: 4450292110943632877, guid: 9d6a1cb78f8268442bf7d48b83f62f27, type: 3}
+    - era: "1980s"
+      variant: "Slab"
+      style: "Midnight"
+      thumbnail: 1307
+      model: {fileID: -3289519238102893588, guid: 9f5fd73c51bfa6f4884a6839cfd1d29e, type: 3}
+      companion: {fileID: 4450292110943632877, guid: 83caa5d55a4f2eb4cac69934cacaf46d, type: 3}
+    - era: "1980s"
+      variant: "Slab"
+      style: "Sage"
+      thumbnail: 1308
+      model: {fileID: -3289519238102893588, guid: b1a2dc9d3f0073f47a49b61f88337b4d, type: 3}
+      companion: {fileID: 4450292110943632877, guid: 1b025972f4a1eb141b15fd48a11e470b, type: 3}
+    - era: "1990s"
+      variant: "Slab"
+      style: "Cherry"
+      thumbnail: 1309
+      model: {fileID: -7166622223724027281, guid: 07077fa54cea18e43a186b2ca2f46d87, type: 3}
+      companion: {fileID: 1830766645921152298, guid: 2305bd9852a963e409c8150dff00a0b8, type: 3}
+    - era: "1990s"
+      variant: "Slab"
+      style: "Honey"
+      thumbnail: 1310
+      model: {fileID: -7166622223724027281, guid: 0bf565e5b16c267428a97c0608eb4b35, type: 3}
+      companion: {fileID: 1830766645921152298, guid: c52844e20667a514fb90a796aceecd95, type: 3}
+    - era: "1990s"
+      variant: "Slab"
+      style: "Midnight"
+      thumbnail: 1311
+      model: {fileID: -7166622223724027281, guid: 52519349eb5984c479674e66478cf938, type: 3}
+      companion: {fileID: 1830766645921152298, guid: 14bc3aa74655ba54395971a0d8811eb7, type: 3}
+    - era: "1990s"
+      variant: "Slab"
+      style: "Sage"
+      thumbnail: 1312
+      model: {fileID: -7166622223724027281, guid: 8a3d5eccf8b276743b25771402457ad9, type: 3}
+      companion: {fileID: 1830766645921152298, guid: a7cda94333f760146865cc7320a1efbe, type: 3}
+    - era: "2000s"
+      variant: "Slab"
+      style: "Cherry"
+      thumbnail: 1313
+      model: {fileID: 4887070858465524664, guid: 4828e5bd62598834694b23b06d866a6b, type: 3}
+      companion: {fileID: 3688155055424407184, guid: 6b51f041c69406748935e7e61ef57718, type: 3}
+    - era: "2000s"
+      variant: "Slab"
+      style: "Honey"
+      thumbnail: 1314
+      model: {fileID: 4887070858465524664, guid: 6fec67ca634ee61469087fa5d9314ff1, type: 3}
+      companion: {fileID: 3688155055424407184, guid: b46e99dba585744418ccfe08c9471fb8, type: 3}
+    - era: "2000s"
+      variant: "Slab"
+      style: "Midnight"
+      thumbnail: 1315
+      model: {fileID: 4887070858465524664, guid: 648eeadd168b8f84697f3aa1fc015ea7, type: 3}
+      companion: {fileID: 3688155055424407184, guid: 3a838ddb72ef073468cd0d4d168049be, type: 3}
+    - era: "2000s"
+      variant: "Slab"
+      style: "Sage"
+      thumbnail: 1316
+      model: {fileID: 4887070858465524664, guid: edf65ae7fb0f204439450f4fb7c9c42d, type: 3}
+      companion: {fileID: 3688155055424407184, guid: 4d381574d3a532445accc00ea7e0a4b9, type: 3}
+    - era: "2010s"
+      variant: "Slab"
+      style: "Cherry"
+      thumbnail: 1317
+      model: {fileID: -3890191323049716864, guid: a3e81965440604a48a04b17c44b4d2ac, type: 3}
+      companion: {fileID: 4512846601835566421, guid: 067169f963734264b833e64f27cc6c32, type: 3}
+    - era: "2010s"
+      variant: "Slab"
+      style: "Honey"
+      thumbnail: 1318
+      model: {fileID: -3890191323049716864, guid: b73a73294d464204393fce98780f9b97, type: 3}
+      companion: {fileID: 4512846601835566421, guid: 34317f9c6f8d13143b4e2efe75ad9bd6, type: 3}
+    - era: "2010s"
+      variant: "Slab"
+      style: "Midnight"
+      thumbnail: 1319
+      model: {fileID: -3890191323049716864, guid: 29149178f5fca034bb64290ffc46889c, type: 3}
+      companion: {fileID: 4512846601835566421, guid: b5acd3c496899c341b74b2f4b07398cd, type: 3}
+    - era: "2010s"
+      variant: "Slab"
+      style: "Sage"
+      thumbnail: 1320
+      model: {fileID: -3890191323049716864, guid: e9e45a917b694de49b74454af10e38e0, type: 3}
+      companion: {fileID: 4512846601835566421, guid: d7bcf2cb6ba9f4243b6dc8a1dfd8bfe0, type: 3}
+  - label: "Kitchen island"
+    tool: 12
+    rooms: 16
+    category: 1
+    thumbnail: 1156
+    placement: "Floor · 2 × 1"
+    price: 200
+    size: {x: 2, y: 1}
+    propKind: 22
+    variants:
+    - era: "1980s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1156
+      model: {fileID: 3698658058741235618, guid: 5f649d9937d6d6845ac0a0a6cbc294de, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1157
+      model: {fileID: 3698658058741235618, guid: a8c0e36ded3a6c14dbda868653abd539, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1158
+      model: {fileID: 3698658058741235618, guid: 63a905729571e8a4882e7f21f796e22b, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1159
+      model: {fileID: 3698658058741235618, guid: 2af2d7fb3b2a83c4a8c109df07e9a2e7, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1160
+      model: {fileID: 8771091787928289351, guid: 34a91a7d3c58b35429168ecf94e46004, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1161
+      model: {fileID: 8771091787928289351, guid: 6b47ba53208c16f42a3ecdd7efe7e6dc, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1162
+      model: {fileID: 8771091787928289351, guid: e9a06705046f27641932f13623c8c804, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1163
+      model: {fileID: 8771091787928289351, guid: 4c09cc5b941ac1642aa409d2d82ed739, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1164
+      model: {fileID: 1921490951137691742, guid: c01331d657c5af24ba6949cf53839a3d, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1165
+      model: {fileID: 1921490951137691742, guid: fb7e81d74ade27a4a995c140b8b0392a, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1166
+      model: {fileID: 1921490951137691742, guid: 0688dba720b130e4b805c893a519ae1e, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1167
+      model: {fileID: 1921490951137691742, guid: 1d1cbf85f7f998249b838488d5feecd8, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1168
+      model: {fileID: -3682027686819155313, guid: 72d1121b85bad4b4982de188fd36bb8b, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1169
+      model: {fileID: -3682027686819155313, guid: 3526f6450584955428623c46aaf67207, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1170
+      model: {fileID: -3682027686819155313, guid: efb582af48a700747b85dc8252181d4d, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1171
+      model: {fileID: -3682027686819155313, guid: 26c70032d95931741b991ea91ce726c9, type: 3}
+  - label: "Wall cupboard"
+    tool: 11
+    rooms: 16
+    category: 4
+    thumbnail: 1120
+    placement: "Wall · 1 tile"
+    price: 100
+    size: {x: 1, y: 0}
+    fixture: 1
+    variants:
+    - era: "1980s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1120
+      model: {fileID: 8771091787928289351, guid: 9698067caf6ebdc4392405e7bc250457, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1121
+      model: {fileID: 8771091787928289351, guid: bec8512585c61124d8b29a6bc2d9ee05, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1122
+      model: {fileID: 8771091787928289351, guid: 043fea570413fe844aca579f6a08e415, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1123
+      model: {fileID: 8771091787928289351, guid: 08d509ae83ecb6345826505411f69eef, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1124
+      model: {fileID: 8771091787928289351, guid: afb4ee4e92b846048a52528e4c9defa9, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1125
+      model: {fileID: 8771091787928289351, guid: c12589e8476b8ec4686c194ec6c17ee4, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1126
+      model: {fileID: 8771091787928289351, guid: 6960dd8972e299d409af3e5ca8ebef5f, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1127
+      model: {fileID: 8771091787928289351, guid: b95d26312d3e1ae438a80a993c8ead48, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1128
+      model: {fileID: 8771091787928289351, guid: f5b5dff3a41a06a43b7cfae6ee8e8520, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1129
+      model: {fileID: 8771091787928289351, guid: 1037093041298a247b3d37bedc719b5b, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1130
+      model: {fileID: 8771091787928289351, guid: 37094e8754846e2408cbdfdfeb15f433, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1131
+      model: {fileID: 8771091787928289351, guid: 2ce1a3849369bcc4ebdc79cfe6cc5128, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1132
+      model: {fileID: 8771091787928289351, guid: e3deae521a311db42978d49d572578d1, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1133
+      model: {fileID: 8771091787928289351, guid: cdd8c3ad717df4a41aa45888931783e9, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1134
+      model: {fileID: 8771091787928289351, guid: 9978252c149ff4949adb70c61442c5c3, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1135
+      model: {fileID: 8771091787928289351, guid: b2cd905d9daa40445a725db0353e7117, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Cherry"
+      thumbnail: 1136
+      model: {fileID: 8771091787928289351, guid: e7843ce05d107694b91eae1b6df9d1cb, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Honey"
+      thumbnail: 1137
+      model: {fileID: 8771091787928289351, guid: d2ff9156b2d605b46b0993f79a1bce90, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Midnight"
+      thumbnail: 1138
+      model: {fileID: 8771091787928289351, guid: fd4b2b81ae752aa4bae8827dbe82551a, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Sage"
+      thumbnail: 1139
+      model: {fileID: 8771091787928289351, guid: 3f4036fc9eebb964ca0c9e8344f99ef8, type: 3}
+  - label: "Microwave"
+    tool: 12
+    rooms: 16
     category: 9
-    thumbnail: 22
+    thumbnail: 1017
+    placement: "counter, cabinet or kitchen island"
+    price: 300
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 1024
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1017
+      model: {fileID: -8289280754459340591, guid: c3b93fac83a4de6489af08a830a332bb, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1018
+      model: {fileID: 8353791930441234923, guid: 3c328e91a4e09774d825cf5263029c24, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1019
+      model: {fileID: 8771091787928289351, guid: a2de0b6f01f725a40a2df83e7ed1cc80, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1020
+      model: {fileID: 8771091787928289351, guid: ba8755a6063dae344ae12b15468fd8dd, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1021
+      model: {fileID: 8771091787928289351, guid: 1e2dda5597c6c764c865741fb337a639, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1022
+      model: {fileID: 8771091787928289351, guid: 34e8eb15bf697514796593f16486169c, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1023
+      model: {fileID: 6454403963595540402, guid: 586c95641529f6c468f5ab1a5a406fbf, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1024
+      model: {fileID: 2524305332869902461, guid: d02ae2a0849f91e4a8d31c08327cfb15, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1025
+      model: {fileID: 8771091787928289351, guid: 2c7d0e8f940356f40b3a7ec7bf2a0901, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1026
+      model: {fileID: 8771091787928289351, guid: 765edbc7dde27bc4f83931decbcbba8e, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1027
+      model: {fileID: 8771091787928289351, guid: 55546780e1a7e5e4fb7b4208d90bd5a9, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1028
+      model: {fileID: 8771091787928289351, guid: bfe62dd2f4fb2ac4d92cc98b0dbc8c9e, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1029
+      model: {fileID: -8895963281874257080, guid: 93e61d8439b1e6345ad7d9e52e27af54, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1030
+      model: {fileID: -2820037228459612698, guid: 4f86290ada633ac42bdc8ea298d1cbaa, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1031
+      model: {fileID: 8771091787928289351, guid: 12ec4b488b2650941b9f0704ca79a7cd, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1032
+      model: {fileID: 8771091787928289351, guid: 77c9518fad4a1fa448a1d6b9c09fe541, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1033
+      model: {fileID: 8771091787928289351, guid: e6eb3b688ded6534498144d6096b7a8e, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1034
+      model: {fileID: 8771091787928289351, guid: 9d56e84a97d84404bad918c012ca4310, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1035
+      model: {fileID: 9062384685285385110, guid: 6567fe4c8a668484aae47402c4367c3a, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1036
+      model: {fileID: 5056631656059647048, guid: 5cff1a479bdf7fc4d88ff2c4973b8f0b, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1037
+      model: {fileID: 8771091787928289351, guid: 08fd9753e50caf746b01f3baf8362138, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1038
+      model: {fileID: 8771091787928289351, guid: 19c2c8af30f828a499a9778fc55e6e2b, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1039
+      model: {fileID: 8771091787928289351, guid: a1b7fd2f6bcb8664085ee79d652539b0, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1040
+      model: {fileID: 8771091787928289351, guid: ae35f25b97ee4df47b871a2b61598311, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1041
+      model: {fileID: -1617071452578272050, guid: ec106eadf233cf2479fdd271fe78f242, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1042
+      model: {fileID: -210354782010437110, guid: 9cfd3a72c21b4254e8c53c6ec3c71d80, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 1043
+      model: {fileID: -2530976820848164109, guid: 68710020fc1576f4eb01d87dd82d6350, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Cherry"
+      thumbnail: 1044
+      model: {fileID: 8771091787928289351, guid: 1f36a645eba15784ebcbd3728e7b4d87, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Honey"
+      thumbnail: 1045
+      model: {fileID: 8771091787928289351, guid: b7789428d3f38b04aad835ca143ce970, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Midnight"
+      thumbnail: 1046
+      model: {fileID: 8771091787928289351, guid: 07f57207d0b1bf34d878559d1323d17e, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Sage"
+      thumbnail: 1047
+      model: {fileID: 8771091787928289351, guid: cb8acf2cee51365488bfa0362a2391d6, type: 3}
+  - label: "Toaster"
+    tool: 12
+    rooms: 16
+    category: 9
+    thumbnail: 1068
+    placement: "counter, cabinet or kitchen island"
+    price: 100
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 1024
+    variants:
+    - era: "1980s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1068
+      model: {fileID: -3708166576758923674, guid: 36a23aadf5efeda4eadb427e02082f46, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1069
+      model: {fileID: -3708166576758923674, guid: a0b01d29d32e26b468a5e9d929fcb201, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1070
+      model: {fileID: -3708166576758923674, guid: 1d939ff0352cdd247942493447c11c35, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1071
+      model: {fileID: -3708166576758923674, guid: 457773dc86042584aaa3987c596dc8fb, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1072
+      model: {fileID: -912666906275668015, guid: 143a8166281444c45966d24627b6ada4, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1073
+      model: {fileID: -912666906275668015, guid: b351d85dfec946d46a03ecaa039d61d5, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1074
+      model: {fileID: -912666906275668015, guid: 6d781121fa289bc4081e0d13eb088cee, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1075
+      model: {fileID: -912666906275668015, guid: 8ea4a5f66fc36df41993b76b8f8b67cd, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1076
+      model: {fileID: 5930624898457746276, guid: 5ba9187465788014c981ed66898858fe, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1077
+      model: {fileID: 5930624898457746276, guid: 7ca485f8d01d7cb4ea481186e66c64b8, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1078
+      model: {fileID: 5930624898457746276, guid: 7ac0ae9524dd02541a59227ee915a310, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1079
+      model: {fileID: 5930624898457746276, guid: d0c9ccd3a4ffec64c9c41ae4b5f02049, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1080
+      model: {fileID: -6546362692291673440, guid: 0e0db64a3a0457a4b8aac6b2d13fe1a4, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1081
+      model: {fileID: -6546362692291673440, guid: e52ca8f29da802442828659a712b45a4, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1082
+      model: {fileID: -6546362692291673440, guid: 8706178d3a0817344afa4bfbcfc4de98, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1083
+      model: {fileID: -6546362692291673440, guid: ea2b2433b67205e46a04b00da5820275, type: 3}
+  - label: "Oven"
+    tool: 12
+    rooms: 16
+    category: 9
+    thumbnail: 1048
+    placement: "Floor · 1 × 1"
+    price: 800
+    size: {x: 1, y: 1}
+    propKind: 23
+    variants:
+    - era: "1980s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1048
+      model: {fileID: 8771091787928289351, guid: 576cb101b39b90b4584d2068ff1156be, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1049
+      model: {fileID: 8771091787928289351, guid: 809dcbe040f3e8346b3c6d15d98e4c14, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1050
+      model: {fileID: 8771091787928289351, guid: 98408a06dea1ae94abd7adb670dbc309, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1051
+      model: {fileID: 8771091787928289351, guid: a93dc3a819650cc438de5a900cbd8a23, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1052
+      model: {fileID: 8771091787928289351, guid: 7ad3e0966102c07498fa5d21cf800831, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1053
+      model: {fileID: 8771091787928289351, guid: 67fc14bed72e3224cb059e96bb36cc60, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1054
+      model: {fileID: 8771091787928289351, guid: f3ed932d23fa477428be804cb4c129ff, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1055
+      model: {fileID: 8771091787928289351, guid: 70ccc567636863a4e93564465cdde899, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1056
+      model: {fileID: 8771091787928289351, guid: e9562a6cd23d11b4991269d433a67968, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1057
+      model: {fileID: 8771091787928289351, guid: 6830ca3f26065d44a9a09fb3fe342490, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1058
+      model: {fileID: 8771091787928289351, guid: 929923f21b331cb4ea8f0454380d5a4b, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1059
+      model: {fileID: 8771091787928289351, guid: cf1303f32f2b25142908593dfa2a4ca0, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1060
+      model: {fileID: 8771091787928289351, guid: 434806b28a6c44944a03b9c22da968cb, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1061
+      model: {fileID: 8771091787928289351, guid: 10dee3bcee324884d8b4db26435bc83e, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1062
+      model: {fileID: 8771091787928289351, guid: 3c4e0568fbad1b34c909b3e01d3dd9a0, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1063
+      model: {fileID: 8771091787928289351, guid: 2ad5f7e8c6e537f4db0bf2f8521b7472, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Cherry"
+      thumbnail: 1064
+      model: {fileID: 8771091787928289351, guid: c2a2bfe21ae0aff4c8656e33c14175e5, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Honey"
+      thumbnail: 1065
+      model: {fileID: 8771091787928289351, guid: f1af8f3e568103248bcb51906b7fd987, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Midnight"
+      thumbnail: 1066
+      model: {fileID: 8771091787928289351, guid: 4856472c6cfd1e54fbba03fb69725cf7, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Sage"
+      thumbnail: 1067
+      model: {fileID: 8771091787928289351, guid: 5f29bf1e18618b84f9af4e2bb94c679a, type: 3}
+  - label: "Range hood"
+    tool: 11
+    rooms: 16
+    category: 9
+    thumbnail: 1084
+    placement: "Wall above oven"
+    price: 100
+    size: {x: 1, y: 0}
+    fixture: 2
+    variants:
+    - era: "1980s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1084
+      model: {fileID: 4547778938087745250, guid: 4c5cbda91393d154dbaa8eae8435095d, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1085
+      model: {fileID: 4547778938087745250, guid: b84ea0dae5c55394ea3c4bc4a5c162ba, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1086
+      model: {fileID: 4547778938087745250, guid: 75bd66971b3a6f147a7d7e209a6bdecc, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1087
+      model: {fileID: 4547778938087745250, guid: d2077ab1d74ac0e489cf81059e6a654d, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1088
+      model: {fileID: -4621943910163010309, guid: 24ba0a17227e8c54992f5c9f1c624b66, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1089
+      model: {fileID: -4621943910163010309, guid: 88adfe82be0287b47a98e0d1b45871ea, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1090
+      model: {fileID: -4621943910163010309, guid: 542557a6f3b095943a2f1a6954e26930, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1091
+      model: {fileID: -4621943910163010309, guid: 0a8b0287ea566fb4c82ab92fa82c15af, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1092
+      model: {fileID: -2201335718540958041, guid: 6dc333008644d8f45818c084916825a3, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1093
+      model: {fileID: -2201335718540958041, guid: 123d29b9ef2a8ed42929a43da8c3bcad, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1094
+      model: {fileID: -2201335718540958041, guid: abfba316226fa5f418b49c6c3a0eca14, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1095
+      model: {fileID: -2201335718540958041, guid: f6a9d8bc464ac8f468c3e15430a3f77f, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1096
+      model: {fileID: -3567946499111277029, guid: 36f58676d9d587b47ae296f369f796a2, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1097
+      model: {fileID: -3567946499111277029, guid: 8ae89ba76594be64596c3f507dae99fe, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1098
+      model: {fileID: -3567946499111277029, guid: 532b85ff4977deb4cb5abb3d2a0bec1d, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1099
+      model: {fileID: -3567946499111277029, guid: 33452a62a19702848beef9a13deba406, type: 3}
+  - label: "Kitchen sink"
+    tool: 12
+    rooms: 16
+    category: 10
+    thumbnail: 1273
+    placement: "Floor · 1 × 1"
+    price: 100
+    size: {x: 1, y: 1}
+    propKind: 26
+    variants:
+    - era: "1980s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1273
+      model: {fileID: 8771091787928289351, guid: 9de011b825e53014d8dd6878f88bca81, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1274
+      model: {fileID: 8771091787928289351, guid: dfd57b75ebf962843b480534b02aa1de, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1275
+      model: {fileID: 8771091787928289351, guid: 3eeab264a336a514cac7634d265e6b61, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1276
+      model: {fileID: 8771091787928289351, guid: d3391cc7d00a8a04ba049b859c07828f, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1277
+      model: {fileID: 8771091787928289351, guid: 1e472232a2654184a9779af70fdcef4d, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1278
+      model: {fileID: 8771091787928289351, guid: fb890be806e97f94d9c66151f4a17f1e, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1279
+      model: {fileID: 8771091787928289351, guid: aa9a66318dd785849855a2598e473b72, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1280
+      model: {fileID: 8771091787928289351, guid: 7a0115a25e4f5f2429916df50535ca22, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1281
+      model: {fileID: 8771091787928289351, guid: a5bc1156b2fabd341adcb9b13c1408dc, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1282
+      model: {fileID: 8771091787928289351, guid: 0fe4d127d24bca14c95958caf0175344, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1283
+      model: {fileID: 8771091787928289351, guid: 9b504bba991b2574eb369827f1d0a0bf, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1284
+      model: {fileID: 8771091787928289351, guid: b623e1b4069cd824897c913f75d0a63d, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1285
+      model: {fileID: 8771091787928289351, guid: 09057ad72c815014bbb884fc9527e70b, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1286
+      model: {fileID: 8771091787928289351, guid: cd87e2bc71ebc6b45bbd43742da069f2, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1287
+      model: {fileID: 8771091787928289351, guid: 9927a3d602d0b6741b591bddb45bf58b, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1288
+      model: {fileID: 8771091787928289351, guid: 4a45780b6452e2a4f880ee9a7274f409, type: 3}
+  - label: "Dishwasher"
+    tool: 12
+    rooms: 16
+    category: 9
+    thumbnail: 1289
+    placement: "Floor · 1 × 1"
+    price: 300
+    size: {x: 1, y: 1}
+    propKind: 27
+    variants:
+    - era: "1980s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1289
+      model: {fileID: 8771091787928289351, guid: 0f898cb7e53a3f64dbae097d63fee290, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1290
+      model: {fileID: 8771091787928289351, guid: 322582a30371a634cbe39df4e8a0bb01, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1291
+      model: {fileID: 8771091787928289351, guid: e6eea67a2fa1c05409a3a208e6689ded, type: 3}
+    - era: "1980s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1292
+      model: {fileID: 8771091787928289351, guid: 51e444671314ec046a7cc14045c61ead, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1293
+      model: {fileID: 8771091787928289351, guid: f12a07cb1605ab143945d93ddf44d0a3, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1294
+      model: {fileID: 8771091787928289351, guid: 499b4967405a47443be6ade172a92e3d, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1295
+      model: {fileID: 8771091787928289351, guid: 917fff0e1456c2f40aeb6106568722f3, type: 3}
+    - era: "1990s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1296
+      model: {fileID: 8771091787928289351, guid: 8bd81b48f1cedd944a62961f9a863cf6, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1297
+      model: {fileID: 8771091787928289351, guid: 7871b5a3ac002334392efc3f1b53a8e7, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1298
+      model: {fileID: 8771091787928289351, guid: f4dc3daa3e0d3644f9536e61a18fe5d8, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1299
+      model: {fileID: 8771091787928289351, guid: 46d70780b15bb0047b0b162c15ac1eba, type: 3}
+    - era: "2000s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1300
+      model: {fileID: 8771091787928289351, guid: 055b7d8ce0f7a69498535301a0681765, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Cherry"
+      thumbnail: 1301
+      model: {fileID: 8771091787928289351, guid: fb28d05338621574fae35d1af9518fb5, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Honey"
+      thumbnail: 1302
+      model: {fileID: 8771091787928289351, guid: bd52583b142f26e49a23cd2facdae8e0, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Midnight"
+      thumbnail: 1303
+      model: {fileID: 8771091787928289351, guid: bd69edd01ea000f4cad653941b6e96ad, type: 3}
+    - era: "2010s"
+      variant: "Base"
+      style: "Sage"
+      thumbnail: 1304
+      model: {fileID: 8771091787928289351, guid: e1965c692b0371449a31163dac8fe562, type: 3}
+  - label: "Coffee bar"
+    tool: 12
+    rooms: 56
+    category: 1
+    thumbnail: 1172
+    placement: "Floor · 2 × 1"
+    price: 200
+    size: {x: 2, y: 1}
+    propKind: 22
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1172
+      model: {fileID: 8442905761417649875, guid: 58e4fc29edac6994bb3e371cc55b62d8, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1173
+      model: {fileID: 7463084869051081191, guid: 9eefc01dcd206294e9f026fde58fe489, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1174
+      model: {fileID: 2234326225308979950, guid: 7c52ec6745fa07e4f860bf6dc35aacdb, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1175
+      model: {fileID: -1492365863323264741, guid: a443d83b665317d40aabfa6105fd3192, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1176
+      model: {fileID: -86105825109057385, guid: 6548b349af1b3c24284c900183158552, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1177
+      model: {fileID: 2066382813435377637, guid: 5d59642f87ea89b4eb56e447de3c8c1e, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1178
+      model: {fileID: 4733549181283594872, guid: 0d6044eb139cf994a846312a49533405, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1179
+      model: {fileID: -2341559969748534055, guid: c2984e20a3f6d784eb9b4975ba0e49ee, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1180
+      model: {fileID: -1290577971466999906, guid: 830904d92c0ca6a4bb5a56da0dae3fb3, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1181
+      model: {fileID: -6549228630587614663, guid: 6e14522114b2f274980060316b325f50, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 1182
+      model: {fileID: -2726403682743717286, guid: 99c277b9c7429c146aaddad487189d5a, type: 3}
+  - label: "Coffee maker"
+    searchTerms: "espresso machine"
+    tool: 12
+    rooms: 56
+    category: 9
+    thumbnail: 1183
+    placement: "counter, cabinet or kitchen island"
+    price: 200
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 1024
+    variants:
+    - era: "1980s"
+      variant: "Coffee Machine A"
+      style: "Standard"
+      thumbnail: 1183
+      model: {fileID: 5087489017108507583, guid: 4e1c4ad2dc6e9874c9a1f99b8cccc350, type: 3}
+    - era: "1980s"
+      variant: "Coffee Machine B"
+      style: "Standard"
+      thumbnail: 1184
+      model: {fileID: -5160089208621379863, guid: 72322c3022e0032429e9fcf7608a7e35, type: 3}
+    - era: "1980s"
+      variant: "Coffee Machine C"
+      style: "Standard"
+      thumbnail: 1185
+      model: {fileID: 1811493741456586853, guid: 4c5932f3e6769d14683af36c099f2424, type: 3}
+    - era: "1980s"
+      variant: "Coffee Maker"
+      style: "Cherry"
+      thumbnail: 1186
+      model: {fileID: -4476441813617238273, guid: d293943b40a83a848bafb45eae1d7ff3, type: 3}
+    - era: "1980s"
+      variant: "Coffee Maker"
+      style: "Honey"
+      thumbnail: 1187
+      model: {fileID: -4476441813617238273, guid: 8a42da9b97877094f83a34a06b234966, type: 3}
+    - era: "1980s"
+      variant: "Coffee Maker"
+      style: "Midnight"
+      thumbnail: 1188
+      model: {fileID: -4476441813617238273, guid: bbae98d81b76f8e48ba38216ae5be78d, type: 3}
+    - era: "1980s"
+      variant: "Coffee Maker"
+      style: "Sage"
+      thumbnail: 1189
+      model: {fileID: -4476441813617238273, guid: 7c4f2e687131bfb43a4a79a4f05365e3, type: 3}
+    - era: "1990s"
+      variant: "Coffee Machine A"
+      style: "Standard"
+      thumbnail: 1190
+      model: {fileID: -6665838403399157114, guid: d9312f43bdc3b104eb09ee1eadcd0e9a, type: 3}
+    - era: "1990s"
+      variant: "Coffee Machine B"
+      style: "Standard"
+      thumbnail: 1191
+      model: {fileID: -7521762159104885383, guid: 26a8e2dcae8d48d439414473ab7ec86d, type: 3}
+    - era: "1990s"
+      variant: "Coffee Machine C"
+      style: "Standard"
+      thumbnail: 1192
+      model: {fileID: -5589660787958557862, guid: 669bfeebee16c76428357fbc97f6b002, type: 3}
+    - era: "1990s"
+      variant: "Coffee Maker"
+      style: "Cherry"
+      thumbnail: 1193
+      model: {fileID: -5962006937173334354, guid: 5177e7dc41d6b98459ff1279d1e454fa, type: 3}
+    - era: "1990s"
+      variant: "Coffee Maker"
+      style: "Honey"
+      thumbnail: 1194
+      model: {fileID: -5962006937173334354, guid: 3f6214c6316954249bd31c0c923ddcf8, type: 3}
+    - era: "1990s"
+      variant: "Coffee Maker"
+      style: "Midnight"
+      thumbnail: 1195
+      model: {fileID: -5962006937173334354, guid: a496c2f8177aa3841be0510ad7968840, type: 3}
+    - era: "1990s"
+      variant: "Coffee Maker"
+      style: "Sage"
+      thumbnail: 1196
+      model: {fileID: -5962006937173334354, guid: 294893182ab03e74498cce0045321108, type: 3}
+    - era: "2000s"
+      variant: "Coffee Machine A"
+      style: "Standard"
+      thumbnail: 1197
+      model: {fileID: -6693922105559652134, guid: e196372a05cc59c43a3ed42a564edbb8, type: 3}
+    - era: "2000s"
+      variant: "Coffee Machine B"
+      style: "Standard"
+      thumbnail: 1198
+      model: {fileID: 6806420858545699257, guid: 7c8eae9d7d5e2d445a54b067b5c090c6, type: 3}
+    - era: "2000s"
+      variant: "Coffee Machine C"
+      style: "Standard"
+      thumbnail: 1199
+      model: {fileID: -3154545655292175030, guid: c6d92d06c2383394b9a8d757802b412c, type: 3}
+    - era: "2000s"
+      variant: "Coffee Maker"
+      style: "Cherry"
+      thumbnail: 1200
+      model: {fileID: 5358801916459218241, guid: a203730735679d04783646aacb161d9a, type: 3}
+    - era: "2000s"
+      variant: "Coffee Maker"
+      style: "Honey"
+      thumbnail: 1201
+      model: {fileID: 5358801916459218241, guid: 95faf450733ad234e9a58513dd60bbb5, type: 3}
+    - era: "2000s"
+      variant: "Coffee Maker"
+      style: "Midnight"
+      thumbnail: 1202
+      model: {fileID: 5358801916459218241, guid: fab55a9ae8e90944caa5c39fa78f6cb4, type: 3}
+    - era: "2000s"
+      variant: "Coffee Maker"
+      style: "Sage"
+      thumbnail: 1203
+      model: {fileID: 5358801916459218241, guid: 8e1e7e4dcc46dfc4aa30e95edf4d738c, type: 3}
+    - era: "2010s"
+      variant: "Coffee Machine A"
+      style: "Standard"
+      thumbnail: 1204
+      model: {fileID: 2094233746808148925, guid: d44fb0dc8e8f3c143a4190f055f54898, type: 3}
+    - era: "2010s"
+      variant: "Coffee Machine B"
+      style: "Standard"
+      thumbnail: 1205
+      model: {fileID: 6761551844513870695, guid: 43551d463ff34604298cfca0fce0e676, type: 3}
+    - era: "2010s"
+      variant: "Coffee Machine C"
+      style: "Standard"
+      thumbnail: 1206
+      model: {fileID: 6726447380890056587, guid: 332854d48075803438bb0fe2a6e76848, type: 3}
+    - era: "2010s"
+      variant: "Coffee Maker"
+      style: "Cherry"
+      thumbnail: 1207
+      model: {fileID: -41406356889462956, guid: 83066533a6ff022479aa7fdaaff88845, type: 3}
+    - era: "2010s"
+      variant: "Coffee Maker"
+      style: "Honey"
+      thumbnail: 1208
+      model: {fileID: -41406356889462956, guid: f72620fe6b882ba4cb0ed8e0295954f0, type: 3}
+    - era: "2010s"
+      variant: "Coffee Maker"
+      style: "Midnight"
+      thumbnail: 1209
+      model: {fileID: -41406356889462956, guid: 0bdc1fc6648d0e54f946349639320de8, type: 3}
+    - era: "2010s"
+      variant: "Coffee Maker"
+      style: "Sage"
+      thumbnail: 1210
+      model: {fileID: -41406356889462956, guid: 3cbb6266448a80a49b4607c349aa6869, type: 3}
+    - era: "2020s"
+      variant: "Coffee Machine A"
+      style: "Standard"
+      thumbnail: 1211
+      model: {fileID: 9093725791857430505, guid: eb25c90944b96414ca5a43919ae18714, type: 3}
+    - era: "2020s"
+      variant: "Coffee Machine B"
+      style: "Standard"
+      thumbnail: 1212
+      model: {fileID: 5901535031109729990, guid: 26c38d578a2d13a43ab911b3fb3ff4bc, type: 3}
+    - era: "2020s"
+      variant: "Coffee Machine C"
+      style: "Standard"
+      thumbnail: 1213
+      model: {fileID: -6367367730149675510, guid: 9b5665a96affa8d409387c1ce0010939, type: 3}
+    - era: "Shared"
+      variant: "Espresso Machine Classic"
+      style: "Standard"
+      thumbnail: 1214
+      model: {fileID: -1723920936142367121, guid: 59edd1d9e110b5b4bb4ba4bab6318cfd, type: 3}
+  - label: "Coffee supplies"
+    tool: 12
+    rooms: 56
+    category: 11
+    thumbnail: 1215
+    placement: "desk, shelf, table, TV stand or counter"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 1643
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1215
+      model: {fileID: 5461495070477867072, guid: 5aba65f9e5248e4479d083985bc1c229, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1216
+      model: {fileID: -6555993667659593478, guid: a55999531f6159e4b86d1c5af22a04f8, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1217
+      model: {fileID: 2554822030432116803, guid: bd25602efb6ab0e4887482f1e9f74899, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1218
+      model: {fileID: 95147686984711993, guid: 578654bd0fe7b174d9415170835b9e00, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1219
+      model: {fileID: 8676099145824042254, guid: fc7b31fbac6d3f14d98da5272bdad441, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1220
+      model: {fileID: -8242382158432304759, guid: 747f9c8ab607ff447bd7885841ff592e, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1221
+      model: {fileID: -4404909220377707259, guid: 1d92536e3e6b9c441a665361a60d963f, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1222
+      model: {fileID: 8248311980961943371, guid: 831989d8a35d7b84b8669c0bb034e58d, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1223
+      model: {fileID: 1876796277755208697, guid: 044be208580994b4b92865befa860c12, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1224
+      model: {fileID: -4414870846920269930, guid: 199967e5fc79a4b4698eb15d987e1521, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 1225
+      model: {fileID: 8498487944735577866, guid: 119f376d3c09f364ebe1ae3112885e5c, type: 3}
+  - label: "Vending machine"
+    searchTerms: "drinks unit"
+    tool: 12
+    rooms: 56
+    category: 9
+    thumbnail: 1226
     placement: "Floor · 1 × 1"
     price: 500
+    size: {x: 1, y: 1}
+    propKind: 28
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1226
+      model: {fileID: 8673212724567776158, guid: 721a06e709117dc479683a3d2060cf3c, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1227
+      model: {fileID: 5213210492956129689, guid: c268d9849a5239c43834667103e4ae34, type: 3}
+    - era: "1980s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 1228
+      model: {fileID: -2026831728753522639, guid: a20de52827354a646b7de86abfe225a3, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1229
+      model: {fileID: -8595193267890242014, guid: 07691b65672edca4faa1047aa923795b, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1230
+      model: {fileID: 5107043303824355518, guid: f3d2738292b440d4c93310ef2f55d310, type: 3}
+    - era: "1990s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 1231
+      model: {fileID: -3222981066412948605, guid: 6b8a34929dedee94aad9b6a916dbb77d, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1232
+      model: {fileID: -361390399699027670, guid: 8e643e22054f1424f822b4eb035a636d, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1233
+      model: {fileID: -5204889785319846294, guid: be591a3a4a436a84d9d6545ea644967b, type: 3}
+    - era: "2000s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 1234
+      model: {fileID: -6596223269503891570, guid: ec7aca9c585bf0e419ed255e523f52f2, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1235
+      model: {fileID: 6780909140008153728, guid: 58214f2b05726cd47b0ca29933544194, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1236
+      model: {fileID: 4091423493188847071, guid: 7d871b8defe44df4093eb5a4636f8d9f, type: 3}
+    - era: "2010s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 1237
+      model: {fileID: -4303533586512209576, guid: 0545aa433220455498ecbd9505af1038, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1238
+      model: {fileID: 2032798527547428214, guid: 7f4f912d2dfcf0d488e2f7c9e5e7951f, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1239
+      model: {fileID: -2237316001794054095, guid: c4431fb5c25a2e640873170471d23b4b, type: 3}
+    - era: "2020s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 1240
+      model: {fileID: -4704719406221645415, guid: bda368dadea33c84fa2b3c75125fcc80, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 1241
+      model: {fileID: 326351826526668094, guid: 1a0e58dc444dde74ab9b659c167ade4c, type: 3}
   - label: "Dining table"
     tool: 12
     rooms: 32
@@ -3445,22 +5114,22 @@ MonoBehaviour:
     rooms: 259
     category: 5
     thumbnail: 56
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: -8904559813981302852, guid: 242e4ca89df8a244fad231c088d04637, type: 3}
   - label: "Manga stack"
     tool: 12
     rooms: 139
     category: 5
     thumbnail: 57
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "1980s"
       variant: "A"
@@ -3522,11 +5191,11 @@ MonoBehaviour:
     rooms: 259
     category: 5
     thumbnail: 46
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "1980s"
       variant: "Analog"
@@ -3543,11 +5212,11 @@ MonoBehaviour:
     rooms: 3
     category: 5
     thumbnail: 47
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 50
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: -7070672971809746010, guid: 8d4f748dbbad1d44581cfa86726bf003, type: 3}
   - label: "Wall shelf"
     tool: 11
@@ -3615,36 +5284,381 @@ MonoBehaviour:
       model: {fileID: 9000426819476054858, guid: c6e81b17e6ea0fe429262065e40640b1, type: 3}
   - label: "Coffee mug"
     tool: 12
-    rooms: 11
+    rooms: 59
     category: 5
     thumbnail: 58
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
-    model: {fileID: 3362249112904898565, guid: 389cc672852baa948aed7a31a725a3e5, type: 3}
+    allowedSurfaces: 1643
+    variants:
+    - era: "1980s"
+      variant: "Coffee Mug A"
+      style: "Standard"
+      thumbnail: 58
+      model: {fileID: 3362249112904898565, guid: 389cc672852baa948aed7a31a725a3e5, type: 3}
+    - era: "1980s"
+      variant: "Coffee Mug B"
+      style: "Standard"
+      thumbnail: 960
+      model: {fileID: -4524869896957290888, guid: 104a6e9fa41f4224794dd94f65328e11, type: 3}
+    - era: "1990s"
+      variant: "Coffee Mug A"
+      style: "Standard"
+      thumbnail: 961
+      model: {fileID: -3966761678127939450, guid: a9bfb3da24ffffe44a8b906d0e213ca3, type: 3}
+    - era: "1990s"
+      variant: "Coffee Mug B"
+      style: "Standard"
+      thumbnail: 962
+      model: {fileID: -2878600669040336478, guid: 5e263841d163da7408751c59b986f92b, type: 3}
+    - era: "2000s"
+      variant: "Coffee Mug"
+      style: "Standard"
+      thumbnail: 963
+      model: {fileID: 7383508412072947295, guid: a153fe3472248b742b9b6e036d66e662, type: 3}
+    - era: "2000s"
+      variant: "Coffee Mug A"
+      style: "Standard"
+      thumbnail: 964
+      model: {fileID: 7345519517911217169, guid: 3ab91ca8b95359542988c7ab81fc35f6, type: 3}
+    - era: "2000s"
+      variant: "Coffee Mug B"
+      style: "Standard"
+      thumbnail: 965
+      model: {fileID: 7267553928801903820, guid: 7b1a6d333f161454798ddf15c4631877, type: 3}
+    - era: "2010s"
+      variant: "Coffee Mug A"
+      style: "Standard"
+      thumbnail: 966
+      model: {fileID: -4951064553140525499, guid: 59518998297c76d4d87afd07fcfbbcf6, type: 3}
+    - era: "2010s"
+      variant: "Coffee Mug B"
+      style: "Standard"
+      thumbnail: 967
+      model: {fileID: -3422266054137450231, guid: 3c85e9950c71c8742bf29d279a34aae5, type: 3}
+    - era: "2020s"
+      variant: "Coffee Mug A"
+      style: "Standard"
+      thumbnail: 968
+      model: {fileID: 7945864124230779742, guid: b010b99bcd5bbe64fb5681507ecda91c, type: 3}
+    - era: "2020s"
+      variant: "Coffee Mug B"
+      style: "Standard"
+      thumbnail: 969
+      model: {fileID: -4754550932458988624, guid: d78383cb8fc64434e969c21b7be44e43, type: 3}
+    - era: "Shared"
+      variant: "Classic mug"
+      style: "Standard"
+      thumbnail: 970
+      model: {fileID: -8017965365151790566, guid: d3ea5b5546a8e6540a6c2301fcd8570f, type: 3}
+    - era: "Shared"
+      variant: "Coffee Mug Classic"
+      style: "Standard"
+      thumbnail: 971
+      model: {fileID: 7383508412072947295, guid: a667c4c3735898f468ca8efa453c2af9, type: 3}
+  - label: "Tea flask"
+    tool: 12
+    rooms: 56
+    category: 11
+    thumbnail: 972
+    placement: "desk, shelf, table, TV stand or counter"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 1643
+    variants:
+    - era: "2010s"
+      variant: "Standard"
+      style: "Standard"
+      thumbnail: 972
+      model: {fileID: 4086169743001927569, guid: 2eabef1dcb7e61d4a9909b9964999c4b, type: 3}
+  - label: "Tea tins"
+    tool: 12
+    rooms: 56
+    category: 11
+    thumbnail: 973
+    placement: "desk, shelf, table, TV stand or counter"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 1643
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 973
+      model: {fileID: 4456911685383223109, guid: 50a86639d7a338141bbf9a2f5d8565e1, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 974
+      model: {fileID: 1748285511560695426, guid: e0b8698e5ad367d4ab3299f62022bec7, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 975
+      model: {fileID: -7882584092352128852, guid: ab1a1c9b7ee31f14dbd269828d40bbbf, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 976
+      model: {fileID: -2933867252234336305, guid: 066df364e8009c44f83e51735ac988a9, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 977
+      model: {fileID: 526581850525772132, guid: 7e8ad549f4e1c5d4ca8984982162b043, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 978
+      model: {fileID: -3697878571864730738, guid: aea21ddd2895f3c43837b71a6f5510ab, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 979
+      model: {fileID: 1080004997509144135, guid: e8805895ea6edcc4aa330bc7bf0d2381, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 980
+      model: {fileID: -2815886445146341805, guid: 07022c3a73347c846aca41f5fd88f0aa, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 981
+      model: {fileID: 6640028870806163944, guid: 9d430b2f4ddb0bd49b95eb4595a52537, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 982
+      model: {fileID: 4795192309757086843, guid: 55ee1280b41bedd498cc1352427b12e9, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 983
+      model: {fileID: 7960535311005960368, guid: 183a9ebd60dc766459e7e3172e8c9361, type: 3}
+  - label: "Lunch box"
+    tool: 12
+    rooms: 56
+    category: 11
+    thumbnail: 984
+    placement: "desk, shelf, table, TV stand or counter"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 1643
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 984
+      model: {fileID: 5053074405490629436, guid: 9ebaff114ab3af144a4708254144481b, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 985
+      model: {fileID: 6308591085039145503, guid: 30ef4612b5af9d84e804dda67f3d6264, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 986
+      model: {fileID: 7166193901626058328, guid: 4f90c848c5767144abcc8fe67c1f7606, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 987
+      model: {fileID: 2324221933219028255, guid: c7cb1138bc7630c4b93e434c95231234, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 988
+      model: {fileID: 8605209306201287170, guid: 468f6e4727959b54a8f4ad0e54dec1db, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 989
+      model: {fileID: -5001802467203898618, guid: 9d23f867f8c29b24bab01f0b38ecfc2d, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 990
+      model: {fileID: 1528427272923879304, guid: da3606b7794756d439d5be6276afad91, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 991
+      model: {fileID: 1719700142614903256, guid: 99f6c2b64bd5e03499a7142d88c8df03, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 992
+      model: {fileID: 1360066446263023825, guid: b069ff68dc96e9743aa3b35e6242afb4, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 993
+      model: {fileID: 5456535635583732034, guid: f14957506bab8b54587179b122b1de23, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 994
+      model: {fileID: -4605749136446855750, guid: 964e548deeed4eb4686939b462e21f1c, type: 3}
+  - label: "Cup noodles"
+    tool: 12
+    rooms: 56
+    category: 11
+    thumbnail: 995
+    placement: "desk, shelf, table, TV stand or counter"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 1643
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 995
+      model: {fileID: 2655046503859262321, guid: dc0c96220f6c7e04c99605e7ae4d5408, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 996
+      model: {fileID: -4123259466612081422, guid: 483caf707cd56c9409d86b88be717b60, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 997
+      model: {fileID: 6324241603499924617, guid: 7f1d558b26948cc42997508356ff5b74, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 998
+      model: {fileID: 6847615050008669490, guid: 9083f5cebbb93b74bbf2917e18633920, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 999
+      model: {fileID: -3982796322679110591, guid: c9d65df4b55a79043866617d56a4786a, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1000
+      model: {fileID: 54159023748257195, guid: b746262bea6fe0442a8318cf97422314, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1001
+      model: {fileID: 5780209617448476897, guid: 6f6d4d3883e57b54185fa83ca3ba0f44, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1002
+      model: {fileID: -2961867720149058988, guid: 0ede3e58b1268d24eaed593a2871ecb0, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1003
+      model: {fileID: 8876399950928628276, guid: 835d2bdd2cc60934192083fc5f3a7822, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1004
+      model: {fileID: 4647993281405203700, guid: 010cf471860b03042b438e1a4a3363b2, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 1005
+      model: {fileID: -313853304861364424, guid: b03ac7551714fee4eba0ff8ec30bf6d0, type: 3}
+  - label: "Snack bowl"
+    tool: 12
+    rooms: 56
+    category: 11
+    thumbnail: 1006
+    placement: "desk, shelf, table, TV stand or counter"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 1643
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1006
+      model: {fileID: -427925980984606313, guid: 9fb0756711b1aa749bf4d28461073a75, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1007
+      model: {fileID: -7825196467045513772, guid: 845e5f89ba6856e4383ba925663248d4, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1008
+      model: {fileID: -643320276090679909, guid: 6b98f76932e95d94c8c3dab2a654fb4c, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1009
+      model: {fileID: 6278978244156995681, guid: 605a698777a4a114881d68c84d904c85, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1010
+      model: {fileID: 5379578848723469622, guid: 6bb57469e7f97174886002db9316e9a9, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1011
+      model: {fileID: -9161311161133022684, guid: 8ca7f137bde140c41b9b79d50cc7e464, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1012
+      model: {fileID: -4122151421041555773, guid: 0d6c6e9a031c8b045a3831ae92acc0fd, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1013
+      model: {fileID: -1194903077129337195, guid: 9fd39ca8520ba7647a0cdd3cf63d4c4e, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 1014
+      model: {fileID: -5302628789039285587, guid: b5756e35bdc1cbb41aa5f34cb07dc011, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 1015
+      model: {fileID: 1065205968466486643, guid: 8b2dc48b59540de47ba51452ec709de4, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 1016
+      model: {fileID: -5481919150898013628, guid: e6eb4fa981dbdb34a988bc8632919861, type: 3}
   - label: "Manga set"
     tool: 12
     rooms: 0
     category: 5
     thumbnail: 202
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: -6598506406926715, guid: a227750659bd6b84d80978477a901df1, type: 3}
   - label: "Manuscript pages"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 576
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "1980s"
       variant: "Manuscript Pocket Press"
@@ -3671,11 +5685,11 @@ MonoBehaviour:
     rooms: 3
     category: 5
     thumbnail: 580
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "1980s"
       variant: "Manga Proofs"
@@ -3692,55 +5706,55 @@ MonoBehaviour:
     rooms: 3
     category: 5
     thumbnail: 582
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: -1854579949264365865, guid: a8fdd9d0e23448847b755494bfc1f697, type: 3}
   - label: "Binders"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 593
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: -2900576838018743876, guid: e09363f1abfddd3438aac379feea5440, type: 3}
   - label: "Paper trays"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 594
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: -8990051640522778947, guid: a15daebdf44de1d4596ac26f23aef386, type: 3}
   - label: "Cutting mat"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 595
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: -6360301716758735373, guid: f53cf2626ab5d2f4fbd4b7eceef7d83c, type: 3}
   - label: "Writing kit"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 596
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "1990s"
       variant: "Red Pencil"
@@ -3759,66 +5773,66 @@ MonoBehaviour:
     rooms: 3
     category: 5
     thumbnail: 599
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: 6155119499189027080, guid: 9a4445a29d9ba574281bdaed162f4ff2, type: 3}
   - label: "Memo board"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 600
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: -3616521758104211456, guid: 1896f290fdc9fe7438b8001728141b08, type: 3}
   - label: "Photo frame"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 601
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: -3032758294420662660, guid: 975ac6668d4cff847832f1e84e6f66ea, type: 3}
   - label: "Lucky cat"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 602
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: 2652080847786106051, guid: ffc44624bc01e8948b75f2b8c7dfb030, type: 3}
   - label: "Desk robot"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 603
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: 6320225342160645848, guid: d9506bf60aba2b84cb496774683d8890, type: 3}
   - label: "Mouse"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 606
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "1980s"
       variant: "Mouse Pocket Press"
@@ -3895,11 +5909,11 @@ MonoBehaviour:
     rooms: 3
     category: 5
     thumbnail: 620
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "2010s"
       variant: "Canvas"
@@ -3916,11 +5930,11 @@ MonoBehaviour:
     rooms: 3
     category: 5
     thumbnail: 622
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "2000s"
       variant: "Side Monitor"
@@ -3937,22 +5951,22 @@ MonoBehaviour:
     rooms: 3
     category: 5
     thumbnail: 624
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: 7966995329742909093, guid: 7fe1d83e911742143a429f4fe23f7567, type: 3}
   - label: "Speakers"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 625
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "1990s"
       variant: "Copy Desk"
@@ -3971,11 +5985,11 @@ MonoBehaviour:
     rooms: 3
     category: 5
     thumbnail: 629
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "2010s"
       variant: "Studio Headphones"
@@ -3992,33 +6006,33 @@ MonoBehaviour:
     rooms: 3
     category: 5
     thumbnail: 631
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: 5694470275765283012, guid: 153af939e4c10594d865baf310ba3e26, type: 3}
   - label: "Camera"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 632
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: 4093148048101712075, guid: 115f6b7dadec3124f901aadcc60f7ef8, type: 3}
   - label: "External drive"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 633
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "1980s"
       variant: "Disk Drive Pocket Press"
@@ -4035,11 +6049,11 @@ MonoBehaviour:
     rooms: 3
     category: 5
     thumbnail: 635
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "1990s"
       variant: "Lagoon"
@@ -4056,22 +6070,22 @@ MonoBehaviour:
     rooms: 3
     category: 5
     thumbnail: 637
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     model: {fileID: -4654474691545473099, guid: fb453aac4b67d75458402d59a1b372ac, type: 3}
   - label: "Fax machine"
     tool: 12
     rooms: 1
     category: 5
     thumbnail: 638
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 300
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "1980s"
       variant: "Roll Phone"
@@ -5049,11 +7063,11 @@ MonoBehaviour:
     rooms: 8
     category: 5
     thumbnail: 861
-    placement: "desk, shelf, table or TV stand"
+    placement: "desk, shelf, table, TV stand or counter"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 619
+    allowedSurfaces: 1643
     variants:
     - era: "1980s"
       variant: "A"

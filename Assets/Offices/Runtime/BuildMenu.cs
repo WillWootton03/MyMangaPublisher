@@ -7,6 +7,8 @@ namespace MyMangaPublisher.Offices
     // Both Update (world picking) and OnGUI use the same layout, including the open drop-up.
     internal readonly struct BuildMenuLayout
     {
+        const float DockHeight = 212f;
+        const float BottomMargin = 20f;
         public readonly int Width, Height, Columns;
         public readonly float Scale, Left, Top;
         public BuildMenuLayout(int width, int height)
@@ -15,15 +17,18 @@ namespace MyMangaPublisher.Offices
             Height = height;
             Scale = Mathf.Min(width / 1140f, Mathf.Min(height / 745f, Mathf.Max(width / 1440f, .82f)));
             Left = (width - 1088 * Scale) / 2;
-            Top = height - 256 * Scale;
+            Top = height - (DockHeight + BottomMargin) * Scale;
             Columns = width < 880 ? 6 : 8;
         }
 
         public Rect R(float x, float y, float w, float h) =>
             new Rect(Left + x * Scale, Top + y * Scale, w * Scale, h * Scale);
 
-        public Rect Dock => R(0, 0, 1088, 236);
-        public Rect Closed => R(324, 179, 440, 56);
+        public Rect Dock => R(0, 0, 1088, DockHeight);
+
+        // Keep the closed controls anchored to the bottom as the expanded menu changes size.
+        public Rect Footer(float x, float y, float w, float h) => R(x, DockHeight - 57 + y, w, h);
+        public Rect Closed => Footer(324, 0, 440, 56);
         public Rect Popup(bool room, int count)
         {
             float height = Mathf.Min(count * 32 + 12, (Top / Scale) + 34);
@@ -152,8 +157,8 @@ namespace MyMangaPublisher.Offices
             }
             if (office.Picker?.Open == false)
             {
-                if (Utility(R(421,186,196,43),Icon.Roller,"Show finishes")) office.Picker.Open = true;
-                if (Utility(R(628,186,138,43),Icon.Close,"B  Close")) office.ToggleBuildMenu();
+                if (Utility(layout.Footer(421,7,196,43),Icon.Roller,"Show finishes")) office.Picker.Open = true;
+                if (Utility(layout.Footer(628,7,138,43),Icon.Close,"B  Close")) office.ToggleBuildMenu();
                 return;
             }
             if (popup != Popup.None && Event.current.type == EventType.MouseDown &&
@@ -201,33 +206,33 @@ namespace MyMangaPublisher.Offices
 
         void DrawClosed()
         {
-            if (Utility(R(324,187,123,39),Icon.View,office.ViewLabel)) office.ChangeView();
-            if (Utility(R(641,187,123,39),Icon.Walls,office.WallLabel)) office.ToggleWallHeight();
-            var r = R(456,179,176,53);
+            if (Utility(layout.Footer(324,8,123,39),Icon.View,office.ViewLabel)) office.ChangeView();
+            if (Utility(layout.Footer(641,8,123,39),Icon.Walls,office.WallLabel)) office.ToggleWallHeight();
+            var r = layout.Footer(456,0,176,53);
             bool hot = Hot(r);
-            Box(R(456,184,176,53), Shade, 6*S);
+            Box(layout.Footer(456,5,176,53), Shade, 6*S);
             Box(r, skin.PaperStyle ? skin.Trim : skin.Accent, (skin.Radius+2)*S);
             skin.CardFace(Inset(r,4*S),hot,false,true);
             var ink = skin.PaperStyle ? skin.Accent : skin.Ink;
-            skin.Symbol(R(476,193,25,25),Icon.Hammer,ink);
-            skin.Text(R(504,179,73,52),"Build",23*S,ink);
-            skin.Primary(R(589,192,27,27),hot);
-            skin.Text(R(589,192,27,27),"B",18*S,skin.AccentText,true);
+            skin.Symbol(layout.Footer(476,14,25,25),Icon.Hammer,ink);
+            skin.Text(layout.Footer(504,0,73,52),"Build",23*S,ink);
+            skin.Primary(layout.Footer(589,13,27,27),hot);
+            skin.Text(layout.Footer(589,13,27,27),"B",18*S,skin.AccentText,true);
             if (Click(r)) office.ToggleBuildMenu();
         }
 
         void Frame()
         {
-            var jacket = R(0,33,1088,201);
-            Box(R(1,38,1088,201),Shade,6*S);
+            var jacket = R(0,33,1088,177);
+            Box(R(1,38,1088,177),Shade,6*S);
             Box(jacket,skin.PaperStyle ? skin.Trim : skin.Edge,6*S);
             if (skin.PaperStyle)
             {
-                Box(R(8,221,1072,8),skin.Edge);
-                Box(R(8,223,1072,4),skin.Paper);
+                Box(R(8,197,1072,8),skin.Edge);
+                Box(R(8,199,1072,4),skin.Paper);
             }
-            Box(R(7,40,1074,184),skin.Paper,skin.Radius*S);
-            skin.Banner(R(7,40,1074,56));
+            Box(R(7,40,1074,160),skin.Paper,skin.Radius*S);
+            skin.Banner(R(7,40,1074,53));
         }
 
         void TabsAndTools()
@@ -347,6 +352,9 @@ namespace MyMangaPublisher.Offices
             }
         }
 
+        // Use the same row for furniture, structural tools and finish samples.
+        Rect Card(float x, float width) => R(x,99,width,95);
+
         void Cards()
         {
             float step = 1062f / layout.Columns;
@@ -355,22 +363,22 @@ namespace MyMangaPublisher.Offices
             {
                 var entry = Entries[first+n];
                 float x = 13 + n*step;
-                var tile = R(x+3,104,step-7,106);
+                var tile = Card(x+3,step-7);
                 bool decor = entry.tool == BuildTool.Rug || entry.tool == BuildTool.WallItem;
                 bool locked = !office.Available(entry.tool) || (decor && entry.model == null);
                 bool selected = locked ? preview == entry : decor ? office.SelectedDecor == entry :
                     office.ActiveTool == entry.tool && preview == null;
                 skin.CardFace(tile,Hot(tile),selected);
-                var art = R(x+step/2-40,108,80,62);
+                var art = R(x+step/2-34,102,68,53);
                 if (entry.thumbnail >= 0) skin.Thumbnail(art,entry.thumbnail);
-                else skin.Symbol(R(x+step/2-20,119,40,40),entry.tool == BuildTool.Room ? Icon.Room : Icon.Move,skin.Ink);
-                skin.Text(R(x+6,169,step-12,21),entry.label,15*S,skin.Ink);
+                else skin.Symbol(R(x+step/2-20,109,40,40),entry.tool == BuildTool.Room ? Icon.Room : Icon.Move,skin.Ink);
+                skin.Text(R(x+6,153,step-12,21),entry.label,15*S,skin.Ink);
                 if (decor && Hot(tile))
-                    skin.Text(R(x+6,188,step-12,20),entry.placement,13*S,skin.Accent,true);
-                else skin.Text(R(x+6,188,step-12,20),prices[entry],15*S,skin.Accent,true);
+                    skin.Text(R(x+6,172,step-12,20),entry.placement,13*S,skin.Accent,true);
+                else skin.Text(R(x+6,172,step-12,20),prices[entry],15*S,skin.Accent,true);
                 if (locked || selected)
                 {
-                    var badge = R(x+step-24,104,20,20);
+                    var badge = R(x+step-24,99,20,20);
                     Box(badge,selected ? skin.Accent : skin.Paper,3*S);
                     skin.Symbol(Inset(badge,3*S),locked ? Icon.Lock : Icon.Check,selected ? skin.AccentText : skin.Ink);
                 }
@@ -403,7 +411,7 @@ namespace MyMangaPublisher.Offices
             {
                 if (Utility(R(420,48,160,40),Icon.Room,"Floors")) office.Activate(BuildTool.Floor);
                 if (Utility(R(587,48,160,40),Icon.Roller,"Wall paint")) office.Activate(BuildTool.WallPaint);
-                skin.Text(R(13,104,1062,106),"Choose a finish to start painting",18*S,skin.Ink);
+                skin.Text(Card(13,1062),"Choose a finish to start painting",18*S,skin.Ink);
                 return;
             }
             var palette = picker.Palette;
@@ -431,14 +439,14 @@ namespace MyMangaPublisher.Offices
             {
                 float x=16+i*pitch;
                 int index=first+i;
-                var tile=R(x,104,pitch-7,106);
+                var tile=Card(x,pitch-7);
                 var material=patterns[index].material;
                 skin.CardFace(tile,Hot(tile),index+1==picker.Finish.Pattern);
                 var tint=picker.Finish.Color != 0 ? palette.colors[picker.Finish.Color].color :
                     picker.Walls ? material.color : Color.white;
                 if (Event.current.type == EventType.Repaint)
-                    GUI.DrawTexture(R(x+8,111,pitch-23,63),material.mainTexture,ScaleMode.ScaleAndCrop,false,0,tint,0,2);
-                skin.Text(R(x+6,175,pitch-19,31),patterns[index].label,15*S,skin.Ink);
+                    GUI.DrawTexture(R(x+8,105,pitch-23,56),material.mainTexture,ScaleMode.ScaleAndCrop,false,0,tint,0,2);
+                skin.Text(R(x+6,162,pitch-19,29),patterns[index].label,15*S,skin.Ink);
                 if (Click(tile)) picker.SelectPattern(index);
             }
             float step = 247f/palette.colors.Length;

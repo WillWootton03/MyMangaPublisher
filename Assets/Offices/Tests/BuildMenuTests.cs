@@ -79,10 +79,13 @@ namespace MyMangaPublisher.Offices.Tests
             }
         }
 
-        [TestCase(1440,810)]
-        [TestCase(960,540)]
-        [TestCase(640,480)]
-        public void MenuLeavesAllTilesAccessibleInOverview(int width, int height)
+        // Bottom clearance includes the 212-unit dock and its 20-unit margin, scaled
+        // to the target resolution and rounded up to the next pixel.
+        [TestCase(1920,1080,310)]
+        [TestCase(1440,810,232)]
+        [TestCase(960,540,169)]
+        [TestCase(640,480,131)]
+        public void MenuLeavesAllTilesAccessibleInOverview(int width, int height, int bottomPixels)
         {
             var cameraObject = new GameObject("Menu test");
             var target = new RenderTexture(width,height,24);
@@ -95,13 +98,16 @@ namespace MyMangaPublisher.Offices.Tests
                 var controls = new OfficeCamera(camera, new Bounds(new Vector3(10,-.19f,10), new Vector3(20,.38f,20)));
                 float initial = camera.orthographicSize;
                 controls.SetBuildMenu(true);
+                // The front edge should use the reclaimed space in top-down view.
+                float frontEdge = camera.WorldToViewportPoint(Vector3.zero).y;
+                Assert.Less(frontEdge - (float)bottomPixels / height, .025f);
                 for (int i=0; i<2; i++)
                 {
                     foreach (float x in new[] {0f,20f})
                     foreach (float z in new[] {0f,20f})
                     {
                         var p = camera.WorldToViewportPoint(new Vector3(x,0,z));
-                        Assert.That(p.y, Is.InRange(.31f,.912f));
+                        Assert.That(p.y, Is.InRange((float)bottomPixels / height, .912f));
                     }
                     controls.ToggleAngle();
                 }

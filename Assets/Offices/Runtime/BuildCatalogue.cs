@@ -56,6 +56,8 @@ namespace MyMangaPublisher.Offices
             [Tooltip("Local Y at the work surface for sets that include under-desk parts.")]
             public float mountOrigin;
             public GameObject model;
+            [Tooltip("Optional second piece placed beside the first as one purchase.")]
+            public GameObject companion;
         }
 
         [Serializable]
@@ -165,7 +167,10 @@ namespace MyMangaPublisher.Offices
             public Texture2D tab, activeTab, primary, secondary, card;
         }
 
-        public Texture2D thumbnails, decorThumbnails, propThumbnails, stationThumbnails, symbols;
+        public Texture2D thumbnails, decorThumbnails, propThumbnails, stationThumbnails, loungeThumbnails, symbols;
+        [Header("Accessory positions • edit before starting a game")]
+        [Tooltip("One XYZ offset per slot from the surface centre. Y is height above the top. Shelf X follows the wall grid. Computer and TV mounts are separate.")]
+        public SurfaceSlots surfaceSlots = new();
         public Controls[] decades;
         public Entry[] items;
         public Entry[] structure;

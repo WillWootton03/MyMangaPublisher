@@ -16,6 +16,31 @@ MonoBehaviour:
   decorThumbnails: {fileID: 2800000, guid: d8896e9b0a63ec02ca6200ead314bca3, type: 3}
   propThumbnails: {fileID: 2800000, guid: a25c8ad08420533770c342a85774f153, type: 3}
   stationThumbnails: {fileID: 2800000, guid: e13cdf923c9444d78960b79234a60c23, type: 3}
+  loungeThumbnails: {fileID: 2800000, guid: b817ae1c38b946798c34327beb27ec19, type: 3}
+  surfaceSlots:
+    desk:
+    - {x: -0.62, y: 0, z: -0.2}
+    wallShelf:
+    - {x: -0.4, y: 0, z: 0.14}
+    - {x: 0.4, y: 0, z: 0.14}
+    coffeeTable:
+    - {x: -0.3, y: 0, z: 0}
+    - {x: 0.3, y: 0, z: 0}
+    tvStand:
+    - {x: -0.54, y: 0, z: 0}
+    - {x: 0.54, y: 0, z: 0}
+    table:
+    - {x: -0.43, y: 0, z: -0.12}
+    - {x: 0.43, y: 0, z: -0.12}
+    bookshelf:
+    - {x: 0, y: 0, z: 0}
+    receptionDesk:
+    - {x: -0.82, y: 0, z: -0.07}
+    sofa:
+    - {x: -0.58, y: 0, z: 0}
+    - {x: 0.58, y: 0, z: 0}
+    readingChair:
+    - {x: 0, y: 0, z: 0}
   symbols: {fileID: 2800000, guid: 623a1e36ef6c2685502b1179dbd6154b, type: 3}
   decades:
   - tab: {fileID: 2800000, guid: e09a7e21b852c8d4e8fb0f026c0348b4, type: 3}
@@ -2022,11 +2047,11 @@ MonoBehaviour:
     rooms: 257
     category: 5
     thumbnail: 12
-    placement: "office or reception desk"
+    placement: "desk, shelf, table, TV stand or reception desk"
     price: 100
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 17
+    allowedSurfaces: 123
     variants:
     - era: "1980s"
       variant: "Rotary"
@@ -2038,6 +2063,11 @@ MonoBehaviour:
       style: "Standard"
       thumbnail: 3
       model: {fileID: -7703621399301213005, guid: 7917f6872289a304b8e0535c1a0090a8, type: 3}
+    - era: "2020s"
+      variant: "Standard"
+      style: "Standard"
+      thumbnail: 604
+      model: {fileID: 4739399850367420723, guid: dcb055102ac5a6c409c959e61fe9b05c, type: 3}
   - label: "Reference shelf"
     tool: 12
     rooms: 2
@@ -2078,11 +2108,11 @@ MonoBehaviour:
     rooms: 0
     category: 6
     thumbnail: 15
-    placement: "desk, table or shelf"
+    placement: "desk, shelf, table or TV stand"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 15
+    allowedSurfaces: 111
     variants:
     - era: "1980s"
       variant: "Jade plant"
@@ -2404,48 +2434,401 @@ MonoBehaviour:
       style: "Full"
       thumbnail: 293
       model: {fileID: -7299053171344600772, guid: ee83258c6dc6034469320d5f95cd7c17, type: 3}
-  - label: "Linen sofa"
-    tool: 0
-    rooms: 8
-    category: 2
-    thumbnail: 18
-    placement: "Floor · 3 × 1"
-    price: 400
   - label: "Coffee table"
-    tool: 0
+    tool: 12
     rooms: 8
     category: 1
-    thumbnail: 19
+    thumbnail: 812
     placement: "Floor · 2 × 1"
     price: 100
+    size: {x: 2, y: 1}
+    propKind: 15
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 812
+      model: {fileID: -5186531371880985906, guid: 8818a2c72e765cf4e8d112c6765acd17, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 813
+      model: {fileID: -774418203902771888, guid: 7ef8749b743dadc4792f0e270ca433b8, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 814
+      model: {fileID: -7874977596986838923, guid: 68379d63c3626fe4c981c9137dd768aa, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 815
+      model: {fileID: -58289963656388323, guid: e0ce502e7143e1f449958d849841836e, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 816
+      model: {fileID: 3119290328546234192, guid: c6548244b19d3644a9a6edee4e43d5ce, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 817
+      model: {fileID: 3498990508436394509, guid: c597d236a81991d48b7dc515ac27a37d, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 818
+      model: {fileID: -8854483796580973788, guid: e57bc61a2451a1b41a817cf7e0e5c623, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 819
+      model: {fileID: -820734123873307015, guid: ea5b5f4ee52e5cc4988552fa764cc943, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 820
+      model: {fileID: 148452574135915128, guid: 43be9e16359dd04438c715115fc746d2, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 821
+      model: {fileID: 1889717926936375842, guid: 4adf650e13813a249a23f069368999d9, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 822
+      model: {fileID: -7543709719963751260, guid: 8d2b7cca928e5c443ad2baf1bc67aa6a, type: 3}
   - label: "Television"
-    tool: 0
+    tool: 12
     rooms: 8
     category: 3
-    thumbnail: 20
-    placement: "Floor · 2 × 1"
+    thumbnail: 834
+    placement: "Floor · 2 × 1 or TV stand"
     price: 300
+    size: {x: 2, y: 1}
+    propKind: 19
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 834
+      model: {fileID: 239156378155851834, guid: 25d54ff64ff85f8439f56d73c96ccc49, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 835
+      model: {fileID: -259610760665653136, guid: 43e8bc90e7bfd994c8e3152e2c569309, type: 3}
+    - era: "1980s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 836
+      model: {fileID: -12782097235532416, guid: 1fd46413a891de64ca656028d535c15d, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 837
+      model: {fileID: 7604413265641230450, guid: 3112ddcb5bfcbfe46ab37c2ada9b9ce6, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 838
+      model: {fileID: -7372395318047888220, guid: d4bc453586d3af048a50c6b45e94e155, type: 3}
+    - era: "1990s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 839
+      model: {fileID: -1149414703647851423, guid: 449ff7bad6b10d84eb076b58e74a008a, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 840
+      model: {fileID: 2937173947509970446, guid: 92271da542c01f340aa57b63cbc0b384, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 841
+      model: {fileID: -4413701972699355125, guid: c7cb5bc6858081440a79bf92544424a9, type: 3}
+    - era: "2000s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 842
+      model: {fileID: 3825861236178908115, guid: 1c12ec77288ff3b43a48932708ef469e, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 843
+      model: {fileID: 5940723755857633895, guid: f5fa4c4bdfc33a2489dcfeeb8c39ed53, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 844
+      model: {fileID: -3211373132372247448, guid: 4ace498e010bc4a4881db1da5b9eb17e, type: 3}
+    - era: "2010s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 845
+      model: {fileID: -7222249312141484433, guid: 0b53bb79cd6bc044dacb925fd7a31455, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 846
+      model: {fileID: 7647438417493368442, guid: 90a61d9c45a4cba478830f1170db89a6, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 847
+      model: {fileID: 2579686845025604967, guid: c478ca8505b5fe84fb5e6adb5e247262, type: 3}
+    - era: "2020s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 848
+      model: {fileID: -5923735002299413923, guid: d4439ab1fc3ab8349afc1abe609c4ac6, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 849
+      model: {fileID: 5489518642105995527, guid: e3d3f8c26d6c0e1429336a6af2045e2b, type: 3}
   - label: "Reading chair"
-    tool: 0
-    rooms: 128
+    tool: 12
+    rooms: 136
     category: 2
-    thumbnail: 24
+    thumbnail: 774
     placement: "Floor · 1 × 1"
-    price: -1
+    price: 80
+    size: {x: 1, y: 1}
+    propKind: 18
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 774
+      model: {fileID: 2027208305453785520, guid: ec414fb27d5cf7540911d8d7424d3d56, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 775
+      model: {fileID: -9057480035686046014, guid: 908a754faf740e647a122efbf9ed9851, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 776
+      model: {fileID: -8668604118059580865, guid: 117146862a3925d49b358288644840b3, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 777
+      model: {fileID: 7640029594072725994, guid: 4aedf7479af0697498798c4fa6b9b828, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 778
+      model: {fileID: -3200528345275732158, guid: ab076ba59e119564da4ff7c3340b4490, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 779
+      model: {fileID: 1165654034708520365, guid: 6b90c10d3f3fabc4f8af6db73ef2235e, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 780
+      model: {fileID: 4347456057139332329, guid: 1ee2bd07f44f17e46829b9f25c73dd77, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 781
+      model: {fileID: -3907345754238085101, guid: 91bd9b6a70fa17a40bdbb1223620b552, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 782
+      model: {fileID: -9007489372947271856, guid: d04b8c9509af0634d855e5303107544f, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 783
+      model: {fileID: -3000684172035499897, guid: 53930408112d6d94f80acc2bce9c3bdd, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 784
+      model: {fileID: -400078955431677358, guid: a5bc8e063af48db42b5cc7366231f827, type: 3}
   - label: "Reading lamp"
-    tool: 0
-    rooms: 128
-    category: 11
-    thumbnail: 26
+    tool: 12
+    rooms: 136
+    category: 10
+    thumbnail: 823
     placement: "Floor · 1 × 1"
     price: 50
+    size: {x: 1, y: 1}
+    propKind: 0
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 823
+      model: {fileID: 3457118517976168105, guid: c227093a195a5bc48a35d3a740680480, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 824
+      model: {fileID: 2957685337662800844, guid: ae22185569c5cbd47ace2fe0c2cc5d46, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 825
+      model: {fileID: 6881639003983695994, guid: 48371e2ab7254c841b542564ed0398bb, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 826
+      model: {fileID: 6237281528003964523, guid: c7dc69aeb5683a443a21325bb39cf59c, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 827
+      model: {fileID: 8731452359075311629, guid: 20b154acf0509534093da42f6b4b1f50, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 828
+      model: {fileID: -3423947934425869001, guid: b782f685661555f4daca893c2fd09904, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 829
+      model: {fileID: 5384213954237263253, guid: 21a45448b61f9ec4782e87d327cee4d5, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 830
+      model: {fileID: -6795933938652299967, guid: c0f06025bcba75a44a384a9d62246201, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 831
+      model: {fileID: -2030504923273531374, guid: 1e6bcbbf19fd9844082268fa20fbe7f2, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 832
+      model: {fileID: -5821257498724930367, guid: 1d31d6c0168f37a42bc9f6120762414e, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 833
+      model: {fileID: -243880267459525413, guid: 185482ed2fc77684faa84aba65de6bd1, type: 3}
   - label: "Reading table"
-    tool: 0
+    tool: 12
     rooms: 128
     category: 1
-    thumbnail: 62
+    thumbnail: 872
     placement: "Floor · 2 × 1"
     price: 150
+    size: {x: 2, y: 1}
+    propKind: 4
+    variants:
+    - era: "1980s"
+      variant: "Ginza"
+      style: "Aizome"
+      thumbnail: 872
+      model: {fileID: 3220765106958859081, guid: 40aa979b22afa8943bf99ec8dff51298, type: 3}
+    - era: "1980s"
+      variant: "Ginza"
+      style: "Hinoki"
+      thumbnail: 873
+      model: {fileID: 3895467020406716775, guid: 8d1c75b85ac61e749830550e4b8349ad, type: 3}
+    - era: "1980s"
+      variant: "Ginza"
+      style: "Kuri"
+      thumbnail: 874
+      model: {fileID: 6987837091508795113, guid: 7b019011bf3e2ce4aa531a2170dea9a7, type: 3}
+    - era: "1980s"
+      variant: "Ginza"
+      style: "Matcha"
+      thumbnail: 875
+      model: {fileID: 1945326809728905404, guid: af2f932b96d929c4a9cc4d3403e0288f, type: 3}
+    - era: "1990s"
+      variant: "Minato"
+      style: "Aizome"
+      thumbnail: 876
+      model: {fileID: 7453589626063825722, guid: 5983424120d35984fb6faf9727267d09, type: 3}
+    - era: "1990s"
+      variant: "Minato"
+      style: "Hinoki"
+      thumbnail: 877
+      model: {fileID: 7460209221982890663, guid: e4672636d912e9f478893f5b7f2b71a8, type: 3}
+    - era: "1990s"
+      variant: "Minato"
+      style: "Kuri"
+      thumbnail: 878
+      model: {fileID: 5696030738764608392, guid: 4a7be8ae19d3b784d9e3cbbcc81caaec, type: 3}
+    - era: "1990s"
+      variant: "Minato"
+      style: "Matcha"
+      thumbnail: 879
+      model: {fileID: 1771478043062587056, guid: 78421a0f0d57fdc4185df350115cc506, type: 3}
+    - era: "2000s"
+      variant: "Kanda"
+      style: "Aizome"
+      thumbnail: 880
+      model: {fileID: 8816495765051087732, guid: d19623de2112d9e49ae51a7eec1c3ea9, type: 3}
+    - era: "2000s"
+      variant: "Kanda"
+      style: "Hinoki"
+      thumbnail: 881
+      model: {fileID: 4636447676548186198, guid: 8b1c27fb7e27bc942b92e887ea597f28, type: 3}
+    - era: "2000s"
+      variant: "Kanda"
+      style: "Kuri"
+      thumbnail: 882
+      model: {fileID: 7400518791986967087, guid: 5089dc88bdf29014cad09f663b23e040, type: 3}
+    - era: "2000s"
+      variant: "Kanda"
+      style: "Matcha"
+      thumbnail: 883
+      model: {fileID: 8267801423266332992, guid: a3d03fb8aafc3a546ac200f691f2533d, type: 3}
+    - era: "2010s"
+      variant: "Kuramae"
+      style: "Aizome"
+      thumbnail: 884
+      model: {fileID: 104833973570709025, guid: e80186507045f714c96dd30ba7bc3d91, type: 3}
+    - era: "2010s"
+      variant: "Kuramae"
+      style: "Hinoki"
+      thumbnail: 885
+      model: {fileID: 7447048511771272311, guid: d80ab03e0afe8e24e9497118b515a6dd, type: 3}
+    - era: "2010s"
+      variant: "Kuramae"
+      style: "Kuri"
+      thumbnail: 886
+      model: {fileID: 1771382085056338869, guid: 503aaeeb5537df1488deb29ac8047e09, type: 3}
+    - era: "2010s"
+      variant: "Kuramae"
+      style: "Matcha"
+      thumbnail: 887
+      model: {fileID: 6358133852361096376, guid: 66ea8d251b3d598459562cb60b042b81, type: 3}
+    - era: "2020s"
+      variant: "Daikanyama"
+      style: "Aizome"
+      thumbnail: 888
+      model: {fileID: 3975401782422364626, guid: 7f42a93a9be2bba488568e50bed986b9, type: 3}
+    - era: "2020s"
+      variant: "Daikanyama"
+      style: "Hinoki"
+      thumbnail: 889
+      model: {fileID: 2076796416780873316, guid: e59f2dc361188d141975adb8ac62fa45, type: 3}
+    - era: "2020s"
+      variant: "Daikanyama"
+      style: "Kuri"
+      thumbnail: 890
+      model: {fileID: 566859727161281712, guid: b532629a167a10847912c4dde62b7ce5, type: 3}
+    - era: "2020s"
+      variant: "Daikanyama"
+      style: "Matcha"
+      thumbnail: 891
+      model: {fileID: 4286394076193660101, guid: e998869e9f809a34a81e9d6d7d25aeed, type: 3}
   - label: "Fridge"
     tool: 0
     rooms: 16
@@ -2936,44 +3319,109 @@ MonoBehaviour:
     rooms: 259
     category: 5
     thumbnail: 56
-    placement: "desk, table or wall shelf"
+    placement: "desk, shelf, table or TV stand"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 11
+    allowedSurfaces: 107
     model: {fileID: -8904559813981302852, guid: 242e4ca89df8a244fad231c088d04637, type: 3}
   - label: "Manga stack"
     tool: 12
     rooms: 139
     category: 5
     thumbnail: 57
-    placement: "desk, table or wall shelf"
+    placement: "desk, shelf, table or TV stand"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 11
-    model: {fileID: -8862518919289779302, guid: ac4753032a266814e8a87776c95e1b95, type: 3}
+    allowedSurfaces: 107
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 57
+      model: {fileID: -8862518919289779302, guid: ac4753032a266814e8a87776c95e1b95, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 583
+      model: {fileID: 7623530418074232996, guid: 5895eff76bd3c4c4886d0093e4abd8a7, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 584
+      model: {fileID: 308333653632039602, guid: f8fc2ea0579b1e54aaa0061725b98e86, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 585
+      model: {fileID: -5637555109279754719, guid: c7ca80372aad3664b88b56573d1480fd, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 586
+      model: {fileID: 1587044849703441457, guid: fb5f1d344eec28743baf5a2f1e12b75f, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 587
+      model: {fileID: -1086897755203445477, guid: a1752cfb4257bc44e8238eb7c95f123d, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 588
+      model: {fileID: -3829249861468391521, guid: 3e662ff3bd5388842987c53fc10cc014, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 589
+      model: {fileID: 1281938590294580159, guid: 87fe1c98e799d0949bbc355fce66002b, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 590
+      model: {fileID: 1103739520418954098, guid: fc126194db95827478accc233954398c, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 591
+      model: {fileID: 8032618671443813511, guid: 9155e6c9e1c9d6642b344d95fdf6d8b9, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 592
+      model: {fileID: -2242807989160385396, guid: 8a4b9ab24281c8147bdff0801cd215c7, type: 3}
   - label: "Desk clock"
     tool: 12
     rooms: 259
     category: 5
     thumbnail: 46
-    placement: "desk, table or wall shelf"
+    placement: "desk, shelf, table or TV stand"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 11
-    model: {fileID: -4615605350943617531, guid: 37debe5b2cb93424fb81a4152f6441cc, type: 3}
+    allowedSurfaces: 107
+    variants:
+    - era: "1980s"
+      variant: "Analog"
+      style: "Standard"
+      thumbnail: 46
+      model: {fileID: -4615605350943617531, guid: 37debe5b2cb93424fb81a4152f6441cc, type: 3}
+    - era: "2020s"
+      variant: "Standard"
+      style: "Standard"
+      thumbnail: 605
+      model: {fileID: 1898930784336094356, guid: b513998fa6e473043909056f2ba62915, type: 3}
   - label: "Work lamp"
     tool: 12
     rooms: 3
     category: 5
     thumbnail: 47
-    placement: "desk"
+    placement: "desk, shelf, table or TV stand"
     price: 50
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 1
+    allowedSurfaces: 107
     model: {fileID: -7070672971809746010, guid: 8d4f748dbbad1d44581cfa86726bf003, type: 3}
   - label: "Wall shelf"
     tool: 11
@@ -3044,23 +3492,1658 @@ MonoBehaviour:
     rooms: 11
     category: 5
     thumbnail: 58
-    placement: "desk, table or wall shelf"
+    placement: "desk, shelf, table or TV stand"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 11
+    allowedSurfaces: 107
     model: {fileID: 3362249112904898565, guid: 389cc672852baa948aed7a31a725a3e5, type: 3}
   - label: "Manga set"
     tool: 12
     rooms: 0
     category: 5
     thumbnail: 202
-    placement: "desk, table or wall shelf"
+    placement: "desk, shelf, table or TV stand"
     price: 40
     size: {x: 1, y: 1}
     propKind: 6
-    allowedSurfaces: 11
+    allowedSurfaces: 107
     model: {fileID: -6598506406926715, guid: a227750659bd6b84d80978477a901df1, type: 3}
+  - label: "Manuscript pages"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 576
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    variants:
+    - era: "1980s"
+      variant: "Manuscript Pocket Press"
+      style: "Standard"
+      thumbnail: 576
+      model: {fileID: 1433857542321685410, guid: 13001e94c04f15c4f8c58d077b150d2a, type: 3}
+    - era: "1980s"
+      variant: "Manuscript Typesetter"
+      style: "Standard"
+      thumbnail: 577
+      model: {fileID: 5949546349899873455, guid: 6bc943e444858604ab8001144dc67916, type: 3}
+    - era: "1990s"
+      variant: "Genko Paper"
+      style: "Standard"
+      thumbnail: 578
+      model: {fileID: -1905141961856069693, guid: 57ed1edaae2e4af46b4cd22a5f2d86f6, type: 3}
+    - era: "2000s"
+      variant: "Manuscript Roadbook"
+      style: "Standard"
+      thumbnail: 579
+      model: {fileID: -4899498569494965460, guid: 7b5103b0b435c5e4297c942394a0e080, type: 3}
+  - label: "Manga proofs"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 580
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    variants:
+    - era: "1980s"
+      variant: "Manga Proofs"
+      style: "Standard"
+      thumbnail: 580
+      model: {fileID: -8373534302898055764, guid: da591894fd174c34d8d26dfcdecd6995, type: 3}
+    - era: "1990s"
+      variant: "Storyboard"
+      style: "Standard"
+      thumbnail: 581
+      model: {fileID: -7275621590301276368, guid: ca298b74c7a4bbb4196470a9eac5ed17, type: 3}
+  - label: "Notebooks"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 582
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    model: {fileID: -1854579949264365865, guid: a8fdd9d0e23448847b755494bfc1f697, type: 3}
+  - label: "Binders"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 593
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    model: {fileID: -2900576838018743876, guid: e09363f1abfddd3438aac379feea5440, type: 3}
+  - label: "Paper trays"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 594
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    model: {fileID: -8990051640522778947, guid: a15daebdf44de1d4596ac26f23aef386, type: 3}
+  - label: "Cutting mat"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 595
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    model: {fileID: -6360301716758735373, guid: f53cf2626ab5d2f4fbd4b7eceef7d83c, type: 3}
+  - label: "Writing kit"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 596
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    variants:
+    - era: "1990s"
+      variant: "Red Pencil"
+      style: "Standard"
+      thumbnail: 596
+      model: {fileID: -6798821360987605303, guid: be44abc9ba1eb5d46a787d67251575f8, type: 3}
+      companion: {fileID: 6145688455766142733, guid: f6b6980861012ba41b427916806ce7cf, type: 3}
+    - era: "Shared"
+      variant: "Dip Pen"
+      style: "Standard"
+      thumbnail: 597
+      model: {fileID: 1376953598539479702, guid: be5f73c8acf49834484679f57ca6b9bf, type: 3}
+      companion: {fileID: 6145688455766142733, guid: f6b6980861012ba41b427916806ce7cf, type: 3}
+  - label: "Seal stamp"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 599
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    model: {fileID: 6155119499189027080, guid: 9a4445a29d9ba574281bdaed162f4ff2, type: 3}
+  - label: "Memo board"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 600
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    model: {fileID: -3616521758104211456, guid: 1896f290fdc9fe7438b8001728141b08, type: 3}
+  - label: "Photo frame"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 601
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    model: {fileID: -3032758294420662660, guid: 975ac6668d4cff847832f1e84e6f66ea, type: 3}
+  - label: "Lucky cat"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 602
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    model: {fileID: 2652080847786106051, guid: ffc44624bc01e8948b75f2b8c7dfb030, type: 3}
+  - label: "Desk robot"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 603
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    model: {fileID: 6320225342160645848, guid: d9506bf60aba2b84cb496774683d8890, type: 3}
+  - label: "Mouse"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 606
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    variants:
+    - era: "1980s"
+      variant: "Mouse Pocket Press"
+      style: "Standard"
+      thumbnail: 606
+      model: {fileID: -1731577118551147783, guid: b01e10e738fe2d641b35888c8d8efdb5, type: 3}
+    - era: "1980s"
+      variant: "Mouse Typesetter"
+      style: "Standard"
+      thumbnail: 607
+      model: {fileID: 4745129682676427995, guid: 93610d85e1a84cc409bd518507c6357b, type: 3}
+    - era: "1990s"
+      variant: "Mouse Copy Desk"
+      style: "Standard"
+      thumbnail: 608
+      model: {fileID: -4083535153511235952, guid: 509b5e847d7aa564da29f9937bf6b68c, type: 3}
+    - era: "1990s"
+      variant: "Mouse Lagoon"
+      style: "Standard"
+      thumbnail: 609
+      model: {fileID: -3126615446791783147, guid: 1cba4b9e67b8a1140b61961360915893, type: 3}
+    - era: "1990s"
+      variant: "Trackball"
+      style: "Standard"
+      thumbnail: 610
+      model: {fileID: 6478560009535016540, guid: 0efeb0a2346468542a1e5147c8f608a5, type: 3}
+    - era: "2000s"
+      variant: "Mouse Page Pro"
+      style: "Standard"
+      thumbnail: 611
+      model: {fileID: 5953826000269262031, guid: 5e3c78d03a1330b47a27ce4d09b07dd0, type: 3}
+    - era: "2000s"
+      variant: "Mouse Roadbook"
+      style: "Standard"
+      thumbnail: 612
+      model: {fileID: 2705714035298097530, guid: d1bab4538e6135d47856bf042fb4d80d, type: 3}
+    - era: "2000s"
+      variant: "Optical Mouse"
+      style: "Standard"
+      thumbnail: 613
+      model: {fileID: -7568984049542249196, guid: def01936716355c4ea14331566489d1f, type: 3}
+    - era: "2010s"
+      variant: "Mouse Canvas"
+      style: "Standard"
+      thumbnail: 614
+      model: {fileID: 6771040178592536601, guid: 2ec60845c8dd34c4a85e4fa4e8e73b30, type: 3}
+    - era: "2010s"
+      variant: "Mouse Proof Pair"
+      style: "Standard"
+      thumbnail: 615
+      model: {fileID: 6956706041194522205, guid: 8536c19692239f34e88d5cf014e4d4ae, type: 3}
+    - era: "2020s"
+      variant: "Mouse Matcha"
+      style: "Standard"
+      thumbnail: 616
+      model: {fileID: 1290654753474394726, guid: e8b23b07513ff764b912ae92a1a93092, type: 3}
+    - era: "2020s"
+      variant: "Mouse Panorama"
+      style: "Standard"
+      thumbnail: 617
+      model: {fileID: 1066254104741895587, guid: 823dd0d09ccfed64f8ff582af0204966, type: 3}
+    - era: "2020s"
+      variant: "Wireless Mouse"
+      style: "Standard"
+      thumbnail: 618
+      model: {fileID: -8079098838385194629, guid: 9b7772d29868aac44a43b483ccbf955a, type: 3}
+    - era: "Shared"
+      variant: "Mouse Classic"
+      style: "Standard"
+      thumbnail: 619
+      model: {fileID: -944519219483451067, guid: a36c263d420217b47a80b704e2a4cdd5, type: 3}
+  - label: "Drawing tablet"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 620
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    variants:
+    - era: "2010s"
+      variant: "Canvas"
+      style: "Standard"
+      thumbnail: 620
+      model: {fileID: -3381806335997549458, guid: 9d5adbd90c6c05541896f382d1fd7c43, type: 3}
+    - era: "2020s"
+      variant: "Panorama"
+      style: "Standard"
+      thumbnail: 621
+      model: {fileID: -4992051569824574605, guid: 6b87d91968906cf49bf61f18acdb409e, type: 3}
+  - label: "Extra monitor"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 622
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    variants:
+    - era: "2000s"
+      variant: "Side Monitor"
+      style: "Standard"
+      thumbnail: 622
+      model: {fileID: -720870103254283197, guid: 02e108caf36d55d4d87eda848d97103b, type: 3}
+    - era: "2010s"
+      variant: "Portrait Proof Pair"
+      style: "Standard"
+      thumbnail: 623
+      model: {fileID: -8287341120685523253, guid: bca676174ee0e60499eee4a39bfdb1ad, type: 3}
+  - label: "Laptop stand"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 624
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    model: {fileID: 7966995329742909093, guid: 7fe1d83e911742143a429f4fe23f7567, type: 3}
+  - label: "Speakers"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 625
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    variants:
+    - era: "1990s"
+      variant: "Copy Desk"
+      style: "Standard"
+      thumbnail: 625
+      model: {fileID: -432169120262560579, guid: 540b7dfca4d47794cb778895d180ecdb, type: 3}
+      companion: {fileID: 3881364177896739099, guid: 998a9383fcb320f489997b76c2e9cbd6, type: 3}
+    - era: "2000s"
+      variant: "Page Pro"
+      style: "Standard"
+      thumbnail: 627
+      model: {fileID: 949227523013546244, guid: ca3f7d08f1a85ef47aeb119485c171d2, type: 3}
+      companion: {fileID: 9089170518572437653, guid: 0a733b6b67702d94ea94751f9dd53d20, type: 3}
+  - label: "Headphones"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 629
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    variants:
+    - era: "2010s"
+      variant: "Studio Headphones"
+      style: "Standard"
+      thumbnail: 629
+      model: {fileID: -4037146192311503792, guid: c8472d0b91ce66647a0cf693e27b308d, type: 3}
+    - era: "2020s"
+      variant: "Gaming Headset"
+      style: "Standard"
+      thumbnail: 630
+      model: {fileID: 2518292839383801902, guid: 5e83dde31703f5d4eae5af6c74e358ff, type: 3}
+  - label: "Music dock"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 631
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    model: {fileID: 5694470275765283012, guid: 153af939e4c10594d865baf310ba3e26, type: 3}
+  - label: "Camera"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 632
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    model: {fileID: 4093148048101712075, guid: 115f6b7dadec3124f901aadcc60f7ef8, type: 3}
+  - label: "External drive"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 633
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    variants:
+    - era: "1980s"
+      variant: "Disk Drive Pocket Press"
+      style: "Standard"
+      thumbnail: 633
+      model: {fileID: -6524676614400398814, guid: 52ba74ab1958f3941a609f47a2962a13, type: 3}
+    - era: "2000s"
+      variant: "Storage Roadbook"
+      style: "Standard"
+      thumbnail: 634
+      model: {fileID: -9218572587483086131, guid: 6e3ef9b5068d0ab4c871c9a39cccb185, type: 3}
+  - label: "Disc stack"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 635
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    variants:
+    - era: "1990s"
+      variant: "Lagoon"
+      style: "Standard"
+      thumbnail: 635
+      model: {fileID: 522390822076020490, guid: c1510b05bd44574458fbd11119634ff3, type: 3}
+    - era: "2000s"
+      variant: "Standard"
+      style: "Standard"
+      thumbnail: 636
+      model: {fileID: -4077848832208122521, guid: d3f79fabf09a5784680ce9e7b8a45a4e, type: 3}
+  - label: "Disk organizer"
+    tool: 12
+    rooms: 3
+    category: 5
+    thumbnail: 637
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    model: {fileID: -4654474691545473099, guid: fb453aac4b67d75458402d59a1b372ac, type: 3}
+  - label: "Fax machine"
+    tool: 12
+    rooms: 1
+    category: 5
+    thumbnail: 638
+    placement: "desk, shelf, table or TV stand"
+    price: 300
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    variants:
+    - era: "1980s"
+      variant: "Roll Phone"
+      style: "Aoi"
+      thumbnail: 638
+      model: {fileID: 2783440847353776122, guid: 9bf9e7de14ceb89419b14bb076a9f756, type: 3}
+    - era: "1980s"
+      variant: "Roll Phone"
+      style: "Matcha"
+      thumbnail: 639
+      model: {fileID: 4469531340047911505, guid: 7c21c29cf5e00ce449501e6c3ad4ac2f, type: 3}
+    - era: "1980s"
+      variant: "Roll Phone"
+      style: "Shu"
+      thumbnail: 640
+      model: {fileID: 8151024496865657731, guid: 2425d988b939cf34499091be033090f9, type: 3}
+    - era: "1980s"
+      variant: "Roll Station"
+      style: "Aoi"
+      thumbnail: 641
+      model: {fileID: 8171308515414392690, guid: aa5f1a8d04e49af4ea10bbffbb3e82a7, type: 3}
+    - era: "1980s"
+      variant: "Roll Station"
+      style: "Matcha"
+      thumbnail: 642
+      model: {fileID: 5162276827742817466, guid: 530b8448444ec75489871dc4cc1d8b9e, type: 3}
+    - era: "1980s"
+      variant: "Roll Station"
+      style: "Shu"
+      thumbnail: 643
+      model: {fileID: 1976777363809696252, guid: 8b8956548192e7541bc9727f1b4d8587, type: 3}
+    - era: "1990s"
+      variant: "Desk Dial"
+      style: "Aoi"
+      thumbnail: 644
+      model: {fileID: 6860891428913631320, guid: 31ab69c0dd001164bb9e42d04dba736f, type: 3}
+    - era: "1990s"
+      variant: "Desk Dial"
+      style: "Matcha"
+      thumbnail: 645
+      model: {fileID: 4423131794187376905, guid: 671377c32a88e834181ae6044dcc638a, type: 3}
+    - era: "1990s"
+      variant: "Desk Dial"
+      style: "Shu"
+      thumbnail: 646
+      model: {fileID: 2611784659013590550, guid: 93d95deae26b7c24f9c688e7a5d1621e, type: 3}
+    - era: "1990s"
+      variant: "Sheet Feed"
+      style: "Aoi"
+      thumbnail: 647
+      model: {fileID: 8905259510789120778, guid: 27586af6fa5fdb24f974e1b1ce874e5c, type: 3}
+    - era: "1990s"
+      variant: "Sheet Feed"
+      style: "Matcha"
+      thumbnail: 648
+      model: {fileID: 4813752602793363615, guid: b71908751dc7b4d458b0664326b122ba, type: 3}
+    - era: "1990s"
+      variant: "Sheet Feed"
+      style: "Shu"
+      thumbnail: 649
+      model: {fileID: 3383290534288036298, guid: 83ec34025c8dac545888a240b17070cb, type: 3}
+    - era: "2000s"
+      variant: "Plain Paper"
+      style: "Aoi"
+      thumbnail: 650
+      model: {fileID: 32134686040184732, guid: 567ed877325cd5748b323d573e98366b, type: 3}
+    - era: "2000s"
+      variant: "Plain Paper"
+      style: "Matcha"
+      thumbnail: 651
+      model: {fileID: 8303621332563984457, guid: 4bd7dce8945d4c442b84934221ea4e56, type: 3}
+    - era: "2000s"
+      variant: "Plain Paper"
+      style: "Shu"
+      thumbnail: 652
+      model: {fileID: 525679448721994300, guid: a78091cd2454b4a4fa4030a7dd27e948, type: 3}
+    - era: "2000s"
+      variant: "Speed Dial"
+      style: "Aoi"
+      thumbnail: 653
+      model: {fileID: 3733485532117040271, guid: d4841dc2fe283f64497398cdf1ea9734, type: 3}
+    - era: "2000s"
+      variant: "Speed Dial"
+      style: "Matcha"
+      thumbnail: 654
+      model: {fileID: 7398278915664138318, guid: 9994c2db0b3c513418dbc251cb3ea49c, type: 3}
+    - era: "2000s"
+      variant: "Speed Dial"
+      style: "Shu"
+      thumbnail: 655
+      model: {fileID: 7093747635733214653, guid: 49fd33ade837c6c4faf019b3242dcdfd, type: 3}
+    - era: "2010s"
+      variant: "Compact Line"
+      style: "Aoi"
+      thumbnail: 656
+      model: {fileID: 4016136819434646466, guid: 0e90f170931143442ab748171f581816, type: 3}
+    - era: "2010s"
+      variant: "Compact Line"
+      style: "Matcha"
+      thumbnail: 657
+      model: {fileID: 980324312815376889, guid: 9af50fe77c232dc40a602819e9e3f4d3, type: 3}
+    - era: "2010s"
+      variant: "Compact Line"
+      style: "Shu"
+      thumbnail: 658
+      model: {fileID: 270995192757253753, guid: f303c9565a03ead4883a634d1748cf5f, type: 3}
+    - era: "2010s"
+      variant: "Scan Station"
+      style: "Aoi"
+      thumbnail: 659
+      model: {fileID: 4053346641066435770, guid: c32bb9cfa3497dc46885d3c29f7cb510, type: 3}
+    - era: "2010s"
+      variant: "Scan Station"
+      style: "Matcha"
+      thumbnail: 660
+      model: {fileID: 596102791440255209, guid: d66788019f2fe3a428d81b6837f7d664, type: 3}
+    - era: "2010s"
+      variant: "Scan Station"
+      style: "Shu"
+      thumbnail: 661
+      model: {fileID: 8995453093653728478, guid: 4d49af1234bc4894aa9864b606e0a3d4, type: 3}
+    - era: "2020s"
+      variant: "Slim Line"
+      style: "Aoi"
+      thumbnail: 662
+      model: {fileID: 7683772413403380885, guid: 8cacce2c83496ed469359e8bad8a342c, type: 3}
+    - era: "2020s"
+      variant: "Slim Line"
+      style: "Matcha"
+      thumbnail: 663
+      model: {fileID: 3727170587645813819, guid: d971793189dc64e4cbc26a8d9ea767af, type: 3}
+    - era: "2020s"
+      variant: "Slim Line"
+      style: "Shu"
+      thumbnail: 664
+      model: {fileID: 5105052270097979354, guid: 58462d3266b98694c80d0b8ed31bdf83, type: 3}
+    - era: "2020s"
+      variant: "Touch Feed"
+      style: "Aoi"
+      thumbnail: 665
+      model: {fileID: 7220499592343249837, guid: 1f90715bd02d5a94f9e8e1b1965aaa8a, type: 3}
+    - era: "2020s"
+      variant: "Touch Feed"
+      style: "Matcha"
+      thumbnail: 666
+      model: {fileID: 593636333230310111, guid: 4eef86edbded00641ba5482242d28f66, type: 3}
+    - era: "2020s"
+      variant: "Touch Feed"
+      style: "Shu"
+      thumbnail: 667
+      model: {fileID: 6028823964175015694, guid: 7abbae6a2500c3d41ab42119db79b380, type: 3}
+  - label: "Copier / printer"
+    tool: 12
+    rooms: 1
+    category: 3
+    thumbnail: 668
+    placement: "Floor · 2 × 1"
+    price: 600
+    size: {x: 2, y: 1}
+    propKind: 0
+    variants:
+    - era: "1980s"
+      variant: "Platen"
+      style: "Aoi"
+      thumbnail: 668
+      model: {fileID: 7485761797823593905, guid: 45bb3687136738c4797aa9275dcc9a68, type: 3}
+    - era: "1980s"
+      variant: "Platen"
+      style: "Matcha"
+      thumbnail: 669
+      model: {fileID: 2318345473899438612, guid: 9cfc7e3ccf00bc148ac543abb7e5f9d2, type: 3}
+    - era: "1980s"
+      variant: "Platen"
+      style: "Shu"
+      thumbnail: 670
+      model: {fileID: 6080998003162105013, guid: f9eaddb16b4ef4744b0d02c95a9a622a, type: 3}
+    - era: "1980s"
+      variant: "Side Bin"
+      style: "Aoi"
+      thumbnail: 671
+      model: {fileID: 1465404477294077590, guid: 8fc4b8c363d56d544b92f2130569282f, type: 3}
+    - era: "1980s"
+      variant: "Side Bin"
+      style: "Matcha"
+      thumbnail: 672
+      model: {fileID: 1575698031301426287, guid: 3025ddfaf5512a846a19db8db4da658c, type: 3}
+    - era: "1980s"
+      variant: "Side Bin"
+      style: "Shu"
+      thumbnail: 673
+      model: {fileID: 2132640071479899192, guid: 8475f3765a595a748affe0ad03e55e4b, type: 3}
+    - era: "1990s"
+      variant: "Collator"
+      style: "Aoi"
+      thumbnail: 674
+      model: {fileID: 8542673027279555953, guid: 7795eb5c99fe0734dbb614d2f3665887, type: 3}
+    - era: "1990s"
+      variant: "Collator"
+      style: "Matcha"
+      thumbnail: 675
+      model: {fileID: 6504640213391896134, guid: 7f7d8bcb63ad6ee4eb2d9f80509aadb9, type: 3}
+    - era: "1990s"
+      variant: "Collator"
+      style: "Shu"
+      thumbnail: 676
+      model: {fileID: 1861278263210053368, guid: 4f146704fe9393c40934e3d52ab094bd, type: 3}
+    - era: "1990s"
+      variant: "Twin Tray"
+      style: "Aoi"
+      thumbnail: 677
+      model: {fileID: 1756902736104999808, guid: 41b38f29785aa594d919f0e67f86e887, type: 3}
+    - era: "1990s"
+      variant: "Twin Tray"
+      style: "Matcha"
+      thumbnail: 678
+      model: {fileID: 5706690615785219249, guid: 4a7e1da558d2bee4a86126ff855015cc, type: 3}
+    - era: "1990s"
+      variant: "Twin Tray"
+      style: "Shu"
+      thumbnail: 679
+      model: {fileID: 2394270206489356000, guid: d5d9d9a0bcbac7d43b523f62d7cee47e, type: 3}
+    - era: "2000s"
+      variant: "Copy Center"
+      style: "Aoi"
+      thumbnail: 680
+      model: {fileID: 1250695126666616769, guid: 8d38e0b36671d0d49a56e5faeb87ecef, type: 3}
+    - era: "2000s"
+      variant: "Copy Center"
+      style: "Matcha"
+      thumbnail: 681
+      model: {fileID: 970910862525171860, guid: c5c8685dba982aa48aa3bd92af5fa4f8, type: 3}
+    - era: "2000s"
+      variant: "Copy Center"
+      style: "Shu"
+      thumbnail: 682
+      model: {fileID: 3405106428425739435, guid: 6be361ccabbd61f41b04c7a3a4775eee, type: 3}
+    - era: "2000s"
+      variant: "Offset Sort"
+      style: "Aoi"
+      thumbnail: 683
+      model: {fileID: 1049859401836264715, guid: 9e5945609f2d690489201487f6cc6bf7, type: 3}
+    - era: "2000s"
+      variant: "Offset Sort"
+      style: "Matcha"
+      thumbnail: 684
+      model: {fileID: 3092954394181214737, guid: 79bb96838a2e4e140821745a6f68392d, type: 3}
+    - era: "2000s"
+      variant: "Offset Sort"
+      style: "Shu"
+      thumbnail: 685
+      model: {fileID: 1047305495499052202, guid: 6c98b7606f29ae847979b08a870a3dfe, type: 3}
+    - era: "2010s"
+      variant: "Booklet"
+      style: "Aoi"
+      thumbnail: 686
+      model: {fileID: 2353442588301994935, guid: 84c6c693fd7c75b4aa924656ab31dca4, type: 3}
+    - era: "2010s"
+      variant: "Booklet"
+      style: "Matcha"
+      thumbnail: 687
+      model: {fileID: 2636368968770899996, guid: 2e45e06de42c4f04484088f9079cc613, type: 3}
+    - era: "2010s"
+      variant: "Booklet"
+      style: "Shu"
+      thumbnail: 688
+      model: {fileID: 5416473125701478402, guid: 3e9ded641af1ba648a405917a0435ba1, type: 3}
+    - era: "2010s"
+      variant: "Scan Deck"
+      style: "Aoi"
+      thumbnail: 689
+      model: {fileID: 6986651574957371526, guid: 7c405b42b09864f4995fb674835bb8d8, type: 3}
+    - era: "2010s"
+      variant: "Scan Deck"
+      style: "Matcha"
+      thumbnail: 690
+      model: {fileID: 1970051248920846518, guid: 2b31fa799ab47c243a5b6ee856d2122a, type: 3}
+    - era: "2010s"
+      variant: "Scan Deck"
+      style: "Shu"
+      thumbnail: 691
+      model: {fileID: 7434529822351071143, guid: 615fbc2b1396f91418fcb6d1317a0a27, type: 3}
+    - era: "2020s"
+      variant: "Cloud Press"
+      style: "Aoi"
+      thumbnail: 692
+      model: {fileID: 4446776903734878356, guid: 6812b0e9f3f3aba418469cd471f3140f, type: 3}
+    - era: "2020s"
+      variant: "Cloud Press"
+      style: "Matcha"
+      thumbnail: 693
+      model: {fileID: 8562345790028205235, guid: ce35bc9eee8e2054aaa74dc96bb9c66d, type: 3}
+    - era: "2020s"
+      variant: "Cloud Press"
+      style: "Shu"
+      thumbnail: 694
+      model: {fileID: 8717390636691679706, guid: 17c6e94b2b6115d46a2375fc73cfeb23, type: 3}
+    - era: "2020s"
+      variant: "High Volume"
+      style: "Aoi"
+      thumbnail: 695
+      model: {fileID: 1824225765719325291, guid: cb4e2a8e6b31e974299a712468199b0e, type: 3}
+    - era: "2020s"
+      variant: "High Volume"
+      style: "Matcha"
+      thumbnail: 696
+      model: {fileID: 5333390030867455991, guid: c0e24b27bb4822040ae4b2fff69f5e7b, type: 3}
+    - era: "2020s"
+      variant: "High Volume"
+      style: "Shu"
+      thumbnail: 697
+      model: {fileID: 3214091704298162182, guid: a3dcf813829772f45a5ef390f0658ef9, type: 3}
+  - label: "Standing whiteboard"
+    tool: 12
+    rooms: 2
+    category: 3
+    thumbnail: 698
+    placement: "Floor · 2 × 1"
+    price: 200
+    size: {x: 2, y: 1}
+    propKind: 0
+    variants:
+    - era: "1980s"
+      variant: "Chalk Rail"
+      style: "Aoi"
+      thumbnail: 698
+      model: {fileID: 4159601498697899532, guid: 1917782bc46229547bcbf94b12e3081f, type: 3}
+    - era: "1980s"
+      variant: "Chalk Rail"
+      style: "Matcha"
+      thumbnail: 699
+      model: {fileID: 9016868315751706564, guid: 559c26b9def5c3047943c84e29f95d66, type: 3}
+    - era: "1980s"
+      variant: "Chalk Rail"
+      style: "Shu"
+      thumbnail: 700
+      model: {fileID: 693062534509605932, guid: 2cd020cae5d54f74495af5c6e9175c2a, type: 3}
+    - era: "1990s"
+      variant: "Flip Frame"
+      style: "Aoi"
+      thumbnail: 704
+      model: {fileID: 7287977463914294346, guid: 048d19245f1832342b57e768e9d655b1, type: 3}
+    - era: "1990s"
+      variant: "Flip Frame"
+      style: "Matcha"
+      thumbnail: 705
+      model: {fileID: 5257257513023682985, guid: e3b8655a6a15c9940adcb98d32c91bca, type: 3}
+    - era: "1990s"
+      variant: "Flip Frame"
+      style: "Shu"
+      thumbnail: 706
+      model: {fileID: 5731825558867628033, guid: fb113ad1b797db643bfb53670f9f5b8c, type: 3}
+    - era: "2000s"
+      variant: "Team Rail"
+      style: "Aoi"
+      thumbnail: 713
+      model: {fileID: 2059905966124041475, guid: 955190e90c04f94419dd20d9d97e561e, type: 3}
+    - era: "2000s"
+      variant: "Team Rail"
+      style: "Matcha"
+      thumbnail: 714
+      model: {fileID: 437679341121296923, guid: 667b443a4ccd95d458a74f52358ab9ca, type: 3}
+    - era: "2000s"
+      variant: "Team Rail"
+      style: "Shu"
+      thumbnail: 715
+      model: {fileID: 6889077621906239957, guid: 04eddc0d43fbeaa448cd7c627eabd476, type: 3}
+    - era: "2010s"
+      variant: "Float Frame"
+      style: "Aoi"
+      thumbnail: 716
+      model: {fileID: 1768285922302182625, guid: c132ed1a6d35fea48b91aed286a1d05c, type: 3}
+    - era: "2010s"
+      variant: "Float Frame"
+      style: "Matcha"
+      thumbnail: 717
+      model: {fileID: 1443881988198814559, guid: d9488e3410cefcd4e9be4255c0ca2998, type: 3}
+    - era: "2010s"
+      variant: "Float Frame"
+      style: "Shu"
+      thumbnail: 718
+      model: {fileID: 6914276567644034807, guid: 87b2e19fe79f08044b37469314effa6e, type: 3}
+    - era: "2020s"
+      variant: "Studio Mobile"
+      style: "Aoi"
+      thumbnail: 725
+      model: {fileID: 2189016313871425842, guid: 9c83fa9dff1ae6e47a88d35132b1310a, type: 3}
+    - era: "2020s"
+      variant: "Studio Mobile"
+      style: "Matcha"
+      thumbnail: 726
+      model: {fileID: 1404411515202586281, guid: 3a13183013a36364397a17fbc43ff52e, type: 3}
+    - era: "2020s"
+      variant: "Studio Mobile"
+      style: "Shu"
+      thumbnail: 727
+      model: {fileID: 8169741599481755813, guid: 870f926a565d55740b4448927b793306, type: 3}
+  - label: "Whiteboard"
+    tool: 11
+    rooms: 2
+    category: 3
+    thumbnail: 701
+    placement: "Wall · 2 tiles"
+    price: 200
+    size: {x: 2, y: 1}
+    propKind: 10
+    variants:
+    - era: "1980s"
+      variant: "Staff Roster"
+      style: "Aoi"
+      thumbnail: 701
+      model: {fileID: 9191652953349519387, guid: 51a99ca5bb134ed4c967cb88fb2d2c14, type: 3}
+    - era: "1980s"
+      variant: "Staff Roster"
+      style: "Matcha"
+      thumbnail: 702
+      model: {fileID: 1712392214688426561, guid: 55ed3555d614eba4dab204e0cf05cc28, type: 3}
+    - era: "1980s"
+      variant: "Staff Roster"
+      style: "Shu"
+      thumbnail: 703
+      model: {fileID: 6490012629127664844, guid: 139e96be895ae0b438dc145501350053, type: 3}
+    - era: "1990s"
+      variant: "Weekly Grid"
+      style: "Aoi"
+      thumbnail: 707
+      model: {fileID: 5385165759072327040, guid: 7f45af3c8fd5c774a922c0a4627f7b64, type: 3}
+    - era: "1990s"
+      variant: "Weekly Grid"
+      style: "Matcha"
+      thumbnail: 708
+      model: {fileID: 6515914131396873587, guid: d0110356065eb1d4588c34fc03402a90, type: 3}
+    - era: "1990s"
+      variant: "Weekly Grid"
+      style: "Shu"
+      thumbnail: 709
+      model: {fileID: 8512280166948362035, guid: d22d40dcd5cc36c4b84d874e9bec3b20, type: 3}
+    - era: "2000s"
+      variant: "Deadlines"
+      style: "Aoi"
+      thumbnail: 710
+      model: {fileID: 678360438419231719, guid: 29149a98e1060b544b0d723894205213, type: 3}
+    - era: "2000s"
+      variant: "Deadlines"
+      style: "Matcha"
+      thumbnail: 711
+      model: {fileID: 2408946535664346673, guid: bfb3213194858c34a8ce396991abd7f8, type: 3}
+    - era: "2000s"
+      variant: "Deadlines"
+      style: "Shu"
+      thumbnail: 712
+      model: {fileID: 5713114845476664051, guid: c301ad26c54afa54baf13ec4ab5a5d0b, type: 3}
+    - era: "2010s"
+      variant: "Glass Plan"
+      style: "Aoi"
+      thumbnail: 719
+      model: {fileID: 430707566386170088, guid: bc530d14c5dddf341a6100fe1512047e, type: 3}
+    - era: "2010s"
+      variant: "Glass Plan"
+      style: "Matcha"
+      thumbnail: 720
+      model: {fileID: 7977616650169365766, guid: 946cc3bf3fc1b8e4696ff3c281aa56b5, type: 3}
+    - era: "2010s"
+      variant: "Glass Plan"
+      style: "Shu"
+      thumbnail: 721
+      model: {fileID: 3786034875818761302, guid: e64d7b4381346f1448bb06551c31f609, type: 3}
+    - era: "2020s"
+      variant: "Lean Week"
+      style: "Aoi"
+      thumbnail: 722
+      model: {fileID: 104558893639786982, guid: 0977d6e0c5918424a94ced1b767d68e5, type: 3}
+    - era: "2020s"
+      variant: "Lean Week"
+      style: "Matcha"
+      thumbnail: 723
+      model: {fileID: 9194198455419636914, guid: 4ee8d9b1909a0774ebbfa5f43c10089b, type: 3}
+    - era: "2020s"
+      variant: "Lean Week"
+      style: "Shu"
+      thumbnail: 724
+      model: {fileID: 4625788051686967470, guid: b9c5d1377d386d04892a9742e193c52b, type: 3}
+  - label: "Standing presentation board"
+    tool: 12
+    rooms: 4
+    category: 3
+    thumbnail: 728
+    placement: "Floor · 2 × 1"
+    price: 300
+    size: {x: 2, y: 1}
+    propKind: 0
+    variants:
+    - era: "1980s"
+      variant: "Paper Easel"
+      style: "Aoi"
+      thumbnail: 728
+      model: {fileID: 5553819837971012386, guid: 09ed604c277b82f4396423cea30bad44, type: 3}
+    - era: "1980s"
+      variant: "Paper Easel"
+      style: "Matcha"
+      thumbnail: 729
+      model: {fileID: 8552290068786443973, guid: eb15a3d85152b7540b5e29d4733f0bd4, type: 3}
+    - era: "1980s"
+      variant: "Paper Easel"
+      style: "Shu"
+      thumbnail: 730
+      model: {fileID: 3990395504053183956, guid: a158f9f1eb61a1b4d8e72f8fa0d8a12a, type: 3}
+    - era: "1980s"
+      variant: "Pin Wall"
+      style: "Aoi"
+      thumbnail: 731
+      model: {fileID: 2342567623524097279, guid: b566f621f9c0c9e4594fe473c7735857, type: 3}
+    - era: "1980s"
+      variant: "Pin Wall"
+      style: "Matcha"
+      thumbnail: 732
+      model: {fileID: 7574557408715956559, guid: 42147595af5a5c54ba74f0bfbd7b6f38, type: 3}
+    - era: "1980s"
+      variant: "Pin Wall"
+      style: "Shu"
+      thumbnail: 733
+      model: {fileID: 3582712458644254288, guid: daab11c53c8c8834283ecc4ff8d27817, type: 3}
+    - era: "1990s"
+      variant: "Chart Pad"
+      style: "Aoi"
+      thumbnail: 734
+      model: {fileID: 4858314671274951383, guid: 57b1dd05a499a0b4c8ed5a0e86444e39, type: 3}
+    - era: "1990s"
+      variant: "Chart Pad"
+      style: "Matcha"
+      thumbnail: 735
+      model: {fileID: 2865149321479839623, guid: 2e9241dd500aaf54b87d64818cc0186f, type: 3}
+    - era: "1990s"
+      variant: "Chart Pad"
+      style: "Shu"
+      thumbnail: 736
+      model: {fileID: 1430246940409048486, guid: 02c9d8a32ebe2cb45889be82d1c4cdbf, type: 3}
+    - era: "2000s"
+      variant: "Cover Review"
+      style: "Aoi"
+      thumbnail: 740
+      model: {fileID: 6814765909721178497, guid: b4ec2b0ba8ce4e041a1653c7d717e5b4, type: 3}
+    - era: "2000s"
+      variant: "Cover Review"
+      style: "Matcha"
+      thumbnail: 741
+      model: {fileID: 597690810801028619, guid: 76c8ef8692bb7a844b4b638d9a7b7b70, type: 3}
+    - era: "2000s"
+      variant: "Cover Review"
+      style: "Shu"
+      thumbnail: 742
+      model: {fileID: 7377881946365294320, guid: fc6f279bbf37b044e972738c32c73bd0, type: 3}
+    - era: "2000s"
+      variant: "Pitch Stand"
+      style: "Aoi"
+      thumbnail: 743
+      model: {fileID: 1042265887985192812, guid: 190955245e5e5ea4285d66ff98920b69, type: 3}
+    - era: "2000s"
+      variant: "Pitch Stand"
+      style: "Matcha"
+      thumbnail: 744
+      model: {fileID: 944512995638157522, guid: 6cd056d3f2effa6449f87a8ba5e0747c, type: 3}
+    - era: "2000s"
+      variant: "Pitch Stand"
+      style: "Shu"
+      thumbnail: 745
+      model: {fileID: 7013581969723010061, guid: 0769c7da1a8c45441b102a0bdc27576b, type: 3}
+    - era: "2010s"
+      variant: "Slide Panel"
+      style: "Aoi"
+      thumbnail: 746
+      model: {fileID: 632324782710902373, guid: c41f2e5ed5ed18747ade3792c5ba15dd, type: 3}
+    - era: "2010s"
+      variant: "Slide Panel"
+      style: "Matcha"
+      thumbnail: 747
+      model: {fileID: 9036285547274213834, guid: 5f97e70096fe90449970a967e352fb86, type: 3}
+    - era: "2010s"
+      variant: "Slide Panel"
+      style: "Shu"
+      thumbnail: 748
+      model: {fileID: 88827449140509277, guid: bfd22de5dc1a22b4ab15944e98dda254, type: 3}
+    - era: "2020s"
+      variant: "Conference Hub"
+      style: "Aoi"
+      thumbnail: 752
+      model: {fileID: 5643637212934390301, guid: 5ffd84bca91cee64c9fd747925354a06, type: 3}
+    - era: "2020s"
+      variant: "Conference Hub"
+      style: "Matcha"
+      thumbnail: 753
+      model: {fileID: 2222679206932895210, guid: 512efa5cd28a81a41a65f0158d44ed60, type: 3}
+    - era: "2020s"
+      variant: "Conference Hub"
+      style: "Shu"
+      thumbnail: 754
+      model: {fileID: 4829776441910663269, guid: e2a14ab29e7e7424195a48074fa6f7c7, type: 3}
+    - era: "2020s"
+      variant: "Studio Canvas"
+      style: "Aoi"
+      thumbnail: 755
+      model: {fileID: 1472244670359489760, guid: bf04ce176943283469b567503d7c813c, type: 3}
+    - era: "2020s"
+      variant: "Studio Canvas"
+      style: "Matcha"
+      thumbnail: 756
+      model: {fileID: 7609617163951682034, guid: 6602b10b0884f024484e74ccf1ea36bd, type: 3}
+    - era: "2020s"
+      variant: "Studio Canvas"
+      style: "Shu"
+      thumbnail: 757
+      model: {fileID: 5462301748188741554, guid: 3453c890e4f961b4ab8fece8d3fa545e, type: 3}
+  - label: "Presentation board"
+    tool: 11
+    rooms: 4
+    category: 3
+    thumbnail: 737
+    placement: "Wall · 2 tiles"
+    price: 300
+    size: {x: 2, y: 1}
+    propKind: 10
+    variants:
+    - era: "1990s"
+      variant: "Proof Rail"
+      style: "Aoi"
+      thumbnail: 737
+      model: {fileID: 6520248132602862474, guid: db1283eff9027194cba5d919397365f6, type: 3}
+    - era: "1990s"
+      variant: "Proof Rail"
+      style: "Matcha"
+      thumbnail: 738
+      model: {fileID: 6267694674308159112, guid: 47c1bed0966235548910c264c3bf46f3, type: 3}
+    - era: "1990s"
+      variant: "Proof Rail"
+      style: "Shu"
+      thumbnail: 739
+      model: {fileID: 2177418607522238546, guid: 5ec136e97d8c2ad46a43bcb301dd4d5b, type: 3}
+    - era: "2010s"
+      variant: "Wall Display"
+      style: "Aoi"
+      thumbnail: 749
+      model: {fileID: 3187576308557929447, guid: a25ed762463cb6c4698cdc2aa77e6be5, type: 3}
+    - era: "2010s"
+      variant: "Wall Display"
+      style: "Matcha"
+      thumbnail: 750
+      model: {fileID: 8119299882617202832, guid: 628c79f7e166fd74db383c27446caadd, type: 3}
+    - era: "2010s"
+      variant: "Wall Display"
+      style: "Shu"
+      thumbnail: 751
+      model: {fileID: 6047637135533923110, guid: c11fcbe7e5f10b94ab98d964ead2d3e5, type: 3}
+  - label: "Sofa"
+    tool: 12
+    rooms: 8
+    category: 2
+    thumbnail: 758
+    placement: "Floor · 3 × 1"
+    price: 400
+    size: {x: 3, y: 1}
+    propKind: 17
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 758
+      model: {fileID: -4719659852588205601, guid: ac955445d99248e429104f7a7b31eed2, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 759
+      model: {fileID: 7662320773492865403, guid: bd79bb73c73f7384dacb07646ba8660f, type: 3}
+    - era: "1980s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 760
+      model: {fileID: 3634262657816960134, guid: bb644486175d0e24da4e436b83ae7d85, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 761
+      model: {fileID: 724927154373149931, guid: a411ea9714ce0c647a17eb88ca1c8ff7, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 762
+      model: {fileID: 1647563151780444819, guid: b3a15e1c60a549c4fad4f2818df6e9d6, type: 3}
+    - era: "1990s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 763
+      model: {fileID: 2575529113112067488, guid: b62fbe9755ddde445b8275a7e9ccabfe, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 764
+      model: {fileID: -4020773670593242649, guid: cbc8f192137bbd74e8ab686fa48693d1, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 765
+      model: {fileID: -1413921472742056536, guid: 6cc129d32d3272948aeedafffd4ce472, type: 3}
+    - era: "2000s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 766
+      model: {fileID: 4201008038558829315, guid: aaf2dcde25d3eb845a2ad3965b9a635f, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 767
+      model: {fileID: -7434080613859426805, guid: 2de32661ca296ae48b03f812a2569f34, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 768
+      model: {fileID: 4691619397457514193, guid: dea8278f3a4a87742a888e8895eeb068, type: 3}
+    - era: "2010s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 769
+      model: {fileID: 6273348363967379305, guid: 6c47c217a31c7704384977a4cd0c1629, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 770
+      model: {fileID: -1602057287910949226, guid: 3a1749ccd736e354fae5d6ae9914b60e, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 771
+      model: {fileID: -3982516153753684254, guid: 7813ea055761c494ba1d88550e7b4361, type: 3}
+    - era: "2020s"
+      variant: "C"
+      style: "Standard"
+      thumbnail: 772
+      model: {fileID: 1602773775612080140, guid: 7863165be374fb742b7db9960ea29e76, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 773
+      model: {fileID: 7676484233044067738, guid: 1d4fa1a23d6ce8443816758c21af1aa1, type: 3}
+  - label: "Pouf"
+    tool: 12
+    rooms: 8
+    category: 2
+    thumbnail: 785
+    placement: "Floor · 1 × 1"
+    price: 60
+    size: {x: 1, y: 1}
+    propKind: 0
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 785
+      model: {fileID: -4462907639903591130, guid: d821aab829570a94d8e2feff243f3d94, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 786
+      model: {fileID: 6865853982044791395, guid: 7d0bdfaed2035554183ea19dbbd62e26, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 787
+      model: {fileID: -1776031368366589155, guid: 06cff4d0b7b5d5d4985016fe5852d839, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 788
+      model: {fileID: -307764714918083406, guid: a73454f3087c95d4ebf3caf6cf8f66a3, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 789
+      model: {fileID: 2588986863704648505, guid: 8bb6ac7dba876d743b87edaa826d1457, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 790
+      model: {fileID: 6315613079765318305, guid: 172db012460313541b2ada2d35b1f317, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 791
+      model: {fileID: -7089573644899421952, guid: bf90bcf60e55e994eb43ed5afc202ab0, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 792
+      model: {fileID: 8911973467607564141, guid: ee93d4698125aa545bce84eb5b1bd2b6, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 793
+      model: {fileID: -4136890877747701776, guid: 7435bdbd0e14cef468445d61ff01a8a4, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 794
+      model: {fileID: 6315661195953749230, guid: 2f369a38a5722c641a6fb30956f64efd, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 795
+      model: {fileID: -4529771952439680428, guid: aae20f8e0d592cc4b87889fd9df19886, type: 3}
+  - label: "Cushion"
+    tool: 12
+    rooms: 136
+    category: 11
+    thumbnail: 796
+    placement: "sofa or reading chair"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 384
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 796
+      model: {fileID: -7941446286940112060, guid: a4c5796e10a6efa4d9cf9ea0f36fbdd5, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 797
+      model: {fileID: 7482978367713975261, guid: 74cddd8292035f941b57138588d3a333, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 798
+      model: {fileID: -6509731506203284596, guid: 0c539d0f11a621140a17e64c24726b4a, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 799
+      model: {fileID: -266295626886647929, guid: 9ef4af8dcc8dda443bc845f29ec98254, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 800
+      model: {fileID: -2138647654115145355, guid: 7b6f29909b21ef046b745d5feaab8685, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 801
+      model: {fileID: -4067271943855571826, guid: 9059c0c14faa680489d6fa2b0cf149d2, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 802
+      model: {fileID: 6316829945349906604, guid: 9b86b89c01e5b1e4180fa03504bb0ec8, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 803
+      model: {fileID: 4644436470369150165, guid: 764da34886e011343b801c47095121a6, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 804
+      model: {fileID: -8731295251910747213, guid: ddb6eb69df1ad744fb5c737d2e1d35c0, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 805
+      model: {fileID: 6953836464803782268, guid: 4c82ffb85add2904e85ac13f71ff231d, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 806
+      model: {fileID: -7920545001868147743, guid: 0e8d0522c549c1f4992dccf28392ee8e, type: 3}
+  - label: "Waiting bench"
+    tool: 12
+    rooms: 256
+    category: 2
+    thumbnail: 807
+    placement: "Floor · 2 × 1"
+    price: 120
+    size: {x: 2, y: 1}
+    propKind: 0
+    variants:
+    - era: "1980s"
+      variant: "B Bench"
+      style: "Standard"
+      thumbnail: 807
+      model: {fileID: 4563067502780838631, guid: 3c893e967d4b07248897e40a886db00d, type: 3}
+    - era: "1990s"
+      variant: "B Bench"
+      style: "Standard"
+      thumbnail: 808
+      model: {fileID: 7258704044565933086, guid: e2b0d06ae61e0cb49aea70065e4984f9, type: 3}
+    - era: "2000s"
+      variant: "B Bench"
+      style: "Standard"
+      thumbnail: 809
+      model: {fileID: -1506235177344961075, guid: 12806c2439d6900489aa37160e21154d, type: 3}
+    - era: "2010s"
+      variant: "B Bench"
+      style: "Standard"
+      thumbnail: 810
+      model: {fileID: 3716225375650743678, guid: d886617af2b4b0a4c912e8182e84eb9c, type: 3}
+    - era: "2020s"
+      variant: "B Bench"
+      style: "Standard"
+      thumbnail: 811
+      model: {fileID: 2733272221697718113, guid: d31e2bc4eb49343439d982aebafb6278, type: 3}
+  - label: "TV stand"
+    tool: 12
+    rooms: 8
+    category: 4
+    thumbnail: 850
+    placement: "Floor · 2 × 1"
+    price: 120
+    size: {x: 2, y: 1}
+    propKind: 16
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 850
+      model: {fileID: -5017753312820521707, guid: f6c6de9f775d5bd48b1b00d4fa80eaf8, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 851
+      model: {fileID: -8695530572290399441, guid: 9788c0e4b08375a4d98c490b5536afd5, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 852
+      model: {fileID: 4067946806127820177, guid: 6ea2b67939c26b4438ad36e8bcda598d, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 853
+      model: {fileID: -1904934783419464388, guid: 6725283d415580c4e9da90d33eae596d, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 854
+      model: {fileID: -5997092478785588066, guid: 155f946b528cc4244867bdcaf2667cc9, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 855
+      model: {fileID: -1802908638582613784, guid: 41cdfcf04493b534c86d3dee78a3ffd1, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 856
+      model: {fileID: 842393843857622811, guid: 7f823c26aa30fa34d9372b3d1653c5ec, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 857
+      model: {fileID: 2852665023443986254, guid: 32918f11db5995f4d931bd66a2e6df7a, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 858
+      model: {fileID: -9191898091590319381, guid: 9ff9340f56a4bc9459d4202589e9baca, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 859
+      model: {fileID: 1246562109108962398, guid: 580316ab59ad9f642983b53b8af85d95, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 860
+      model: {fileID: -9020373975830309428, guid: 402017929a2e92d439e92832bdca71d4, type: 3}
+  - label: "TV remote"
+    tool: 12
+    rooms: 8
+    category: 5
+    thumbnail: 861
+    placement: "desk, shelf, table or TV stand"
+    price: 40
+    size: {x: 1, y: 1}
+    propKind: 6
+    allowedSurfaces: 107
+    variants:
+    - era: "1980s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 861
+      model: {fileID: 6248859207732433997, guid: d6982828f6e48964994212767a98e9dc, type: 3}
+    - era: "1980s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 862
+      model: {fileID: -4514853570430287237, guid: 43813ed2c3339654a8a7268ab5230df4, type: 3}
+    - era: "1990s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 863
+      model: {fileID: -7526733080559336103, guid: cf7c0f8129da46c4592cc14054be0645, type: 3}
+    - era: "1990s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 864
+      model: {fileID: 3485093609603178537, guid: 1ba6cd321cd51e7459deeec7421d847f, type: 3}
+    - era: "2000s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 865
+      model: {fileID: -1093678148210695301, guid: 62bc9524f89543c4694987740c61e9ae, type: 3}
+    - era: "2000s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 866
+      model: {fileID: 4352834988965423277, guid: f2dbe7ce90070884487046a073bc5ec8, type: 3}
+    - era: "2010s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 867
+      model: {fileID: 1726760999534804337, guid: 1e0e7da09f5b47f4885ea8829e0152f5, type: 3}
+    - era: "2010s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 868
+      model: {fileID: 1748538667890639849, guid: 025b760c5c9255d42896aa240242b255, type: 3}
+    - era: "2020s"
+      variant: "A"
+      style: "Standard"
+      thumbnail: 869
+      model: {fileID: 1029934280519776559, guid: 8b1612fe6b671a345b1d152898f85010, type: 3}
+    - era: "2020s"
+      variant: "B"
+      style: "Standard"
+      thumbnail: 870
+      model: {fileID: 6369842302830051725, guid: 6e6790f737752ae4bbf573ddef351e72, type: 3}
+    - era: "Shared"
+      variant: "Classic"
+      style: "Standard"
+      thumbnail: 871
+      model: {fileID: 6814369768892873868, guid: c1762e7a6f5770d45983886005f5b166, type: 3}
+  - label: "Arcade machine"
+    tool: 12
+    rooms: 8
+    category: 3
+    thumbnail: 892
+    placement: "Floor · 1 × 1"
+    price: 500
+    size: {x: 1, y: 1}
+    propKind: 0
+    variants:
+    - era: "1980s"
+      variant: "Star Tower"
+      style: "Aoi"
+      thumbnail: 892
+      model: {fileID: 669702628731069259, guid: c62b3f66b933bbd4d95e99efa610372d, type: 3}
+    - era: "1980s"
+      variant: "Star Tower"
+      style: "Matcha"
+      thumbnail: 893
+      model: {fileID: 4937458952951014496, guid: 0b315f9273677db4fb47b40ea5d35b06, type: 3}
+    - era: "1980s"
+      variant: "Star Tower"
+      style: "Shu"
+      thumbnail: 894
+      model: {fileID: 8971497158710849741, guid: a5413f8ac0fa7fa41b00da1d44322568, type: 3}
+    - era: "1980s"
+      variant: "Table Star"
+      style: "Aoi"
+      thumbnail: 895
+      model: {fileID: 7202921226815741890, guid: 227e12d17caa6cb4fa27cd49e3678bf4, type: 3}
+    - era: "1980s"
+      variant: "Table Star"
+      style: "Matcha"
+      thumbnail: 896
+      model: {fileID: 8411849010529281805, guid: 2d7aef636eb237248ae4b84fcec9d7fd, type: 3}
+    - era: "1980s"
+      variant: "Table Star"
+      style: "Shu"
+      thumbnail: 897
+      model: {fileID: 6661405666303759801, guid: aeb96c3f191f2b2479fd43ce8d9c4893, type: 3}
+    - era: "1990s"
+      variant: "Candy"
+      style: "Aoi"
+      thumbnail: 898
+      model: {fileID: 6738621693061074097, guid: 103ac9937e5071d4ba1f7b39bb22c7f2, type: 3}
+    - era: "1990s"
+      variant: "Candy"
+      style: "Matcha"
+      thumbnail: 899
+      model: {fileID: 9143047990762317390, guid: 8756e55880fa9cf4a8f6945734f83f48, type: 3}
+    - era: "1990s"
+      variant: "Candy"
+      style: "Shu"
+      thumbnail: 900
+      model: {fileID: 8369389810714256371, guid: 445098d62f56a9d4db71d75099749ee1, type: 3}
+    - era: "1990s"
+      variant: "Orbit"
+      style: "Aoi"
+      thumbnail: 901
+      model: {fileID: 7497927921481130307, guid: e12171a9a1871f2439c56ad08772d4b5, type: 3}
+    - era: "1990s"
+      variant: "Orbit"
+      style: "Matcha"
+      thumbnail: 902
+      model: {fileID: 4666477797169505392, guid: faf3907824f801342ae31ab7b687d555, type: 3}
+    - era: "1990s"
+      variant: "Orbit"
+      style: "Shu"
+      thumbnail: 903
+      model: {fileID: 696276292235101338, guid: 858e8e7b2794ebe43a440482afedf2b1, type: 3}
+    - era: "2000s"
+      variant: "Beat Stage"
+      style: "Aoi"
+      thumbnail: 904
+      model: {fileID: 4832402781839708997, guid: 749b1a939dc1e7040bf3d13c13e43c15, type: 3}
+    - era: "2000s"
+      variant: "Beat Stage"
+      style: "Matcha"
+      thumbnail: 905
+      model: {fileID: 6830858082249274762, guid: 533ad98416760844981177219ec801d9, type: 3}
+    - era: "2000s"
+      variant: "Beat Stage"
+      style: "Shu"
+      thumbnail: 906
+      model: {fileID: 6901996257945230686, guid: fe01983813229b048a6f6831224c4d16, type: 3}
+    - era: "2000s"
+      variant: "Rise"
+      style: "Aoi"
+      thumbnail: 907
+      model: {fileID: 1573028012081614476, guid: 81a4daa6937c9ce4cb74973bd3e4ee23, type: 3}
+    - era: "2000s"
+      variant: "Rise"
+      style: "Matcha"
+      thumbnail: 908
+      model: {fileID: 2942576713778124515, guid: fc8a21cc1e475964384aa19459afdafc, type: 3}
+    - era: "2000s"
+      variant: "Rise"
+      style: "Shu"
+      thumbnail: 909
+      model: {fileID: 2481266237548527900, guid: ecf14d80b2ebdae489374c887c57cc6f, type: 3}
+    - era: "2010s"
+      variant: "Rhythm Box"
+      style: "Aoi"
+      thumbnail: 910
+      model: {fileID: 3293242652474790050, guid: fdf416f9a64ad6340b6e8337a1261c0f, type: 3}
+    - era: "2010s"
+      variant: "Rhythm Box"
+      style: "Matcha"
+      thumbnail: 911
+      model: {fileID: 7787215512193382258, guid: 8039b660f4e612049bfcb3449af05edb, type: 3}
+    - era: "2010s"
+      variant: "Rhythm Box"
+      style: "Shu"
+      thumbnail: 912
+      model: {fileID: 2645822473871513907, guid: 45172e9cb7d40a748a9e5aeed72b7f64, type: 3}
+    - era: "2010s"
+      variant: "Wide Drive"
+      style: "Aoi"
+      thumbnail: 913
+      model: {fileID: 724708947212235947, guid: b6e8ed2dc2b5a02449e8cb732cbfd822, type: 3}
+    - era: "2010s"
+      variant: "Wide Drive"
+      style: "Matcha"
+      thumbnail: 914
+      model: {fileID: 7210782386394685477, guid: 8fd9643c8105fa341b8066abda38ac94, type: 3}
+    - era: "2010s"
+      variant: "Wide Drive"
+      style: "Shu"
+      thumbnail: 915
+      model: {fileID: 2510716164466920104, guid: 52c5641f942c4c54ea494086154b9812, type: 3}
+    - era: "2020s"
+      variant: "Neo Mini"
+      style: "Aoi"
+      thumbnail: 916
+      model: {fileID: 3898251602670956951, guid: 8d437e4b32421ab40a806bee6c453835, type: 3}
+    - era: "2020s"
+      variant: "Neo Mini"
+      style: "Matcha"
+      thumbnail: 917
+      model: {fileID: 2568900583763173630, guid: 1713d207619f2894baaab6599dcf64d2, type: 3}
+    - era: "2020s"
+      variant: "Neo Mini"
+      style: "Shu"
+      thumbnail: 918
+      model: {fileID: 8540995857550587156, guid: 38a6af5f0cfb93e4e806b7a8700bc5ed, type: 3}
+    - era: "2020s"
+      variant: "Pulse Tower"
+      style: "Aoi"
+      thumbnail: 919
+      model: {fileID: 2676824425319942676, guid: 26682b73b664e264f8f38f9b57b55079, type: 3}
+    - era: "2020s"
+      variant: "Pulse Tower"
+      style: "Matcha"
+      thumbnail: 920
+      model: {fileID: 8906672363024215023, guid: 4546784a841660247a1efb71f90ebecb, type: 3}
+    - era: "2020s"
+      variant: "Pulse Tower"
+      style: "Shu"
+      thumbnail: 921
+      model: {fileID: 7924926868703533689, guid: 3be4db58f198bb344a98c76199159827, type: 3}
   structure:
   - label: "Move"
     tool: 4

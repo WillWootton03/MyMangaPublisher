@@ -74,7 +74,13 @@ namespace MyMangaPublisher.Offices
 
         public void Thumbnail(Rect r, int slot)
         {
-            // Workstation choices occupy a 16 × 16 sheet after the three original sheets.
+            if (slot >= 576)
+            {
+                int index = slot - 576;
+                Slice(r, art.loungeThumbnails, new Rect(index % 20 / 20f, 1 - (index / 20 + 1) / 18f,
+                    1f / 20, 1f / 18), Color.white);
+                return;
+            }
             if (slot >= 320)
             {
                 int index = slot - 320;

@@ -17,24 +17,59 @@ namespace MyMangaPublisher.Offices
         internal TileGrid Owner { get; set; }
 
         public PlacedItem AttachedTo { get; internal set; }
-        // Ordinary surfaces have one slot. Desks add an accessory beside the
-        // computer. Wall shelves have one independent slot per wall tile.
-        public PlacedItem PrimaryMount { get; internal set; }
-        public PlacedItem SecondaryMount { get; internal set; }
-        public PlacedItem MountedItem => PrimaryMount ?? SecondaryMount;
-        public bool IsMounted => AttachedTo != null && AllowedSurfaces != SurfaceType.None;
+        // Slot zero on a desk or TV stand holds its dedicated device. Every other
+        // slot has a corresponding position in the catalogue's surface layout.
+        internal int FirstAccessory => Surface is SurfaceType.Desk or SurfaceType.TVStand ? 1 : 0;
+        Vector3[] offsets = Array.Empty<Vector3>();
+        internal PlacedItem[] Mounts { get; private set; } = Array.Empty<PlacedItem>();
+        public int MountSlot { get; internal set; } = -1;
+        public PlacedItem PrimaryMount => Mounts.Length > 0 ? Mounts[0] : null;
+        public PlacedItem SecondaryMount => Mounts.Length > 1 ? Mounts[1] : null;
+        public PlacedItem MountedItem => Array.Find(Mounts, item => item != null);
+        public bool IsMounted => MountSlot >= 0;
 
-        internal bool UsesSecondSlot(FurnitureKind kind, Vector2Int tile) =>
-            Surface == SurfaceType.WallShelf ? tile != Placement.Area.min :
-            Surface == SurfaceType.Desk && kind != FurnitureKind.Computer;
+        internal void PrepareSlots()
+        {
+            if (Surface == SurfaceType.None || Mounts.Length != 0) return;
+            offsets = Owner.Slots.For(Surface);
+            Mounts = new PlacedItem[FirstAccessory + offsets.Length];
+        }
+
+        internal Vector3 Offset(int slot) => slot < FirstAccessory ? Vector3.zero :
+            offsets[slot - FirstAccessory];
+
+        internal int NearestSlot(Vector3 local)
+        {
+            int nearest = -1;
+            float best = float.PositiveInfinity;
+            for (int i = FirstAccessory; i < Mounts.Length; i++)
+            {
+                float distance = (local - Offset(i)).sqrMagnitude;
+                if (distance >= best) continue;
+                best = distance;
+                nearest = i;
+            }
+            return nearest;
+        }
+
+        internal int SlotAt(Vector2Int tile)
+        {
+            var point = (Vector2)tile + Vector2.one * .5f - Placement.Area.center;
+            if (this is WallItem board)
+                return NearestSlot(new Vector3(board.Face.Horizontal ? point.x : point.y, 0, 0));
+            return NearestSlot(Quaternion.Euler(0, -Placement.Rotation, 0) * new Vector3(point.x, 0, point.y));
+        }
 
         internal void UpdateMounts()
         {
-            if (PrimaryMount != null) PrimaryMount.AnchorOn(Placement.SurfaceAnchor);
-            if (SecondaryMount != null)
-                SecondaryMount.AnchorOn(Surface == SurfaceType.WallShelf
-                    ? Placement.SurfaceAnchor.Shift(Placement.Area.size - Vector2Int.one)
-                    : Placement.SurfaceAnchor);
+            foreach (var child in Mounts)
+            {
+                if (child == null) continue;
+                var anchor = Placement.SurfaceAnchor;
+                if (this is WallItem && Offset(child.MountSlot).x > 0)
+                    anchor = anchor.Shift(Placement.Area.size - Vector2Int.one);
+                child.AnchorOn(child.Kind == FurnitureKind.Television ? Placement : anchor);
+            }
         }
 
         internal virtual void AnchorOn(FloorPlacement anchor) => Placement = anchor;
@@ -45,7 +80,7 @@ namespace MyMangaPublisher.Offices
 
         // OccupiedArea identifies the tiles that pick up this piece. GroupArea is the
         // complete footprint that must stay on one side of a wall.
-        public virtual RectInt OccupiedArea => AllowedSurfaces == SurfaceType.None ? Placement.Area : default;
+        public virtual RectInt OccupiedArea => !IsMounted && AllowedSurfaces == SurfaceType.None ? Placement.Area : default;
         public virtual RectInt GroupArea => AttachedTo?.Placement.Area ?? OccupiedArea;
 
         public PlacedItem(string assetId, decimal price, FloorPlacement placement)

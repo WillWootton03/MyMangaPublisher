@@ -82,6 +82,7 @@ namespace MyMangaPublisher.Offices
         FloorPlacement candidate;
         PlacedItem active, hoveredMount;
         WallItem targetShelf;
+        int targetSlot = -1;
         bool dragging;
         internal bool DraggingItem => dragging || movingWallItem != null || movingOpening.HasValue || draggingNewShelf;
         bool SurfaceToolActive => PlacingWallItem || wallMode || doorMode || windowMode || floorMode || wallPaintMode;
@@ -91,6 +92,7 @@ namespace MyMangaPublisher.Offices
         bool MovingChair => pending?.Kind == FurnitureKind.Chair || dragging && active?.Kind == FurnitureKind.Chair;
         SurfaceType MovingSurfaces => pending?.AllowedSurfaces ?? (dragging ? active?.AllowedSurfaces : null) ?? SurfaceType.None;
         bool MovingAccessory => pending?.Kind == FurnitureKind.SurfaceItem || (dragging && active is SurfaceItem);
+        bool MovingTV => pending?.Kind == FurnitureKind.Television || (dragging && active?.Kind == FurnitureKind.Television);
         bool MovingSurfaceItem => MovingSurfaces != SurfaceType.None;
         float blockedUntil;
         [Tooltip("Preview the build controls for a decade. This does not change placed models.")]
@@ -113,7 +115,8 @@ namespace MyMangaPublisher.Offices
             colors = new MaterialPropertyBlock();
             modelColors = new MaterialPropertyBlock();
             Vector3 size = floor.bounds.size;
-            Grid = new TileGrid(Mathf.RoundToInt(size.x), Mathf.RoundToInt(size.z));
+            Grid = new TileGrid(Mathf.RoundToInt(size.x), Mathf.RoundToInt(size.z),
+                Resources.Load<BuildCatalogue>("BuildCatalogue").surfaceSlots);
 #if UNITY_EDITOR
             // A scene already open when the window field was added can still have
             // an empty reference. Resolve the same slider once before creating the tools.
@@ -496,20 +499,64 @@ namespace MyMangaPublisher.Offices
                         if (!tile.HasValue && !hideUnsupportedSurfacePreview) previewOnly = floorCell;
                     }
                 }
+                else if (MovingTV && overBoard)
+                {
+                    // Snap either half of a dragged TV, even if its pivot is on the right.
+                    var stand = SurfaceUnderPointer(ray, tile.Value, SurfaceType.TVStand);
+                    if (stand.HasValue)
+                        tile = Grid.ItemAt(stand.Value).Placement.Area.min + (pivot - candidate.Area.min);
+                }
                 else if (navigation.Angled)
                 {
                     if (!IsPlacing) tile = ProjectCell(ray, grabHeight);
                     if (MovingChair && !HoldingAttachment) tile = DeskUnderPointer(ray) ?? tile;
                 }
             }
-            PointAtTarget(tile, mounted, previewOnly, shelf);
+            int slotIndex = -1;
+            if (MovingAccessory && tile.HasValue)
+            {
+                var host = shelf ?? Grid.ItemAt(tile.Value);
+                if (HoldingAttachment && host == active.AttachedTo && HitsModel(ray, active))
+                    slotIndex = active.MountSlot;
+                else if (host != null && (MovingSurfaces & host.Surface) != 0)
+                    slotIndex = ClosestSlot(ray, host);
+            }
+            PointAtTarget(tile, mounted, previewOnly, shelf, slotIndex);
+        }
+
+        // Project every editable position onto the pointer ray. This also distinguishes
+        // several spots on the same tile and slots at different elevations.
+        int ClosestSlot(Ray ray, PlacedItem host)
+        {
+            int closest = -1;
+            float best = float.PositiveInfinity;
+            for (int i = host.FirstAccessory; i < host.Mounts.Length; i++)
+            {
+                var delta = MountPoint(host, i) - ray.origin;
+                float distance = Vector3.Cross(delta, ray.direction).sqrMagnitude;
+                if (distance >= best) continue;
+                best = distance;
+                closest = i;
+            }
+            return closest;
         }
 
         bool HitsModel(Ray ray, PlacedItem item)
         {
-            foreach (var part in surfaces[models[item]])
-                if (part.bounds.IntersectRay(ray)) return true;
+            var parts = surfaces[models[item]];
+            for (int i = 0; i < parts.Length;)
+                if (NextPickBounds(item, parts, ref i).IntersectRay(ray)) return true;
             return false;
+        }
+
+        // Speakers and writing kits are one small target, including the gap between
+        // the two pieces. Keep the gaps between computer components selectable.
+        static Bounds NextPickBounds(PlacedItem item, MeshRenderer[] parts, ref int index)
+        {
+            var bounds = parts[index++].bounds;
+            if (item is SurfaceItem)
+                while (index < parts.Length) bounds.Encapsulate(parts[index++].bounds);
+            return bounds;
         }
 
         RectInt RayCells(Ray ray, Vector2Int floorTile)
@@ -525,6 +572,7 @@ namespace MyMangaPublisher.Offices
             if (host.Kind is FurnitureKind.Desk or FurnitureKind.ReceptionDesk) return DeskLayout.DesktopHeight;
             float top = 0;
             var model = models[host];
+            if (surfaceHeights.TryGetValue(model, out float plane)) return plane;
             foreach (var part in surfaces[model]) top = Mathf.Max(top, part.bounds.max.y - model.transform.position.y);
             return top;
         }
@@ -577,14 +625,17 @@ namespace MyMangaPublisher.Offices
             // exposed desktop is still selectable between the keyboard and monitor.
             void Check(PlacedItem piece, RectInt footprint)
             {
-                foreach (var surface in surfaces[models[piece]])
+                var parts = surfaces[models[piece]];
+                for (int i = 0; i < parts.Length;)
                 {
-                    var bounds = surface.bounds;
-                    // A hutch shares a mesh with its desk. Its empty space must not hide the monitor.
-                    if (piece.MountedItem != null && piece.Kind is FurnitureKind.Desk or FurnitureKind.ReceptionDesk)
+                    var bounds = NextPickBounds(piece, parts, ref i);
+                    // Hutch tops, lamps and seat backs share meshes with their hosts.
+                    // Don't let their bounding boxes hide objects on the usable plane.
+                    if (piece.MountedItem != null && (piece.Kind is FurnitureKind.Desk or FurnitureKind.ReceptionDesk ||
+                        surfaceHeights.ContainsKey(models[piece])))
                     {
                         var top = bounds.max;
-                        top.y = Mathf.Min(top.y, floor.bounds.max.y + DeskLayout.DesktopHeight);
+                        top.y = Mathf.Min(top.y, floor.bounds.max.y + SurfaceHeight(piece));
                         if (top.y <= bounds.min.y) continue;
                         bounds.max = top;
                     }
@@ -603,8 +654,8 @@ namespace MyMangaPublisher.Offices
             {
                 var item = Grid.ItemAt(cell);
                 if (item == null) continue;
-                if (item.PrimaryMount != null) Check(item.PrimaryMount, item.OccupiedArea);
-                if (item.SecondaryMount != null) Check(item.SecondaryMount, item.OccupiedArea);
+                foreach (var child in item.Mounts)
+                    if (child != null) Check(child, item.OccupiedArea);
                 Check(item, item.OccupiedArea);
             }
             mounted = picked?.IsMounted == true ? picked : null;
@@ -883,16 +934,17 @@ namespace MyMangaPublisher.Offices
 
         void PointAt(Vector2Int? tile) => PointAtTarget(tile, null);
 
-        void PointAtTarget(Vector2Int? tile, PlacedItem mounted, Vector2Int? previewOnly = null, WallItem shelf = null)
+        void PointAtTarget(Vector2Int? tile, PlacedItem mounted, Vector2Int? previewOnly = null, WallItem shelf = null, int slot = -1)
         {
             var cell = tile ?? None;
             var next = OnFloor(cell) ? cell : None;
             bool shift = (IsPlacing || dragging) && tile.HasValue && cell != pivot;
-            bool surfaceChanged = targetShelf != shelf;
+            bool surfaceChanged = targetShelf != shelf || targetSlot != slot;
             if (!shift && !surfaceChanged && next == hovered && hasPointer == tile.HasValue &&
                 hoveredMount == mounted && blockedPreviewCell == previewOnly) return;
 
             targetShelf = shelf;
+            targetSlot = slot;
             blockedPreviewCell = previewOnly;
 
             hoveredMount = mounted;
@@ -922,8 +974,9 @@ namespace MyMangaPublisher.Offices
                 pivot = selected;
                 attachmentLifted = false;
                 targetShelf = active.AttachedTo as WallItem;
+                targetSlot = active.MountSlot;
                 // Use the grabbed tile as the pivot. A simple click keeps the attachment connected.
-                candidate = active.AttachedTo == null ? active.Placement :
+                candidate = active.AttachedTo == null || active.Kind == FurnitureKind.Television ? active.Placement :
                     new FloorPlacement(selected, Vector2Int.one,
                         active is SurfaceItem accessory ? accessory.RotationOffset : active.Placement.Rotation);
             }
@@ -942,7 +995,7 @@ namespace MyMangaPublisher.Offices
             else if (active is SurfaceItem item)
             {
                 var next = new FloorPlacement(item.Placement.Area.min, Vector2Int.one, (item.RotationOffset + 90) % 360);
-                Grid.TryMove(item, next, item.AttachedTo as WallItem);
+                Grid.TryMove(item, next, item.AttachedTo as WallItem, item.MountSlot);
             }
             else if (active != null && active is not WallItem && active.AttachedTo == null)
             {
@@ -961,14 +1014,14 @@ namespace MyMangaPublisher.Offices
             if (IsPlacing)
             {
                 if (hovered != None && Grid.TryPlace(pending.AssetId, pending.Price, candidate, out active,
-                    pending.Kind, targetShelf, pending.AllowedSurfaces))
+                    pending.Kind, targetShelf, pending.AllowedSurfaces, targetSlot))
                 {
                     ClearPreview();
                     selected = active.AttachedTo == null ? pivot : active.Placement.Area.position;
                 }
             }
             else if (keepAttachment) ShowCommitted(active);
-            else if (hovered != None && Grid.TryMove(active, candidate, targetShelf))
+            else if (hovered != None && Grid.TryMove(active, candidate, targetShelf, targetSlot))
                 selected = active.AttachedTo == null ? pivot : active.Placement.Area.position;
             else
             {
@@ -982,6 +1035,7 @@ namespace MyMangaPublisher.Offices
         void ClearPreview()
         {
             targetShelf = null;
+            targetSlot = -1;
             ClearDecor();
             if (pending == null) return;
             pending.Preview.SetActive(false);
@@ -1059,11 +1113,12 @@ namespace MyMangaPublisher.Offices
             if (item is WallItem wallItem)
                 ShowWallItem(models[item], wallItem.Face, wallItem.Width, false, false, wallItem.Level, wallItem);
             else if (item.IsMounted)
-                ShowAttachment(item, item.AttachedTo.Placement, false);
+                ShowAttachment(item, false);
             else if (item.AttachedTo != null)
                 ShowSeat(models[item], item.AttachedTo.Placement, false);
             else
             {
+                if (item.Kind == FurnitureKind.Television) models[item].transform.localScale = Vector3.one;
                 ShowAt(models[item], item.Placement);
                 ShowAttachments(item, item.Placement, false);
             }
@@ -1072,56 +1127,59 @@ namespace MyMangaPublisher.Offices
         void ShowAttachments(PlacedItem host, FloorPlacement pose, bool invalid)
         {
             if (host.ConnectedChair != null) ShowSeat(models[host.ConnectedChair], pose, invalid);
-            if (host.PrimaryMount != null) ShowAttachment(host.PrimaryMount, pose, invalid);
-            if (host.SecondaryMount != null) ShowAttachment(host.SecondaryMount, pose, invalid);
+            foreach (var child in host.Mounts)
+                if (child != null) ShowAttachment(child, invalid);
         }
 
-        void ShowAttachment(PlacedItem item, FloorPlacement pose, bool invalid)
+        void ShowAttachment(PlacedItem item, bool invalid)
         {
             var host = item.AttachedTo;
             int rotation = item is SurfaceItem prop ? prop.RotationOffset : 0;
-            ShowMounted(models[item], host, pose, host.SecondaryMount == item, invalid, rotation);
+            ShowMounted(models[item], host, item.MountSlot, invalid, rotation);
         }
 
-        void ShowMounted(GameObject model, PlacedItem host, FloorPlacement pose, bool second, bool invalid, int rotation)
+        Vector3 MountPoint(PlacedItem host, int slot)
         {
-            ScaleAccessory(model, host.Surface, rotation);
             var parent = models[host];
-            model.SetActive(parent.activeSelf);
+            var t = parent.transform;
+            var offset = host.Offset(slot);
+            var point = t.position + Vector3.up * SurfaceHeight(host);
             if (host is WallItem)
             {
-                // Use the preview transform too, so a loaded shelf moves as one unit.
-                var t = parent.transform;
                 var along = Mathf.Abs(t.forward.z) > .5f ? Vector3.right : Vector3.forward;
-                var point = t.position + along * (second ? .4f : -.4f) + t.forward * .14f;
-                point.y += SurfaceHeight(host);
-                model.transform.SetPositionAndRotation(point, t.rotation * Quaternion.Euler(0, rotation, 0));
-                SetBlocked(model, invalid);
-                return;
+                return point + along * offset.x + t.forward * offset.z + Vector3.up * offset.y;
             }
-
-            var center = pose.Area.center;
-            if (host.Kind == FurnitureKind.Desk && second && accessorySizes.ContainsKey(model))
-            {
-                center = DeskLayout.AccessoryCenter(pose);
-                // Keep the corner clear of raised backs and side partitions.
-                if (raisedDesks.Contains(parent))
-                    center += (Vector2)pose.Forward * .115f + new Vector2(pose.Forward.y, -pose.Forward.x) * .045f;
-            }
-            if (host.Kind == FurnitureKind.ReceptionDesk)
-            {
-                // The phone rests on the staff side, below the visitor ledge.
-                var front = (Vector2)pose.Forward;
-                center += new Vector2(-front.y, front.x) * .82f - front * .07f;
-            }
+            if (host.Kind == FurnitureKind.Desk && slot >= host.FirstAccessory && raisedDesks.Contains(parent))
+                offset += new Vector3(.045f, 0, .115f);
             if (host.Kind == FurnitureKind.Bookshelf)
             {
-                // Follow the actual shelf, including the rear inset and the current rotation.
                 var bounds = surfaces[parent][0].bounds;
-                center = new Vector2(bounds.center.x - floor.bounds.min.x, bounds.center.z - floor.bounds.min.z);
+                point.x = bounds.center.x;
+                point.z = bounds.center.z;
             }
-            var anchor = new FloorPlacement(pose.Area.min, Vector2Int.one, (pose.Rotation + rotation) % 360);
-            ShowAt(model, anchor, invalid, center, SurfaceHeight(host));
+            return point + t.rotation * offset;
+        }
+
+        void ShowMounted(GameObject model, PlacedItem host, int slot, bool invalid, int rotation)
+        {
+            var parent = models[host];
+            model.SetActive(parent.activeSelf);
+            if (host.Surface == SurfaceType.TVStand && slot == 0)
+            {
+                var size = accessorySizes[model];
+                model.transform.localScale = Vector3.one * Mathf.Min(1, .76f / size.x, .38f / size.z);
+            }
+            else
+            {
+                // These floor models face local -Z. Let a new accessory face the
+                // reader, while keeping R relative to the surface as it turns.
+                if (host.Surface is SurfaceType.Table or SurfaceType.CoffeeTable or SurfaceType.TVStand)
+                    rotation += 180;
+                ScaleAccessory(model, host.Surface, rotation);
+            }
+            model.transform.SetPositionAndRotation(MountPoint(host, slot),
+                parent.transform.rotation * Quaternion.Euler(0, rotation, 0));
+            SetBlocked(model, invalid);
         }
 
         void ShowSeat(GameObject model, FloorPlacement deskPose, bool invalid)
@@ -1155,18 +1213,17 @@ namespace MyMangaPublisher.Offices
         {
             bool editing = (IsPlacing || dragging) && !HoldingAttachment;
             var plan = editing && hasPointer
-                ? Grid.Plan(pending?.Kind ?? active.Kind, candidate, active, targetShelf, pending?.AllowedSurfaces, pending?.AssetId)
+                ? Grid.Plan(pending?.Kind ?? active.Kind, candidate, active, targetShelf, pending?.AllowedSurfaces, pending?.AssetId, targetSlot)
                 : default;
             bool valid = editing && hovered != None && plan.Valid;
             bool snapping = valid && plan.TargetSurface != null;
             if (editing)
             {
                 var model = IsPlacing ? pending.Preview : models[active];
-                if (MovingSurfaceItem)
+                if (MovingSurfaceItem || MovingTV && plan.TargetSurface != null)
                 {
                     if (plan.TargetSurface != null)
-                        ShowMounted(model, plan.TargetSurface, plan.TargetSurface.Placement,
-                            plan.TargetSurface.UsesSecondSlot(pending?.Kind ?? active.Kind, candidate.Area.min), !valid, MovingAccessory ? candidate.Rotation : 0);
+                        ShowMounted(model, plan.TargetSurface, plan.Slot, !valid, MovingAccessory ? candidate.Rotation : 0);
                     else if (!hideUnsupportedSurfacePreview && (blockedPreviewCell.HasValue || hasPointer))
                     {
                         var cell = blockedPreviewCell ?? candidate.Area.position;
@@ -1181,6 +1238,7 @@ namespace MyMangaPublisher.Offices
                     if (IsPlacing) model.SetActive(hasPointer);
                     if (hasPointer)
                     {
+                        if (MovingTV) model.transform.localScale = Vector3.one;
                         if (snapping) ShowSeat(model, plan.TargetDesk.Placement, false);
                         else ShowAt(model, candidate, !valid);
                         if (active != null) ShowAttachments(active, candidate, !valid);
@@ -1203,7 +1261,7 @@ namespace MyMangaPublisher.Offices
             colors.SetVector(Hover, BoundsOf(floorMode ? Grid.Flooring.Preview : hoverArea));
             colors.SetVector(Selection, BoundsOf(selection));
             colors.SetFloat(Blocked, (editing && !valid) || (wallMode && wallTool.Blocked) ? 1 : 0);
-            var pose = snapping ? (MovingSurfaceItem ? plan.TargetSurface.Placement : new DeskLayout(plan.TargetDesk.Placement).ChairPose) :
+            var pose = snapping ? (MovingSurfaceItem || MovingTV ? plan.TargetSurface.Placement : new DeskLayout(plan.TargetDesk.Placement).ChairPose) :
                 editing ? candidate : active?.Placement ?? default;
             bool showFacing = editing ? MovingChair && !snapping :
                 active?.Kind == FurnitureKind.Chair && active.AttachedTo == null;
@@ -1223,8 +1281,10 @@ namespace MyMangaPublisher.Offices
                 readout = $"{SelectedDecor.DisplayName}    /    {SelectedDecor.PlacementAt(DecorChoice)}    /    ${SelectedDecor.price}    /    Assets   ${Grid.AssetCost:0}";
                 if (SelectedDecor.tool == BuildTool.Prop)
                 {
-                    hint = MovingSurfaceItem && plan.TargetSurface != null && !valid ? "Slot occupied   ·   Choose a free spot" :
-                        targetShelf != null ? "Click to place on this half of the shelf   ·   R to rotate" :
+                    hint = (MovingSurfaceItem || MovingTV) && plan.TargetSurface != null && !valid ?
+                        "Blocked   ·   Check the slot and clearance" :
+                        targetShelf != null ? "Click to place in this shelf slot   ·   R to rotate" :
+                        MovingTV ? "Place on the floor or snap to a TV stand" :
                         cooler ? CoolerHint(hasPointer && !valid) :
                         MovingSurfaceItem ? "Place on a " + SelectedDecor.placement + "   ·   R to rotate" :
                         hasPointer && !valid ? "Blocked   ·   Keep the whole item on free tiles" :
@@ -1287,12 +1347,13 @@ namespace MyMangaPublisher.Offices
                 MovingSurfaceItem && snapping ? "Release to place on this surface" :
                 MovingSurfaceItem && plan.TargetSurface != null && !valid &&
                     (pending?.Kind == FurnitureKind.DeskPreset || active?.Kind == FurnitureKind.DeskPreset ||
-                     plan.TargetSurface.SecondaryMount?.Kind == FurnitureKind.DeskPreset) ?
+                     plan.TargetSurface.PrimaryMount?.Kind == FurnitureKind.DeskPreset) ?
                     "Blocked   ·   A desk preset needs the entire desktop" :
                 MovingSurfaceItem && hasPointer && plan.TargetSurface != null ? "Blocked   ·   Check the slot and clearance" :
                 pending?.Kind == FurnitureKind.DeskPreset ? "Choose an empty desk   ·   Esc or Delete to cancel" :
                 MovingSurfaceItem && IsPlacing ? "Choose a compatible surface   ·   Esc or Delete to cancel" :
                 MovingSurfaceItem ? "Drag to a free surface   ·   Release elsewhere to return   ·   Delete to remove" :
+                MovingTV && snapping ? "Release to attach to the TV stand" :
                 snapping ? "Release on desk to connect   ·   Reserves 2×2 tiles" :
                 plan.TargetDesk?.ConnectedChair != null ? "Blocked   ·   This desk already has a chair" :
                 plan.TargetDesk != null ? "Blocked   ·   Clear both tiles in front of the desk" :

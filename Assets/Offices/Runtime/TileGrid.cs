@@ -9,13 +9,15 @@ namespace MyMangaPublisher.Offices
         public bool Valid { get; }
         public RectInt Area { get; }
         public PlacedItem TargetSurface { get; }
+        public int Slot { get; }
         public PlacedItem TargetDesk => TargetSurface?.Kind == FurnitureKind.Desk ? TargetSurface : null;
 
-        internal PlacementPlan(bool valid, RectInt area, PlacedItem targetSurface = null)
+        internal PlacementPlan(bool valid, RectInt area, PlacedItem targetSurface = null, int slot = -1)
         {
             Valid = valid;
             Area = area;
             TargetSurface = targetSurface;
+            Slot = slot;
         }
     }
 
@@ -79,8 +81,11 @@ namespace MyMangaPublisher.Offices
         public int Width => occupied.GetLength(0);
         public int Depth => occupied.GetLength(1);
 
-        public TileGrid(int width, int depth)
+        internal SurfaceSlots Slots { get; }
+
+        public TileGrid(int width, int depth, SurfaceSlots slots = null)
         {
+            Slots = slots ?? new SurfaceSlots();
             if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
             if (depth <= 0) throw new ArgumentOutOfRangeException(nameof(depth));
             occupied = new PlacedItem[width, depth];
@@ -592,7 +597,7 @@ namespace MyMangaPublisher.Offices
 
         // Both the hover preview and the final drop use this read-only check.
         public PlacementPlan Plan(FurnitureKind kind, FloorPlacement target, PlacedItem moving = null,
-            WallItem shelf = null, SurfaceType? surfaces = null, string assetId = null)
+            WallItem shelf = null, SurfaceType? surfaces = null, string assetId = null, int slot = -1)
         {
             assetId ??= moving?.AssetId;
             if (moving != null && (!Owns(moving) || moving.Kind != kind || moving.Placement.Size != target.Size))
@@ -608,23 +613,29 @@ namespace MyMangaPublisher.Offices
                 return new PlacementPlan(false, default);
             if (kind == FurnitureKind.Rug)
                 return new PlacementPlan(RugFits(target.Area, moving), target.Area);
-            if (allowed != SurfaceType.None)
+            // TVs can also stand on the floor. Only a stand accepts a mounted screen.
+            bool screen = kind == FurnitureKind.Television && ItemAt(target.Area.min)?.Surface == SurfaceType.TVStand;
+            if (allowed != SurfaceType.None || screen)
             {
                 var host = shelf ?? ItemAt(target.Area.min);
-                if (target.Size != Vector2Int.one || host == null || (host.Surface & allowed) == 0)
+                if (!screen && (target.Size != Vector2Int.one || host == null || (host.Surface & allowed) == 0))
                     return new PlacementPlan(false, default);
 
-                // A compatible but occupied surface still shows a blocked preview.
-                var occupant = host.UsesSecondSlot(kind, target.Area.min) ? host.SecondaryMount : host.PrimaryMount;
+                bool accessory = kind == FurnitureKind.SurfaceItem;
+                if (!accessory) slot = 0;
+                else if (slot == -1) slot = host.SlotAt(target.Area.min);
+                if (slot < (accessory ? host.FirstAccessory : 0) || slot >= host.Mounts.Length)
+                    return new PlacementPlan(false, default);
+                var occupant = host.Mounts[slot];
                 bool free = occupant == null || occupant == moving;
-                // Full layouts span the entire desktop. A normal computer still shares it with a prop.
-                if (host.Surface == SurfaceType.Desk && (kind == FurnitureKind.DeskPreset ||
-                    host.SecondaryMount?.Kind == FurnitureKind.DeskPreset))
-                    free &= host.PrimaryMount == null && (host.SecondaryMount == null || host.SecondaryMount == moving);
+                if (kind == FurnitureKind.DeskPreset)
+                    foreach (var child in host.Mounts)
+                        if (child != null && child != moving) free = false;
+                if (host.PrimaryMount?.Kind == FurnitureKind.DeskPreset && host.PrimaryMount != moving) free = false;
                 if (free && shelf == null && lowerShelves.Count > 0)
-                    free = ClearsShelves(host.Placement.Area, HeightOf(host.AssetId) +
+                    free = ClearsShelves(host.Placement.Area, HeightOf(host.AssetId) + host.Offset(slot).y +
                         HeightOf(assetId, host.Surface, target.Rotation));
-                return new PlacementPlan(free, host.Placement.Area, host);
+                return new PlacementPlan(free, host.Placement.Area, host, slot);
             }
 
             if (kind == FurnitureKind.Chair)
@@ -658,7 +669,7 @@ namespace MyMangaPublisher.Offices
         }
 
         public bool TryPlace(string assetId, decimal price, FloorPlacement placement, out PlacedItem item,
-            FurnitureKind kind = FurnitureKind.Other, WallItem shelf = null, SurfaceType? surfaces = null)
+            FurnitureKind kind = FurnitureKind.Other, WallItem shelf = null, SurfaceType? surfaces = null, int slot = -1)
         {
             if (kind == FurnitureKind.SurfaceItem && surfaces == SurfaceType.None) { item = null; return false; }
             item = kind switch
@@ -669,41 +680,43 @@ namespace MyMangaPublisher.Offices
                 FurnitureKind.Computer => new ComputerItem(assetId, price, placement),
                 _ => new PlacedItem(assetId, price, placement, kind)
             };
-            if (TryPlace(item, shelf)) return true;
+            if (TryPlace(item, shelf, slot)) return true;
             item = null;
             return false;
         }
 
         // Custom items can be placed directly without registering a new furniture kind.
-        public bool TryPlace(PlacedItem item, WallItem shelf = null)
+        public bool TryPlace(PlacedItem item, WallItem shelf = null, int slot = -1)
         {
             if (item == null || item.Owner != null) return false;
-            var plan = Plan(item.Kind, item.Placement, shelf: shelf, surfaces: item.AllowedSurfaces, assetId: item.AssetId);
+            var plan = Plan(item.Kind, item.Placement, shelf: shelf, surfaces: item.AllowedSurfaces, assetId: item.AssetId, slot: slot);
             if (!plan.Valid) return false;
             var pose = item.Placement;
             var host = plan.TargetSurface;
-            Place(item, pose, host);
-            History?.Record(() => Remove(item), () => Place(item, pose, host));
+            Place(item, pose, host, plan.Slot);
+            History?.Record(() => Remove(item), () => Place(item, pose, host, plan.Slot));
             return true;
         }
 
-        void Place(PlacedItem item, FloorPlacement pose, PlacedItem host)
+        void Place(PlacedItem item, FloorPlacement pose, PlacedItem host, int slot = -1)
         {
             if (item is WallItem mount) IndexMount(mount, true);
             item.Owner = this;
-            Put(item, pose, host);
+            item.PrepareSlots();
+            Put(item, pose, host, slot);
             AssetCost += item.PurchasePrice;
             ItemChanged?.Invoke(item);
         }
 
-        public bool TryMove(PlacedItem item, FloorPlacement target, WallItem shelf = null)
+        public bool TryMove(PlacedItem item, FloorPlacement target, WallItem shelf = null, int slot = -1)
         {
             if (item == null) return false;
-            var plan = Plan(item.Kind, target, item, shelf);
+            var plan = Plan(item.Kind, target, item, shelf, slot: slot);
             if (!plan.Valid) return false;
 
             var previous = item.Placement;
             var oldHost = item.AttachedTo;
+            int oldSlot = item.MountSlot;
             var nextHost = plan.TargetSurface;
             // Surface drags and their undo records use angles relative to the host.
             if (item is SurfaceItem accessory)
@@ -711,16 +724,16 @@ namespace MyMangaPublisher.Offices
             if (oldHost == nextHost)
             {
                 if (oldHost == null && previous.Area.Equals(target.Area) && previous.Rotation == target.Rotation) return true;
-                bool sameSlot = shelf == null || previous.Area.min == target.Area.min;
+                bool sameSlot = oldSlot == plan.Slot;
                 if (oldHost != null && sameSlot && (item is not SurfaceItem || previous.Rotation == target.Rotation)) return true;
             }
 
-            Move(item, target, nextHost);
-            History?.Record(() => Move(item, previous, oldHost), () => Move(item, target, nextHost));
+            Move(item, target, nextHost, plan.Slot);
+            History?.Record(() => Move(item, previous, oldHost, oldSlot), () => Move(item, target, nextHost, plan.Slot));
             return true;
         }
 
-        void Move(PlacedItem item, FloorPlacement target, PlacedItem host)
+        void Move(PlacedItem item, FloorPlacement target, PlacedItem host, int slot)
         {
             // Moving a desk carries its attachments. Moving an attachment
             // releases just its own link.
@@ -728,19 +741,19 @@ namespace MyMangaPublisher.Offices
             if (item.ConnectedChair != null) Fill(item.ConnectedChair.OccupiedArea, item.ConnectedChair, remove: true);
             Disconnect(item);
             if (item is SurfaceItem accessory) accessory.RotationOffset = target.Rotation;
-            Put(item, target, host);
+            Put(item, target, host, slot);
             ItemChanged?.Invoke(item);
         }
 
-        void Put(PlacedItem item, FloorPlacement pose, PlacedItem host)
+        void Put(PlacedItem item, FloorPlacement pose, PlacedItem host, int slot)
         {
             if (host != null)
             {
                 item.AttachedTo = host;
-                if (item.AllowedSurfaces != SurfaceType.None)
+                if (slot >= 0)
                 {
-                    if (host.UsesSecondSlot(item.Kind, pose.Area.min)) host.SecondaryMount = item;
-                    else host.PrimaryMount = item;
+                    item.MountSlot = slot;
+                    host.Mounts[slot] = item;
                     host.UpdateMounts();
                     return;
                 }
@@ -763,8 +776,11 @@ namespace MyMangaPublisher.Offices
         {
             var host = attachment.AttachedTo;
             if (host == null) return;
-            if (host.PrimaryMount == attachment) host.PrimaryMount = null;
-            else if (host.SecondaryMount == attachment) host.SecondaryMount = null;
+            if (attachment.IsMounted)
+            {
+                host.Mounts[attachment.MountSlot] = null;
+                attachment.MountSlot = -1;
+            }
             else host.ConnectedChair = null;
             attachment.AttachedTo = null;
         }
@@ -790,7 +806,7 @@ namespace MyMangaPublisher.Offices
             {
                 if (item is SurfaceItem prop && item.AttachedTo is PlacedItem host)
                 {
-                    if (!ClearsShelves(host.Placement.Area, HeightOf(host.AssetId) +
+                    if (!ClearsShelves(host.Placement.Area, HeightOf(host.AssetId) + host.Offset(prop.MountSlot).y +
                         HeightOf(source.name, host.Surface, prop.RotationOffset))) return false;
                 }
                 else if (!ClearsShelves(item.OccupiedArea, FloorTop(source.name, item))) return false;
@@ -827,15 +843,16 @@ namespace MyMangaPublisher.Offices
             var pose = item.Placement;
             var host = item.AttachedTo;
             var chair = item.ConnectedChair;
-            var first = item.PrimaryMount;
-            var second = item.SecondaryMount;
+            int slot = item.MountSlot;
+            var contents = item.MountedItem == null ? null : (PlacedItem[])item.Mounts.Clone();
             return remove =>
             {
                 if (remove) { Remove(item); return; }
-                Place(item, pose, host);
+                Place(item, pose, host, slot);
                 if (chair != null) Place(chair, chair.Placement, item);
-                if (first != null) Place(first, first.Placement, item);
-                if (second != null) Place(second, second.Placement, item);
+                if (contents == null) return;
+                for (int i = 0; i < contents.Length; i++)
+                    if (contents[i] != null) Place(contents[i], contents[i].Placement, item, i);
             };
         }
 
@@ -843,8 +860,8 @@ namespace MyMangaPublisher.Offices
         {
             // Remove only actual attachments. Nearby loose chairs are independent.
             if (item.ConnectedChair != null) Remove(item.ConnectedChair);
-            if (item.PrimaryMount != null) Remove(item.PrimaryMount);
-            if (item.SecondaryMount != null) Remove(item.SecondaryMount);
+            foreach (var child in item.Mounts)
+                if (child != null) Remove(child);
             if (item is WallItem mount) IndexMount(mount, false);
             Fill(item.OccupiedArea, item, remove: true);
             Disconnect(item);

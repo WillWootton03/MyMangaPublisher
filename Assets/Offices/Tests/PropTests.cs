@@ -340,7 +340,8 @@ namespace MyMangaPublisher.Offices.Tests
             foreach (var entry in catalogue.items)
             {
                 if (entry.tool != BuildTool.Prop) continue;
-                Assert.AreEqual(entry.IsAccessory, entry.Matches(BuildRoom.All, BuildCategory.DeskItems), entry.label);
+                Assert.AreEqual(entry.IsAccessory && entry.allowedSurfaces.HasFlag(SurfaceType.Desk),
+                    entry.Matches(BuildRoom.All, BuildCategory.DeskItems), entry.label);
                 Assert.AreNotEqual(entry.IsAccessory, entry.Matches(BuildRoom.All, BuildCategory.FloorProps), entry.label);
             }
         }
@@ -352,8 +353,14 @@ namespace MyMangaPublisher.Offices.Tests
             foreach (var entry in catalogue.items)
             {
                 if (entry.tool != BuildTool.Prop) continue;
-                var size = entry.propKind == FurnitureKind.Bookshelf || entry.label == "Credenza" ||
-                    entry.label == "Office lockers" ? new Vector2Int(2, 1) : Vector2Int.one;
+                var size = entry.label switch
+                {
+                    "Sofa" => new Vector2Int(3, 1),
+                    "Credenza" or "Office lockers" or "Copier / printer" or "Standing whiteboard" or
+                    "Standing presentation board" or "Waiting bench" or "Coffee table" or "TV stand" or
+                    "Television" or "Reading table" => new Vector2Int(2, 1),
+                    _ => entry.propKind == FurnitureKind.Bookshelf ? new Vector2Int(2, 1) : Vector2Int.one
+                };
                 Assert.AreEqual(size, entry.size, entry.label);
                 Assert.Positive(entry.price, entry.label);
                 int count = entry.HasVariants ? entry.variants.Length : 1;
@@ -363,7 +370,7 @@ namespace MyMangaPublisher.Offices.Tests
                     Assert.NotNull(source, entry.label);
                     Assert.True(ids.Add(source.name), source.name);
                     Assert.NotNull(source.GetComponentInChildren<MeshRenderer>(true), source.name);
-                    if (entry.HasVariants) Assert.That(entry.variants[i].thumbnail, Is.InRange(0, 575));
+                    if (entry.HasVariants) Assert.That(entry.variants[i].thumbnail, Is.InRange(0, 921));
 
                     var grid = new TileGrid(8, 8);
                     var origin = new Vector2Int(4, 4);
@@ -374,7 +381,9 @@ namespace MyMangaPublisher.Offices.Tests
                     {
                         Assert.False(grid.TryPlace(source.name, entry.price, pose, out _, entry.propKind));
                         var desk = new FloorPlacement(origin, new Vector2Int(2, 1));
-                        Assert.True(grid.TryPlace("desk", 300m, desk, out _, FurnitureKind.Desk));
+                        if (entry.label == "Cushion")
+                            Assert.True(grid.TryPlace("seat", 80m, pose, out _, FurnitureKind.ReadingChair));
+                        else Assert.True(grid.TryPlace("desk", 300m, desk, out _, FurnitureKind.Desk));
                     }
                     Assert.True(grid.TryPlace(source.name, entry.price, pose, out var item, entry.propKind, surfaces: entry.allowedSurfaces), source.name);
                     Assert.False(grid.TryPlace(source.name, entry.price, pose, out _, entry.propKind));
@@ -425,7 +434,7 @@ namespace MyMangaPublisher.Offices.Tests
                     Assert.AreEqual(i, entry.Resolve(row.era, row.variant, row.style), entry.label);
                 }
             }
-            Assert.AreEqual(507, ids.Count);
+            Assert.AreEqual(850, ids.Count);
         }
 
         BuildCatalogue.Entry Card(string label) =>

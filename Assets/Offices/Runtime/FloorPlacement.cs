@@ -46,10 +46,41 @@ namespace MyMangaPublisher.Offices
     }
 
     public enum FurnitureKind { Other, Desk, Chair, Computer, Table, Bookshelf, SurfaceItem, Rug, WallItem,
-        FloorPlant, WaterCooler, Bin, MangaRack, DeskPreset, ReceptionDesk }
+        FloorPlant, WaterCooler, Bin, MangaRack, DeskPreset, ReceptionDesk,
+        CoffeeTable, TVStand, Sofa, ReadingChair, Television }
 
     [Flags]
-    public enum SurfaceType { None = 0, Desk = 1, Table = 2, Bookshelf = 4, WallShelf = 8, ReceptionDesk = 16 }
+    public enum SurfaceType { None = 0, Desk = 1, Table = 2, Bookshelf = 4, WallShelf = 8, ReceptionDesk = 16,
+        CoffeeTable = 32, TVStand = 64, Sofa = 128, ReadingChair = 256 }
+
+    // One layout per surface type. Only the occupants belong to individual purchases.
+    [Serializable]
+    public sealed class SurfaceSlots
+    {
+        public Vector3[] desk = { DeskLayout.DefaultAccessoryOffset };
+        public Vector3[] wallShelf = { new(-.4f, 0, .14f), new(.4f, 0, .14f) };
+        public Vector3[] coffeeTable = { new(-.30f, 0, 0), new(.30f, 0, 0) };
+        public Vector3[] tvStand = { new(-.54f, 0, 0), new(.54f, 0, 0) };
+        public Vector3[] table = { new(-.43f, 0, -.12f), new(.43f, 0, -.12f) };
+        public Vector3[] bookshelf = { Vector3.zero };
+        public Vector3[] receptionDesk = { new(-.82f, 0, -.07f) };
+        public Vector3[] sofa = { new(-.58f, 0, 0), new(.58f, 0, 0) };
+        public Vector3[] readingChair = { Vector3.zero };
+
+        public Vector3[] For(SurfaceType type) => type switch
+        {
+            SurfaceType.Desk => desk,
+            SurfaceType.WallShelf => wallShelf,
+            SurfaceType.CoffeeTable => coffeeTable,
+            SurfaceType.TVStand => tvStand,
+            SurfaceType.Table => table,
+            SurfaceType.Bookshelf => bookshelf,
+            SurfaceType.ReceptionDesk => receptionDesk,
+            SurfaceType.Sofa => sofa,
+            SurfaceType.ReadingChair => readingChair,
+            _ => Array.Empty<Vector3>()
+        };
+    }
 
     public static class SurfaceRules
     {
@@ -58,6 +89,10 @@ namespace MyMangaPublisher.Offices
             FurnitureKind.Desk => SurfaceType.Desk,
             FurnitureKind.ReceptionDesk => SurfaceType.ReceptionDesk,
             FurnitureKind.Table => SurfaceType.Table,
+            FurnitureKind.CoffeeTable => SurfaceType.CoffeeTable,
+            FurnitureKind.TVStand => SurfaceType.TVStand,
+            FurnitureKind.Sofa => SurfaceType.Sofa,
+            FurnitureKind.ReadingChair => SurfaceType.ReadingChair,
             FurnitureKind.Bookshelf => SurfaceType.Bookshelf,
             _ => SurfaceType.None
         };
@@ -66,7 +101,8 @@ namespace MyMangaPublisher.Offices
         public static SurfaceType AllowedSurfaces(this FurnitureKind kind) => kind switch
         {
             FurnitureKind.Computer or FurnitureKind.DeskPreset => SurfaceType.Desk,
-            FurnitureKind.SurfaceItem => SurfaceType.Desk | SurfaceType.Table | SurfaceType.Bookshelf | SurfaceType.WallShelf,
+            FurnitureKind.SurfaceItem => SurfaceType.Desk | SurfaceType.Table | SurfaceType.Bookshelf |
+                SurfaceType.WallShelf | SurfaceType.CoffeeTable | SurfaceType.TVStand,
             _ => SurfaceType.None
         };
     }
@@ -83,11 +119,11 @@ namespace MyMangaPublisher.Offices
         public Vector2 ChairCenter => Footprint.center;
 
         // From the seated person's perspective, right is local -X and back is -Z.
+        internal static readonly Vector3 DefaultAccessoryOffset = new(-.62f, 0, -.20f);
         public static Vector2 AccessoryCenter(FloorPlacement desk)
         {
-            var front = desk.Forward;
-            var right = new Vector2(-front.y, front.x);
-            return desk.Area.center + right * .62f - (Vector2)front * .20f;
+            var offset = Quaternion.Euler(0, desk.Rotation, 0) * DefaultAccessoryOffset;
+            return desk.Area.center + new Vector2(offset.x, offset.z);
         }
 
         public DeskLayout(FloorPlacement desk)

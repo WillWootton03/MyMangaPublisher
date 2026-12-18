@@ -14,6 +14,7 @@ namespace MyMangaPublisher.Offices
         [SerializeField, Min(.01f)] float deskItemScale = 1.25f;
         [SerializeField, Min(.01f)] float shelfItemScale = 1.65f;
         readonly Dictionary<GameObject, Vector3> accessorySizes = new();
+        readonly Dictionary<GameObject, float> surfaceHeights = new();
         readonly HashSet<GameObject> raisedDesks = new();
         GameObject decorPreview;
         WallItem movingWallItem;
@@ -58,6 +59,7 @@ namespace MyMangaPublisher.Offices
             if (model == null) return;
             raisedDesks.Remove(model);
             accessorySizes.Remove(model);
+            surfaceHeights.Remove(model);
             surfaces.Remove(model);
             model.SetActive(false);
             Destroy(model);
@@ -107,6 +109,18 @@ namespace MyMangaPublisher.Offices
             // Normalize around a common pivot. Imported origins vary between models.
             var root = new GameObject(source.name);
             var art = Instantiate(source, root.transform, false).transform;
+            if (entry.HasVariants && entry.variants[choice].companion != null)
+            {
+                // Both pieces use one inventory ID, material pass and collision footprint.
+                var pair = new GameObject("Accessory pair").transform;
+                pair.SetParent(root.transform, false);
+                art.SetParent(pair, false);
+                var other = Instantiate(entry.variants[choice].companion, pair, false).transform;
+                var first = art.GetComponentInChildren<MeshRenderer>().bounds;
+                var next = other.GetComponentInChildren<MeshRenderer>().bounds;
+                other.localPosition += Vector3.right * (first.max.x - next.min.x + .035f);
+                art = pair;
+            }
             bool prop = entry.tool == BuildTool.Prop;
             if (prop && !entry.IsAccessory) art.Rotate(0, 180, 0, Space.World);
             if (entry.tool == BuildTool.MeetingTable) FitMeetingSet(art);
@@ -146,6 +160,14 @@ namespace MyMangaPublisher.Offices
                 if ((entry.allowedSurfaces & SurfaceType.ReceptionDesk) != 0)
                     RegisterAccessoryHeights(SurfaceType.ReceptionDesk);
                 RegisterAccessoryHeights(SurfaceType.Bookshelf);
+                RegisterAccessoryHeights(SurfaceType.CoffeeTable);
+                RegisterAccessoryHeights(SurfaceType.TVStand);
+                RegisterAccessoryHeights(SurfaceType.Table);
+                if ((entry.allowedSurfaces & SurfaceType.Sofa) != 0)
+                {
+                    RegisterAccessoryHeights(SurfaceType.Sofa);
+                    RegisterAccessoryHeights(SurfaceType.ReadingChair);
+                }
                 ScaleAccessory(root, SurfaceType.Desk, 0);
 
                 void RegisterAccessoryHeights(SurfaceType host)
@@ -162,6 +184,12 @@ namespace MyMangaPublisher.Offices
                     (size.y - clearance) / bounds.size.z));
                 scale = Vector3.one * fit;
                 anchor = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+                // Measure the usable plane below the built-in lamps and seat backs.
+                if (entry.propKind == FurnitureKind.Table) surfaceHeights[root] = .764f * fit;
+                if (entry.propKind is FurnitureKind.Sofa or FurnitureKind.ReadingChair)
+                    surfaceHeights[root] = .45f * fit;
+                if (entry.propKind == FurnitureKind.Television)
+                    accessorySizes[root] = bounds.size * fit;
                 // The shelf front faces local -Z. Leave one centimetre between
                 // the back and a wall, even when the shelf rotates away from it.
                 if (entry.propKind == FurnitureKind.Bookshelf || entry.propKind == FurnitureKind.MangaRack)
@@ -258,8 +286,15 @@ namespace MyMangaPublisher.Offices
             // The usable desktop corner clears the monitor, papers and outer edge.
             // A shelf allows more width but must clear the wall and the board above.
             float scale = shelf ? shelfItemScale : deskItemScale;
-            var limit = shelf ? new Vector3(.72f, .50f, host == SurfaceType.WallShelf ? .278f : .34f)
-                              : new Vector3(.34f, .56f, .36f);
+            var limit = host switch
+            {
+                SurfaceType.WallShelf => new Vector3(.72f, .50f, .278f),
+                SurfaceType.Bookshelf => new Vector3(.72f, .50f, .34f),
+                SurfaceType.CoffeeTable or SurfaceType.Table => new Vector3(.48f, .6f, .42f),
+                SurfaceType.TVStand => new Vector3(.28f, .45f, .32f),
+                SurfaceType.Sofa or SurfaceType.ReadingChair => new Vector3(.40f, .38f, .32f),
+                _ => new Vector3(.34f, .56f, .36f)
+            };
             float fit = Mathf.Min(limit.x / size.x, Mathf.Min(limit.y / size.y, limit.z / size.z));
             return Mathf.Min(scale, fit);
         }
@@ -291,8 +326,7 @@ namespace MyMangaPublisher.Offices
                 if (child != null && !(dragging && active == child && !HoldingAttachment))
                     models[child].SetActive(visible);
             }
-            Toggle(item.PrimaryMount);
-            Toggle(item.SecondaryMount);
+            foreach (var child in item.Mounts) Toggle(child);
         }
 
         // Search only wall faces alongside the pointer ray. The shelf and its
@@ -312,9 +346,10 @@ namespace MyMangaPublisher.Offices
                 void Hit(PlacedItem item)
                 {
                     if (item == null || item == active && dragging) return;
-                    foreach (var part in surfaces[models[item]])
+                    var parts = surfaces[models[item]];
+                    for (int i = 0; i < parts.Length;)
                     {
-                        var box = part.bounds;
+                        var box = NextPickBounds(item, parts, ref i);
                         if (placing && item == board)
                         {
                             // Give the thin board a target just above its top face.
@@ -332,8 +367,7 @@ namespace MyMangaPublisher.Offices
                 Hit(board);
                 if (!placing)
                 {
-                    Hit(board.PrimaryMount);
-                    Hit(board.SecondaryMount);
+                    foreach (var child in board.Mounts) Hit(child);
                 }
             }
 

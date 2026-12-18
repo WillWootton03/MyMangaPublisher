@@ -161,11 +161,31 @@ Marketers can share offices with editors. Each needs a phone and the current dec
 
 Use the table below for item footprints, base prices and service capacity. “Serves” counts staff per item. The [research system](Research.md#research-nodes) tracks each category’s unlocked equipment, including decade and building fixtures. Each gated model references a stable research node string ID. Starting equipment needs no node. Start with 1980s equipment. A new decade makes upgrades eligible for research. Validate the model against completed research for the category before placement. New models give slightly better bonuses. Keep the purchased model and price on existing items. Read the model’s era from its research definition without storing a separate decade on the item.
 
-Use distinct placement types for floor tiles, desk attachments, wall mounts and exterior-wall mounts. A computer, phone and fax can share the same desk. Windows require an exterior edge. Walls and doors occupy tile edges. Check room compatibility and available space before charging.
+Use distinct placement types for floor tiles, surface attachments, wall mounts and exterior-wall mounts. Windows require an exterior edge. Walls and doors occupy tile edges. Check room compatibility and available space before charging.
+
+### Surface placement
+
+| Surface | Accessory slots | Other attachments |
+| --- | ---: | --- |
+| Office or research desk | 1 | Dedicated computer mount. A full desk preset occupies the whole desktop. |
+| Wall shelf | 2 per shelf | Upper and middle shelves have independent slots. |
+| Coffee table or reading table | 2 | Keep the reading lamps clear. |
+| TV stand | 2 | A TV fits between the accessories. |
+| Reception desk | 1 | Phone only. |
+| Bookshelf | 1 | Compatible small plants only. |
+| Sofa or reading chair | 2 or 1 | Cushions only. |
+
+In the placement prototype, the phone and fax compete for the same desk slot. The planned [marketer equipment](#marketers-in-offices) requirement needs a separate solution when staffing is implemented. A writing tool and ink pot use one slot together, as does a speaker pair. Accessories need a compatible surface and move, rotate and sell with it. Move or remove an accessory individually to free just its slot.
+
+Edit **BuildCatalogue → Surface Slots** before starting play. Each array entry adds one target. X and Z offset it from the surface center, Y raises it above the top. Positions turn with the furniture. On shelves, X follows the wall grid and Z projects into the room. Each placed surface stores its own occupants. Leave enough space between positions for the models.
+
+### Door placement
 
 Doors require an interior wall and one walkable tile on each side. Enforce this in either placement order. Reject furniture, connected chairs and lower shelves that would obstruct either tile, including when moved. Rugs and upper shelves leave the tiles walkable. Moving or removing a door releases its old tiles unless another door still needs them.
 
 Show a red outline and tint when a new or moving door snaps to an invalid wall. While dragging, show the original wall with its finishes intact. Cancelling or dropping on an invalid edge restores the original door without a charge or undo entry.
+
+### Footprints and prices
 
 | Room | Asset | Size (tiles) | Serves | Base cost | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -178,10 +198,10 @@ Show a red outline and tint when a new or moving door snaps to an invalid wall. 
 | Research room | Desk | 1 × 2 | | $300 | One per researcher |
 | Research room | Computer | On a desk | | $500 | One per researcher. By decade |
 | Research room | Chair | 1 × 1 | | $80 | One per researcher |
-| Research room | Whiteboard | Wall | | TBD | Optional. No RP bonus in this test. |
+| Research room | Whiteboard | 2 wall tiles or 1 × 2 standing | | $200 | Optional. No RP bonus in this test. |
 | Research room | Reference bookshelf | 1 × 2 | | $300 | +5% team RP each, up to two per room |
 | Meeting room | Meeting table with six chairs | 3 × 4 | 6 | $600 | One item. The tabletop is 3 tiles long and 2 wide. Three chairs along each long side add two rows to the width. Move, rotate, change and sell the entire set together. |
-| Meeting room | Presentation board | 1 × 2, on a wall | | $300 | Optional. Progresses from blackboard to whiteboard, overhead projector, digital projector and large screen |
+| Meeting room | Presentation board | 2 wall tiles or 1 × 2 standing | | $300 | Optional. Progresses from blackboard to whiteboard, overhead projector, digital projector and large screen |
 | Kitchen | Oven | 1 × 1 | 4 | $800 | |
 | Kitchen | Fridge | 1 × 2 | 2 | $400 | |
 | Kitchen | Microwave | 1 × 1 | 2 | $300 | |
@@ -191,13 +211,17 @@ Show a red outline and tint when a new or moving door snaps to an invalid wall. 
 | Bathroom | Toilet | 1 × 1 | 2 | $400 | |
 | Bathroom | Sink | 1 × 1 | 1 | $200 | |
 | Library | Bookshelf | 1 × 2 | | $200 | Required |
-| Library | Reading chair | 1 × 1 | | TBD | Required |
+| Library | Reading chair | 1 × 1 | | $80 | Required |
 | Library | Reading table | 1 × 2 | | $150 | |
 | Library | Reading lamp | 1 × 1 | | $50 | |
 | Staff room | Couch (sofa) | 1 × 3 | | $400 | Required |
 | Staff room | Coffee table | 1 × 2 | | $100 | |
-| Staff room | TV | 1 × 2 | | $300 | Enrichment. By decade |
-| Staff room | Arcade machine | TBD | | TBD | Enrichment |
+| Staff room | TV stand | 1 × 2 | | $120 | Two accessories plus a TV |
+| Staff room | TV | 1 × 2 or on stand | | $300 | Enrichment. By decade |
+| Staff room | Arcade machine | 1 × 1 | | $500 | Enrichment |
+| Staff room | Pouf | 1 × 1 | | $60 | |
+| Reception | Waiting bench | 1 × 2 | | $120 | |
+| Various | Editorial supplies, small desk equipment, remote or cushion | On a compatible surface | | $40 | Unless individually priced above |
 | Staff room | Coffee machine | 1 × 1 | | $200 | |
 | Staff room | Vending machine | 1 × 1 | | $500 | Optional. Does not count as Enrichment |
 | Reception | Reception desk | 3 × 2 | | $800 | Starts empty. A phone can be placed and removed separately. Computers and chairs cannot attach to this counter. |
@@ -221,4 +245,4 @@ Treat sizes, service capacities and prices as playtest values.
 
 ## Office build checklist
 
-**74A · Parked until placement testing.** Set the dining set footprint before testing Mission 6. Price the whiteboard and reading chair. Set the arcade machine’s price and footprint. Keep the [asset table](#assets) as the source for these values. None affects the four-editor publishing test.
+**74A · Parked until placement testing.** Set the dining set footprint before testing Mission 6. Keep the [asset table](#assets) as the source for these values. This does not affect the four-editor publishing test.

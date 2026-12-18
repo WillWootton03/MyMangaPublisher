@@ -63,10 +63,13 @@ namespace MyMangaPublisher.Offices
 
         float FloorTop(string id, PlacedItem item)
         {
-            float MountedHeight(PlacedItem prop) => prop == null ? 0f :
-                HeightOf(prop.AssetId, item.Surface, prop is SurfaceItem s ? s.RotationOffset : 0);
-
-            return HeightOf(id) + Mathf.Max(MountedHeight(item?.PrimaryMount), MountedHeight(item?.SecondaryMount));
+            float tallest = 0;
+            if (item != null)
+                foreach (var prop in item.Mounts)
+                    if (prop != null)
+                        tallest = Mathf.Max(tallest, item.Offset(prop.MountSlot).y +
+                            HeightOf(prop.AssetId, item.Surface, prop is SurfaceItem s ? s.RotationOffset : 0));
+            return HeightOf(id) + tallest;
         }
 
         bool FitsBelow(string shelfId, float top)

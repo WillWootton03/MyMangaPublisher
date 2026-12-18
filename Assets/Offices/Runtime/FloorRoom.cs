@@ -12,15 +12,23 @@ namespace MyMangaPublisher.Offices
         public RectInt Bounds { get; }
         public int DoorCount { get; private set; }
 
-        internal void RefreshDoorCount(TileGrid grid)
+        // Only the first three windows contribute to this room's mood.
+        public int WindowCount { get; private set; }
+
+        internal void RefreshOpeningCounts(TileGrid grid)
         {
             // Both faces of a freestanding partition can belong to this room.
             HashSet<(Vector2Int, bool)> found = null;
-            if (grid.DoorCount > 0)
+            WindowCount = 0;
+            if (grid.DoorCount > 0 || grid.WindowCount > 0)
             {
                 foreach (var face in WallFaces)
+                {
+                    if (WindowCount < 3 && grid.HasWindow(face.Origin, face.Horizontal))
+                        WindowCount++;
                     if (grid.HasDoor(face.Origin, face.Horizontal))
                         (found ??= new HashSet<(Vector2Int, bool)>()).Add((face.Origin, face.Horizontal));
+                }
             }
             DoorCount = found?.Count ?? 0;
         }
@@ -114,7 +122,7 @@ namespace MyMangaPublisher.Offices
             }
             Tiles = tiles.AsReadOnly();
             WallFaces = faces.AsReadOnly();
-            RefreshDoorCount(grid);
+            RefreshOpeningCounts(grid);
             Bounds = new RectInt(min, max - min + Vector2Int.one);
         }
     }

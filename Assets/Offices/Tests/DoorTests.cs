@@ -20,27 +20,52 @@ namespace MyMangaPublisher.Offices.Tests
         [TestCase(0, 5, false)]
         [TestCase(19, 20, true)]
         [TestCase(20, 19, false)]
-        public void ExteriorDoorUsesOneEdgeAndOnePurchase(int x, int y, bool horizontal)
+        public void PerimeterRejectsDoorPlacementAndMovementFromEitherSide(int x, int y, bool horizontal)
         {
             var edge = new Vector2Int(x, y);
             var face = new WallFace(edge, horizontal, true);
             var opposite = new WallFace(edge, horizontal, false);
+            Assert.IsFalse(grid.CanPlaceDoor(face));
+            Assert.IsFalse(grid.TryEditDoor(face));
+            Assert.IsFalse(grid.TryEditDoor(opposite));
+            Assert.Zero(grid.AssetCost);
+            Assert.Zero(history.UndoCount);
+            Assert.IsTrue(grid.TryEditRoom(room));
+            var inside = new WallFace(room.min, true, true);
+            Assert.IsTrue(grid.TryEditDoor(inside));
+            var cost = grid.AssetCost;
+            Assert.IsFalse(grid.TryMoveDoor(inside, face, true));
+            Assert.IsFalse(grid.TryMoveDoor(inside, opposite, false));
+            Assert.AreEqual(1, grid.DoorCount);
+            Assert.AreEqual(inside, grid.DoorAt(inside).Value.Face);
+            Assert.AreEqual(cost, grid.AssetCost);
+            Assert.AreEqual(2, history.UndoCount);
+        }
+
+        [Test]
+        public void InteriorDoorUsesOneEdgeAndOnePurchase()
+        {
+            Assert.IsTrue(grid.TryEditRoom(room));
+            var face = new WallFace(room.min, true, true);
+            var opposite = new WallFace(room.min, true, false);
             var main = grid.RoomAt(Vector2Int.zero);
+            var cost = grid.AssetCost;
+            var walls = grid.WallCount;
             Assert.IsTrue(grid.TryEditDoor(face));
             Assert.IsFalse(grid.TryEditDoor(opposite));
             Assert.AreEqual(1, grid.DoorCount);
             Assert.AreEqual(1, main.DoorCount);
-            Assert.AreEqual(100m, grid.AssetCost);
-            Assert.AreEqual(80, grid.WallCount);
-            Assert.AreEqual(1, history.UndoCount);
+            Assert.AreEqual(cost + 100m, grid.AssetCost);
+            Assert.AreEqual(walls, grid.WallCount);
+            Assert.AreEqual(2, history.UndoCount);
             Assert.IsTrue(grid.TryEditDoor(opposite, true));
-            Assert.IsTrue(grid.HasWall(edge, horizontal));
+            Assert.IsTrue(grid.HasWall(room.min, true));
             Assert.AreEqual(0, main.DoorCount);
-            Assert.AreEqual(0m, grid.AssetCost);
+            Assert.AreEqual(cost, grid.AssetCost);
             Assert.IsTrue(history.Undo());
-            Assert.IsTrue(grid.HasDoor(edge, horizontal));
+            Assert.IsTrue(grid.HasDoor(room.min, true));
             Assert.IsTrue(history.Redo());
-            Assert.IsFalse(grid.HasDoor(edge, horizontal));
+            Assert.IsFalse(grid.HasDoor(room.min, true));
         }
 
         [TestCase(WallMode.Down, true)]
@@ -55,21 +80,23 @@ namespace MyMangaPublisher.Offices.Tests
             var ground = top + (horizontal ? Vector2.up : Vector2.right) * 3;
             var edge = horizontal ? new Vector2Int(5, 4) : new Vector2Int(3, 6);
             Assert.AreEqual(new WallFace(edge, horizontal, false),
-                grid.WallFinishes.Pick(top, ground, view.ForDoorPlacement()));
+                grid.WallFinishes.Pick(top, ground, view.ForOpeningPlacement()));
             Assert.IsNull(grid.WallFinishes.Pick(top, ground, view));
         }
 
         [Test]
-        public void DoorPlacementRespectsCutawaysButCanTargetALoweredExteriorWall()
+        public void PickingRespectsCutawaysAndOnlyWindowsCanUsePerimeterHits()
         {
             var top = new Vector2(5.5f, 1);
             var ground = new Vector2(5.5f, -2);
             var camera = new Vector2(0, -40);
             var half = new WallVisibility(WallMode.Exterior, camera, 20, 20);
             var down = new WallVisibility(WallMode.Down, camera, 20, 20);
-            Assert.IsNull(grid.WallFinishes.Pick(top, ground, half.ForDoorPlacement()));
-            Assert.AreEqual(new WallFace(new Vector2Int(5, 0), true, true),
-                grid.WallFinishes.Pick(top, ground, down.ForDoorPlacement()));
+            Assert.IsNull(grid.WallFinishes.Pick(top, ground, half.ForOpeningPlacement()));
+            var hit = grid.WallFinishes.Pick(top, ground, down.ForOpeningPlacement());
+            Assert.AreEqual(new WallFace(new Vector2Int(5, 0), true, true), hit);
+            Assert.IsFalse(grid.CanPlaceDoor(hit.Value));
+            Assert.IsTrue(grid.CanPlaceWindow(hit.Value));
         }
 
         [Test]
@@ -143,7 +170,10 @@ namespace MyMangaPublisher.Offices.Tests
         [TestCase(false)]
         public void DraggingAcrossTheSameEdgeFlipsOnlyTheHandleAndSupportsUndo(bool horizontal)
         {
-            var origin = horizontal ? new Vector2Int(8, 0) : new Vector2Int(0, 8);
+            Assert.IsTrue(grid.TryEditRoom(room));
+            var cost = grid.AssetCost;
+            int edits = history.UndoCount;
+            var origin = room.min;
             var face = new WallFace(origin, horizontal, true);
             var reverse = new WallFace(origin, horizontal, false);
             Assert.IsTrue(grid.TryEditDoor(face, handleAtEnd: false));
@@ -154,10 +184,10 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.AreEqual(face, flipped.Face);
             Assert.IsTrue(flipped.HandleAtEnd);
             Assert.AreEqual(1, grid.DoorCount);
-            Assert.AreEqual(100m, grid.AssetCost);
-            Assert.AreEqual(2, history.UndoCount);
+            Assert.AreEqual(cost + 100m, grid.AssetCost);
+            Assert.AreEqual(edits + 2, history.UndoCount);
             Assert.IsTrue(grid.TryMoveDoor(face, reverse, true));
-            Assert.AreEqual(2, history.UndoCount);
+            Assert.AreEqual(edits + 2, history.UndoCount);
             history.Undo();
             Assert.IsFalse(grid.DoorAt(face).Value.HandleAtEnd);
             history.Redo();
@@ -172,12 +202,13 @@ namespace MyMangaPublisher.Offices.Tests
         {
             grid.TryEditRoom(room);
             var first = new WallFace(room.min, true, false);
-            var next = new WallFace(new Vector2Int(0, 3), false, true);
-            var occupied = new WallFace(new Vector2Int(2, 0), true, true);
+            var next = new WallFace(new Vector2Int(12, 3), false, true);
+            var occupied = new WallFace(new Vector2Int(12, 4), false, true);
+            Assert.IsTrue(grid.TryEditWalls(new WallRun(next.Origin, next.Origin + Vector2Int.up * 2)));
             var inside = grid.RoomAt(room.min);
             var outside = grid.RoomAt(Vector2Int.zero);
-            grid.TryEditDoor(first, handleAtEnd: true);
-            grid.TryEditDoor(occupied);
+            Assert.IsTrue(grid.TryEditDoor(first, handleAtEnd: true));
+            Assert.IsTrue(grid.TryEditDoor(occupied));
             var cost = grid.AssetCost;
             int edits = history.UndoCount;
             Assert.IsFalse(grid.TryMoveDoor(first, occupied, false));

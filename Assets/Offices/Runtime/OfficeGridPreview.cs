@@ -13,6 +13,7 @@ namespace MyMangaPublisher.Offices
         [SerializeField] GameObject chairModel;
         [SerializeField] GameObject computerModel;
         [SerializeField] GameObject doorModel;
+        [SerializeField] GameObject windowModel;
         [SerializeField] Material furnitureMaterial;
         [Tooltip("Hide the preview away from compatible surfaces instead of showing it in red.")]
         [SerializeField] bool hideUnsupportedSurfacePreview;
@@ -62,10 +63,10 @@ namespace MyMangaPublisher.Offices
         Vector2? orbitPointer;
         WallView wallView;
         WallTool wallTool;
-        bool wallMode, doorMode;
-        DoorPlacement? movingDoor;
-        Vector2 doorPress;
-        bool doorDragged;
+        bool wallMode, doorMode, windowMode;
+        WallFace? movingOpening;
+        Vector2 openingPress;
+        bool openingDragged;
         WallMode wallHeight;
         FloorView floorView;
         FloorPicker floorPicker, wallPicker;
@@ -80,7 +81,7 @@ namespace MyMangaPublisher.Offices
         FloorPlacement candidate;
         PlacedItem active, hoveredMount;
         bool dragging;
-        bool SurfaceToolActive => wallMode || doorMode || floorMode || wallPaintMode;
+        bool SurfaceToolActive => wallMode || doorMode || windowMode || floorMode || wallPaintMode;
         bool hasPointer, attachmentLifted;
         Vector2Int? blockedPreviewCell;
         bool HoldingAttachment => dragging && active?.AttachedTo != null && !attachmentLifted;
@@ -107,7 +108,14 @@ namespace MyMangaPublisher.Offices
             modelColors = new MaterialPropertyBlock();
             Vector3 size = floor.bounds.size;
             Grid = new TileGrid(Mathf.RoundToInt(size.x), Mathf.RoundToInt(size.z));
-            wallView = new WallView(floor, Grid, doorModel, furnitureMaterial);
+#if UNITY_EDITOR
+            // A scene already open when the window field was added can still have
+            // an empty reference. Resolve the same slider once before creating the tools.
+            if (windowModel == null)
+                windowModel = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/GameAssets/Architecture/Windows/1980s/1980s_Window_Classic_Slider.glb");
+#endif
+            wallView = new WallView(floor, Grid, doorModel, furnitureMaterial, windowModel);
             wallTool = new WallTool(Grid, wallView);
             Grid.ItemChanged += SyncItem;
             Grid.WallsChanged += wallView.Rebuild;
@@ -134,8 +142,9 @@ namespace MyMangaPublisher.Offices
             Grid?.Flooring.Cancel();
             Grid?.WallFinishes.Cancel();
             wallView?.Finishes?.Hide();
-            movingDoor = null;
+            movingOpening = null;
             wallView?.Doors?.Hide();
+            wallView?.Windows?.Hide();
             Outline(null);
         }
 
@@ -262,7 +271,7 @@ namespace MyMangaPublisher.Offices
 
             // Furniture uses a fixed grab height. Floor and wall strokes already
             // keep their start in grid coordinates, so only the endpoint moves.
-            if (dragging || movingDoor.HasValue || (BuildMenuOpen && !SurfaceToolActive && Input.GetMouseButtonDown(0)))
+            if (dragging || movingOpening.HasValue || (BuildMenuOpen && !SurfaceToolActive && Input.GetMouseButtonDown(0)))
             {
                 orbitPointer = null;
                 navigation.StopZoom();
@@ -353,6 +362,7 @@ namespace MyMangaPublisher.Offices
                 Grid.WallFinishes.Cancel();
                 wallView.Finishes?.Hide();
                 wallView.Doors?.Hide();
+                wallView.Windows?.Hide();
                 pausedBrush = Input.mousePosition;
             }
             else
@@ -377,7 +387,7 @@ namespace MyMangaPublisher.Offices
                 if (control && Input.GetKeyDown(KeyCode.Y)) { RedoBuild(); return; }
                 if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
                 {
-                    if (Input.GetKeyDown(KeyCode.Escape) && !SurfaceToolActive && !IsPlacing && !dragging && !movingDoor.HasValue && active == null)
+                    if (Input.GetKeyDown(KeyCode.Escape) && !SurfaceToolActive && !IsPlacing && !dragging && !movingOpening.HasValue && active == null)
                         ToggleBuildMenu();
                     else Cancel();
                     return;
@@ -389,6 +399,7 @@ namespace MyMangaPublisher.Offices
                 if (Input.GetKeyDown(KeyCode.Alpha5)) BeginWallPaint();
                 if (Input.GetKeyDown(KeyCode.Alpha6)) BeginPlacement(computer);
                 if (Input.GetKeyDown(KeyCode.Alpha7)) BeginDoors();
+                if (Input.GetKeyDown(KeyCode.Alpha8)) BeginWindows();
             }
 
             Vector3 mouse = Input.mousePosition;
@@ -402,10 +413,11 @@ namespace MyMangaPublisher.Offices
             if (pausedBrush.HasValue && pausedBrush.Value == mouse && !Input.GetMouseButtonDown(0)) return;
             pausedBrush = null;
             var ray = view.ScreenPointToRay(mouse);
-            if (doorMode)
+            if (doorMode || windowMode)
             {
-                PointDoor(ray, overBoard, Input.GetMouseButtonDown(0),
-                    Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+                bool erase = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+                if (windowMode) PointWindow(ray, overBoard, Input.GetMouseButtonDown(0), erase);
+                else PointDoor(ray, overBoard, Input.GetMouseButtonDown(0), erase);
                 return;
             }
             if (wallPaintMode)
@@ -436,8 +448,8 @@ namespace MyMangaPublisher.Offices
                     !before.Equals((wallTool.Preview, wallTool.Removing, wallTool.Blocked))) Refresh();
                 return;
             }
-            if (!IsPlacing && !dragging && Grid.DoorCount > 0 &&
-                MoveDoor(ray, overBoard, mouse, Input.GetMouseButtonDown(0), Input.GetMouseButton(0),
+            if (!IsPlacing && !dragging && (Grid.DoorCount > 0 || Grid.WindowCount > 0) &&
+                MoveOpening(ray, overBoard, mouse, Input.GetMouseButtonDown(0), Input.GetMouseButton(0),
                     Input.GetMouseButtonUp(0), Input.GetKeyDown(KeyCode.Delete))) return;
             PointFurniture(ray, overBoard);
 
@@ -581,7 +593,7 @@ namespace MyMangaPublisher.Offices
 
         void ChangeView()
         {
-            if (dragging || movingDoor.HasValue) return;
+            if (dragging || movingOpening.HasValue) return;
             grabHeight = 0;
             orbitPointer = null;
             navigation.ToggleAngle();
@@ -684,13 +696,45 @@ namespace MyMangaPublisher.Offices
             Refresh();
         }
 
-        WallFace? DoorHit(Ray ray, bool overBoard, out bool atEnd, bool placing, bool allowNear = true)
+        void BeginWindows()
+        {
+            if (wallView.Windows == null)
+            {
+                hint = "Window unavailable   ·   The Classic Slider model could not be loaded";
+                Debug.LogError("Window placement requires the 1980s Classic Slider model on OfficeGridPreview.", this);
+                return;
+            }
+            Cancel();
+            PointAt(null);
+            windowMode = true;
+            Refresh();
+        }
+
+        void PointWindow(Ray ray, bool overBoard, bool down, bool erase)
+        {
+            var visibility = wallView.Visibility;
+            if (!erase) visibility = visibility.ForOpeningPlacement(perimeterOnly: true);
+            var face = OpeningHit(ray, overBoard, out _, visibility);
+            bool occupied = face.HasValue && Grid.HasWindow(face.Value.Origin, face.Value.Horizontal);
+            bool allowed = erase ? occupied : face.HasValue && Grid.CanPlaceWindow(face.Value);
+            if (allowed && down && Grid.TryEditWindow(face.Value, erase))
+            {
+                Refresh();
+                return;
+            }
+
+            wallView.Windows.Preview(allowed ? face : null, erase, wallView.Visibility);
+            hint = erase ? "Click a window to remove it   ·   Release Shift to place" :
+                occupied ? "Use Move to drag this window   ·   Shift-click to remove" :
+                allowed ? "Click to install on this perimeter wall   ·   Shift-click to remove" :
+                "Choose a free perimeter wall   ·   Shift-click to remove a window   ·   Esc to exit";
+        }
+
+        WallFace? OpeningHit(Ray ray, bool overBoard, out bool atEnd, WallVisibility visibility, bool allowNear = true)
         {
             atEnd = false;
             var top = overBoard ? ProjectPoint(ray, WallView.Height) : null;
             var ground = overBoard ? ProjectPoint(ray) : null;
-            var visibility = wallView.Visibility;
-            if (placing) visibility = visibility.ForDoorPlacement();
             return top.HasValue && ground.HasValue
                 ? Grid.WallFinishes.PickEdge(top.Value, ground.Value, visibility, out atEnd, allowNear)
                 : null;
@@ -698,9 +742,11 @@ namespace MyMangaPublisher.Offices
 
         void PointDoor(Ray ray, bool overBoard, bool down, bool erase)
         {
-            var face = DoorHit(ray, overBoard, out bool atEnd, placing: !erase);
+            var visibility = wallView.Visibility;
+            if (!erase) visibility = visibility.ForOpeningPlacement();
+            var face = OpeningHit(ray, overBoard, out bool atEnd, visibility);
             bool occupied = face.HasValue && Grid.HasDoor(face.Value.Origin, face.Value.Horizontal);
-            bool allowed = face.HasValue && occupied == erase;
+            bool allowed = erase ? occupied : face.HasValue && Grid.CanPlaceDoor(face.Value);
             if (allowed && down && Grid.TryEditDoor(face.Value, erase, atEnd))
             {
                 Refresh();
@@ -711,50 +757,72 @@ namespace MyMangaPublisher.Offices
             hint = erase ? "Click a door to remove it   ·   Release Shift to place" :
                 occupied ? "Use Move to drag the door or change its hinge   ·   Shift-click to remove" :
                 allowed ? "Point at the handle side   ·   Click to install   ·   Shift-click to remove" :
-                "Aim at a wall or above its base   ·   Shift-click to remove a door   ·   Esc to exit";
+                "Choose a free interior wall   ·   Shift-click to remove a door   ·   Esc to exit";
         }
 
-        bool MoveDoor(Ray ray, bool overBoard, Vector2 mouse, bool down, bool held, bool up, bool delete)
+        bool MoveOpening(Ray ray, bool overBoard, Vector2 mouse, bool down, bool held, bool up, bool delete)
         {
-            if (!movingDoor.HasValue)
+            if (!movingOpening.HasValue)
             {
                 if (!down) return false;
-                // Require a direct hit for pickup so nearby floor furniture stays selectable.
-                var hit = DoorHit(ray, overBoard, out _, placing: false, allowNear: false);
-                if (!hit.HasValue || !Grid.DoorAt(hit.Value).HasValue) return false;
+                // Only the visible wall is selectable until pickup, so we don't grab
+                // an invisible opening when the player clicks furniture behind it.
+                var hit = OpeningHit(ray, overBoard, out _, wallView.Visibility, allowNear: false);
+                if (!hit.HasValue) return false;
+                var face = hit.Value;
+                var door = Grid.DoorAt(face);
+                if (!door.HasValue && !Grid.HasWindow(face.Origin, face.Horizontal)) return false;
                 Cancel();
                 PointAt(null);
-                movingDoor = Grid.DoorAt(hit.Value);
-                doorPress = mouse;
-                doorDragged = false;
-                hint = "Drag to another wall or the other half of this door   ·   Delete to remove";
+                movingOpening = door?.Face ?? TileGrid.WindowFace(face.Origin, face.Horizontal);
+                openingPress = mouse;
+                openingDragged = false;
+                hint = door.HasValue ? "Drag to an interior wall or the other half of this door   ·   Delete to remove" :
+                    "Drag to another perimeter wall   ·   Delete to remove";
                 return true;
             }
 
-            var source = movingDoor.Value.Face;
+            var source = movingOpening.Value;
+            bool window = Grid.HasWindow(source.Origin, source.Horizontal);
             if (delete || (!held && !up))
             {
-                if (delete) Grid.TryEditDoor(source, true);
+                if (delete)
+                {
+                    if (window) Grid.TryEditWindow(source, true);
+                    else Grid.TryEditDoor(source, true);
+                }
                 Cancel();
                 return true;
             }
 
-            // A click alone never changes the hinge, even on the opposite half.
-            doorDragged |= (mouse - doorPress).sqrMagnitude >= 9;
-            var target = DoorHit(ray, overBoard, out bool atEnd, placing: true);
-            if (target.HasValue && Grid.DoorAt(target.Value) is DoorPlacement existing)
-                target = existing.Face.Equals(source) ? source : null;
+            // A click alone never moves an opening or changes a hinge.
+            openingDragged |= (mouse - openingPress).sqrMagnitude >= 9;
+            var target = OpeningHit(ray, overBoard, out bool atEnd,
+                wallView.Visibility.ForOpeningPlacement(perimeterOnly: window));
+            if (target.HasValue)
+            {
+                var face = target.Value;
+                if (face.Origin == source.Origin && face.Horizontal == source.Horizontal) target = source;
+                else if (window ? !Grid.CanPlaceWindow(face) : !Grid.CanPlaceDoor(face))
+                    target = null;
+            }
 
             if (up)
             {
-                if (doorDragged && target.HasValue) Grid.TryMoveDoor(source, target.Value, atEnd);
+                if (openingDragged && target.HasValue)
+                {
+                    if (window) Grid.TryMoveWindow(source, target.Value);
+                    else Grid.TryMoveDoor(source, target.Value, atEnd);
+                }
                 Cancel();
             }
-            else if (doorDragged)
+            else if (openingDragged)
             {
-                wallView.Doors.Preview(target, atEnd, false, wallView.Visibility, source);
-                hint = target.HasValue ? "Release to place the handle on this side   ·   Esc to cancel" :
-                    "Choose a free wall edge   ·   Release here to return";
+                if (window) wallView.Windows.Preview(target, false, wallView.Visibility, source);
+                else wallView.Doors.Preview(target, atEnd, false, wallView.Visibility, source);
+                hint = !target.HasValue ? "Invalid edge   ·   Release to return" :
+                    window ? "Release to place window   ·   Esc to cancel" :
+                    "Release to place the handle on this side   ·   Esc to cancel";
             }
             return true;
         }
@@ -869,11 +937,12 @@ namespace MyMangaPublisher.Offices
         void Cancel()
         {
             pausedBrush = null;
-            if (doorMode || movingDoor.HasValue)
+            if (doorMode || windowMode || movingOpening.HasValue)
             {
-                movingDoor = null;
-                doorMode = false;
-                wallView.Doors.Hide();
+                movingOpening = null;
+                windowMode = doorMode = false;
+                wallView.Doors?.Hide();
+                wallView.Windows?.Hide();
             }
             if (wallPaintMode)
             {
@@ -909,7 +978,7 @@ namespace MyMangaPublisher.Offices
             if (focused) return;
             orbitPointer = null;
             navigation?.StopZoom();
-            if (dragging || movingDoor.HasValue || SurfaceToolActive) Cancel();
+            if (dragging || movingOpening.HasValue || SurfaceToolActive) Cancel();
             PointAt(null);
         }
 
@@ -1031,10 +1100,16 @@ namespace MyMangaPublisher.Offices
             colors.SetVector(ChairFacing, facing);
             floor.SetPropertyBlock(colors);
 
+            if (windowMode)
+            {
+                readout = $"Window    /    ${TileGrid.WindowPrice:0} each    /    Installed   {Grid.WindowCount}    /    Assets   ${Grid.AssetCost:0}";
+                hint = "Choose a free perimeter wall   ·   Shift-click to remove a window   ·   Esc to exit";
+                return;
+            }
             if (doorMode)
             {
                 readout = $"Door    /    ${TileGrid.DoorPrice:0} each    /    Installed   {Grid.DoorCount}    /    Assets   ${Grid.AssetCost:0}";
-                hint = "Point at a visible wall   ·   Shift-click to remove a door   ·   Esc to exit";
+                hint = "Choose a free interior wall   ·   Shift-click to remove a door   ·   Esc to exit";
                 return;
             }
             if (wallPaintMode)
@@ -1065,7 +1140,7 @@ namespace MyMangaPublisher.Offices
 
             string position = hovered == None ? "—" : $"{hovered.x}, {hovered.y}";
             string angle = editing || active != null ? $"   {pose.Rotation}°" : "";
-            readout = $"{Grid.Width} × {Grid.Depth}    /    X, Z   {position}    /    Items   {models.Count}    /    Walls   {Grid.WallCount}    /    Doors   {Grid.DoorCount}    /    ${Grid.AssetCost:0}{angle}";
+            readout = $"{Grid.Width} × {Grid.Depth}    /    X, Z   {position}    /    Items   {models.Count}    /    Walls   {Grid.WallCount}    /    Doors   {Grid.DoorCount}    /    Windows   {Grid.WindowCount}    /    ${Grid.AssetCost:0}{angle}";
             hint = !BuildMenuOpen ? "B to build   ·   Wheel zoom   ·   WASD pan   ·   Middle drag orbit   ·   Q/E turn   ·   Home reset" :
                 blockedUntil > 0 ? "Blocked   ·   Item unchanged" :
                 MovingSurfaceItem && !hasPointer && dragging ? "Release to return   ·   Delete to remove this item" :
@@ -1087,7 +1162,7 @@ namespace MyMangaPublisher.Offices
                 "Wheel zoom   ·   WASD pan   ·   Middle drag orbit   ·   Q/E turn   ·   H walls   ·   Home reset";
         }
 
-        internal static float ButtonWidth => Mathf.Min(Screen.width * .09f, 140);
+        internal static float ButtonWidth => Mathf.Min(Screen.width / 12.1f, 140);
         internal static float ButtonTop => Screen.height * .955f - Mathf.Min(Screen.height * .065f, 40) / 2;
 
         void OnGUI()
@@ -1117,7 +1192,7 @@ namespace MyMangaPublisher.Offices
                 return enabled && GUI.Button(rect, GUIContent.none, GUIStyle.none);
             }
             bool Button(int index, string text, bool chosen = false, bool enabled = true) =>
-                DrawButton(new Rect(w / 2f + (index - (BuildMenuOpen ? 5.5f : 4.5f)) * width + 2, y, width - 4, height), text, chosen, enabled);
+                DrawButton(new Rect(w / 2f + (index - (BuildMenuOpen ? 6f : 4.5f)) * width + 2, y, width - 4, height), text, chosen, enabled);
 
             float margin = BuildMenuOpen ? width * 2 + 8 : 0;
             void Readout(float top, string text, int size, Color color)
@@ -1167,9 +1242,10 @@ namespace MyMangaPublisher.Offices
             if (Button(5, "5  Wall paint", wallPaintMode)) BeginWallPaint();
             if (Button(6, "6  Computer", computer != null && pending == computer, computer != null)) BeginPlacement(computer);
             if (Button(7, "7  Door", doorMode, doorModel != null)) BeginDoors();
-            if (Button(8, "R  Rotate", false, IsPlacing ? !MovingSurfaceItem : active != null && active.AttachedTo == null)) Rotate();
-            if (Button(9, angleLabel)) ChangeView();
-            if (Button(10, heightLabel)) ToggleWallHeight();
+            if (Button(8, "8  Window", windowMode)) BeginWindows();
+            if (Button(9, "R  Rotate", false, IsPlacing ? !MovingSurfaceItem : active != null && active.AttachedTo == null)) Rotate();
+            if (Button(10, angleLabel)) ChangeView();
+            if (Button(11, heightLabel)) ToggleWallHeight();
             var picker = floorMode ? floorPicker : wallPaintMode ? wallPicker : null;
             if (picker != null && picker.Open)
             {

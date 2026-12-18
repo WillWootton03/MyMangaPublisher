@@ -19,7 +19,7 @@ namespace MyMangaPublisher.Offices
         }
     }
 
-    public readonly struct DoorPlacement
+    public readonly struct DoorPlacement : IEquatable<DoorPlacement>
     {
         public WallFace Face { get; }
         // End is the increasing grid coordinate (+X or +Z), independent of the camera.
@@ -30,6 +30,10 @@ namespace MyMangaPublisher.Offices
             Face = face;
             HandleAtEnd = handleAtEnd;
         }
+
+        public bool Equals(DoorPlacement other) => Face.Equals(other.Face) && HandleAtEnd == other.HandleAtEnd;
+        public override bool Equals(object obj) => obj is DoorPlacement other && Equals(other);
+        public override int GetHashCode() => HashCode.Combine(Face, HandleAtEnd);
     }
 
     internal enum WallBlock { None, Boundary, Overlap, Crossing, Furniture }
@@ -49,6 +53,11 @@ namespace MyMangaPublisher.Offices
             new Dictionary<(Vector2Int, bool), DoorPlacement>();
         internal IEnumerable<DoorPlacement> Doors => doors.Values;
         public int DoorCount => doors.Count;
+        // Windows always face into the building, regardless of the side clicked.
+        readonly HashSet<WallFace> windows = new HashSet<WallFace>();
+        internal IEnumerable<WallFace> Windows => windows;
+        public int WindowCount => windows.Count;
+        public const decimal WindowPrice = 150m;
         public const decimal DoorPrice = 100m;
         public const decimal WallPrice = 20m;
         public int WallCount => walls.Count;
@@ -96,14 +105,66 @@ namespace MyMangaPublisher.Offices
 
         public bool HasDoor(Vector2Int origin, bool horizontal) => doors.ContainsKey((origin, horizontal));
 
+        internal static WallFace WindowFace(Vector2Int origin, bool horizontal) =>
+            new WallFace(origin, horizontal, (horizontal ? origin.y : origin.x) == 0);
+
+        public bool HasWindow(Vector2Int origin, bool horizontal) =>
+            windows.Contains(WindowFace(origin, horizontal));
+
+        public bool CanPlaceWindow(WallFace face) =>
+            walls.TryGetValue((face.Origin, face.Horizontal), out var source) && source == WallSource.Exterior &&
+            !HasDoor(face.Origin, face.Horizontal) && !HasWindow(face.Origin, face.Horizontal);
+
+        public bool TryEditWindow(WallFace face, bool erase = false)
+        {
+            var inside = WindowFace(face.Origin, face.Horizontal);
+            if (erase ? !windows.Contains(inside) : !CanPlaceWindow(inside)) return false;
+            CommitWindow(erase ? inside : null, erase ? null : inside);
+            return true;
+        }
+
+        public bool TryMoveWindow(WallFace from, WallFace target)
+        {
+            var source = WindowFace(from.Origin, from.Horizontal);
+            if (!windows.Contains(source)) return false;
+            var destination = WindowFace(target.Origin, target.Horizontal);
+            if (source.Equals(destination)) return true;
+            if (!CanPlaceWindow(destination)) return false;
+            CommitWindow(source, destination);
+            return true;
+        }
+
+        // Perimeter walls are permanent. Room edits reassign the window to
+        // the new room on the inside without transferring or repurchasing it.
+        void CommitWindow(WallFace? before, WallFace? after)
+        {
+            void Apply(WallFace? remove, WallFace? place)
+            {
+                if (remove.HasValue) windows.Remove(remove.Value);
+                if (place.HasValue) windows.Add(place.Value);
+                if (!remove.HasValue) AssetCost += WindowPrice;
+                if (!place.HasValue) AssetCost -= WindowPrice;
+                var previous = remove.HasValue ? CachedRoomAt(remove.Value.AdjacentTile) : null;
+                var next = place.HasValue ? CachedRoomAt(place.Value.AdjacentTile) : null;
+                previous?.RefreshOpeningCounts(this);
+                if (previous != next) next?.RefreshOpeningCounts(this);
+                WallsChanged?.Invoke();
+            }
+            Apply(before, after);
+            History?.Record(() => Apply(after, before), () => Apply(before, after));
+        }
+
         public DoorPlacement? DoorAt(WallFace face) =>
             doors.TryGetValue((face.Origin, face.Horizontal), out var door) ? door : null;
 
+        public bool CanPlaceDoor(WallFace face) =>
+            walls.TryGetValue((face.Origin, face.Horizontal), out var source) && source != WallSource.Exterior &&
+            !HasDoor(face.Origin, face.Horizontal) && !HasWindow(face.Origin, face.Horizontal);
+
         public bool TryEditDoor(WallFace face, bool erase = false, bool handleAtEnd = false)
         {
-            if (!HasWall(face.Origin, face.Horizontal)) return false;
             var current = DoorAt(face);
-            if (current.HasValue != erase) return false;
+            if (erase ? !current.HasValue : !CanPlaceDoor(face)) return false;
             CommitDoor(current, erase ? null : new DoorPlacement(face, handleAtEnd));
             return true;
         }
@@ -111,15 +172,14 @@ namespace MyMangaPublisher.Offices
         public bool TryMoveDoor(WallFace from, WallFace target, bool handleAtEnd)
         {
             var original = DoorAt(from);
-            if (!original.HasValue || !HasWall(target.Origin, target.Horizontal)) return false;
-            var occupied = DoorAt(target);
-            if (occupied.HasValue)
+            if (!original.HasValue) return false;
+            if (from.Origin == target.Origin && from.Horizontal == target.Horizontal)
             {
-                if (!original.Value.Face.Equals(occupied.Value.Face)) return false;
                 // Moving within an edge changes only the hinge, even from the opposite room.
                 if (original.Value.HandleAtEnd == handleAtEnd) return true;
                 target = original.Value.Face;
             }
+            else if (!CanPlaceDoor(target)) return false;
             CommitDoor(original, new DoorPlacement(target, handleAtEnd));
             return true;
         }
@@ -145,8 +205,8 @@ namespace MyMangaPublisher.Offices
         {
             var first = CachedRoomAt(face.Origin);
             var second = CachedRoomAt(face.Origin - (face.Horizontal ? Vector2Int.up : Vector2Int.right));
-            first?.RefreshDoorCount(this);
-            if (first != second) second?.RefreshDoorCount(this);
+            first?.RefreshOpeningCounts(this);
+            if (first != second) second?.RefreshOpeningCounts(this);
         }
 
         FloorRoom CachedRoomAt(Vector2Int tile) =>

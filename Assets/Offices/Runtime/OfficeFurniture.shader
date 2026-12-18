@@ -38,7 +38,8 @@ Shader "My Manga Publisher/Office Furniture"
 
             sampler2D _DisplayTex;
             // 0 = vertex colors, 1 = monitor screen, 2 = textured surface.
-            float _UseDisplay, _DoorPreview;
+            float _UseDisplay;
+            half4 _OpeningPreview;
             float3 _Desktop;
             float _Blocked;
             half4 _BlockedTint;
@@ -59,7 +60,7 @@ Shader "My Manga Publisher/Office Furniture"
                 // to its grid footprint when pulled forward.
                 float3 view = UnityObjectToViewPos(v.vertex);
                 // A preview must be visible over the wall before the opening is cut.
-                float bias = 2.0 * _Blocked + .45 * _DoorPreview;
+                float bias = 2.0 * _Blocked + .45 * step(.001, _OpeningPreview.a);
                 view.xy *= 1.0 + (1.0 - unity_OrthoParams.w) * bias / view.z;
                 view.z += bias;
                 o.position = mul(UNITY_MATRIX_P, float4(view, 1));
@@ -79,7 +80,7 @@ Shader "My Manga Publisher/Office Furniture"
                 if (_UseDisplay > 1.5)
                 {
                     half3 paint = tex2D(_DisplayTex, i.uv).rgb * i.color;
-                    return half4(lerp(paint, half3(.11, .81, .74), .32 * _DoorPreview), 1);
+                    return half4(lerp(paint, _OpeningPreview.rgb, _OpeningPreview.a), 1);
                 }
                 if (_UseDisplay > 0) i.color = tex2D(_DisplayTex, i.uv).rgb;
                 if (_Desktop.z <= 0)

@@ -37,13 +37,16 @@ namespace MyMangaPublisher.Offices
                 hiddenZ = cameraOffset.y < 0 ? Section.South : Section.North;
         }
 
-        // Door placement can use the space above low walls. Keep the camera's
+        // Door and window placement can use the space above low walls. Keep the camera's
         // exterior cutaways so an invisible front wall never blocks the cursor.
-        public WallVisibility ForDoorPlacement() => new WallVisibility(hiddenX, hiddenZ);
+        // Window aiming should also pass over lowered interior partitions.
+        public WallVisibility ForOpeningPlacement(bool perimeterOnly = false) =>
+            new WallVisibility(perimeterOnly && Mode != WallMode.All ? WallMode.Exterior : WallMode.All,
+                hiddenX, hiddenZ);
 
-        WallVisibility(Section hiddenX, Section hiddenZ)
+        WallVisibility(WallMode mode, Section hiddenX, Section hiddenZ)
         {
-            Mode = WallMode.All;
+            Mode = mode;
             this.hiddenX = hiddenX;
             this.hiddenZ = hiddenZ;
         }

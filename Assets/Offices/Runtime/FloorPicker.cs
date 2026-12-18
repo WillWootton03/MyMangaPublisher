@@ -31,7 +31,7 @@ namespace MyMangaPublisher.Offices
             get
             {
                 float width = Mathf.Min(380, Mathf.Min(Screen.width - 16, Screen.height * 1.52f));
-                float center = Screen.width * .5f + (walls ? 0 : -OfficeGridPreview.ButtonWidth);
+                float center = Screen.width * .5f + (walls ? -.5f : -1.5f) * OfficeGridPreview.ButtonWidth;
                 float bottom = OfficeGridPreview.ButtonTop - 8;
                 return new Rect(Mathf.Clamp(center - width * .5f, 8, Screen.width - width - 8),
                     bottom - width * .5f, width, width * .5f);

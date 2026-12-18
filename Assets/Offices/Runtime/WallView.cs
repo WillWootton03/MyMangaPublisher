@@ -11,6 +11,9 @@ namespace MyMangaPublisher.Offices
         public const float Thickness = .16f;
         // The 1980s fanlight frame is 2.18 units tall. Overlap the lintel slightly.
         public const float DoorTop = 2.16f / Height;
+        // Normalized heights cut both the structural wall and its painted faces.
+        public const float WindowBottom = .935f / Height;
+        public const float WindowTop = 2.018f / Height;
         static readonly int Wall = Shader.PropertyToID("_Wall");
 
         readonly Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
@@ -24,13 +27,15 @@ namespace MyMangaPublisher.Offices
         readonly TileGrid grid;
 
         public DoorView Doors { get; private set; }
+        public WindowView Windows { get; private set; }
         public WallFinishView Finishes { get; private set; }
         public WallVisibility Visibility { get; private set; }
 
         public void EnableFinishes(FloorPalette palette) =>
             Finishes ??= new WallFinishView(groups, palette, grid);
 
-        public WallView(MeshRenderer floor, TileGrid grid, GameObject door = null, Material furniture = null)
+        public WallView(MeshRenderer floor, TileGrid grid, GameObject door = null, Material furniture = null,
+            GameObject window = null)
         {
             this.grid = grid;
             var bounds = floor.bounds;
@@ -47,6 +52,7 @@ namespace MyMangaPublisher.Offices
                 strips[i] = new List<CombineInstance>();
             }
             if (door != null) Doors = new DoorView(grid, origin, door, furniture, floor.sharedMaterial);
+            if (window != null) Windows = new WindowView(grid, origin, window, furniture, floor.sharedMaterial);
             previewMesh.MarkDynamic();
             preview = Create("Room preview", previewMesh, floor.sharedMaterial, origin);
             Hide();
@@ -66,9 +72,11 @@ namespace MyMangaPublisher.Offices
         public void SetVisibility(WallVisibility next)
         {
             if (Visibility.Matches(next)) return;
-            bool changeOpenings = grid.DoorCount > 0 && Visibility.Mode != next.Mode;
+            bool changeOpenings = grid.DoorCount > 0 && Visibility.Mode != next.Mode ||
+                grid.WindowCount > 0 && (Visibility.Mode == WallMode.Down) != (next.Mode == WallMode.Down);
             Visibility = next;
             Doors?.SetVisibility(next);
+            Windows?.SetVisibility(next);
             if (preview.enabled && properties.GetFloat(Wall) == 4)
                 SetPreviewHeight(true);
             for (int i = 0; i < groups.Length; i++)
@@ -78,7 +86,7 @@ namespace MyMangaPublisher.Offices
                 group.gameObject.SetActive(height > 0);
                 group.transform.localScale = new Vector3(1, height > 0 ? height : Height, 1);
             }
-            // Only switching wall mode can change lintels. Orbit cutaways still just hide groups.
+            // Only switching wall mode can change openings. Orbit cutaways still just hide groups.
             if (changeOpenings) Rebuild();
         }
 
@@ -90,25 +98,34 @@ namespace MyMangaPublisher.Offices
             return new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(center, Quaternion.identity, size) };
         }
 
-        void AddDoorFrame(List<CombineInstance> batch, Vector2Int origin, bool horizontal, bool raised)
+        bool HasOpening(Vector2Int origin, bool horizontal) =>
+            grid.HasDoor(origin, horizontal) ||
+            (Visibility.Mode != WallMode.Down && grid.HasWindow(origin, horizontal));
+
+        void AddFrame(List<CombineInstance> batch, Vector2Int origin, bool horizontal, bool raised)
         {
             var start = new Vector3(origin.x, 0, origin.y);
             var along = horizontal ? Vector3.right : Vector3.forward;
-            // Keep the green upper trim out of the lowered door opening.
-            if (raised)
+            void Span(float bottom, float top)
             {
                 var width = horizontal ? Vector3.forward : Vector3.right;
-                var center = start + along * .5f + Vector3.up * ((1 + DoorTop) * .5f);
-                var size = along + width * Thickness + Vector3.up * (1 - DoorTop);
+                var center = start + along * .5f + Vector3.up * ((top + bottom) * .5f);
+                var size = along + width * Thickness + Vector3.up * (top - bottom);
                 batch.Add(new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(center, Quaternion.identity, size) });
             }
+            if (grid.HasWindow(origin, horizontal))
+            {
+                Span(0, WindowBottom);
+                Span(WindowTop, 1);
+            }
+            else if (raised) Span(DoorTop, 1);
             var step = horizontal ? Vector2Int.right : Vector2Int.up;
             void Post(Vector3 corner)
             {
                 batch.Add(new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(
                     corner + Vector3.up * .5f, Quaternion.identity, new Vector3(Thickness, 1, Thickness)) });
             }
-            if (!grid.HasWall(origin - step, horizontal) || grid.HasDoor(origin - step, horizontal)) Post(start);
+            if (!grid.HasWall(origin - step, horizontal) || HasOpening(origin - step, horizontal)) Post(start);
             if (!grid.HasWall(origin + step, horizontal)) Post(start + along);
         }
 
@@ -120,14 +137,14 @@ namespace MyMangaPublisher.Offices
                 var step = horizontal ? Vector2Int.right : Vector2Int.up;
                 var section = WallVisibility.Group(horizontal, horizontal ? origin.y : origin.x, grid.Width, grid.Depth);
                 var batch = strips[(int)section];
-                if (grid.HasDoor(origin, horizontal))
+                if (HasOpening(origin, horizontal))
                 {
-                    AddDoorFrame(batch, origin, horizontal, Visibility.Height(section) != WallVisibility.Lowered);
+                    AddFrame(batch, origin, horizontal, Visibility.Height(section) != WallVisibility.Lowered);
                     continue;
                 }
-                if (grid.HasWall(origin - step, horizontal) && !grid.HasDoor(origin - step, horizontal)) continue;
+                if (grid.HasWall(origin - step, horizontal) && !HasOpening(origin - step, horizontal)) continue;
                 var end = origin + step;
-                while (grid.HasWall(end, horizontal) && !grid.HasDoor(end, horizontal)) end += step;
+                while (grid.HasWall(end, horizontal) && !HasOpening(end, horizontal)) end += step;
                 batch.Add(Strip(new WallRun(origin, end), Thickness));
             }
             for (int i = 0; i < groups.Length; i++)
@@ -138,6 +155,7 @@ namespace MyMangaPublisher.Offices
                 if (groups[i].enabled) mesh.CombineMeshes(strips[i].ToArray());
             }
             Doors?.Sync(Visibility);
+            Windows?.Sync(Visibility);
             Finishes?.Rebuild(grid.WallFinishes);
         }
 
@@ -169,6 +187,7 @@ namespace MyMangaPublisher.Offices
         public void Dispose()
         {
             Doors?.Dispose();
+            Windows?.Dispose();
             Finishes?.Dispose();
             foreach (var mesh in meshes) Object.Destroy(mesh);
             foreach (var group in groups)

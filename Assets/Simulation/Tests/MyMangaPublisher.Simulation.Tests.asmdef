@@ -1,0 +1,6 @@
+{
+    "name": "MyMangaPublisher.Simulation.Tests",
+    "references": ["MyMangaPublisher.Simulation"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

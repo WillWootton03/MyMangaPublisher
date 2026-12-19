@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MyMangaPublisher.Simulation;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -100,7 +101,16 @@ namespace MyMangaPublisher.Offices
         bool MovingToilet => pending?.Kind == FurnitureKind.Toilet || (dragging && active?.Kind == FurnitureKind.Toilet);
         bool MovingSurfaceItem => MovingSurfaces != SurfaceType.None;
         float blockedUntil;
-        [Tooltip("Preview the build controls for a decade. This does not change placed models.")]
+        [Header("Game clock")]
+        [SerializeField, Min(1)] float secondsPerWeek = SimulationManager.DefaultSecondsPerWeek;
+        [Tooltip("End in December 1989 instead of December 2029. Set before entering Play mode.")]
+        [SerializeField] bool demoCalendar;
+        [Tooltip("Display tick and period timings in the Unity Editor and development builds.")]
+        [SerializeField] bool showTimingPopups = true;
+        internal bool ShowTimingPopups => showTimingPopups;
+        public SimulationManager Clock { get; private set; }
+
+        [Tooltip("Preview the controls for a decade. The next decade change updates this automatically.")]
         [SerializeField] BuildDecade menuDecade = BuildDecade.Eighties;
         public BuildDecade MenuDecade { get => menuDecade; set => menuDecade = value; }
         BuildMenu menu;
@@ -115,6 +125,7 @@ namespace MyMangaPublisher.Offices
 
         void Awake()
         {
+            Clock = new SimulationManager(demoCalendar ? CalendarDate.DemoEnd : CalendarDate.CampaignEnd);
             view = GetComponent<Camera>();
             outline = new CommandBuffer { name = "Office furniture hover" };
             view.AddCommandBuffer(CameraEvent.AfterForwardOpaque, outline);
@@ -129,6 +140,7 @@ namespace MyMangaPublisher.Offices
                 if (windowModel == null && row.tool == BuildTool.Window) windowModel = row.ModelAt(0);
             }
             menu = new BuildMenu(this);
+            if (Debug.isDebugBuild) Clock.StepMeasured += menu.RecordTiming;
             CreateLevels();
             var library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
             if (library != null) Sound = new OfficeAudio(gameObject, Grid, library);
@@ -164,6 +176,7 @@ namespace MyMangaPublisher.Offices
             foreach (var material in decorMaterials.Values) Destroy(material);
             foreach (var mesh in curtainPanels.Values) Destroy(mesh);
             Sound?.Dispose();
+            if (menu != null) Clock.StepMeasured -= menu.RecordTiming;
             menu?.Dispose();
             if (outline == null) return;
             if (view != null) view.RemoveCommandBuffer(CameraEvent.AfterForwardOpaque, outline);
@@ -362,13 +375,20 @@ namespace MyMangaPublisher.Offices
                 screenSize.x != view.pixelWidth || screenSize.y != view.pixelHeight))
                 EndFloorSlide();
             // Keep audio live while the menu owns office input. Build mode retains its cancel shortcut.
-            if (!BuildMenuOpen && Input.GetKeyDown(KeyCode.Escape))
+            if ((!BuildMenuOpen || menu.GameMenuOpen) && Input.GetKeyDown(KeyCode.Escape))
             {
                 orbitPointer = null;
                 menu.Escape();
                 return;
             }
             if (menu.GameMenuOpen) return;
+            // Keep time independent of mouse tools, build search and audio playback.
+            int decade = Clock.Year / 10;
+            Clock.SecondsPerWeek = Mathf.Max(1, secondsPerWeek);
+            // Use Unity's bounded game delta so loading stalls cannot spend a week.
+            Clock.Tick(Time.deltaTime);
+            if (Clock.Year / 10 != decade) menuDecade = (BuildDecade)(Clock.Year / 10 * 10);
+
             // IMGUI owns text editing while the search field has keyboard focus.
             if (BuildMenuOpen && menu.Typing && !Input.GetMouseButtonDown(0) && !Input.GetMouseButtonDown(1))
                 return;
@@ -378,6 +398,13 @@ namespace MyMangaPublisher.Offices
             if (Input.GetKeyDown(KeyCode.H)) ToggleWallHeight();
             if (Input.GetKeyDown(KeyCode.V)) ChangeView();
             bool control = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+            if (!menu.Typing && Input.anyKeyDown)
+            {
+                if (!control && Input.GetKeyDown(KeyCode.Space)) menu.ToggleClock();
+                if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1)) menu.NumberShortcut(1, control);
+                if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2)) menu.NumberShortcut(2, control);
+                if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3)) menu.NumberShortcut(3, control);
+            }
             if (BuildMenuOpen)
             {
                 if (control && Input.GetKeyDown(KeyCode.Z)) { UndoBuild(); return; }
@@ -392,9 +419,6 @@ namespace MyMangaPublisher.Offices
                 }
                 if (Input.GetKeyDown(KeyCode.LeftArrow)) menu.ChangePage(-1);
                 if (Input.GetKeyDown(KeyCode.RightArrow)) menu.ChangePage(1);
-                if (Input.GetKeyDown(KeyCode.Alpha1)) menu.Shortcut(BuildTool.Desk);
-                if (Input.GetKeyDown(KeyCode.Alpha2)) menu.Shortcut(BuildTool.Chair);
-                if (Input.GetKeyDown(KeyCode.Alpha3)) menu.Shortcut(BuildTool.Room);
                 if (Input.GetKeyDown(KeyCode.Alpha4)) menu.Shortcut(BuildTool.Floor);
                 if (Input.GetKeyDown(KeyCode.Alpha5)) menu.Shortcut(BuildTool.WallPaint);
                 if (Input.GetKeyDown(KeyCode.Alpha6)) menu.Shortcut(BuildTool.Computer);

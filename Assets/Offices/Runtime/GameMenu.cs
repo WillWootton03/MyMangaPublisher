@@ -14,6 +14,11 @@ namespace MyMangaPublisher.Offices
 
         void ShowPage(MenuPage page)
         {
+            if (page == MenuPage.Game)
+            {
+                Dismiss();
+                Typing = false;
+            }
             sliding = null;
             menuPage = page;
             office.Sound?.PlayEffect("ui_key");
@@ -25,17 +30,6 @@ namespace MyMangaPublisher.Offices
             MenuPage.Settings => MenuPage.Game,
             _ => MenuPage.Closed
         });
-
-        void DrawMenuButton(Rect r)
-        {
-            Box(r, skin.Trim, skin.Radius*S);
-            Box(Inset(r, S), Hot(r) ? Color.Lerp(skin.Tab, skin.Trim, .22f) : skin.Tab, skin.Radius*S);
-            for (int line = -1; line <= 1; line++)
-                Box(new Rect(r.x+12*S, r.center.y+(line*5-1)*S, 15*S, 2*S), skin.Head);
-            skin.Text(new Rect(r.x+31*S, r.y, 51*S, r.height), "Menu", 17*S, skin.Head);
-            skin.Text(new Rect(r.x+84*S, r.y, 32*S, r.height), "Esc", 14*S, skin.Trim, true);
-            if (Click(r)) ShowPage(MenuPage.Game);
-        }
 
         void DrawGameMenu()
         {

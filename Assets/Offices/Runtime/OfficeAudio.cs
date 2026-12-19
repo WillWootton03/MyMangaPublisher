@@ -3,12 +3,18 @@ using UnityEngine;
 
 namespace MyMangaPublisher.Offices
 {
-    // Background music and game events have independent playback and volume.
+    public enum AudioChannel { Effects, UI, Music }
     public sealed class OfficeAudio : IDisposable
     {
         readonly TileGrid grid;
         readonly GameAudioLibrary library;
-        readonly AudioSource music, effects;
+        const float EffectGain = 4f;
+        const double DuckHold = .06, DuckRelease = .15;
+        double duckEnd;
+        int musicPercent = 100;
+        readonly OfficeOutput output;
+        readonly GameObject player;
+        readonly AudioSource music, effects, ui;
         bool started;
 
         public int TrackIndex { get; private set; }
@@ -21,22 +27,55 @@ namespace MyMangaPublisher.Offices
         {
             this.grid = grid;
             this.library = library;
-            if (UnityEngine.Object.FindAnyObjectByType<AudioListener>() == null)
-                host.AddComponent<AudioListener>();
-            music = Source(library.musicVolume);
-            effects = Source(library.effectsVolume);
+            var listener = UnityEngine.Object.FindAnyObjectByType<AudioListener>();
+            if (listener == null) listener = host.AddComponent<AudioListener>();
+            // A listener filter cannot share its GameObject with the sources it processes.
+            output = listener.gameObject.AddComponent<OfficeOutput>();
+            player = new GameObject("Office Audio");
+            player.transform.SetParent(host.transform, false);
+            music = Source();
+            effects = Source();
+            ui = Source();
             grid.ItemPlaced += PlaceItem;
             grid.StructurePlaced += PlaceStructure;
             if (HasMusic) SelectTrack(0);
 
-            AudioSource Source(float volume)
+            AudioSource Source()
             {
-                var source = host.AddComponent<AudioSource>();
+                var source = player.AddComponent<AudioSource>();
                 source.playOnAwake = false;
                 source.spatialBlend = 0;
-                source.volume = volume;
+                source.volume = 1f;
                 return source;
             }
+        }
+
+        AudioSource ChannelSource(AudioChannel channel) => channel switch
+        {
+            AudioChannel.Music => music,
+            AudioChannel.UI => ui,
+            AudioChannel.Effects => effects,
+            _ => throw new ArgumentOutOfRangeException(nameof(channel))
+        };
+
+        public int GetVolume(AudioChannel channel) =>
+            channel == AudioChannel.Music ? musicPercent : Mathf.RoundToInt(ChannelSource(channel).volume * 100f);
+
+        public void SetVolume(AudioChannel channel, int percent)
+        {
+            percent = Mathf.Clamp(percent, 0, 100);
+            if (channel == AudioChannel.Music) musicPercent = percent;
+            else ChannelSource(channel).volume = percent / 100f;
+            if (channel == AudioChannel.Music || duckEnd > 0) ApplyMusicLevel();
+        }
+
+        // Only duck for audible gameplay cues. Preserve the player's slider during the dip.
+        void ApplyMusicLevel()
+        {
+            double remaining = duckEnd - AudioSettings.dspTime;
+            if (remaining <= 0 || effects.volume == 0) duckEnd = 0;
+            float duck = duckEnd == 0 ? 0 : Mathf.Clamp01((float)(remaining / DuckRelease));
+            music.volume = musicPercent / 100f * (1f - .5f * effects.volume * duck);
         }
 
         public void Previous() => SelectTrack(music.time > 5f ? 0 : -1);
@@ -68,6 +107,7 @@ namespace MyMangaPublisher.Offices
 
         internal void Tick()
         {
+            if (duckEnd > 0) ApplyMusicLevel();
             if (!HasMusic || Paused || AudioListener.pause) return;
             // A stream can still be opening on the first frame.
             if (music.isPlaying) started = true;
@@ -77,8 +117,22 @@ namespace MyMangaPublisher.Offices
         public void PlayEffect(string id)
         {
             var clip = library.Effect(id);
-            if (clip != null) effects.PlayOneShot(clip);
-            else Debug.LogWarning($"Missing game sound '{id}'. Refresh the audio library.");
+            if (clip == null)
+            {
+                Debug.LogWarning($"Missing game sound '{id}'. Refresh the audio library.");
+                return;
+            }
+            if (id.StartsWith("ui_", StringComparison.Ordinal))
+            {
+                ui.PlayOneShot(clip);
+                return;
+            }
+            if (effects.volume > 0 && music.isPlaying)
+            {
+                duckEnd = AudioSettings.dspTime + DuckHold + DuckRelease;
+                ApplyMusicLevel();
+            }
+            effects.PlayOneShot(clip, EffectGain);
         }
 
         static bool Large(FurnitureKind kind, Vector2Int size) =>
@@ -101,8 +155,8 @@ namespace MyMangaPublisher.Offices
         {
             grid.ItemPlaced -= PlaceItem;
             grid.StructurePlaced -= PlaceStructure;
-            if (music != null) UnityEngine.Object.Destroy(music);
-            if (effects != null) UnityEngine.Object.Destroy(effects);
+            if (output != null) UnityEngine.Object.Destroy(output);
+            if (player != null) UnityEngine.Object.Destroy(player);
         }
     }
 }

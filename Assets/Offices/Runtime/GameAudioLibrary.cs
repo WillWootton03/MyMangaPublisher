@@ -15,8 +15,6 @@ namespace MyMangaPublisher.Offices
             public AudioClip clip;
         }
 
-        [Range(0, 1)] public float musicVolume = .22f;
-        [Range(0, 1)] public float effectsVolume = .8f;
         public Track[] tracks = Array.Empty<Track>();
         public AudioClip[] effects = Array.Empty<AudioClip>();
         Dictionary<string, AudioClip> byId;

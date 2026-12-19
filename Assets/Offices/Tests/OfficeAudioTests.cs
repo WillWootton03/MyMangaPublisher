@@ -9,6 +9,43 @@ namespace MyMangaPublisher.Offices.Tests
     public class OfficeAudioTests
     {
         [Test]
+        public void QuietSignalsGetFullBoostAndSilenceStaysSilent()
+        {
+            var limiter = new OfficeLimiter();
+            var data = new float[512];
+            System.Array.Fill(data, .125f);
+            limiter.Process(data, 1);
+            Assert.AreEqual(.25f, data[data.Length - 1], .0001f);
+            System.Array.Clear(data, 0, data.Length);
+            limiter.Process(data, 1);
+            Assert.AreEqual(0, data[data.Length - 1]);
+        }
+
+        [Test]
+        public void OverlappingSoundsStayBelowFullScaleAndKeepStereoBalanceAcrossBuffers()
+        {
+            var limiter = new OfficeLimiter();
+            float loudest = 0;
+            // An irregular buffer size exercises peaks that cross processing windows.
+            var data = new float[254];
+            for (int block = 0; block < 5; block++)
+            {
+                for (int i = 0; i < data.Length; i += 2)
+                {
+                    data[i] = i == 0 || i == data.Length - 2 ? 5f : .1f;
+                    data[i+1] = -.5f * data[i];
+                }
+                limiter.Process(data, 2);
+                for (int i = 0; i < data.Length; i += 2)
+                {
+                    loudest = Mathf.Max(loudest, Mathf.Abs(data[i]));
+                    Assert.AreEqual(-.5f * data[i], data[i+1], .0001f);
+                }
+            }
+            Assert.AreEqual(.92f, loudest, .0001f);
+        }
+
+        [Test]
         public void LibraryIncludesEachGameClipOnceAndEachEffectIsAddressable()
         {
             var library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
@@ -19,6 +56,7 @@ namespace MyMangaPublisher.Offices.Tests
                 "Run Tools / My Manga Publisher / Refresh Audio Library after adding sound assets.");
             foreach (var clip in library.effects)
                 Assert.AreSame(clip, library.Effect(GameAudioLibrary.EffectId(clip.name)));
+            Assert.NotNull(library.Effect("ui_key"), "Game menu feedback");
             foreach (var size in new[] { "small", "large" })
                 foreach (var variation in new[] { "01", "02" })
                     Assert.NotNull(library.Effect($"place_{size}_{variation}"));

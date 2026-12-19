@@ -178,6 +178,7 @@ namespace MyMangaPublisher.Offices
 
         public bool Covers(Vector3 mouse)
         {
+            if (GameMenuOpen) return true;
             var bounds = new BuildMenuLayout(Screen.width, Screen.height);
             var point = new Vector2(mouse.x, Screen.height - mouse.y);
             if (point.y < Screen.height * OfficeGridPreview.ReadoutHeight) return true;
@@ -211,6 +212,11 @@ namespace MyMangaPublisher.Offices
                 skin?.Dispose();
                 era = decade;
                 skin = new BuildMenuSkin(catalogue, era);
+            }
+            if (GameMenuOpen)
+            {
+                DrawGameMenu();
+                return;
             }
             DrawStatus(readout, hint);
             DrawPlayer();
@@ -257,11 +263,15 @@ namespace MyMangaPublisher.Offices
         void DrawStatus(string readout, string hint)
         {
             float line = layout.Height * OfficeGridPreview.ReadoutHeight / 2;
-            float side = office.BuildMenuOpen ? 164*S : 0;
+            float side = (office.BuildMenuOpen ? 164 : 142)*S;
             skin.Banner(new Rect(0,0,layout.Width,2*line));
             skin.Text(new Rect(side,0,layout.Width-2*side,line), readout, Mathf.Min(17*S,line*.65f), skin.Head, true);
             skin.Text(new Rect(side,line,layout.Width-2*side,line), hint, Mathf.Min(15*S,line*.63f), skin.Trim, true);
-            if (!office.BuildMenuOpen) return;
+            if (!office.BuildMenuOpen)
+            {
+                DrawMenuButton(new Rect(layout.Width-134*S,line*.42f,124*S,line*1.16f));
+                return;
+            }
             if (Utility(new Rect(10*S,line*.42f,135*S,line*1.16f), Icon.Undo,"Undo  Ctrl Z",office.CanUndo)) office.UndoBuild();
             if (Utility(new Rect(layout.Width-145*S,line*.42f,135*S,line*1.16f), Icon.Redo,"Redo  Ctrl Y",office.CanRedo)) office.RedoBuild();
         }

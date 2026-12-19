@@ -370,6 +370,14 @@ namespace MyMangaPublisher.Offices
         void Update()
         {
             Sound?.Tick();
+            // Keep audio live while the menu owns office input. Build mode retains its cancel shortcut.
+            if (!BuildMenuOpen && Input.GetKeyDown(KeyCode.Escape))
+            {
+                orbitPointer = null;
+                menu.Escape();
+                return;
+            }
+            if (menu.GameMenuOpen) return;
             // IMGUI owns text editing while the search field has keyboard focus.
             if (BuildMenuOpen && menu.Typing && !Input.GetMouseButtonDown(0) && !Input.GetMouseButtonDown(1))
                 return;

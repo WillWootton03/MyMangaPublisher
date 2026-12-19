@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 030c9b7e4c7140ad9dc2780c6be7537c, type: 3}
   m_Name: GameAudioLibrary
   m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.GameAudioLibrary
-  musicVolume: 0.22
-  effectsVolume: 0.8
   tracks:
   - title: First Issue
     period: 1980s  /  DAY

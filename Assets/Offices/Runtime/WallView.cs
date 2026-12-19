@@ -25,6 +25,7 @@ namespace MyMangaPublisher.Offices
         readonly MaterialPropertyBlock properties = new MaterialPropertyBlock();
         readonly MeshRenderer preview;
         readonly TileGrid grid;
+        DoorPlacement? archPreview;
 
         public DoorView Doors { get; private set; }
         public WindowView Windows { get; private set; }
@@ -90,35 +91,60 @@ namespace MyMangaPublisher.Offices
             if (changeOpenings) RebuildWalls();
         }
 
-        // Close the source once on pickup. Moving the pointer only updates the ghost.
-        // The grid still owns the original door until the player drops it.
-        public void PreviewDoorMove(WallFace source, WallFace? target, bool handleAtEnd, bool blocked)
+        // A preview cuts the visual wall only. The grid still owns the original
+        // opening until the drop. Rebuild only on a change of model or edge.
+        public void PreviewDoor(WallFace? target, bool handleAtEnd, bool erase, bool blocked,
+            string assetId, bool archway, bool pickedUp = false)
         {
-            if (!Doors.Moving.HasValue)
+            DoorPlacement? next = archway && !erase && !blocked && target.HasValue
+                ? new DoorPlacement(target.Value, false, assetId, true) : null;
+            if (pickedUp || !System.Nullable.Equals(next, archPreview))
             {
-                Doors.Moving = source;
+                archPreview = next;
                 RebuildWalls();
             }
-            Doors.Preview(target, handleAtEnd, false, Visibility, blocked);
+            Doors.Preview(target, handleAtEnd, erase, Visibility, blocked, assetId, archway);
+        }
+
+        public void PreviewDoorMove(WallFace source, WallFace? target, bool handleAtEnd, bool blocked)
+        {
+            bool pickedUp = !Doors.Moving.HasValue;
+            Doors.Moving = source;
+            var door = grid.DoorAt(source).Value;
+            PreviewDoor(target, handleAtEnd, false, blocked, door.AssetId, door.IsArchway, pickedUp);
         }
 
         public void CancelDoorPreview()
         {
-            if (Doors?.Moving != null) Rebuild();
+            if (Doors?.Moving != null || archPreview.HasValue) Rebuild();
             else Doors?.Hide();
         }
 
         // Extend the ends by half a wall to close corners and T junctions.
-        CombineInstance Strip(WallRun run, float thickness)
+        CombineInstance Strip(WallRun run, float thickness, bool trimStart = false, bool trimEnd = false)
         {
             var center = new Vector3((run.Start.x + run.End.x) * .5f, .5f, (run.Start.y + run.End.y) * .5f);
             var size = new Vector3(run.End.x - run.Start.x + thickness, 1, run.End.y - run.Start.y + thickness);
+            // An arch insert fills its whole edge. End the neighboring strip at the seam.
+            var half = (run.Horizontal ? Vector3.right : Vector3.forward) * (thickness * .5f);
+            if (trimStart) { size -= half; center += half * .5f; }
+            if (trimEnd) { size -= half; center -= half * .5f; }
             return new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(center, Quaternion.identity, size) };
         }
 
-        internal bool HasDoorCutout(Vector2Int origin, bool horizontal) =>
-            grid.HasDoor(origin, horizontal) &&
-            !(Doors?.Moving is WallFace moving && moving.Origin == origin && moving.Horizontal == horizontal);
+        DoorPlacement? VisibleDoor(Vector2Int origin, bool horizontal)
+        {
+            if (archPreview is DoorPlacement arch && arch.Face.Origin == origin && arch.Face.Horizontal == horizontal)
+                return arch;
+            if (Doors?.Moving is WallFace moving && moving.Origin == origin && moving.Horizontal == horizontal)
+                return null;
+            return grid.DoorAt(new WallFace(origin, horizontal, true));
+        }
+
+        internal bool HasDoorCutout(Vector2Int origin, bool horizontal) => VisibleDoor(origin, horizontal).HasValue;
+
+        internal ArchProfile ArchAt(Vector2Int origin, bool horizontal) =>
+            VisibleDoor(origin, horizontal) is { IsArchway: true } arch ? Doors?.Profile(arch.AssetId) : null;
 
         internal bool HasWindowCutout(Vector2Int origin, bool horizontal) =>
             Visibility.Mode != WallMode.Down && grid.HasWindow(origin, horizontal);
@@ -133,6 +159,29 @@ namespace MyMangaPublisher.Offices
         {
             var start = new Vector3(origin.x, 0, origin.y);
             var along = horizontal ? Vector3.right : Vector3.forward;
+            if (ArchAt(origin, horizontal) is ArchProfile arch)
+            {
+                if (raised)
+                {
+                    var rotation = horizontal ? Quaternion.identity : Quaternion.Euler(0, 90, 0);
+                    batch.Add(new CombineInstance { mesh = arch.Wall,
+                        transform = Matrix4x4.TRS(start + along * .5f, rotation, Vector3.one) });
+                }
+                else
+                {
+                    // When lowered, fill only as far as each jamb.
+                    var across = horizontal ? Vector3.forward : Vector3.right;
+                    var size = along * arch.PostWidth + across * Thickness + Vector3.up;
+                    for (int end = 0; end < 2; end++)
+                    {
+                        float offset = end == 0 ? arch.PostWidth * .5f : 1 - arch.PostWidth * .5f;
+                        var center = start + along * offset + Vector3.up * .5f;
+                        batch.Add(new CombineInstance { mesh = cube,
+                            transform = Matrix4x4.TRS(center, Quaternion.identity, size) });
+                    }
+                }
+                return;
+            }
             void Span(float bottom, float top)
             {
                 var width = horizontal ? Vector3.forward : Vector3.right;
@@ -152,12 +201,15 @@ namespace MyMangaPublisher.Offices
                 batch.Add(new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(
                     corner + Vector3.up * .5f, Quaternion.identity, new Vector3(Thickness, 1, Thickness)) });
             }
-            if (!grid.HasWall(origin - step, horizontal) || HasOpening(origin - step, horizontal)) Post(start);
-            if (!grid.HasWall(origin + step, horizontal)) Post(start + along);
+            bool NeedsPost(Vector2Int neighbor) => !grid.HasWall(neighbor, horizontal) ||
+                (HasOpening(neighbor, horizontal) && ArchAt(neighbor, horizontal) == null);
+            if (NeedsPost(origin - step)) Post(start);
+            if (NeedsPost(origin + step)) Post(start + along);
         }
 
         public void Rebuild()
         {
+            archPreview = null;
             if (Doors != null) Doors.Moving = null;
             RebuildWalls();
         }
@@ -178,14 +230,23 @@ namespace MyMangaPublisher.Offices
                 if (grid.HasWall(origin - step, horizontal) && !HasOpening(origin - step, horizontal)) continue;
                 var end = origin + step;
                 while (grid.HasWall(end, horizontal) && !HasOpening(end, horizontal)) end += step;
-                batch.Add(Strip(new WallRun(origin, end), Thickness));
+                batch.Add(Strip(new WallRun(origin, end), Thickness,
+                    ArchAt(origin - step, horizontal) != null, ArchAt(end, horizontal) != null));
             }
             for (int i = 0; i < groups.Length; i++)
             {
                 var mesh = meshes[i];
                 mesh.Clear();
                 groups[i].enabled = strips[i].Count > 0;
-                if (groups[i].enabled) mesh.CombineMeshes(strips[i].ToArray());
+                if (!groups[i].enabled) continue;
+                // Detailed arches can take a large floor past Unity's 16-bit index limit.
+                if (mesh.indexFormat == UnityEngine.Rendering.IndexFormat.UInt16)
+                {
+                    int vertices = 0;
+                    foreach (var part in strips[i]) vertices += part.mesh.vertexCount;
+                    if (vertices >= ushort.MaxValue) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                }
+                mesh.CombineMeshes(strips[i].ToArray());
             }
             Doors?.Sync(Visibility);
             Windows?.Sync(Visibility);

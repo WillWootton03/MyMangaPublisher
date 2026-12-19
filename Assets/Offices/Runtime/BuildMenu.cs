@@ -75,12 +75,27 @@ namespace MyMangaPublisher.Offices
             return GUI.Button(r, GUIContent.none, GUIStyle.none);
         }
 
+        readonly List<BuildCatalogue.Entry> structure = new();
+
+        public GameObject ResolveModel(string id) =>
+            TryGetDecor(id, out var row) ? row.entry.ModelAt(row.choice) : null;
+
         public BuildMenu(OfficeGridPreview office)
         {
             this.office = office;
             catalogue = Resources.Load<BuildCatalogue>("BuildCatalogue");
-            filter = new BuildFilter(catalogue.items);
+            // Share each card and its selected row across Structure and Furnish search.
+            structure.AddRange(catalogue.structure);
+            var searchable = new List<BuildCatalogue.Entry>(catalogue.items);
             foreach (var item in catalogue.items)
+                if (item.category == BuildCategory.Architecture) structure.Add(item);
+            foreach (var item in catalogue.items)
+                if (item.alsoArchitecture) structure.Add(item);
+            foreach (var item in catalogue.structure)
+                if (item.IsOpening) searchable.Add(item);
+                else prices.Add(item, Price(item));
+            filter = new BuildFilter(searchable.ToArray());
+            foreach (var item in searchable)
             {
                 prices.Add(item, Price(item));
                 if (!item.UsesModel) continue;
@@ -90,7 +105,6 @@ namespace MyMangaPublisher.Offices
                     if (source != null) decor.Add(source.name, (item, i));
                 }
             }
-            foreach (var item in catalogue.structure) prices.Add(item, Price(item));
         }
 
         // Scene references choose the initial rows. Hotkeys and clicks then share the user's choices.
@@ -99,9 +113,9 @@ namespace MyMangaPublisher.Offices
             if (model != null && TryGetDecor(model.name, out var row)) choices[row.entry] = row.choice;
         }
 
-        public void BeginStation(BuildTool tool)
+        public void BeginCard(BuildTool tool)
         {
-            foreach (var entry in catalogue.items)
+            foreach (var entry in tool is BuildTool.Door or BuildTool.Window or BuildTool.Archway ? catalogue.structure : catalogue.items)
                 if (entry.tool == tool)
                 {
                     choices.TryGetValue(entry, out int choice);
@@ -151,7 +165,7 @@ namespace MyMangaPublisher.Offices
             office.Activate(tool);
         }
 
-        IReadOnlyList<BuildCatalogue.Entry> Entries => tab == Section.Structure ? catalogue.structure : filter.Results;
+        IReadOnlyList<BuildCatalogue.Entry> Entries => tab == Section.Structure ? structure : filter.Results;
         int PageCount => layout.Columns == 0 ? 1 : Mathf.Max(1, (Entries.Count + layout.Columns - 1) / layout.Columns);
         int[] Counts => popup == Popup.Room ? filter.RoomCounts : filter.TypeCounts;
         Rect DropRect()
@@ -413,8 +427,8 @@ namespace MyMangaPublisher.Offices
                 Selector(420,Popup.Room,Icon.Room,"ROOM TYPE",BuildFilter.Rooms[filter.RoomIndex]);
                 Selector(651,Popup.Type,Icon.Box,"ITEM TYPE",BuildFilter.Categories[(int)filter.Type]);
             }
-            if (tab == Section.Structure)
-                skin.Text(R(430,45,570,46),"Rooms & openings",18*S,skin.Head,false,TextAnchor.MiddleRight);
+            if (tab == Section.Structure && entry?.HasVariants != true)
+                skin.Text(R(430,45,430,46),"Rooms & architecture",18*S,skin.Head,false,TextAnchor.MiddleRight);
             if (tab != Section.Finishes && PageCount > 1)
             {
                 page = Mathf.Min(page, PageCount-1);

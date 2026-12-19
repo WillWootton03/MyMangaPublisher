@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace MyMangaPublisher.Offices
 {
-    public enum WallFixture { Decoration, Cupboard, RangeHood, ToiletRoll, Urinal, Divider }
+    public enum WallFixture { Decoration, Cupboard, RangeHood, ToiletRoll, Urinal, Divider, Curtains, DoorSurround }
 
     public enum MountLevel { Full, Lower, Upper }
 
@@ -105,10 +105,11 @@ namespace MyMangaPublisher.Offices
             return top < limit && !Mathf.Approximately(top, limit);
         }
 
-        bool ClearsShelves(RectInt area, float top)
+        bool ClearsOverhead(RectInt area, float top)
         {
             foreach (var cell in area.allPositionsWithin)
-                if (lowerShelves.TryGetValue(cell, out var shelf) && !FitsBelow(shelf.AssetId, top)) return false;
+                if ((lowerShelves.TryGetValue(cell, out var shelf) && !FitsBelow(shelf.AssetId, top)) ||
+                    (lightCount > 0 && LightAt(cell) is PlacedItem light && !FitsUnderLight(light.AssetId, top, FurnitureKind.Other))) return false;
             return true;
         }
 
@@ -116,6 +117,9 @@ namespace MyMangaPublisher.Offices
         bool UpperSpaceFree(RectInt area)
         {
             if (CoveredCounter(area)) return false;
+            if (lightCount > 0)
+                foreach (var cell in area.allPositionsWithin)
+                    if (LightAt(cell) != null) return false;
             if (!HasShelves) return true;
             foreach (var cell in area.allPositionsWithin)
                 if (MountAt(new WallFace(cell, true, true), MountLevel.Upper)?.IsShelf == true ||
@@ -174,7 +178,16 @@ namespace MyMangaPublisher.Offices
                 (moving != null && (!Owns(moving) || moving.IsShelf != shelf)))
                 return false;
 
-            if (UsesFloorTile(fixture))
+            if (fixture is WallFixture.Curtains or WallFixture.DoorSurround)
+            {
+                if (width != 1 || shelf) return false;
+                if (fixture == WallFixture.Curtains)
+                {
+                    if (!HasWindow(first.Origin, first.Horizontal)) return false;
+                }
+                else if (DoorAt(first) is not { IsArchway: false }) return false;
+            }
+            else if (UsesFloorTile(fixture))
             {
                 if (width != 1 || shelf) return false;
                 var tile = first.AdjacentTile;
@@ -201,7 +214,8 @@ namespace MyMangaPublisher.Offices
             {
                 var face = i == 0 ? first : NextFace(first);
                 if (!TryGetTile(face.AdjacentTile, out _) || !HasWall(face.Origin, face.Horizontal) ||
-                    HasDoor(face.Origin, face.Horizontal) || HasWindow(face.Origin, face.Horizontal) ||
+                    (fixture != WallFixture.DoorSurround && HasDoor(face.Origin, face.Horizontal)) ||
+                    (fixture != WallFixture.Curtains && HasWindow(face.Origin, face.Horizontal)) ||
                     (target != MountLevel.Upper && Blocked(face, MountLevel.Lower)) ||
                     (target != MountLevel.Lower && Blocked(face, MountLevel.Upper))) return false;
                 if ((shelf || UsesFloorTile(fixture)) &&
@@ -280,6 +294,29 @@ namespace MyMangaPublisher.Offices
                 }
                 if (item.Level != MountLevel.Upper) Set(face, MountLevel.Lower);
                 if (item.Level != MountLevel.Lower) Set(face, MountLevel.Upper);
+            }
+        }
+
+        // Trim belongs to a face. Move both faces with their opening in one undo step.
+        // Room demolition already captures mounts separately.
+        Action<bool> CaptureTrim(WallFace? from, WallFace? to)
+        {
+            if (!from.HasValue || from.Equals(to) || !HasWallItems) return null;
+            var face = from.Value;
+            Action<bool> apply = null;
+            Capture(face);
+            Capture(new WallFace(face.Origin, face.Horizontal, !face.Positive));
+            return apply;
+
+            void Capture(WallFace side)
+            {
+                var trim = MountAt(side);
+                if (trim == null) return;
+                if (!to.HasValue) { apply += CaptureRemoval(trim); return; }
+                var target = to.Value;
+                var next = new WallFace(target.Origin, target.Horizontal,
+                    side.Positive == face.Positive ? target.Positive : !target.Positive);
+                apply += forward => Relocate(trim, forward ? next : side, MountLevel.Full);
             }
         }
 

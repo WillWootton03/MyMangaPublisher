@@ -4,11 +4,13 @@ using UnityEngine;
 namespace MyMangaPublisher.Offices
 {
     // Door and window models follow the same wall edges, camera cutaways and
-    // drag rules. Each tool reuses a single preview without changing the wall.
+    // drag rules. Previews never change the committed openings in the grid.
     internal abstract class OpeningView<T> where T : struct
     {
         protected readonly TileGrid grid;
-        protected readonly Material finish;
+        readonly Material furniture;
+        readonly Dictionary<GameObject, Material> finishes = new();
+        public System.Func<string, GameObject> ResolveModel { private get; set; }
         protected readonly MaterialPropertyBlock props = new MaterialPropertyBlock();
         protected static readonly int PreviewTint = Shader.PropertyToID("_OpeningPreview");
         readonly GameObject prefab;
@@ -26,7 +28,8 @@ namespace MyMangaPublisher.Offices
         protected sealed class Instance
         {
             public Transform Pivot;
-            public GameObject Model, Base;
+            public GameObject Model, Base, Source;
+            public Material Finish;
             public MeshRenderer Marker;
         }
 
@@ -39,25 +42,49 @@ namespace MyMangaPublisher.Offices
             this.wall = wall;
             root = new GameObject(label + "s").transform;
             root.position = origin;
-            finish = new Material(furniture) { name = label + " finish" };
-            finish.SetTexture("_DisplayTex", prefab.GetComponentInChildren<MeshRenderer>().sharedMaterial.mainTexture);
-            finish.SetFloat("_UseDisplay", 2);
+            this.furniture = furniture;
+        }
+
+        // Older openings use a palette texture. The newer meshes carry vertex colors.
+        Material FinishFor(GameObject source)
+        {
+            if (finishes.TryGetValue(source, out var material)) return material;
+            var texture = source.GetComponentInChildren<MeshRenderer>().sharedMaterial.mainTexture;
+            material = new Material(furniture) { name = source.name + " finish" };
+            if (texture != null)
+            {
+                material.SetTexture("_DisplayTex", texture);
+                material.SetFloat("_UseDisplay", 2);
+            }
+            finishes.Add(source, material);
+            return material;
+        }
+
+        protected GameObject SourceFor(string id) => string.IsNullOrEmpty(id) ? prefab : ResolveModel?.Invoke(id) ?? prefab;
+
+        static void Retire(Instance item)
+        {
+            if (item == null) return;
+            item.Pivot.gameObject.SetActive(false);
+            Object.Destroy(item.Pivot.gameObject);
         }
 
         protected abstract IEnumerable<T> Placements { get; }
         protected abstract WallFace FaceOf(T placement);
         protected abstract bool IsPlaced(WallFace face);
-        protected abstract void Configure(Instance item, bool isPreview);
+        protected abstract string AssetOf(T placement);
+        protected abstract void Configure(Instance item, T placement, bool isPreview);
         protected abstract void Display(Instance item, T placement, float height, bool isPreview, bool erase);
 
-        Instance Create(bool isPreview)
+        Instance Create(GameObject source, T placement, bool isPreview)
         {
             var pivot = new GameObject(isPreview ? label + " preview" : label).transform;
             pivot.SetParent(root, false);
-            var item = new Instance { Pivot = pivot, Model = Object.Instantiate(prefab, pivot, false) };
+            var item = new Instance { Pivot = pivot, Source = source, Finish = FinishFor(source),
+                Model = Object.Instantiate(source, pivot, false) };
             props.Clear();
             if (isPreview) props.SetVector(PreviewTint, new Vector4(.11f, .81f, .74f, .32f));
-            Configure(item, isPreview);
+            Configure(item, placement, isPreview);
             return item;
         }
 
@@ -103,18 +130,17 @@ namespace MyMangaPublisher.Offices
                 if (!IsPlaced(pair.Key)) removed.Add(pair.Key);
             foreach (var face in removed)
             {
-                var go = placed[face].Pivot.gameObject;
-                go.SetActive(false);
-                Object.Destroy(go);
+                Retire(placed[face]);
                 placed.Remove(face);
             }
             foreach (var placement in Placements)
             {
                 var face = FaceOf(placement);
-                if (!placed.TryGetValue(face, out var item))
+                var source = SourceFor(AssetOf(placement));
+                if (!placed.TryGetValue(face, out var item) || item.Source != source)
                 {
-                    item = Create(false);
-                    placed.Add(face, item);
+                    Retire(item);
+                    placed[face] = item = Create(source, placement, false);
                 }
                 Show(item, placement, visibility);
             }
@@ -126,10 +152,11 @@ namespace MyMangaPublisher.Offices
             foreach (var placement in Placements) Show(placed[FaceOf(placement)], placement, visibility);
         }
 
-        protected void ShowPreview(T? target, bool erase, WallVisibility visibility, WallFace? moving)
+        protected void ShowPreview(T? target, bool erase, WallVisibility visibility, WallFace? moving, string assetId)
         {
             if (!target.HasValue) { Hide(); return; }
-            if (removing == erase && System.Nullable.Equals(preview, target)) return;
+            var source = SourceFor(assetId);
+            if (ghost?.Source == source && removing == erase && System.Nullable.Equals(preview, target)) return;
             if (moving.HasValue && held == null)
             {
                 held = placed[moving.Value];
@@ -137,7 +164,11 @@ namespace MyMangaPublisher.Offices
             }
             preview = target;
             removing = erase;
-            ghost ??= Create(true);
+            if (ghost?.Source != source)
+            {
+                Retire(ghost);
+                ghost = Create(source, target.Value, true);
+            }
             Show(ghost, target.Value, visibility);
         }
 
@@ -155,7 +186,7 @@ namespace MyMangaPublisher.Offices
         public virtual void Dispose()
         {
             if (root != null) Object.Destroy(root.gameObject);
-            Object.Destroy(finish);
+            foreach (var material in finishes.Values) Object.Destroy(material);
         }
     }
 }

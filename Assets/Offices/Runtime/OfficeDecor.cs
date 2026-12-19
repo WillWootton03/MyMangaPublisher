@@ -13,6 +13,7 @@ namespace MyMangaPublisher.Offices
         [SerializeField, Min(.01f)] float floorPropScale = 1f;
         [SerializeField, Min(.01f)] float deskItemScale = 1.25f;
         [SerializeField, Min(.01f)] float shelfItemScale = 1.65f;
+        readonly Dictionary<Mesh, Mesh> curtainPanels = new();
         readonly Dictionary<GameObject, Vector3> accessorySizes = new();
         readonly Dictionary<GameObject, float> surfaceHeights = new();
         readonly HashSet<GameObject> raisedDesks = new();
@@ -25,6 +26,18 @@ namespace MyMangaPublisher.Offices
             if (!BuildMenuOpen) return;
             var source = entry.ModelAt(variant);
             if (source == null) return;
+            if (entry.IsOpening)
+            {
+                if (!Available(entry.tool)) return;
+                Cancel();
+                PointAt(null);
+                SelectedDecor = entry;
+                DecorChoice = variant;
+                windowMode = entry.tool == BuildTool.Window;
+                doorMode = !windowMode;
+                Refresh();
+                return;
+            }
             int rotation = entry == SelectedDecor ? candidate.Rotation : 0;
             Cancel();
             PointAt(null);
@@ -89,6 +102,12 @@ namespace MyMangaPublisher.Offices
 
         internal bool ChangeAppearance(BuildCatalogue.Entry entry, int choice)
         {
+            if (selectedOpening.HasValue && entry?.IsOpening == true)
+            {
+                bool applied = Grid.TryRestyleOpening(selectedOpening.Value, entry, choice);
+                if (applied) Refresh();
+                return applied;
+            }
             if (active == null || entry == null || choice < 0 || choice >= entry.ChoiceCount ||
                 entry.ModelAt(choice) == null) return false;
             // Measure the new style before validation. SyncItem adopts the model on success.
@@ -144,7 +163,7 @@ namespace MyMangaPublisher.Offices
                 bounds.Encapsulate(part.bounds);
                 var slots = part.sharedMaterials;
                 // Printed book spines combine a texture with the shelf’s vertex palette.
-                bool tinted = (prop || entry.fixture != WallFixture.Decoration) && part.GetComponent<MeshFilter>().sharedMesh.HasVertexAttribute(
+                bool tinted = (prop || entry.fixture != WallFixture.Decoration || entry.category == BuildCategory.Architecture) && part.GetComponent<MeshFilter>().sharedMesh.HasVertexAttribute(
                     UnityEngine.Rendering.VertexAttribute.Color);
                 for (int i = 0; i < slots.Length; i++) slots[i] = DecorMaterial(slots[i], tinted);
                 part.sharedMaterials = slots;
@@ -193,7 +212,9 @@ namespace MyMangaPublisher.Offices
                 float fit = Mathf.Min(floorPropScale, Mathf.Min((size.x - clearance) / bounds.size.x,
                     (size.y - clearance) / bounds.size.z));
                 scale = Vector3.one * fit;
-                if (entry.propKind == FurnitureKind.Fridge)
+                if (entry.propKind == FurnitureKind.Stairs)
+                    scale.y = WallView.Height / bounds.size.y;
+                else if (entry.propKind == FurnitureKind.Fridge)
                 {
                     // Keep the freestanding fridge's side clearance beside counters.
                     scale.y = 2f / bounds.size.y;
@@ -211,6 +232,11 @@ namespace MyMangaPublisher.Offices
                 }
                 // Some basin models have a raised underside. Keep the authored rim height.
                 anchor = new Vector3(bounds.center.x, entry.propKind == FurnitureKind.BathroomSink ? 0 : bounds.min.y, bounds.center.z);
+                if (entry.propKind == FurnitureKind.CeilingLight)
+                {
+                    anchor.y = bounds.max.y;
+                    maxHeight = Mathf.Max(maxHeight, WallView.Height);
+                }
                 if (entry.propKind == FurnitureKind.BathroomSink)
                     art.localPosition += Vector3.forward * ((size.y - clearance - bounds.size.z * fit) * .5f);
                 // Measure the usable plane below the built-in lamps and seat backs.
@@ -240,6 +266,20 @@ namespace MyMangaPublisher.Offices
                 float fit = Mathf.Min((size.x - .14f) / bounds.size.x, 1.32f / bounds.size.y);
                 if (entry.category != BuildCategory.WallArt) fit = Mathf.Min(1, fit);
                 scale = new Vector3(fit, fit, Mathf.Min(fit, 1));
+                // Center open panels on the window. Keep the rod and trim within one edge.
+                if (entry.fixture is WallFixture.Curtains or WallFixture.DoorSurround)
+                {
+                    bool curtain = entry.fixture == WallFixture.Curtains;
+                    float height = curtain ? 1.58f : 2.38f;
+                    // The straight curtain models share a 0.162-unit bracket-to-fabric offset.
+                    // Seat the bracket on the wall and leave the folds just clear of the sill.
+                    const float fabricOffset = .162f;
+                    const float sillClearance = .005f;
+                    const float reach = (WindowView.Depth - WallView.Thickness) * .5f + sillClearance;
+                    float depthScale = curtain ? reach / fabricOffset : .5f;
+                    scale = new Vector3(.995f / bounds.size.x, height / bounds.size.y, depthScale);
+                    if (curtain) FitCurtainPanels(parts[0].GetComponent<MeshFilter>(), scale.x);
+                }
                 if (entry.fixture == WallFixture.Cupboard) scale.x = size.x / bounds.size.x;
                 if (entry.fixture == WallFixture.RangeHood) scale.x = .90f / bounds.size.x;
                 anchor = new Vector3(bounds.center.x, bounds.center.y, bounds.min.z);
@@ -249,6 +289,44 @@ namespace MyMangaPublisher.Offices
             if ((prop && !entry.IsAccessory) || entry.IsWallShelf)
                 Grid.RegisterHeight(source.name, entry.propKind == FurnitureKind.BathroomSink ? bounds.max.y * scale.y : bounds.size.y * scale.y);
             return root;
+        }
+
+        // Rod ends already fill the tile. Widen the two panels independently,
+        // keeping the original hardware, wall clearance and one-tile footprint.
+        void FitCurtainPanels(MeshFilter filter, float widthScale)
+        {
+            var source = filter.sharedMesh;
+            if (!curtainPanels.TryGetValue(source, out var fitted))
+            {
+                // On the straight curtain exports, the fabric ends at the header
+                // seam. The rings extend a little below that seam.
+                const float ringBottom = 1.441f, header = 1.464f;
+                static bool Fabric(Vector3 p) => p.y < ringBottom || Mathf.Approximately(p.y, header);
+
+                var points = source.vertices;
+                float inner = float.MaxValue, outer = 0;
+                foreach (var p in points)
+                {
+                    if (!Fabric(p)) continue;
+                    inner = Mathf.Min(inner, Mathf.Abs(p.x));
+                    outer = Mathf.Max(outer, Mathf.Abs(p.x));
+                }
+                if (inner >= outer) return;
+
+                // Leave 42% of the tile open and reach just past the 98% window frame.
+                const float innerEdge = .21f, outerEdge = .4925f;
+                for (int i = 0; i < points.Length; i++)
+                {
+                    if (!Fabric(points[i])) continue;
+                    float x = points[i].x;
+                    float t = Mathf.InverseLerp(inner, outer, Mathf.Abs(x));
+                    points[i].x = Mathf.Sign(x) * Mathf.Lerp(innerEdge, outerEdge, t) / widthScale;
+                }
+                fitted = Instantiate(source);
+                fitted.vertices = points;
+                curtainPanels.Add(source, fitted);
+            }
+            filter.sharedMesh = fitted;
         }
 
         static void FitMeetingSet(Transform art)
@@ -431,6 +509,24 @@ namespace MyMangaPublisher.Offices
         bool FaceVisible(WallFace face) => wallView.Visibility.HeightAt(face.Horizontal,
             face.Horizontal ? face.Origin.y : face.Origin.x, Grid.Width, Grid.Depth) == WallView.Height;
 
+        void PreviewTrim(WallFace from, WallFace? to)
+        {
+            if (!Grid.HasWallItems) return;
+            ShowSide(from);
+            ShowSide(new WallFace(from.Origin, from.Horizontal, !from.Positive));
+
+            void ShowSide(WallFace side)
+            {
+                var item = Grid.MountAt(side);
+                if (item == null) return;
+                if (!to.HasValue) { ShowCommitted(item); return; }
+                var target = to.Value;
+                var face = new WallFace(target.Origin, target.Horizontal,
+                    side.Positive == from.Positive ? target.Positive : !target.Positive);
+                ShowWallItem(models[item], face, 1, true, false, item: item);
+            }
+        }
+
         void ShowWallItem(GameObject model, WallFace face, int width, bool preview, bool invalid,
             MountLevel level = MountLevel.Full, WallItem item = null)
         {
@@ -440,6 +536,8 @@ namespace MyMangaPublisher.Offices
             {
                 MountLevel.Lower => LowerShelf,
                 MountLevel.Upper => UpperShelf,
+                _ when fixture == WallFixture.Curtains => 1.44f,
+                _ when fixture == WallFixture.DoorSurround => 1.19f,
                 _ when fixture == WallFixture.ToiletRoll => .83f,
                 _ when fixture == WallFixture.Urinal => .72f,
                 _ when fixture == WallFixture.Divider => 1f,
@@ -449,7 +547,8 @@ namespace MyMangaPublisher.Offices
             var position = new Vector3(b.min.x + face.Origin.x, b.max.y + center, b.min.z + face.Origin.y);
             var normal = (face.Horizontal ? Vector3.forward : Vector3.right) * (face.Positive ? 1 : -1);
             position += (face.Horizontal ? Vector3.right : Vector3.forward) * (.5f * width);
-            position += normal * (WallView.Thickness * .5f + .012f);
+            float gap = fixture == WallFixture.Curtains ? 0f : .012f;
+            position += normal * (WallView.Thickness * .5f + gap);
             if (fixture == WallFixture.Cupboard)
                 FitKitchenEnds(model, face.AdjacentTile, face.Horizontal, width, ref position);
             model.transform.SetPositionAndRotation(position, Quaternion.LookRotation(normal));
@@ -526,7 +625,9 @@ namespace MyMangaPublisher.Offices
                 if (up || !held) draggingNewShelf = false;
             }
             var model = moving ? models[movingWallItem] : decorPreview;
-            var target = OpeningHit(ray, overBoard, out bool atEnd, wallView.Visibility.ForOpeningPlacement());
+            var fixture = moving ? movingWallItem.Fixture : SelectedDecor.fixture;
+            var target = OpeningHit(ray, overBoard, out bool atEnd,
+                wallView.Visibility.ForOpeningPlacement(perimeterOnly: fixture == WallFixture.Curtains));
             if (!target.HasValue)
             {
                 model.SetActive(false);
@@ -548,10 +649,13 @@ namespace MyMangaPublisher.Offices
                 if ((!atEnd && Grid.HasWall(previous, face.Horizontal)) || !Grid.HasWall(face.End, face.Horizontal))
                     face = first;
             }
-            var fixture = moving ? movingWallItem.Fixture : SelectedDecor.fixture;
             bool valid = Grid.CanMount(face, width, movingWallItem, level, model.name, fixture);
             ShowWallItem(model, face, width, true, !valid, level, movingWallItem);
-            if (fixture == WallFixture.ToiletRoll)
+            if (fixture == WallFixture.Curtains)
+                hint = valid ? "Hang curtains on this window" : "Choose a window without curtains";
+            else if (fixture == WallFixture.DoorSurround)
+                hint = valid ? "Attach this surround" : "Choose an untrimmed side of an interior door";
+            else if (fixture == WallFixture.ToiletRoll)
                 hint = valid ? "Place toilet roll" : "Blocked   ·   Choose a free wall or the side of a toilet";
             else if (fixture == WallFixture.RangeHood)
                 hint = valid ? "Place above the oven" : "Blocked   ·   Choose a free wall directly above an oven";

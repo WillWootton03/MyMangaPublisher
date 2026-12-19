@@ -88,12 +88,15 @@ namespace MyMangaPublisher.Offices
                 foreach (var list in groups.Values) list.Clear();
             }
 
-            void Quad(int key, Vector3 a, Vector3 along, Vector3 rise, Vector3 normal)
+            void Quad(int key, Vector3 a, Vector3 along, Vector3 rise, Vector3 normal) =>
+                Face(key, a, a + along, a + along + rise, a + rise, normal);
+
+            void Face(int key, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal)
             {
                 if (!groups.TryGetValue(key, out var indices)) groups[key] = indices = new List<int>();
                 int i = points.Count;
-                points.Add(a); points.Add(a + along);
-                points.Add(a + along + rise); points.Add(a + rise);
+                points.Add(a); points.Add(b);
+                points.Add(c); points.Add(d);
                 for (int j = 0; j < 4; j++) normals.Add(normal);
                 indices.Add(i); indices.Add(i + 1); indices.Add(i + 2);
                 indices.Add(i); indices.Add(i + 2); indices.Add(i + 3);
@@ -118,7 +121,14 @@ namespace MyMangaPublisher.Offices
                 // Clip both paint layers to the same opening as the wall mesh.
                 void Band(float bottom, float top) =>
                     Quad(key, start + n * width + Vector3.up * bottom, along, Vector3.up * (top - bottom), n);
-                if (!lowered && structure.HasWindowCutout(face.Origin, face.Horizontal))
+                if (structure.ArchAt(face.Origin, face.Horizontal) is ArchProfile arch)
+                {
+                    var center = start + along * .5f + n * width;
+                    Vector3 At(Vector2 p) => center + along * p.x + Vector3.up * Mathf.Clamp(p.y, .065f, .94f);
+                    for (int i = 1; i < arch.Inner.Length; i++)
+                        Face(key, At(arch.Outer[i-1]), At(arch.Inner[i-1]), At(arch.Inner[i]), At(arch.Outer[i]), n);
+                }
+                else if (!lowered && structure.HasWindowCutout(face.Origin, face.Horizontal))
                 {
                     Band(.065f, WallView.WindowBottom);
                     Band(WallView.WindowTop, .94f);
@@ -134,6 +144,7 @@ namespace MyMangaPublisher.Offices
                 renderer.enabled = points.Count > 0;
                 if (!renderer.enabled) return;
                 mesh.Clear();
+                if (points.Count >= ushort.MaxValue) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.SetVertices(points);
                 mesh.SetNormals(normals);
                 materials.Clear();

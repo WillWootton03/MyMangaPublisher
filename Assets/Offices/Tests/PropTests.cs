@@ -360,7 +360,8 @@ namespace MyMangaPublisher.Offices.Tests
                 var size = entry.label switch
                 {
                     "Sofa" => new Vector2Int(3, 1),
-                    "Dining table" or "Toilet stall" => new Vector2Int(2, 2),
+                    "Stairs" => new Vector2Int(2, 4),
+                    "Dining table" or "Toilet stall" or "Elevator" => new Vector2Int(2, 2),
                     "Credenza" or "Office lockers" or "Copier / printer" or "Standing whiteboard" or
                     "Standing presentation board" or "Waiting bench" or "Coffee table" or "TV stand" or
                     "Television" or "Reading table" or "Kitchen island" or "Coffee bar" or "Bathroom bench" => new Vector2Int(2, 1),
@@ -375,7 +376,7 @@ namespace MyMangaPublisher.Offices.Tests
                     Assert.NotNull(source, entry.label);
                     Assert.True(ids.Add(source.name), source.name);
                     Assert.NotNull(source.GetComponentInChildren<MeshRenderer>(true), source.name);
-                    if (entry.HasVariants) Assert.That(entry.variants[i].thumbnail, Is.InRange(0, 1880));
+                    if (entry.HasVariants) Assert.That(entry.variants[i].thumbnail, Is.InRange(0, 2002));
 
                     var grid = new TileGrid(8, 8);
                     var origin = new Vector2Int(4, 4);
@@ -401,7 +402,7 @@ namespace MyMangaPublisher.Offices.Tests
                     Assert.True(grid.TryMove(item, pose.RotateClockwise(origin)));
                     Assert.AreEqual(new Vector2Int(size.y, size.x), item.OccupiedArea.size);
                     foreach (var cell in item.OccupiedArea.allPositionsWithin)
-                        Assert.AreSame(item, grid.ItemAt(cell));
+                        Assert.AreSame(item, entry.propKind == FurnitureKind.CeilingLight ? grid.LightAt(cell) : grid.ItemAt(cell));
                     Assert.AreEqual((decimal)entry.price, grid.AssetCost);
                 }
             }
@@ -441,7 +442,7 @@ namespace MyMangaPublisher.Offices.Tests
                     Assert.AreEqual(i, entry.Resolve(row.era, row.variant, row.style), entry.label);
                 }
             }
-            Assert.AreEqual(1793, ids.Count);
+            Assert.AreEqual(1865, ids.Count);
         }
 
         BuildCatalogue.Entry Card(string label) =>

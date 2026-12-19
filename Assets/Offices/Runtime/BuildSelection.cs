@@ -28,7 +28,7 @@ namespace MyMangaPublisher.Offices
             if (TryGetDecor(item.AssetId, out var match))
             {
                 choices[match.entry] = match.choice;
-                RevealCard(match.entry, Section.Furnish);
+                RevealCard(match.entry, tab == Section.Structure && structure.Contains(match.entry) ? Section.Structure : Section.Furnish);
                 return;
             }
             switch (item.Kind)
@@ -39,9 +39,15 @@ namespace MyMangaPublisher.Offices
             }
         }
 
-        public void RevealTool(BuildTool tool)
+        public void RevealTool(BuildTool tool, string assetId = null)
         {
-            bool structure = tool == BuildTool.Door || tool == BuildTool.Window;
+            if (assetId != null && TryGetDecor(assetId, out var match))
+            {
+                choices[match.entry] = match.choice;
+                RevealCard(match.entry, Section.Structure);
+                return;
+            }
+            bool structure = tool is BuildTool.Door or BuildTool.Window or BuildTool.Archway;
             foreach (var entry in structure ? catalogue.structure : catalogue.items)
                 if (entry.tool == tool)
                 {

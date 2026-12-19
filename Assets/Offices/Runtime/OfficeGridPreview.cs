@@ -120,15 +120,14 @@ namespace MyMangaPublisher.Offices
             colors = new MaterialPropertyBlock();
             modelColors = new MaterialPropertyBlock();
             Vector3 size = floor.bounds.size;
-            Grid = new TileGrid(Mathf.RoundToInt(size.x), Mathf.RoundToInt(size.z),
-                Resources.Load<BuildCatalogue>("BuildCatalogue").surfaceSlots);
-#if UNITY_EDITOR
-            // A scene already open when the window field was added can still have
-            // an empty reference. Resolve the same slider once before creating the tools.
-            if (windowModel == null)
-                windowModel = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
-                    "Assets/GameAssets/Architecture/Windows/1980s/1980s_Window_Classic_Slider.glb");
-#endif
+            var catalogue = Resources.Load<BuildCatalogue>("BuildCatalogue");
+            Grid = new TileGrid(Mathf.RoundToInt(size.x), Mathf.RoundToInt(size.z), catalogue.surfaceSlots);
+            // Older scenes may lack a serialized default. Use the catalogue in player builds too.
+            foreach (var row in catalogue.structure)
+            {
+                if (doorModel == null && row.tool == BuildTool.Door) doorModel = row.ModelAt(0);
+                if (windowModel == null && row.tool == BuildTool.Window) windowModel = row.ModelAt(0);
+            }
             wallView = new WallView(floor, Grid, doorModel, furnitureMaterial, windowModel);
             wallTool = new WallTool(Grid, wallView);
             Grid.ItemChanged += SyncItem;
@@ -136,6 +135,10 @@ namespace MyMangaPublisher.Offices
             Grid.WallsChanged += RefreshKitchenEnds;
             Grid.WallFinishes.Changed += SyncWallPaint;
             menu = new BuildMenu(this);
+            if (wallView.Doors != null) wallView.Doors.ResolveModel = menu.ResolveModel;
+            if (wallView.Windows != null) wallView.Windows.ResolveModel = menu.ResolveModel;
+            menu.SetDefault(doorModel);
+            menu.SetDefault(windowModel);
             menu.SetDefault(deskModel);
             menu.SetDefault(chairModel);
             menu.SetDefault(computerModel);
@@ -169,6 +172,7 @@ namespace MyMangaPublisher.Offices
                 if (floorView != null) Grid.Flooring.Changed -= floorView.Paint;
             }
             foreach (var material in decorMaterials.Values) Destroy(material);
+            foreach (var mesh in curtainPanels.Values) Destroy(mesh);
             menu?.Dispose();
             wallView?.Dispose();
             floorView?.Dispose();
@@ -471,7 +475,8 @@ namespace MyMangaPublisher.Offices
 
         void PointFurniture(Ray ray, bool overBoard)
         {
-            var tile = overBoard || dragging ? ProjectCell(ray) : null;
+            float plane = pending?.Kind == FurnitureKind.CeilingLight ? WallView.Height : 0;
+            var tile = overBoard || dragging ? ProjectCell(ray, plane) : null;
             int slotIndex = -1;
             PlacedItem mounted = null;
             WallItem shelf = null;
@@ -585,9 +590,23 @@ namespace MyMangaPublisher.Offices
 
         bool HitsModel(Ray ray, PlacedItem item)
         {
-            var parts = surfaces[models[item]];
+            var model = models[item];
+            var parts = surfaces[model];
             for (int i = 0; i < parts.Length;)
-                if (NextPickBounds(item, parts, ref i).IntersectRay(ray)) return true;
+            {
+                var bounds = NextPickBounds(item, parts, ref i);
+                if (!bounds.IntersectRay(ray, out float distance)) continue;
+                // The open center belongs to the window or door. Select the fabric,
+                // jambs or top rail to edit the trim itself.
+                if (item is WallItem { Fixture: WallFixture.Curtains or WallFixture.DoorSurround } trim)
+                {
+                    var local = model.transform.InverseTransformPoint(ray.GetPoint(distance));
+                    bool curtain = trim.Fixture == WallFixture.Curtains;
+                    if (Mathf.Abs(local.x) < (curtain ? .235f : .35f) && local.y < (curtain ? .69f : .7f))
+                        continue;
+                }
+                return true;
+            }
             return false;
         }
 
@@ -712,6 +731,7 @@ namespace MyMangaPublisher.Offices
 
             foreach (var cell in RayCells(ray, floorTile).allPositionsWithin)
             {
+                if (Grid.LightAt(cell) is PlacedItem light) Check(light, light.OccupiedArea);
                 var item = Grid.ItemAt(cell);
                 if (item == null) continue;
                 foreach (var child in item.Mounts)
@@ -726,7 +746,7 @@ namespace MyMangaPublisher.Offices
                 if (item.Kind != FurnitureKind.ToiletStall || picked?.AttachedTo != item)
                     Check(item, item.OccupiedArea);
             }
-            mounted = picked?.IsMounted == true || picked is { Kind: FurnitureKind.DiningChair, AttachedTo: not null }
+            mounted = picked?.IsMounted == true || picked?.Kind == FurnitureKind.CeilingLight || picked is { Kind: FurnitureKind.DiningChair, AttachedTo: not null }
                 ? picked : null;
             return result;
         }
@@ -826,28 +846,7 @@ namespace MyMangaPublisher.Offices
             Refresh();
         }
 
-        void BeginDoors()
-        {
-            if (wallView.Doors == null) return;
-            Cancel();
-            PointAt(null);
-            doorMode = true;
-            Refresh();
-        }
-
-        void BeginWindows()
-        {
-            if (wallView.Windows == null)
-            {
-                hint = "Window unavailable   ·   The Classic Slider model could not be loaded";
-                Debug.LogError("Window placement requires the 1980s Classic Slider model on OfficeGridPreview.", this);
-                return;
-            }
-            Cancel();
-            PointAt(null);
-            windowMode = true;
-            Refresh();
-        }
+        string OpeningAsset => SelectedDecor?.ModelAt(DecorChoice)?.name;
 
         void PointWindow(Ray ray, bool overBoard, bool down, bool erase)
         {
@@ -856,13 +855,13 @@ namespace MyMangaPublisher.Offices
             var face = OpeningHit(ray, overBoard, out _, visibility);
             bool occupied = face.HasValue && Grid.HasWindow(face.Value.Origin, face.Value.Horizontal);
             bool allowed = erase ? occupied : face.HasValue && Grid.CanPlaceWindow(face.Value);
-            if (allowed && down && Grid.TryEditWindow(face.Value, erase))
+            if (allowed && down && Grid.TryEditWindow(face.Value, erase, OpeningAsset))
             {
                 Refresh();
                 return;
             }
 
-            wallView.Windows.Preview(allowed ? face : null, erase, wallView.Visibility);
+            wallView.Windows.Preview(allowed ? face : null, erase, wallView.Visibility, assetId: OpeningAsset);
             hint = erase ? "Click a window to remove it   ·   Release Shift to place" :
                 occupied ? "Use Move to drag this window   ·   Shift-click to remove" :
                 allowed ? "Click to install on this perimeter wall   ·   Shift-click to remove" :
@@ -886,15 +885,22 @@ namespace MyMangaPublisher.Offices
             var face = OpeningHit(ray, overBoard, out bool atEnd, visibility);
             bool occupied = face.HasValue && Grid.HasDoor(face.Value.Origin, face.Value.Horizontal);
             bool allowed = erase ? occupied : face.HasValue && Grid.CanPlaceDoor(face.Value);
-            if (allowed && down && Grid.TryEditDoor(face.Value, erase, atEnd))
+            bool arch = SelectedDecor?.tool == BuildTool.Archway;
+            if (allowed && down && Grid.TryEditDoor(face.Value, erase, atEnd, OpeningAsset, arch))
             {
                 Refresh();
                 return;
             }
 
             bool blocked = !erase && face.HasValue && !allowed;
-            wallView.Doors.Preview(erase && !occupied ? null : face, atEnd, erase, wallView.Visibility, blocked);
+            wallView.PreviewDoor(erase && !occupied ? null : face, atEnd, erase, blocked, OpeningAsset, arch);
             Outline(null, blocked);
+            if (arch)
+            {
+                hint = erase ? "Click an opening to remove it" : allowed ? "Click to add an open passage" :
+                    "Choose an interior wall with one clear tile on each side";
+                return;
+            }
             hint = erase ? "Click a door to remove it   ·   Release Shift to place" :
                 occupied ? "Use Move to drag the door or change its hinge   ·   Shift-click to remove" :
                 allowed ? "Point at the handle side   ·   Click to install   ·   Shift-click to remove" :
@@ -929,7 +935,8 @@ namespace MyMangaPublisher.Offices
                 movingOpening = door?.Face ?? TileGrid.WindowFace(face.Origin, face.Horizontal);
                 BeginWallGrab(mouse);
                 openingDragged = false;
-                hint = door.HasValue ? "Drag to an interior wall or the other half of this door   ·   Delete to remove" :
+                hint = door?.IsArchway == true ? "Drag to another interior wall   ·   Delete to remove" :
+                    door.HasValue ? "Drag to an interior wall or the other half of this door   ·   Delete to remove" :
                     "Drag to another perimeter wall   ·   Delete to remove";
                 return true;
             }
@@ -973,12 +980,15 @@ namespace MyMangaPublisher.Offices
                 if (!openingDragged)
                 {
                     selectedOpening = source;
-                    menu.RevealTool(window ? BuildTool.Window : BuildTool.Door);
+                    var placed = Grid.DoorAt(source);
+                    menu.RevealTool(window ? BuildTool.Window : placed?.IsArchway == true ? BuildTool.Archway : BuildTool.Door,
+                        window ? Grid.WindowAssetAt(source) : placed?.AssetId);
                     Refresh();
                 }
             }
             else if (openingDragged)
             {
+                PreviewTrim(source, target);
                 if (window) wallView.Windows.Preview(target, false, wallView.Visibility, source);
                 else
                 {
@@ -1121,6 +1131,7 @@ namespace MyMangaPublisher.Offices
             pausedBrush = null;
             if (doorMode || windowMode || movingOpening.HasValue)
             {
+                if (movingOpening is WallFace source && openingDragged) PreviewTrim(source, null);
                 movingOpening = null;
                 windowMode = doorMode = false;
                 wallView.CancelDoorPreview();
@@ -1306,6 +1317,7 @@ namespace MyMangaPublisher.Offices
             Vector2 center = snapCenter ?? pose.Area.center;
             Bounds b = floor.bounds;
             var position = new Vector3(b.min.x + center.x, b.max.y + elevation, b.min.z + center.y);
+            if (kind == FurnitureKind.CeilingLight) position.y += WallView.Height;
             if (kind.FitsKitchenRun())
                 FitKitchenEnds(model, pose.Area.min, pose.Rotation % 180 == 0, pose.Size.x, ref position);
             model.transform.SetPositionAndRotation(position, Quaternion.Euler(0, pose.Rotation, 0));
@@ -1419,12 +1431,15 @@ namespace MyMangaPublisher.Offices
                 : dragging && active?.Surface == SurfaceType.Counter && active.MountedItem != null &&
                   Grid.CoveredCounter(candidate.Area));
 
-            if (SelectedDecor != null && !SelectedDecor.IsStation)
+            if (SelectedDecor != null && !SelectedDecor.IsStation && !SelectedDecor.IsOpening)
             {
                 readout = $"{SelectedDecor.DisplayName}    /    {SelectedDecor.PlacementAt(DecorChoice)}    /    ${SelectedDecor.price}    /    Assets   ${Grid.AssetCost:0}";
                 if (SelectedDecor.tool == BuildTool.Prop)
                 {
-                    hint = covered ? "Blocked   ·   Clear the wall above the entire worktop" :
+                    hint = SelectedDecor.propKind is FurnitureKind.Stairs or FurnitureKind.Elevator ?
+                        "Placement preview   ·   Single floor only   ·   R to rotate" :
+                        SelectedDecor.propKind == FurnitureKind.CeilingLight ? "One light per ceiling tile   ·   Floor stays usable" :
+                        covered ? "Blocked   ·   Clear the wall above the entire worktop" :
                         MovingToilet && plan.TargetSurface != null ? ToiletHint(valid) :
                         MovingToilet ? ToiletFloorHint(hasPointer && !valid) :
                         MovingDiningChair ? DiningChairHint(plan) :
@@ -1438,7 +1453,9 @@ namespace MyMangaPublisher.Offices
                         "Click to place   ·   R to rotate   ·   Esc to cancel";
                     return;
                 }
-                hint = SelectedDecor.fixture == WallFixture.ToiletRoll ? "Choose a free wall or the side of a toilet" :
+                hint = SelectedDecor.fixture == WallFixture.Curtains ? "Choose a perimeter window" :
+                    SelectedDecor.fixture == WallFixture.DoorSurround ? "Choose an interior door" :
+                    SelectedDecor.fixture == WallFixture.ToiletRoll ? "Choose a free wall or the side of a toilet" :
                     SelectedDecor.fixture == WallFixture.RangeHood ? "Choose the wall directly above an oven" :
                     SelectedDecor.fixture == WallFixture.Cupboard ? "Choose a wall   ·   Blocks the counter below" :
                     SelectedDecor.IsWallShelf ? "Aim high or midway up the wall   ·   Short items fit below a middle shelf" :
@@ -1455,7 +1472,7 @@ namespace MyMangaPublisher.Offices
             }
             if (doorMode)
             {
-                readout = $"Door    /    ${TileGrid.DoorPrice:0} each    /    Installed   {Grid.DoorCount}    /    Assets   ${Grid.AssetCost:0}";
+                readout = $"{SelectedDecor?.DisplayName ?? "Door"}    /    ${TileGrid.DoorPrice:0} each    /    Installed   {Grid.DoorCount}    /    Assets   ${Grid.AssetCost:0}";
                 hint = "Choose an interior wall with one clear tile on each side   ·   Shift-click to remove a door";
                 return;
             }
@@ -1564,14 +1581,14 @@ namespace MyMangaPublisher.Offices
 
         internal decimal? Price(BuildTool tool) => tool switch
         {
-            BuildTool.Door => TileGrid.DoorPrice,
+            BuildTool.Door or BuildTool.Archway => TileGrid.DoorPrice,
             BuildTool.Window => TileGrid.WindowPrice,
             _ => null
         };
 
         internal bool Available(BuildTool tool) => tool switch
         {
-            BuildTool.Door => wallView.Doors != null,
+            BuildTool.Door or BuildTool.Archway => wallView.Doors != null,
             BuildTool.Window => wallView.Windows != null,
             BuildTool.Preview => false,
             _ => true
@@ -1588,10 +1605,11 @@ namespace MyMangaPublisher.Offices
                 case BuildTool.Computer:
                 case BuildTool.ReceptionDesk:
                 case BuildTool.MeetingTable:
-                case BuildTool.DeskPreset: menu.BeginStation(tool); break;
+                case BuildTool.DeskPreset:
+                case BuildTool.Door:
+                case BuildTool.Archway:
+                case BuildTool.Window: menu.BeginCard(tool); break;
                 case BuildTool.Room: BeginWalls(); break;
-                case BuildTool.Door: BeginDoors(); break;
-                case BuildTool.Window: BeginWindows(); break;
                 case BuildTool.Floor: BeginFloors(); break;
                 case BuildTool.WallPaint: BeginWallPaint(); break;
             }

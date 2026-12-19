@@ -27,15 +27,21 @@ namespace MyMangaPublisher.Offices
         // End is the increasing grid coordinate (+X or +Z), independent of the camera.
         public bool HandleAtEnd { get; }
 
-        public DoorPlacement(WallFace face, bool handleAtEnd)
+        public string AssetId { get; }
+        public bool IsArchway { get; }
+
+        public DoorPlacement(WallFace face, bool handleAtEnd, string assetId = null, bool isArchway = false)
         {
             Face = face;
-            HandleAtEnd = handleAtEnd;
+            HandleAtEnd = !isArchway && handleAtEnd;
+            AssetId = assetId;
+            IsArchway = isArchway;
         }
 
-        public bool Equals(DoorPlacement other) => Face.Equals(other.Face) && HandleAtEnd == other.HandleAtEnd;
+        public bool Equals(DoorPlacement other) => Face.Equals(other.Face) && HandleAtEnd == other.HandleAtEnd &&
+            AssetId == other.AssetId && IsArchway == other.IsArchway;
         public override bool Equals(object obj) => obj is DoorPlacement other && Equals(other);
-        public override int GetHashCode() => HashCode.Combine(Face, HandleAtEnd);
+        public override int GetHashCode() => HashCode.Combine(Face, HandleAtEnd, AssetId, IsArchway);
     }
 
     internal enum WallBlock { None, Boundary, Overlap, Crossing, Furniture }
@@ -43,7 +49,7 @@ namespace MyMangaPublisher.Offices
     // One floor. Grid x,y correspond to world X,Z. Walls live on edges, outside occupancy.
     public sealed partial class TileGrid
     {
-        readonly PlacedItem[,] occupied, rugs;
+        readonly PlacedItem[,] occupied, rugs, lights;
         // Count shared standing space separately from solid furniture and walkable rugs.
         readonly byte[,] reservedAccess;
         FloorRoom[,] rooms;
@@ -58,8 +64,10 @@ namespace MyMangaPublisher.Offices
         internal IEnumerable<DoorPlacement> Doors => doors.Values;
         public int DoorCount => doors.Count;
         // Windows always face into the building, regardless of the side clicked.
-        readonly HashSet<WallFace> windows = new HashSet<WallFace>();
-        internal IEnumerable<WallFace> Windows => windows;
+        readonly Dictionary<WallFace, string> windows = new();
+        internal IEnumerable<WallFace> Windows => windows.Keys;
+        public string WindowAssetAt(WallFace face) =>
+            windows.TryGetValue(WindowFace(face.Origin, face.Horizontal), out var id) ? id : null;
         public int WindowCount => windows.Count;
         public const decimal WindowPrice = 150m;
         public const decimal DoorPrice = 100m;
@@ -90,6 +98,7 @@ namespace MyMangaPublisher.Offices
             if (depth <= 0) throw new ArgumentOutOfRangeException(nameof(depth));
             occupied = new PlacedItem[width, depth];
             rugs = new PlacedItem[width, depth];
+            lights = new PlacedItem[width, depth];
             reservedAccess = new byte[width, depth];
             Flooring = new FloorPainting(this);
             WallFinishes = new WallPainting(this);
@@ -121,40 +130,43 @@ namespace MyMangaPublisher.Offices
             new WallFace(origin, horizontal, (horizontal ? origin.y : origin.x) == 0);
 
         public bool HasWindow(Vector2Int origin, bool horizontal) =>
-            windows.Contains(WindowFace(origin, horizontal));
+            windows.ContainsKey(WindowFace(origin, horizontal));
 
         public bool CanPlaceWindow(WallFace face) =>
             walls.TryGetValue((face.Origin, face.Horizontal), out var source) && source == WallSource.Exterior &&
             !HasDoor(face.Origin, face.Horizontal) && !HasWindow(face.Origin, face.Horizontal) &&
             !HasWallItemEitherSide(face.Origin, face.Horizontal);
 
-        public bool TryEditWindow(WallFace face, bool erase = false)
+        public bool TryEditWindow(WallFace face, bool erase = false, string assetId = null)
         {
             var inside = WindowFace(face.Origin, face.Horizontal);
-            if (erase ? !windows.Contains(inside) : !CanPlaceWindow(inside)) return false;
-            CommitWindow(erase ? inside : null, erase ? null : inside);
+            if (erase ? !windows.ContainsKey(inside) : !CanPlaceWindow(inside)) return false;
+            CommitWindow(erase ? inside : null, erase ? null : inside, assetId);
             return true;
         }
 
         public bool TryMoveWindow(WallFace from, WallFace target)
         {
             var source = WindowFace(from.Origin, from.Horizontal);
-            if (!windows.Contains(source)) return false;
+            if (!windows.TryGetValue(source, out var assetId)) return false;
             var destination = WindowFace(target.Origin, target.Horizontal);
             if (source.Equals(destination)) return true;
             if (!CanPlaceWindow(destination)) return false;
-            CommitWindow(source, destination);
+            CommitWindow(source, destination, assetId);
             return true;
         }
 
         // Perimeter walls are permanent. Room edits reassign the window to
         // the new room on the inside without transferring or repurchasing it.
-        void CommitWindow(WallFace? before, WallFace? after)
+        void CommitWindow(WallFace? before, WallFace? after, string assetId)
         {
-            void Apply(WallFace? remove, WallFace? place)
+            string oldId = before.HasValue ? windows[before.Value] : null;
+            var trim = CaptureTrim(before, after);
+            void Apply(WallFace? remove, WallFace? place, bool forward)
             {
                 if (remove.HasValue) windows.Remove(remove.Value);
-                if (place.HasValue) windows.Add(place.Value);
+                if (place.HasValue) windows.Add(place.Value, forward ? assetId : oldId);
+                trim?.Invoke(forward);
                 if (!remove.HasValue) AssetCost += WindowPrice;
                 if (!place.HasValue) AssetCost -= WindowPrice;
                 var previous = remove.HasValue ? CachedRoomAt(remove.Value.AdjacentTile) : null;
@@ -163,8 +175,29 @@ namespace MyMangaPublisher.Offices
                 if (previous != next) next?.RefreshOpeningCounts(this);
                 WallsChanged?.Invoke();
             }
-            Apply(before, after);
-            History?.Record(() => Apply(after, before), () => Apply(before, after));
+            Apply(before, after, true);
+            History?.Record(() => Apply(after, before, false), () => Apply(before, after, true));
+        }
+
+        // Reuse the existing opening, access tiles and purchase when switching artwork.
+        public bool TryRestyleOpening(WallFace face, BuildCatalogue.Entry entry, int choice)
+        {
+            if (entry == null || !entry.IsOpening || choice < 0 || choice >= entry.ChoiceCount ||
+                entry.ModelAt(choice) == null) return false;
+            string id = entry.ModelAt(choice).name;
+            if (entry.tool == BuildTool.Window)
+            {
+                var inside = WindowFace(face.Origin, face.Horizontal);
+                if (!windows.TryGetValue(inside, out var old) || id == old) return false;
+                CommitWindow(inside, inside, id);
+            }
+            else
+            {
+                if (DoorAt(face) is not DoorPlacement door || door.IsArchway != (entry.tool == BuildTool.Archway) ||
+                    door.AssetId == id) return false;
+                CommitDoor(door, new DoorPlacement(door.Face, door.HandleAtEnd, id, door.IsArchway));
+            }
+            return true;
         }
 
         public DoorPlacement? DoorAt(WallFace face) =>
@@ -192,11 +225,12 @@ namespace MyMangaPublisher.Offices
             return occupant == null || occupant == moving;
         }
 
-        public bool TryEditDoor(WallFace face, bool erase = false, bool handleAtEnd = false)
+        public bool TryEditDoor(WallFace face, bool erase = false, bool handleAtEnd = false,
+            string assetId = null, bool isArchway = false)
         {
             var current = DoorAt(face);
             if (erase ? !current.HasValue : !CanPlaceDoor(face)) return false;
-            CommitDoor(current, erase ? null : new DoorPlacement(face, handleAtEnd));
+            CommitDoor(current, erase ? null : new DoorPlacement(face, handleAtEnd, assetId, isArchway));
             return true;
         }
 
@@ -208,20 +242,22 @@ namespace MyMangaPublisher.Offices
             {
                 // Moving within an edge changes only the hinge, even from the opposite room.
                 if (!DoorAccessClear(target)) return false;
-                if (original.Value.HandleAtEnd == handleAtEnd) return true;
+                if (original.Value.IsArchway || original.Value.HandleAtEnd == handleAtEnd) return true;
                 target = original.Value.Face;
             }
             else if (!CanPlaceDoor(target)) return false;
-            CommitDoor(original, new DoorPlacement(target, handleAtEnd));
+            CommitDoor(original, new DoorPlacement(target, handleAtEnd, original.Value.AssetId, original.Value.IsArchway));
             return true;
         }
 
         void CommitDoor(DoorPlacement? before, DoorPlacement? after)
         {
-            void Apply(DoorPlacement? remove, DoorPlacement? place)
+            var trim = CaptureTrim(before?.Face, after?.Face);
+            void Apply(DoorPlacement? remove, DoorPlacement? place, bool forward)
             {
                 if (remove.HasValue) SetDoor(remove.Value, true);
                 if (place.HasValue) SetDoor(place.Value, false);
+                trim?.Invoke(forward);
                 if (!before.HasValue || !after.HasValue || !before.Value.Face.Equals(after.Value.Face))
                 {
                     if (remove.HasValue) RefreshNeighbors(remove.Value.Face);
@@ -229,8 +265,8 @@ namespace MyMangaPublisher.Offices
                 }
                 WallsChanged?.Invoke();
             }
-            Apply(before, after);
-            History?.Record(() => Apply(after, before), () => Apply(before, after));
+            Apply(before, after, true);
+            History?.Record(() => Apply(after, before, false), () => Apply(before, after, true));
         }
 
         void RefreshNeighbors(WallFace face)
@@ -530,6 +566,21 @@ namespace MyMangaPublisher.Offices
             tile.x >= 0 && tile.y >= 0 && tile.x < Width && tile.y < Depth
                 ? occupied[tile.x, tile.y] : null;
 
+        int lightCount;
+
+        // Imported models register their actual heights. Grid-only callers can still
+        // reject full-height fixtures when there is no mesh measurement available.
+        bool FitsUnderLight(string lightId, float top, FurnitureKind kind)
+        {
+            if (kind.NeedsUpperClearance()) return false;
+            float drop = HeightOf(lightId);
+            if (float.IsInfinity(top) || float.IsInfinity(drop)) return true;
+            return top + drop < WallView.Height;
+        }
+
+        public PlacedItem LightAt(Vector2Int tile) =>
+            tile.x >= 0 && tile.y >= 0 && tile.x < Width && tile.y < Depth ? lights[tile.x, tile.y] : null;
+
         public PlacedItem RugAt(Vector2Int tile) =>
             tile.x >= 0 && tile.y >= 0 && tile.x < Width && tile.y < Depth ? rugs[tile.x, tile.y] : null;
 
@@ -576,6 +627,9 @@ namespace MyMangaPublisher.Offices
             foreach (var cell in area.allPositionsWithin)
             {
                 if (BlocksAccess(cell, moving)) return false;
+                if (lightCount > 0 && LightAt(cell) is PlacedItem light &&
+                    !FitsUnderLight(light.AssetId, FloorTop(assetId, contents), contents?.Kind ?? FurnitureKind.Other))
+                    return false;
                 if (lowerShelves.TryGetValue(cell, out var board) &&
                     !FitsBelow(board.AssetId, FloorTop(assetId, contents))) return false;
                 var occupant = occupied[cell.x, cell.y];
@@ -612,6 +666,14 @@ namespace MyMangaPublisher.Offices
             if (shelf != null && (!Owns(shelf) || !shelf.IsShelf || !shelf.Placement.Area.Contains(target.Area.min) ||
                 (allowed & SurfaceType.WallShelf) == 0))
                 return new PlacementPlan(false, default);
+            if (kind == FurnitureKind.CeilingLight)
+            {
+                var light = LightAt(target.Area.min);
+                var below = ItemAt(target.Area.min);
+                bool clear = below == null || FitsUnderLight(assetId, FloorTop(below.AssetId, below), below.Kind);
+                return new PlacementPlan(target.Size == Vector2Int.one && Contains(target.Area) && clear &&
+                    (light == null || light == moving), target.Area);
+            }
             if (kind == FurnitureKind.Rug)
                 return new PlacementPlan(RugFits(target.Area, moving), target.Area);
             if (kind == FurnitureKind.Oven && (target.Size != Vector2Int.one ||
@@ -648,8 +710,8 @@ namespace MyMangaPublisher.Offices
                 if (host.PrimaryMount?.Kind == FurnitureKind.DeskPreset && host.PrimaryMount != moving) free = false;
                 if (free && host.Surface == SurfaceType.Counter && CoveredCounter(host.Placement.Area))
                     free = false;
-                if (free && shelf == null && lowerShelves.Count > 0)
-                    free = ClearsShelves(host.Placement.Area, HeightOf(host.AssetId) + host.Offset(slot).y +
+                if (free && shelf == null && (lowerShelves.Count > 0 || lightCount > 0))
+                    free = ClearsOverhead(host.Placement.Area, HeightOf(host.AssetId) + host.Offset(slot).y +
                         HeightOf(assetId, host.Surface, target.Rotation));
                 return new PlacementPlan(free, host.Placement.Area, host, slot);
             }
@@ -672,7 +734,12 @@ namespace MyMangaPublisher.Offices
             }
             if (kind.NeedsUpperClearance())
             {
-                var size = kind == FurnitureKind.ToiletStall ? new Vector2Int(2, 2) : Vector2Int.one;
+                var size = kind switch
+                {
+                    FurnitureKind.ToiletStall or FurnitureKind.Elevator => new Vector2Int(2, 2),
+                    FurnitureKind.Stairs => new Vector2Int(2, 4),
+                    _ => Vector2Int.one
+                };
                 if (target.Size != size || !UpperSpaceFree(target.Area))
                     return new PlacementPlan(false, target.Area);
             }
@@ -841,14 +908,18 @@ namespace MyMangaPublisher.Offices
             }
             // Floor styles, including rugs, must fit the original footprint.
             else if (size != item.Placement.Size) return false;
-            else if (lowerShelves.Count > 0 && item.Kind != FurnitureKind.Rug && item.AttachedTo is not WallItem)
+            else if (item.Kind == FurnitureKind.CeilingLight)
+            {
+                if (!Plan(item.Kind, item.Placement, item, assetId: source.name).Valid) return false;
+            }
+            else if ((lowerShelves.Count > 0 || lightCount > 0) && item.Kind != FurnitureKind.Rug && item.AttachedTo is not WallItem)
             {
                 if (item is SurfaceItem prop && item.AttachedTo is PlacedItem host)
                 {
-                    if (!ClearsShelves(host.Placement.Area, HeightOf(host.AssetId) + host.Offset(prop.MountSlot).y +
+                    if (!ClearsOverhead(host.Placement.Area, HeightOf(host.AssetId) + host.Offset(prop.MountSlot).y +
                         HeightOf(source.name, host.Surface, prop.RotationOffset))) return false;
                 }
-                else if (!ClearsShelves(item.OccupiedArea, FloorTop(source.name, item))) return false;
+                else if (!ClearsOverhead(item.OccupiedArea, FloorTop(source.name, item))) return false;
             }
 
             void Apply(string id, int width)
@@ -919,7 +990,13 @@ namespace MyMangaPublisher.Offices
             // Stall toilets use the enclosure's interior and never reserve an outside tile.
             if (item.Kind.NeedsFrontAccess() && !item.IsMounted)
                 UpdateAccess(item.Placement.InteractionTile, remove);
-            var layer = item.Kind == FurnitureKind.Rug ? rugs : occupied;
+            var layer = item.Kind switch
+            {
+                FurnitureKind.Rug => rugs,
+                FurnitureKind.CeilingLight => lights,
+                _ => occupied
+            };
+            if (item.Kind == FurnitureKind.CeilingLight) lightCount += remove ? -1 : 1;
             foreach (var cell in area.allPositionsWithin)
                 layer[cell.x, cell.y] = remove ? null : item;
         }

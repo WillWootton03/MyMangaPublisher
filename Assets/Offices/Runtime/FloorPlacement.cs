@@ -53,7 +53,7 @@ namespace MyMangaPublisher.Offices
         FloorPlant, WaterCooler, Bin, MangaRack, DeskPreset, ReceptionDesk,
         CoffeeTable, TVStand, Sofa, ReadingChair, Television, DiningTable, DiningChair, Counter, Oven,
         Fridge, MiniFridge, KitchenSink, Dishwasher, VendingMachine,
-        Toilet, ToiletStall, BathroomSink, Shower, BathroomLocker }
+        Toilet, ToiletStall, BathroomSink, Shower, BathroomLocker, CeilingLight, Stairs, Elevator }
 
     [Flags]
     public enum SurfaceType { None = 0, Desk = 1, Table = 2, Bookshelf = 4, WallShelf = 8, ReceptionDesk = 16,
@@ -104,7 +104,7 @@ namespace MyMangaPublisher.Offices
 
         public static bool NeedsUpperClearance(this FurnitureKind kind) =>
             kind is FurnitureKind.Fridge or FurnitureKind.VendingMachine or FurnitureKind.ToiletStall or
-                FurnitureKind.Shower or FurnitureKind.BathroomLocker;
+                FurnitureKind.Shower or FurnitureKind.BathroomLocker or FurnitureKind.Stairs or FurnitureKind.Elevator;
 
         public static SurfaceType Provides(this FurnitureKind kind) => kind switch
         {

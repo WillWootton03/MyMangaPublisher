@@ -28,6 +28,7 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.IsNotNull(catalogue.diningThumbnails);
             Assert.IsNotNull(catalogue.kitchenThumbnails);
             Assert.IsNotNull(catalogue.bathroomThumbnails);
+            Assert.IsNotNull(catalogue.architectureThumbnails);
             Assert.IsNotNull(catalogue.symbols);
             Assert.AreEqual(System.Enum.GetValues(typeof(BuildDecade)).Length, catalogue.decades.Length);
             foreach (var skin in catalogue.decades)
@@ -35,7 +36,7 @@ namespace MyMangaPublisher.Offices.Tests
                 Assert.IsTrue(skin.tab && skin.activeTab && skin.primary && skin.secondary && skin.card);
             }
             foreach (var entry in catalogue.items)
-                Assert.That(entry.thumbnail, Is.InRange(0, 1880), entry.label);
+                Assert.That(entry.thumbnail, Is.InRange(0, 2002), entry.label);
         }
 
         [TestCase(0)]

@@ -19,6 +19,7 @@ MonoBehaviour:
   loungeThumbnails: {fileID: 2800000, guid: b817ae1c38b946798c34327beb27ec19, type: 3}
   diningThumbnails: {fileID: 2800000, guid: 55e88d6e18af4c7c88a04493a9b4c69e, type: 3}
   kitchenThumbnails: {fileID: 2800000, guid: 944764a1655e4a928e4669101c163b51, type: 3}
+  architectureThumbnails: {fileID: 2800000, guid: f5713796dab549b282f16ed8e2ed52b3, type: 3}
   bathroomThumbnails: {fileID: 2800000, guid: 31a5ea26897b44c8a4ac6e236706f5aa, type: 3}
   surfaceSlots:
     counter:
@@ -7898,6 +7899,7 @@ MonoBehaviour:
       thumbnail: 290
       model: {fileID: -4680187384214459969, guid: 8d45d51a045ff2a45bad12bc516ea507, type: 3}
   - label: "Wall clock"
+    alsoArchitecture: 1
     tool: 11
     rooms: 0
     category: 11
@@ -7966,6 +7968,11 @@ MonoBehaviour:
       style: "Standard"
       thumbnail: 181
       model: {fileID: -3360031486854258156, guid: a9d7289a8645f7a4381bb57da5a810ea, type: 3}
+    - era: "Classic"
+      variant: "Toki"
+      style: "Live"
+      thumbnail: 1963
+      model: {fileID: 8771091787928289351, guid: 4c3bec4b1432c654fbd8a8aa12ba778c, type: 3}
   - label: "Noticeboard"
     tool: 11
     rooms: 15
@@ -10205,6 +10212,457 @@ MonoBehaviour:
       style: "Shu"
       thumbnail: 921
       model: {fileID: 7924926868703533689, guid: 3be4db58f198bb344a98c76199159827, type: 3}
+  - label: "Curtains"
+    searchTerms: "window straight drapes open"
+    tool: 11
+    rooms: 0
+    category: 17
+    thumbnail: 1911
+    placement: "Window only"
+    price: 60
+    size: {x: 1, y: 0}
+    propKind: 0
+    fixture: 6
+    variants:
+    - era: "1980s"
+      variant: "Amberstripe"
+      style: "Open"
+      thumbnail: 1911
+      model: {fileID: -786920646777178980, guid: f1b9c2a1fb79a7d45be20533ddf9a27a, type: 3}
+    - era: "1990s"
+      variant: "Lagoon"
+      style: "Open"
+      thumbnail: 1912
+      model: {fileID: -1256739402601109927, guid: 02c187cdc58a05a44a65fa0ef095a30d, type: 3}
+    - era: "1990s"
+      variant: "Skyblossom"
+      style: "Open"
+      thumbnail: 1913
+      model: {fileID: 5809383814479360894, guid: cec9531df07036c4f98e88af45942ba4, type: 3}
+    - era: "2000s"
+      variant: "Rushlinen"
+      style: "Open"
+      thumbnail: 1914
+      model: {fileID: 7349924891679300176, guid: dbd464cf35250674a9a22739735b9996, type: 3}
+    - era: "2000s"
+      variant: "Indigonoren"
+      style: "Open"
+      thumbnail: 1915
+      model: {fileID: 5785786934344454844, guid: c298ca6e13be3a6498258a0e8160f963, type: 3}
+    - era: "2010s"
+      variant: "Kissacheck"
+      style: "Open"
+      thumbnail: 1916
+      model: {fileID: 8834898044994695348, guid: 1b668c637e20ffc458f731e523099566, type: 3}
+    - era: "2010s"
+      variant: "Roastlinen"
+      style: "Open"
+      thumbnail: 1917
+      model: {fileID: -4137599011738041825, guid: b3bbb64b7b6305e478f06a2cb9c12d4f, type: 3}
+    - era: "2020s"
+      variant: "Mistpleat"
+      style: "Open"
+      thumbnail: 1918
+      model: {fileID: -3283683653756712357, guid: a84d4d019fae4fb41b09d2d722634aa8, type: 3}
+    - era: "2020s"
+      variant: "Apricotsun"
+      style: "Open"
+      thumbnail: 1919
+      model: {fileID: -7953143227551009549, guid: c7519f05e6ed41946a6089016627c5a2, type: 3}
+  - label: "Door surround"
+    searchTerms: "frame trim"
+    tool: 11
+    rooms: 0
+    category: 17
+    thumbnail: 1920
+    placement: "Door only"
+    price: 60
+    size: {x: 1, y: 0}
+    propKind: 0
+    fixture: 7
+    variants:
+    - era: "1980s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1920
+      model: {fileID: -6713822046813368152, guid: 9a30a0703d70e2747b45d39d3fdb03e8, type: 3}
+    - era: "1980s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1921
+      model: {fileID: -337882675134718027, guid: 39d5c5d686353044f80f78dfdc834792, type: 3}
+    - era: "1990s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1922
+      model: {fileID: 8165610096901858103, guid: 2cddc826f03f6ca4e8f9c59e061d2b01, type: 3}
+    - era: "1990s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1923
+      model: {fileID: 873862571248331782, guid: b76947baf8fec854da38dccdf1bd883f, type: 3}
+    - era: "2000s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1924
+      model: {fileID: -7797160082308083824, guid: 75ae1bc00b1bfef45817959eb77a7a17, type: 3}
+    - era: "2000s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1925
+      model: {fileID: -6668078284746503077, guid: d7f980b25bbaebe408074466f098aabf, type: 3}
+    - era: "2010s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1926
+      model: {fileID: 5375085206231068525, guid: ca21b97b660334845a8d4447708e4300, type: 3}
+    - era: "2010s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1927
+      model: {fileID: 8949462849445545238, guid: deff775dd9f78db43b989a8980822d02, type: 3}
+    - era: "2020s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1928
+      model: {fileID: 5262419802925519596, guid: dd363d166e2e2a44eb841380e864bb8f, type: 3}
+    - era: "2020s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1929
+      model: {fileID: -1399728314884405934, guid: 05e09afb65dcf504ca1cdfcc070e3358, type: 3}
+  - label: "Ceiling light"
+    searchTerms: "lamp lighting pendant"
+    tool: 12
+    rooms: 0
+    category: 17
+    thumbnail: 1950
+    placement: "Ceiling · 1 tile"
+    price: 100
+    size: {x: 1, y: 1}
+    propKind: 34
+    fixture: 0
+    variants:
+    - era: "1980s"
+      variant: "Pleated"
+      style: "Standard"
+      thumbnail: 1950
+      model: {fileID: 7401549543714512019, guid: 1ec77264ff4c45341a2f2e5104cad08f, type: 3}
+    - era: "1980s"
+      variant: "Trio"
+      style: "Standard"
+      thumbnail: 1951
+      model: {fileID: 7907140630258011681, guid: f5e2f163651e00c40b471d6543724434, type: 3}
+    - era: "1990s"
+      variant: "Flush"
+      style: "Standard"
+      thumbnail: 1952
+      model: {fileID: -6191782562585059086, guid: a14db5f121b775f489b9888c18321b62, type: 3}
+    - era: "1990s"
+      variant: "Ivy"
+      style: "Standard"
+      thumbnail: 1953
+      model: {fileID: 726929832278814890, guid: b49d29e0673547146876f9711c9bce36, type: 3}
+    - era: "2000s"
+      variant: "Amber"
+      style: "Standard"
+      thumbnail: 1954
+      model: {fileID: 5439873800529603081, guid: c40aa1147bcec964f9970bc71f4d907b, type: 3}
+    - era: "2000s"
+      variant: "Tulips"
+      style: "Standard"
+      thumbnail: 1955
+      model: {fileID: -8870928392531573769, guid: 3c7a631bbbf66fd4382a76549c615e96, type: 3}
+    - era: "2010s"
+      variant: "Cage"
+      style: "Standard"
+      thumbnail: 1956
+      model: {fileID: 5315625709136446612, guid: e31c884bf9e133446a92a9bb03652661, type: 3}
+    - era: "2010s"
+      variant: "Dome"
+      style: "Standard"
+      thumbnail: 1957
+      model: {fileID: 3152537684697553569, guid: ce1fd810ff65e724c838459c40c94808, type: 3}
+    - era: "2020s"
+      variant: "Halo"
+      style: "Standard"
+      thumbnail: 1958
+      model: {fileID: 6596308787321909233, guid: 8c61a85ea1e4bf84b9ffe8500bd0108d, type: 3}
+    - era: "2020s"
+      variant: "Pebble"
+      style: "Standard"
+      thumbnail: 1959
+      model: {fileID: 4816714295679872547, guid: 1fccf26c99d4b344c90418abbe4c59e4, type: 3}
+  - label: "Stairs"
+    searchTerms: "staircase steps"
+    tool: 12
+    rooms: 0
+    category: 17
+    thumbnail: 1979
+    placement: "2 × 4 · Preview"
+    price: 2000
+    size: {x: 2, y: 4}
+    propKind: 35
+    fixture: 0
+    variants:
+    - era: "1980s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1979
+      model: {fileID: -8275822524314743464, guid: b4c8ce2ada014eab94481ddea3774214, type: 3}
+    - era: "1980s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1980
+      model: {fileID: -450558278164612525, guid: f0fb9321565341748a4f5b6afca4be79, type: 3}
+    - era: "1980s"
+      variant: "Model C"
+      style: "Standard"
+      thumbnail: 1981
+      model: {fileID: -5888330240822523586, guid: 823330cbf7b944baa81586bd2924baef, type: 3}
+    - era: "1990s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1982
+      model: {fileID: 5733979797071175056, guid: a41950bf2ced480795c2ab9f24d6d57e, type: 3}
+    - era: "1990s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1983
+      model: {fileID: -4615891305519066395, guid: dd14a5e489d9464295412dde66f8dc2a, type: 3}
+    - era: "1990s"
+      variant: "Model C"
+      style: "Standard"
+      thumbnail: 1984
+      model: {fileID: -6119112943118206275, guid: b0f827b429254977a8534d8d6825acd5, type: 3}
+    - era: "2000s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1985
+      model: {fileID: 659299926640574081, guid: 4b5246d8316d43e1bcd10a29d00c5823, type: 3}
+    - era: "2000s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1986
+      model: {fileID: 1163346612289982887, guid: 479838320f8c4a16920bd42ff7fbc749, type: 3}
+    - era: "2000s"
+      variant: "Model C"
+      style: "Standard"
+      thumbnail: 1987
+      model: {fileID: -4239766556377995567, guid: a0ecf5c93be8484dbfaa6d443988aa62, type: 3}
+    - era: "2010s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1988
+      model: {fileID: 8157953613087413960, guid: ef93a428b9b4499684bc7788dd18d636, type: 3}
+    - era: "2010s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1989
+      model: {fileID: 3800330225389183867, guid: 17116ab7a1ab4656bd4fbc2cdcc36419, type: 3}
+    - era: "2010s"
+      variant: "Model C"
+      style: "Standard"
+      thumbnail: 1990
+      model: {fileID: 2145754942579228728, guid: c7ebf45805d04e7fba4d1381ee8b68d9, type: 3}
+    - era: "2020s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1991
+      model: {fileID: 6288030317764171502, guid: 858cf247bfcf4ade9b7f07bfb3501412, type: 3}
+    - era: "2020s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1992
+      model: {fileID: -7837841401825739624, guid: 24961b54039d408588c49b7498ec630e, type: 3}
+    - era: "2020s"
+      variant: "Model C"
+      style: "Standard"
+      thumbnail: 1993
+      model: {fileID: 1037392616945494115, guid: 784e07a09b3f4406953c9f3378a02f6a, type: 3}
+  - label: "Elevator"
+    searchTerms: "lift"
+    tool: 12
+    rooms: 0
+    category: 17
+    thumbnail: 1994
+    placement: "2 × 2 · Preview"
+    price: 10000
+    size: {x: 2, y: 2}
+    propKind: 36
+    fixture: 0
+    variants:
+    - era: "2000s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1994
+      model: {fileID: 8771091787928289351, guid: 0f5f223c3ec345109fcd27cb1514aa27, type: 3}
+    - era: "2000s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1995
+      model: {fileID: 8771091787928289351, guid: 54cab30435994034845d2573674399b4, type: 3}
+    - era: "2000s"
+      variant: "Model C"
+      style: "Standard"
+      thumbnail: 1996
+      model: {fileID: 8771091787928289351, guid: 91b3c061b11740f194ff6732a562483f, type: 3}
+    - era: "2010s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1997
+      model: {fileID: 8771091787928289351, guid: ebc1db9171ef4f13bbddbafdb093dff8, type: 3}
+    - era: "2010s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1998
+      model: {fileID: 8771091787928289351, guid: c5dbfd57b841448ca57c01d22933de13, type: 3}
+    - era: "2010s"
+      variant: "Model C"
+      style: "Standard"
+      thumbnail: 1999
+      model: {fileID: 8771091787928289351, guid: c4c1af63bcfe4265a8bda0435999087d, type: 3}
+    - era: "2020s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 2000
+      model: {fileID: 8771091787928289351, guid: c25e232efab44008abfdc17102338ad9, type: 3}
+    - era: "2020s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 2001
+      model: {fileID: 8771091787928289351, guid: 702431df4dbf45658060a344bcb960ed, type: 3}
+    - era: "2020s"
+      variant: "Model C"
+      style: "Standard"
+      thumbnail: 2002
+      model: {fileID: 8771091787928289351, guid: 4cbf0e24075b4b64b3bea0437f051e68, type: 3}
+  - label: "Radiator"
+    searchTerms: "heating"
+    tool: 12
+    rooms: 0
+    category: 17
+    thumbnail: 1960
+    placement: "Floor · 1 × 1"
+    price: 150
+    size: {x: 1, y: 1}
+    propKind: 0
+    fixture: 0
+    variants:
+    - era: "Classic"
+      variant: "Standard"
+      style: "Standard"
+      thumbnail: 1960
+      model: {fileID: -9063511675840848630, guid: df3c025c03c809342a16a627e7b2eef2, type: 3}
+  - label: "Space heater"
+    searchTerms: "heating quartz"
+    tool: 12
+    rooms: 0
+    category: 17
+    thumbnail: 1961
+    placement: "Floor · 1 × 1"
+    price: 90
+    size: {x: 1, y: 1}
+    propKind: 0
+    fixture: 0
+    variants:
+    - era: "Classic"
+      variant: "Standard"
+      style: "Off"
+      thumbnail: 1961
+      model: {fileID: -7361901258940850915, guid: 162071fc14420614b9f37616f8ce3615, type: 3}
+    - era: "Classic"
+      variant: "Standard"
+      style: "On"
+      thumbnail: 1962
+      model: {fileID: -6262357224636990366, guid: e62cb760a7a400f4c94f39583e95661f, type: 3}
+  - label: "Company logo sign"
+    searchTerms: "publisher signage emblem"
+    tool: 11
+    rooms: 256
+    category: 17
+    thumbnail: 1964
+    placement: "Wall · 1 tile"
+    price: 300
+    size: {x: 1, y: 0}
+    propKind: 0
+    fixture: 0
+    variants:
+    - era: "1980s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1964
+      model: {fileID: -2219056157355163727, guid: bc52e616039442908e555975dc945a35, type: 3}
+    - era: "1980s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1965
+      model: {fileID: -8692638787969959470, guid: 19a4d76dd2dc4bf6921581d15b909136, type: 3}
+    - era: "1980s"
+      variant: "Model C"
+      style: "Standard"
+      thumbnail: 1966
+      model: {fileID: 3326259478418266335, guid: 1b856e67bf2f4ffdbeae37d4a64227b3, type: 3}
+    - era: "1990s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1967
+      model: {fileID: -6673726077753748543, guid: 832d73853cb445f8b6d6211235b430de, type: 3}
+    - era: "1990s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1968
+      model: {fileID: -4085718555114323618, guid: d62da3bcb97149389f11bc1f668bd15e, type: 3}
+    - era: "1990s"
+      variant: "Model C"
+      style: "Standard"
+      thumbnail: 1969
+      model: {fileID: 2663637640864922999, guid: b40ba05d69a34efeaf87f5dc7ff0403e, type: 3}
+    - era: "2000s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1970
+      model: {fileID: 9143918109521651257, guid: cc5608833cf649eb908e5dad4d0a09e6, type: 3}
+    - era: "2000s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1971
+      model: {fileID: -3754622331488255878, guid: 3928d5dc468448ed88d5ece381e33c8a, type: 3}
+    - era: "2000s"
+      variant: "Model C"
+      style: "Standard"
+      thumbnail: 1972
+      model: {fileID: -6431353961038444536, guid: 8f92f44de01d43f0813b4745be1685d9, type: 3}
+    - era: "2010s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1973
+      model: {fileID: 8556961966676550557, guid: f4b702241dca47fe884c209f93e081f4, type: 3}
+    - era: "2010s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1974
+      model: {fileID: 6047936899415346465, guid: dee0825eadf74ef6b8800eaf569e2ddb, type: 3}
+    - era: "2010s"
+      variant: "Model C"
+      style: "Standard"
+      thumbnail: 1975
+      model: {fileID: -8597308473610704445, guid: b1bfb09d30a440b4b91ce5c90e13aebe, type: 3}
+    - era: "2020s"
+      variant: "Model A"
+      style: "Standard"
+      thumbnail: 1976
+      model: {fileID: 4149341222412295159, guid: 8ad67081a0c34d899da1fa00dd2e43f9, type: 3}
+    - era: "2020s"
+      variant: "Model B"
+      style: "Standard"
+      thumbnail: 1977
+      model: {fileID: 8591208288795254012, guid: 29334070f42a4f61bfe15bac9dc77e62, type: 3}
+    - era: "2020s"
+      variant: "Model C"
+      style: "Standard"
+      thumbnail: 1978
+      model: {fileID: -4124467558644754462, guid: a27ae27285a04b74a3fd8b08f5151f06, type: 3}
   structure:
   - label: "Move"
     tool: 4
@@ -10221,16 +10679,288 @@ MonoBehaviour:
     placement: "Per room tile"
     price: 50
   - label: "Door"
+    searchTerms: "interior opening"
     tool: 6
     rooms: 0
-    category: 0
-    thumbnail: 29
-    placement: "Interior wall · 1 edge"
+    category: 17
+    thumbnail: 1881
+    placement: "Interior · 1 edge"
     price: 100
+    size: {x: 1, y: 0}
+    propKind: 0
+    fixture: 0
+    variants:
+    - era: "1980s"
+      variant: "Fanlight"
+      style: "Standard"
+      thumbnail: 1881
+      model: {fileID: 8771091787928289351, guid: 49116e185db2e3e48b3e3ea76f536c87, type: 3}
+    - era: "1980s"
+      variant: "Louver"
+      style: "Standard"
+      thumbnail: 1882
+      model: {fileID: 8771091787928289351, guid: c8bb485714383cc4c8773d6307d4522b, type: 3}
+    - era: "1990s"
+      variant: "Garden"
+      style: "Standard"
+      thumbnail: 1883
+      model: {fileID: 8771091787928289351, guid: 3771c9fbe734ee0489e322ea5066bb55, type: 3}
+    - era: "1990s"
+      variant: "Six Panel"
+      style: "Standard"
+      thumbnail: 1884
+      model: {fileID: 8771091787928289351, guid: c61b1bf0c496cdb4c8f254f483896730, type: 3}
+    - era: "2000s"
+      variant: "Craftsman"
+      style: "Standard"
+      thumbnail: 1885
+      model: {fileID: 8771091787928289351, guid: 5cce45de56900bb489482eb364655faf, type: 3}
+    - era: "2000s"
+      variant: "Espresso"
+      style: "Standard"
+      thumbnail: 1886
+      model: {fileID: 8771091787928289351, guid: a645d39559b84614da0c6f560165f241, type: 3}
+    - era: "2010s"
+      variant: "Crossbuck"
+      style: "Standard"
+      thumbnail: 1887
+      model: {fileID: 8771091787928289351, guid: 4f5eed9374628cd44b26bae35b2453b8, type: 3}
+    - era: "2010s"
+      variant: "Steel Loft"
+      style: "Standard"
+      thumbnail: 1888
+      model: {fileID: 8771091787928289351, guid: c908c2784283d8d4b9865e56fc234b78, type: 3}
+    - era: "2020s"
+      variant: "Clay"
+      style: "Standard"
+      thumbnail: 1889
+      model: {fileID: 8771091787928289351, guid: 0aac2513d3181bb4e9479b365902c248, type: 3}
+    - era: "2020s"
+      variant: "Fluted"
+      style: "Standard"
+      thumbnail: 1890
+      model: {fileID: 8771091787928289351, guid: 80660343900bcd0478b71905534be768, type: 3}
   - label: "Window"
+    searchTerms: "perimeter opening"
     tool: 7
     rooms: 0
-    category: 0
-    thumbnail: 30
-    placement: "Perimeter wall · 1 edge"
+    category: 17
+    thumbnail: 1891
+    placement: "Exterior · 1 edge"
     price: 150
+    size: {x: 1, y: 0}
+    propKind: 0
+    fixture: 0
+    variants:
+    - era: "1980s"
+      variant: "Slider Classic"
+      style: "Standard"
+      thumbnail: 1891
+      model: {fileID: -3779532898835129950, guid: 1d3e7a849e379fe4aa076cb0c700f3c1, type: 3}
+    - era: "1980s"
+      variant: "Slider A"
+      style: "Standard"
+      thumbnail: 1892
+      model: {fileID: -8611033464464636974, guid: ff0fe9b9c5a73c14e8b388914889542c, type: 3}
+    - era: "1980s"
+      variant: "Sunburst B"
+      style: "Standard"
+      thumbnail: 1893
+      model: {fileID: -4715561616122365921, guid: be036d75c2a33f04db686c8efe8670f7, type: 3}
+    - era: "1980s"
+      variant: "Sunburst Classic"
+      style: "Standard"
+      thumbnail: 1894
+      model: {fileID: -6642702128708885678, guid: 0946fc08fed7a3d43b7b59f1ff0c8034, type: 3}
+    - era: "1990s"
+      variant: "Colonial A"
+      style: "Standard"
+      thumbnail: 1895
+      model: {fileID: 2590819740604955516, guid: 0bd9f60027205ca41880ad666fc79989, type: 3}
+    - era: "1990s"
+      variant: "Colonial Classic"
+      style: "Standard"
+      thumbnail: 1896
+      model: {fileID: 790591444417242338, guid: e827f245c0647cc4da07a23e28cbdcdf, type: 3}
+    - era: "1990s"
+      variant: "Shutters B"
+      style: "Standard"
+      thumbnail: 1897
+      model: {fileID: 6797184545233845247, guid: 2c9d4dd48949d1d4d9b4a56ec413b453, type: 3}
+    - era: "1990s"
+      variant: "Shutters Classic"
+      style: "Standard"
+      thumbnail: 1898
+      model: {fileID: 2369204429963721742, guid: 090b6676ea8abe0468e1a023fd211aee, type: 3}
+    - era: "2000s"
+      variant: "Palladian B"
+      style: "Standard"
+      thumbnail: 1899
+      model: {fileID: -2301095781314915085, guid: b6fd1c3f09ea90742adc9c1dcd3b73e3, type: 3}
+    - era: "2000s"
+      variant: "Palladian Classic"
+      style: "Standard"
+      thumbnail: 1900
+      model: {fileID: 192845547209063703, guid: 2c2b1ea3f520f564b83c25f30eca1bc0, type: 3}
+    - era: "2000s"
+      variant: "Prairie A"
+      style: "Standard"
+      thumbnail: 1901
+      model: {fileID: 6649920671271707025, guid: 89817f497bfd0124696e309bceb395b5, type: 3}
+    - era: "2000s"
+      variant: "Prairie Classic"
+      style: "Standard"
+      thumbnail: 1902
+      model: {fileID: 5255369306746866540, guid: c55d383bdf0c618469bd5418946d19c5, type: 3}
+    - era: "2010s"
+      variant: "Grid A"
+      style: "Standard"
+      thumbnail: 1903
+      model: {fileID: -7405767281698673877, guid: 65dc66b77b9c7e14cb60a487569f2ac0, type: 3}
+    - era: "2010s"
+      variant: "Grid Classic"
+      style: "Standard"
+      thumbnail: 1904
+      model: {fileID: -1760621891121897064, guid: 58fb957129b507041ad3ffac77a507e0, type: 3}
+    - era: "2010s"
+      variant: "Transom B"
+      style: "Standard"
+      thumbnail: 1905
+      model: {fileID: 1049755797704332732, guid: 13993d818e590e2449df08aed6c1292c, type: 3}
+    - era: "2010s"
+      variant: "Transom Classic"
+      style: "Standard"
+      thumbnail: 1906
+      model: {fileID: 4517704717938053603, guid: d9e41c17469bfb34298bf7444d5a68b0, type: 3}
+    - era: "2020s"
+      variant: "Asymmetric B"
+      style: "Standard"
+      thumbnail: 1907
+      model: {fileID: -6522290574868642145, guid: fd50e5a90c04c8340b841af4418af967, type: 3}
+    - era: "2020s"
+      variant: "Asymmetric Classic"
+      style: "Standard"
+      thumbnail: 1908
+      model: {fileID: 7742311842404244972, guid: b1e152b00141a8747a8c9115283462b6, type: 3}
+    - era: "2020s"
+      variant: "Oak Arch A"
+      style: "Standard"
+      thumbnail: 1909
+      model: {fileID: 5574279133954851287, guid: a6bd4f93eebcdd94bbec216ab1f484b5, type: 3}
+    - era: "2020s"
+      variant: "Oak Arch Classic"
+      style: "Standard"
+      thumbnail: 1910
+      model: {fileID: -2375755068369695133, guid: abdaa3e1e3d86f84da5c1fab426a3a72, type: 3}
+  - label: "Archway"
+    searchTerms: "arch passage opening"
+    tool: 16
+    rooms: 0
+    category: 17
+    thumbnail: 1930
+    placement: "Interior · 1 edge"
+    price: 100
+    size: {x: 1, y: 0}
+    propKind: 0
+    fixture: 0
+    variants:
+    - era: "1980s"
+      variant: "Budget"
+      style: "Standard"
+      thumbnail: 1930
+      model: {fileID: 4337390167445769549, guid: 296856122792bd64fba27ea9829adfe0, type: 3}
+    - era: "1980s"
+      variant: "Elaborate"
+      style: "Standard"
+      thumbnail: 1931
+      model: {fileID: 9171653893398549823, guid: 015a83770ec0d044381676c2a06e179f, type: 3}
+    - era: "1980s"
+      variant: "Passage A"
+      style: "Standard"
+      thumbnail: 1932
+      model: {fileID: 3313002296599482161, guid: 470566fe079016c4486a0115d9e167a2, type: 3}
+    - era: "1980s"
+      variant: "Passage B"
+      style: "Standard"
+      thumbnail: 1933
+      model: {fileID: -3877536599446121591, guid: 0d03240e03154824bab7ade7c212f47a, type: 3}
+    - era: "1990s"
+      variant: "Budget"
+      style: "Standard"
+      thumbnail: 1934
+      model: {fileID: -1213455207017750929, guid: bf7d7a93487344146aba49bd306ad808, type: 3}
+    - era: "1990s"
+      variant: "Elaborate"
+      style: "Standard"
+      thumbnail: 1935
+      model: {fileID: -6441719585157842398, guid: b627295c5d8ec4141b0e6d7951e54415, type: 3}
+    - era: "1990s"
+      variant: "Passage A"
+      style: "Standard"
+      thumbnail: 1936
+      model: {fileID: -1152624941295600857, guid: 2bd77646ae549564893f3ad14dda60b8, type: 3}
+    - era: "1990s"
+      variant: "Passage B"
+      style: "Standard"
+      thumbnail: 1937
+      model: {fileID: 101211200052814437, guid: f0b7aa343dbf6ad4b947422062e9cdf7, type: 3}
+    - era: "2000s"
+      variant: "Budget"
+      style: "Standard"
+      thumbnail: 1938
+      model: {fileID: -8548851049635070350, guid: 1ccc7e523bc44f9488d609b59ba6d591, type: 3}
+    - era: "2000s"
+      variant: "Elaborate"
+      style: "Standard"
+      thumbnail: 1939
+      model: {fileID: -4999094693051091735, guid: 530d4dcaee28f1d47b8c573249d580c3, type: 3}
+    - era: "2000s"
+      variant: "Passage A"
+      style: "Standard"
+      thumbnail: 1940
+      model: {fileID: -409448444629859111, guid: 2812a22cee2e0254980a0b9ece37d9ca, type: 3}
+    - era: "2000s"
+      variant: "Passage B"
+      style: "Standard"
+      thumbnail: 1941
+      model: {fileID: -5962791071640858644, guid: ab475415bdebeb041ad13777e2ec5660, type: 3}
+    - era: "2010s"
+      variant: "Budget"
+      style: "Standard"
+      thumbnail: 1942
+      model: {fileID: -2028298236091420918, guid: 67c500aaac98c544688e82c377812679, type: 3}
+    - era: "2010s"
+      variant: "Elaborate"
+      style: "Standard"
+      thumbnail: 1943
+      model: {fileID: 8421991294472238614, guid: 06bd57b0b51277a43a3da19d80afd690, type: 3}
+    - era: "2010s"
+      variant: "Passage A"
+      style: "Standard"
+      thumbnail: 1944
+      model: {fileID: 8399054056286376293, guid: 32634000d53c93a4cad2eb9ddaf8b652, type: 3}
+    - era: "2010s"
+      variant: "Passage B"
+      style: "Standard"
+      thumbnail: 1945
+      model: {fileID: 4536780666013282627, guid: df03164f42b0adc4492b687c348c3054, type: 3}
+    - era: "2020s"
+      variant: "Budget"
+      style: "Standard"
+      thumbnail: 1946
+      model: {fileID: 3069090707318334688, guid: da642529e11f40d41835c96fda8db55d, type: 3}
+    - era: "2020s"
+      variant: "Elaborate"
+      style: "Standard"
+      thumbnail: 1947
+      model: {fileID: 8990624507410191826, guid: abac0d1a1252ab249b2cf11c58edbd96, type: 3}
+    - era: "2020s"
+      variant: "Passage A"
+      style: "Standard"
+      thumbnail: 1948
+      model: {fileID: -3754338313805960480, guid: 61e441b379e062149a7b824ebdbbdb39, type: 3}
+    - era: "2020s"
+      variant: "Passage B"
+      style: "Standard"
+      thumbnail: 1949
+      model: {fileID: -3018053630224269199, guid: d75d206595220e5408196cd835207f9b, type: 3}

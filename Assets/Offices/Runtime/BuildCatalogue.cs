@@ -13,7 +13,7 @@ namespace MyMangaPublisher.Offices
         [InspectorName("2020s")] TwentyTwenties = 2020
     }
 
-    public enum BuildTool { Preview, Desk, Chair, Computer, Move, Room, Door, Window, Floor, WallPaint, Rug, WallItem, Prop, DeskPreset, ReceptionDesk, MeetingTable }
+    public enum BuildTool { Preview, Desk, Chair, Computer, Move, Room, Door, Window, Floor, WallPaint, Rug, WallItem, Prop, DeskPreset, ReceptionDesk, MeetingTable, Archway }
 
     [Flags]
     public enum BuildRoom
@@ -25,7 +25,7 @@ namespace MyMangaPublisher.Offices
     public enum BuildCategory
     {
         All, Tables, Seating, Equipment, Storage, DeskItems, Plants, Rugs, WallArt, Appliances, Fixtures, Accessories, WallItems,
-        Bookshelves, WaterCoolers, Bins, FloorProps
+        Bookshelves, WaterCoolers, Bins, FloorProps, Architecture
     }
 
     // Keep numeric IDs stable for serialized catalogue entries.
@@ -69,6 +69,7 @@ namespace MyMangaPublisher.Offices
             public BuildTool tool;
             public BuildRoom rooms;
             public BuildCategory category;
+            public bool alsoArchitecture;
             public int thumbnail;
             public string placement;
             public int price;
@@ -115,7 +116,8 @@ namespace MyMangaPublisher.Offices
             public bool IsStation => tool == BuildTool.Desk || tool == BuildTool.Chair ||
                 tool == BuildTool.Computer || tool == BuildTool.DeskPreset ||
                 tool == BuildTool.ReceptionDesk || tool == BuildTool.MeetingTable;
-            public bool UsesModel => IsStation || tool == BuildTool.Rug || tool == BuildTool.WallItem || tool == BuildTool.Prop;
+            public bool IsOpening => tool is BuildTool.Door or BuildTool.Window or BuildTool.Archway;
+            public bool UsesModel => IsOpening || IsStation || tool == BuildTool.Rug || tool == BuildTool.WallItem || tool == BuildTool.Prop;
             // Floor items use the full rectangle. Wall items use only its width.
             public Vector2Int size;
             [Tooltip("Rugs only. Auto uses the original footprint. Pick a type to override the name without changing the tiles.")]
@@ -157,6 +159,7 @@ namespace MyMangaPublisher.Offices
             public bool Matches(BuildRoom room, BuildCategory type) =>
                 (room == BuildRoom.All || rooms == BuildRoom.All || (rooms & room) != 0) &&
                 (type == BuildCategory.All || category == type ||
+                 (type == BuildCategory.Architecture && alsoArchitecture) ||
                  (type == BuildCategory.WallItems && tool == BuildTool.WallItem) ||
                  (type == BuildCategory.DeskItems && IsAccessory && (allowedSurfaces & SurfaceType.Desk) != 0) ||
                  (type == BuildCategory.FloorProps && tool == BuildTool.Prop && !IsAccessory) ||
@@ -171,7 +174,7 @@ namespace MyMangaPublisher.Offices
             public Texture2D tab, activeTab, primary, secondary, card;
         }
 
-        public Texture2D thumbnails, decorThumbnails, propThumbnails, stationThumbnails, loungeThumbnails, diningThumbnails, kitchenThumbnails, bathroomThumbnails, symbols;
+        public Texture2D thumbnails, decorThumbnails, propThumbnails, stationThumbnails, loungeThumbnails, diningThumbnails, kitchenThumbnails, bathroomThumbnails, architectureThumbnails, symbols;
         [Header("Accessory positions • edit before starting a game")]
         [Tooltip("One XYZ offset per slot from the surface centre. Y is height above the top. Shelf X follows the wall grid. Computer and TV mounts are separate.")]
         public SurfaceSlots surfaceSlots = new();
@@ -186,7 +189,7 @@ namespace MyMangaPublisher.Offices
             "Staff room", "Kitchen", "Dining hall", "Bathroom", "Library", "Reception" };
         public static readonly string[] Categories = { "All items", "Desks & tables", "Seating", "Equipment",
             "Storage", "Desk items", "Plants", "Rugs", "Wall art", "Appliances", "Fixtures", "Accessories", "All wall items",
-            "Bookshelves", "Water coolers", "Bins", "Floor props" };
+            "Bookshelves", "Water coolers", "Bins", "Floor props", "Architecture" };
         readonly BuildCatalogue.Entry[] items;
         readonly List<BuildCatalogue.Entry> results = new List<BuildCatalogue.Entry>();
         public IReadOnlyList<BuildCatalogue.Entry> Results => results;

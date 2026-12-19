@@ -13,6 +13,7 @@ namespace MyMangaPublisher.Offices
         readonly Font face, mono;
         readonly GUIContent content = new GUIContent();
         GUIStyle label;
+        Texture2D playSymbol;
         public bool PaperStyle => index == 0;
         public float Radius => index == 1 ? 0 : index == 4 ? 9 : 4;
 
@@ -42,6 +43,7 @@ namespace MyMangaPublisher.Offices
 
         public void Dispose()
         {
+            if (playSymbol != null) Object.Destroy(playSymbol);
             if (face != null) Object.Destroy(face);
             if (mono != null) Object.Destroy(mono);
         }
@@ -67,6 +69,26 @@ namespace MyMangaPublisher.Offices
             GUI.color = tint;
             GUI.DrawTextureWithTexCoords(r, sheet, uv);
             GUI.color = previous;
+        }
+
+        // A single mirrored triangle avoids depending on media glyphs in system fonts.
+        public void PlaySymbol(Rect r, bool reverse, Color color)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            if (playSymbol == null)
+            {
+                const int size = 32;
+                playSymbol = new Texture2D(size, size, TextureFormat.RGBA32, true)
+                    { name = "Playback triangle", wrapMode = TextureWrapMode.Clamp };
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    int width = size - Mathf.Abs(2*y + 1 - size);
+                    playSymbol.SetPixel(x, y, new Color(1, 1, 1, x < width ? 1 : 0));
+                }
+                playSymbol.Apply(true, true);
+            }
+            Slice(r, playSymbol, reverse ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1), color);
         }
 
         public void Symbol(Rect r, Icon id, Color color) =>

@@ -107,6 +107,7 @@ namespace MyMangaPublisher.Offices
         string readout, hint;
 
         public TileGrid Grid { get; private set; }
+        public OfficeAudio Sound { get; private set; }
         public Vector2Int Selected => selected;
         public bool BuildMenuOpen { get; private set; }
         BuildHistory history;
@@ -134,6 +135,9 @@ namespace MyMangaPublisher.Offices
             Grid.WallsChanged += wallView.Rebuild;
             Grid.WallsChanged += RefreshKitchenEnds;
             Grid.WallFinishes.Changed += SyncWallPaint;
+            var library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
+            if (library != null) Sound = new OfficeAudio(gameObject, Grid, library);
+            else Debug.LogError("Missing GameAudioLibrary. Run Tools / My Manga Publisher / Refresh Audio Library.");
             menu = new BuildMenu(this);
             if (wallView.Doors != null) wallView.Doors.ResolveModel = menu.ResolveModel;
             if (wallView.Windows != null) wallView.Windows.ResolveModel = menu.ResolveModel;
@@ -173,6 +177,7 @@ namespace MyMangaPublisher.Offices
             }
             foreach (var material in decorMaterials.Values) Destroy(material);
             foreach (var mesh in curtainPanels.Values) Destroy(mesh);
+            Sound?.Dispose();
             menu?.Dispose();
             wallView?.Dispose();
             floorView?.Dispose();
@@ -364,6 +369,7 @@ namespace MyMangaPublisher.Offices
 
         void Update()
         {
+            Sound?.Tick();
             // IMGUI owns text editing while the search field has keyboard focus.
             if (BuildMenuOpen && menu.Typing && !Input.GetMouseButtonDown(0) && !Input.GetMouseButtonDown(1))
                 return;
@@ -933,6 +939,7 @@ namespace MyMangaPublisher.Offices
                 Cancel();
                 PointAt(null);
                 movingOpening = door?.Face ?? TileGrid.WindowFace(face.Origin, face.Horizontal);
+                Sound?.PickUp(!door.HasValue ? BuildTool.Window : door.Value.IsArchway ? BuildTool.Archway : BuildTool.Door);
                 BeginWallGrab(mouse);
                 openingDragged = false;
                 hint = door?.IsArchway == true ? "Drag to another interior wall   ·   Delete to remove" :
@@ -1009,6 +1016,7 @@ namespace MyMangaPublisher.Offices
             Cancel();
             PointAt(null);
             wallMode = true;
+            Sound?.PickUp(BuildTool.Room);
         }
 
         void PointAt(Vector2Int? tile) => PointAtTarget(tile, null);
@@ -1052,6 +1060,7 @@ namespace MyMangaPublisher.Offices
                 selected = hovered;
                 active = hoveredMount ?? Grid.ItemAt(selected) ?? Grid.RugAt(selected);
                 if (active == null) { Refresh(); return; }
+                Sound?.PickUp(active);
                 pivot = selected;
                 attachmentLifted = false;
                 targetShelf = active.AttachedTo as WallItem;

@@ -181,6 +181,7 @@ namespace MyMangaPublisher.Offices
             var bounds = new BuildMenuLayout(Screen.width, Screen.height);
             var point = new Vector2(mouse.x, Screen.height - mouse.y);
             if (point.y < Screen.height * OfficeGridPreview.ReadoutHeight) return true;
+            if (office.Sound?.HasMusic == true && PlayerBounds(bounds).Contains(point)) return true;
             if (!office.BuildMenuOpen || office.Picker?.Open == false) return bounds.Closed.Contains(point);
             // The first outside click dismisses the menu without also placing the current brush.
             if (popup != Popup.None) return true;
@@ -212,6 +213,7 @@ namespace MyMangaPublisher.Offices
                 skin = new BuildMenuSkin(catalogue, era);
             }
             DrawStatus(readout, hint);
+            DrawPlayer();
             if (!office.BuildMenuOpen)
             {
                 DrawClosed();

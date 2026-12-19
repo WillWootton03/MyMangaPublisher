@@ -82,6 +82,11 @@ namespace MyMangaPublisher.Offices
         internal event Action<PlacedItem> ItemChanged;
         internal event Action WallsChanged;
 
+        // Once per successful drop, outside the low-level mutations shared by
+        // scene setup, undo/redo, attached children, and appearance changes.
+        public event Action<PlacedItem> ItemPlaced;
+        public event Action<BuildTool> StructurePlaced;
+
         // Scene setup is not a player action. Start tracking on the first menu open.
         public BuildHistory StartBuildHistory() => History ??= new BuildHistory();
 
@@ -142,6 +147,7 @@ namespace MyMangaPublisher.Offices
             var inside = WindowFace(face.Origin, face.Horizontal);
             if (erase ? !windows.ContainsKey(inside) : !CanPlaceWindow(inside)) return false;
             CommitWindow(erase ? inside : null, erase ? null : inside, assetId);
+            if (!erase) StructurePlaced?.Invoke(BuildTool.Window);
             return true;
         }
 
@@ -153,6 +159,7 @@ namespace MyMangaPublisher.Offices
             if (source.Equals(destination)) return true;
             if (!CanPlaceWindow(destination)) return false;
             CommitWindow(source, destination, assetId);
+            StructurePlaced?.Invoke(BuildTool.Window);
             return true;
         }
 
@@ -231,6 +238,7 @@ namespace MyMangaPublisher.Offices
             var current = DoorAt(face);
             if (erase ? !current.HasValue : !CanPlaceDoor(face)) return false;
             CommitDoor(current, erase ? null : new DoorPlacement(face, handleAtEnd, assetId, isArchway));
+            if (!erase) StructurePlaced?.Invoke(isArchway ? BuildTool.Archway : BuildTool.Door);
             return true;
         }
 
@@ -247,6 +255,7 @@ namespace MyMangaPublisher.Offices
             }
             else if (!CanPlaceDoor(target)) return false;
             CommitDoor(original, new DoorPlacement(target, handleAtEnd, original.Value.AssetId, original.Value.IsArchway));
+            StructurePlaced?.Invoke(original.Value.IsArchway ? BuildTool.Archway : BuildTool.Door);
             return true;
         }
 
@@ -402,6 +411,7 @@ namespace MyMangaPublisher.Offices
             int count = RoomChanges(area, erase, edits, out var block);
             if (block != WallBlock.None) return false;
             CommitWalls(edits, count, erase, area);
+            if (!erase) StructurePlaced?.Invoke(BuildTool.Room);
             return true;
         }
 
@@ -799,6 +809,7 @@ namespace MyMangaPublisher.Offices
             var host = plan.TargetSurface;
             Place(item, pose, host, plan.Slot);
             History?.Record(() => Remove(item), () => Place(item, pose, host, plan.Slot));
+            ItemPlaced?.Invoke(item);
             return true;
         }
 
@@ -834,6 +845,7 @@ namespace MyMangaPublisher.Offices
 
             Move(item, target, nextHost, plan.Slot);
             History?.Record(() => Move(item, previous, oldHost, oldSlot), () => Move(item, target, nextHost, plan.Slot));
+            ItemPlaced?.Invoke(item);
             return true;
         }
 

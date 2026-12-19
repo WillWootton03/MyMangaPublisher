@@ -35,6 +35,7 @@ namespace MyMangaPublisher.Offices
                 DecorChoice = variant;
                 windowMode = entry.tool == BuildTool.Window;
                 doorMode = !windowMode;
+                Sound?.PickUp(entry.tool);
                 Refresh();
                 return;
             }
@@ -52,6 +53,7 @@ namespace MyMangaPublisher.Offices
                 pivot = hovered;
                 candidate = new FloorPlacement(pivot, size, rotation);
             }
+            Sound?.PickUp(entry.propKind, size);
             decorPreview = model;
             SelectedDecor = entry;
             Refresh();
@@ -588,6 +590,7 @@ namespace MyMangaPublisher.Offices
                 {
                     Cancel();
                     movingWallItem = item;
+                    Sound?.PickUp(item);
                     BeginWallGrab(mouse);
                     hint = "Drag to another wall   ·   Delete to remove   ·   Esc to cancel";
                 }

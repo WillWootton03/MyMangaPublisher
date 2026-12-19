@@ -247,6 +247,7 @@ namespace MyMangaPublisher.Offices
             item = placed;
             Place(placed, placed.Placement, null);
             History?.Record(() => Remove(placed), () => Place(placed, placed.Placement, null));
+            ItemPlaced?.Invoke(placed);
             return true;
         }
 
@@ -260,6 +261,7 @@ namespace MyMangaPublisher.Offices
             if (previous.Equals(face) && before == after) return true;
             Relocate(item, face, after);
             History?.Record(() => Relocate(item, previous, before), () => Relocate(item, face, after));
+            ItemPlaced?.Invoke(item);
             return true;
         }
 

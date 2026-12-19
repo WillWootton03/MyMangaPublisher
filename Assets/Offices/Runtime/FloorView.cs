@@ -18,9 +18,10 @@ namespace MyMangaPublisher.Offices
         readonly Color32[] roomPixels;
         FloorRoom displayedRoom;
         readonly Texture2DArray patterns;
+        readonly bool ownsPatterns;
         readonly Vector2 settings;
 
-        public FloorView(TileGrid grid, FloorPalette palette, MaterialPropertyBlock properties)
+        public FloorView(TileGrid grid, FloorPalette palette, MaterialPropertyBlock properties, FloorView shared = null)
         {
             this.grid = grid;
             this.palette = palette;
@@ -28,15 +29,20 @@ namespace MyMangaPublisher.Offices
             // All imported grid finishes use the same dimensions, repeat and guide opacity.
             var material = palette.patterns[0].material;
             settings = new Vector2(material.GetFloat("_RepeatMetres"), material.GetFloat("_GuideOpacity"));
-            patterns = new Texture2DArray(sample.width, sample.height, palette.patterns.Length,
-                sample.format, sample.mipmapCount > 1, false)
+            ownsPatterns = shared == null;
+            if (ownsPatterns)
             {
-                name = "Office floor patterns", wrapMode = TextureWrapMode.Repeat,
-                filterMode = FilterMode.Trilinear
-            };
-            patterns.Apply(false, true);
-            for (int i = 0; i < palette.patterns.Length; i++)
-                Graphics.CopyTexture(palette.TextureAt(i), 0, patterns, i);
+                patterns = new Texture2DArray(sample.width, sample.height, palette.patterns.Length,
+                    sample.format, sample.mipmapCount > 1, false)
+                {
+                    name = "Office floor patterns", wrapMode = TextureWrapMode.Repeat,
+                    filterMode = FilterMode.Trilinear
+                };
+                patterns.Apply(false, true);
+                for (int i = 0; i < palette.patterns.Length; i++)
+                    Graphics.CopyTexture(palette.TextureAt(i), 0, patterns, i);
+            }
+            else patterns = shared.patterns;
 
             map = new Texture2D(grid.Width, grid.Depth, TextureFormat.RGBA32, false, true)
             {
@@ -50,8 +56,14 @@ namespace MyMangaPublisher.Offices
                 name = "Room preview", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
             };
             properties.SetTexture(RoomMask, roomMask);
+            BindFinishes(properties);
+        }
+
+        internal void BindFinishes(MaterialPropertyBlock properties)
+        {
             properties.SetTexture(Map, map);
             properties.SetTexture(Patterns, patterns);
+            properties.SetVector(Settings, new Vector4(settings.x, settings.y, 0, 0));
         }
 
         Color32 Encode(FloorFinish finish)
@@ -99,7 +111,7 @@ namespace MyMangaPublisher.Offices
 
         public void Dispose()
         {
-            Object.Destroy(patterns);
+            if (ownsPatterns) Object.Destroy(patterns);
             Object.Destroy(map);
             Object.Destroy(roomMask);
         }

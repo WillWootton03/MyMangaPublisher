@@ -84,6 +84,7 @@ namespace MyMangaPublisher.Offices
             var changed = new List<(Vector2Int tile, FloorFinish before)>();
             void Include(Vector2Int tile)
             {
+                if (grid.IsStairOpening(tile)) return;
                 var before = At(tile.x, tile.y);
                 if (!before.Matches(finish)) changed.Add((tile, before));
             }

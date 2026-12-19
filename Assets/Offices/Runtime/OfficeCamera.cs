@@ -10,6 +10,7 @@ namespace MyMangaPublisher.Offices
         const float PerspectiveDistance = 110f;
         const float DefaultTilt = 50f;
         const float MinimumTilt = 10f;
+        public const float MaximumTilt = 87f;
         const float OrbitDegreesPerScreen = 160f;
         const float AngleOffset = 35f;
         const float ClosestSize = 1.25f;
@@ -22,18 +23,20 @@ namespace MyMangaPublisher.Offices
         readonly Vector3 extent;
         Vector3 focus;
         float yaw, targetSize;
-        float pitch = 90f;
+        float pitch = DefaultTilt;
         float distance;
         bool buildMenu;
         float overviewOffset;
         Vector2 zoomAnchor;
 
-        public bool Angled => pitch < 90f;
+        // The V preset switches between the normal orbit and the steepest allowed tilt.
+        public bool Angled => pitch < MaximumTilt;
         public bool InOverview { get; private set; }
 
         public OfficeCamera(Camera view, Bounds floor)
         {
             this.view = view;
+            view.orthographic = false;
             this.floor = floor;
             extent = new Vector3(floor.extents.x + WallView.Thickness * .5f,
                 Mathf.Max(floor.size.y, WallView.Height), floor.extents.z + WallView.Thickness * .5f);
@@ -53,7 +56,7 @@ namespace MyMangaPublisher.Offices
         {
             InOverview = true;
             yaw = Angled ? AngleOffset : 0;
-            pitch = Angled ? DefaultTilt : 90f;
+            pitch = Angled ? DefaultTilt : MaximumTilt;
             focus = new Vector3(floor.center.x, floor.max.y, floor.center.z);
             SetProjection();
 
@@ -66,11 +69,11 @@ namespace MyMangaPublisher.Offices
                 var offset = new Vector3((i & 1) == 0 ? -extent.x : extent.x,
                     (i & 2) == 0 ? -floor.size.y : extent.y, (i & 4) == 0 ? -extent.z : extent.z);
                 var local = inverse * offset;
-                float scale = Angled ? distance / (distance + local.z) : 1;
+                float scale = distance / (distance + local.z);
                 size = Mathf.Max(size, scale * Mathf.Max(Mathf.Abs(local.x) / Aspect, Mathf.Abs(local.y)));
             }
             // Reserve the drawer only in overview. A custom camera stays where the player left it.
-            float bottom = buildMenu ? 1 - new BuildMenuLayout(view.pixelWidth, view.pixelHeight).Top / Mathf.Max(1, view.pixelHeight) + .015f : .09f;
+            float bottom = buildMenu ? 1 - new BuildMenuLayout(view.pixelWidth, view.pixelHeight).Top / Mathf.Max(1, view.pixelHeight) + .005f : .09f;
             overviewOffset = bottom - .09f;
             targetSize = size / (.91f - bottom);
             SetSize(targetSize);
@@ -79,8 +82,7 @@ namespace MyMangaPublisher.Offices
 
         public void ToggleAngle()
         {
-            yaw = Mathf.Repeat(yaw + (Angled ? -AngleOffset : AngleOffset), 360f);
-            pitch = Angled ? 90f : DefaultTilt;
+            pitch = Angled ? MaximumTilt : DefaultTilt;
             if (InOverview) FrameFloor();
             else
             {
@@ -91,11 +93,9 @@ namespace MyMangaPublisher.Offices
 
         void SetProjection()
         {
-            // Ease the perspective toward a parallel view near vertical. The overhead
-            // view keeps even the tops of tall walls aligned with their grid edges.
-            view.orthographic = !Angled;
+            // Retain a little perspective even at the steepest angle.
             float strength = Mathf.Lerp(1f, .25f, Mathf.InverseLerp(60, 90, pitch));
-            distance = Angled ? PerspectiveDistance / strength : 42f;
+            distance = PerspectiveDistance / strength;
             // Keep depth precision for the thin wall finishes as the camera backs away.
             view.nearClipPlane = Mathf.Max(.1f, distance - 2 * extent.magnitude - 5);
             ApplyPose();
@@ -104,9 +104,9 @@ namespace MyMangaPublisher.Offices
 
         void SetSize(float halfHeight)
         {
-            // Use the same vertical span at the focus point in both projections.
+            // Keep using the half-height at the focus point for zoom and pan speed.
             view.orthographicSize = halfHeight;
-            if (Angled) view.fieldOfView = 2 * Mathf.Rad2Deg * Mathf.Atan(halfHeight / distance);
+            view.fieldOfView = 2 * Mathf.Rad2Deg * Mathf.Atan(halfHeight / distance);
         }
 
         void ApplyPose()
@@ -141,7 +141,7 @@ namespace MyMangaPublisher.Offices
             if (pixelDelta == Vector2.zero) return;
             float scale = OrbitDegreesPerScreen / Mathf.Max(1, view.pixelHeight);
             yaw = Mathf.Repeat(yaw + pixelDelta.x * scale, 360f);
-            pitch = Mathf.Clamp(pitch - pixelDelta.y * scale, MinimumTilt, 90f);
+            pitch = Mathf.Clamp(pitch - pixelDelta.y * scale, MinimumTilt, MaximumTilt);
             InOverview = false;
             SetProjection();
         }

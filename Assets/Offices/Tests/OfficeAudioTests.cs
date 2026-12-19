@@ -57,6 +57,8 @@ namespace MyMangaPublisher.Offices.Tests
             foreach (var clip in library.effects)
                 Assert.AreSame(clip, library.Effect(GameAudioLibrary.EffectId(clip.name)));
             Assert.NotNull(library.Effect("ui_key"), "Game menu feedback");
+            Assert.NotNull(library.Effect("page_turn_02"), "Floor up");
+            Assert.NotNull(library.Effect("page_turn_03"), "Floor down");
             foreach (var size in new[] { "small", "large" })
                 foreach (var variation in new[] { "01", "02" })
                     Assert.NotNull(library.Effect($"place_{size}_{variation}"));

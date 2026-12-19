@@ -70,6 +70,14 @@ namespace MyMangaPublisher.Offices
             return surface;
         }
 
+        internal void ParentTo(Transform parent)
+        {
+            foreach (var group in groups) group.transform.SetParent(parent, true);
+            preview.transform.SetParent(parent, true);
+            Doors?.ParentTo(parent);
+            Windows?.ParentTo(parent);
+        }
+
         public void SetVisibility(WallVisibility next)
         {
             if (Visibility.Matches(next)) return;

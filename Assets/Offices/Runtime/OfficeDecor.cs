@@ -61,7 +61,7 @@ namespace MyMangaPublisher.Offices
 
         void ClearDecor()
         {
-            if (movingWallItem != null && movingWallItem.Owner == Grid) ShowCommitted(movingWallItem);
+            if (movingWallItem?.Owner != null) RestoreCarried(movingWallItem);
             movingWallItem = null;
             draggingNewShelf = false;
             SelectedDecor = null;
@@ -215,7 +215,10 @@ namespace MyMangaPublisher.Offices
                     (size.y - clearance) / bounds.size.z));
                 scale = Vector3.one * fit;
                 if (entry.propKind == FurnitureKind.Stairs)
-                    scale.y = WallView.Height / bounds.size.y;
+                {
+                    // These models reach the top tread at 2.4 m. Railings extend above the landing.
+                    scale.y = WallView.Height / 2.4f;
+                }
                 else if (entry.propKind == FurnitureKind.Fridge)
                 {
                     // Keep the freestanding fridge's side clearance beside counters.
@@ -600,11 +603,12 @@ namespace MyMangaPublisher.Offices
             bool moving = movingWallItem != null;
             if (delete || (moving && !held && !up))
             {
-                if (moving && delete) Grid.TryRemove(movingWallItem);
+                var removed = moving && delete ? movingWallItem : null;
                 Cancel();
+                if (removed != null) { removed.Owner.TryRemove(removed); Refresh(); }
                 return true;
             }
-            if (moving && !WallGrabMoved(mouse))
+            if (moving && movingWallItem.Owner == Grid && !WallGrabMoved(mouse))
             {
                 ShowCommitted(movingWallItem);
                 if (up)

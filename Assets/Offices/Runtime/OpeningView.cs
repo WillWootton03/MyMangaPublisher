@@ -15,6 +15,7 @@ namespace MyMangaPublisher.Offices
         protected static readonly int PreviewTint = Shader.PropertyToID("_OpeningPreview");
         readonly GameObject prefab;
         readonly Transform root;
+        internal void ParentTo(Transform parent) => root.SetParent(parent, true);
         readonly Material wall;
         readonly string label;
         readonly Dictionary<WallFace, Instance> placed = new Dictionary<WallFace, Instance>();

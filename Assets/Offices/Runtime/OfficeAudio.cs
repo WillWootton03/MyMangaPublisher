@@ -6,7 +6,7 @@ namespace MyMangaPublisher.Offices
     public enum AudioChannel { Effects, UI, Music }
     public sealed class OfficeAudio : IDisposable
     {
-        readonly TileGrid grid;
+        TileGrid grid;
         readonly GameAudioLibrary library;
         const float EffectGain = 4f;
         const double DuckHold = .06, DuckRelease = .15;
@@ -14,7 +14,7 @@ namespace MyMangaPublisher.Offices
         int musicPercent = 100;
         readonly OfficeOutput output;
         readonly GameObject player;
-        readonly AudioSource music, effects, ui;
+        readonly AudioSource music, effects, ui, floorCue;
         bool started;
 
         public int TrackIndex { get; private set; }
@@ -25,7 +25,6 @@ namespace MyMangaPublisher.Offices
 
         internal OfficeAudio(GameObject host, TileGrid grid, GameAudioLibrary library)
         {
-            this.grid = grid;
             this.library = library;
             var listener = UnityEngine.Object.FindAnyObjectByType<AudioListener>();
             if (listener == null) listener = host.AddComponent<AudioListener>();
@@ -36,8 +35,14 @@ namespace MyMangaPublisher.Offices
             music = Source();
             effects = Source();
             ui = Source();
-            grid.ItemPlaced += PlaceItem;
-            grid.StructurePlaced += PlaceStructure;
+            // Keep pitch and filtering local to navigation so clicks and music stay untouched.
+            var slide = new GameObject("Floor slide");
+            slide.transform.SetParent(player.transform, false);
+            floorCue = slide.AddComponent<AudioSource>();
+            floorCue.playOnAwake = false;
+            floorCue.spatialBlend = 0;
+            slide.AddComponent<AudioLowPassFilter>().cutoffFrequency = 2100;
+            BindGrid(grid);
             if (HasMusic) SelectTrack(0);
 
             AudioSource Source()
@@ -66,6 +71,7 @@ namespace MyMangaPublisher.Offices
             percent = Mathf.Clamp(percent, 0, 100);
             if (channel == AudioChannel.Music) musicPercent = percent;
             else ChannelSource(channel).volume = percent / 100f;
+            if (channel == AudioChannel.UI) floorCue.volume = ui.volume;
             if (channel == AudioChannel.Music || duckEnd > 0) ApplyMusicLevel();
         }
 
@@ -114,6 +120,18 @@ namespace MyMangaPublisher.Offices
             else if (started) Next();
         }
 
+        internal void PlayFloorSlide(int step)
+        {
+            // Reuse two page turns as short swishes. Replace the previous cue
+            // when the direction changes, rather than stacking several takes.
+            floorCue.Stop();
+            if (ui.volume <= 0) return;
+            floorCue.clip = library.Effect(step > 0 ? "page_turn_02" : "page_turn_03");
+            if (floorCue.clip == null) return;
+            floorCue.pitch = step > 0 ? 1.5f : 1.35f;
+            floorCue.Play();
+        }
+
         public void PlayEffect(string id)
         {
             var clip = library.Effect(id);
@@ -151,10 +169,22 @@ namespace MyMangaPublisher.Offices
         void PlaceStructure(BuildTool tool) => Place(tool != BuildTool.Window);
         void Place(bool large) => PlayEffect(large ? "place_large_02" : "place_small_02");
 
+        internal void BindGrid(TileGrid next)
+        {
+            if (grid != null)
+            {
+                grid.ItemPlaced -= PlaceItem;
+                grid.StructurePlaced -= PlaceStructure;
+            }
+            grid = next;
+            if (grid == null) return;
+            grid.ItemPlaced += PlaceItem;
+            grid.StructurePlaced += PlaceStructure;
+        }
+
         public void Dispose()
         {
-            grid.ItemPlaced -= PlaceItem;
-            grid.StructurePlaced -= PlaceStructure;
+            BindGrid(null);
             if (output != null) UnityEngine.Object.Destroy(output);
             if (player != null) UnityEngine.Object.Destroy(player);
         }

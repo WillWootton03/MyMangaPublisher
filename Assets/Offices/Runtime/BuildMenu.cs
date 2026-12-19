@@ -181,6 +181,7 @@ namespace MyMangaPublisher.Offices
             if (GameMenuOpen) return true;
             var bounds = new BuildMenuLayout(Screen.width, Screen.height);
             var point = new Vector2(mouse.x, Screen.height - mouse.y);
+            if (FloorPanel(bounds).Contains(point)) return true;
             if (point.y < Screen.height * OfficeGridPreview.ReadoutHeight) return true;
             if (office.Sound?.HasMusic == true && PlayerBounds(bounds).Contains(point)) return true;
             if (!office.BuildMenuOpen || office.Picker?.Open == false) return bounds.Closed.Contains(point);
@@ -220,6 +221,7 @@ namespace MyMangaPublisher.Offices
             }
             DrawStatus(readout, hint);
             DrawPlayer();
+            DrawFloorPanel();
             if (!office.BuildMenuOpen)
             {
                 DrawClosed();

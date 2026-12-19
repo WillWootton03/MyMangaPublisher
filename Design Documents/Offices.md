@@ -90,7 +90,19 @@ Each floor has a tile grid. Item dimensions are listed in tiles in the asset tab
 - **Wall items** use one continuous wall face, centered vertically on the window opening. Opposite faces can hold separate items. Keep the exterior face of the building, doorways and windows clear. Lowering a wall hides its items while still allowing a full placement preview. Removing a shared room boundary only removes items if their supporting wall is actually removed.
 - Assign a type to each enclosed room. Only compatible furnishings can go inside it. Doors connect rooms and let staff reach facilities.
 - Place windows on outside walls. Show the full window mesh only while its wall is at full height. Lowering or hiding that wall hides the mesh and leaves the window count unchanged. The first three windows in a room each add 2 to its workers’ weekly [mood target](Employees.md#mood), up to +6. Doors provide access and have no mood bonus.
-- Stairs and later elevators connect floors.
+- [Stairs](#changing-floors) connect floors. Elevator travel is deferred.
+
+### Changing floors
+
+The demo has two 20 × 20 floors. Page Up, Page Down and the right-hand stair control select one floor at a time without wrapping. Show the current floor and total. Keep the camera, wall display mode, build menu and music in place. Switching views does not require a staircase.
+
+Keep both floors loaded. Only the visible floor accepts placement and renders its contents. Each grid owns its occupancy, rooms, finishes, items and undo history. A hidden workstation still counts toward the building's totals. See [performance checks](Performance.md#office-floor-switching).
+
+Hold a furnishing and change floors to carry it. A successful drop moves the same purchase, including attached seats and surface items. A separately dragged accessory still needs a compatible surface. Canceling or dropping on an invalid tile restores the original placement. A transfer or stair edit is one undoable action shared by both floors. If a newer action exists on the other floor, undo that action first.
+
+**Stairs.** Place a 2 × 4 flight only where there is a floor above. Leave one walkable tile at the foot and one at the upper exit, aligned with the model and rotation. Keep both landing paths free of solid furniture and blocking walls. Reject a stair if its upper opening would displace an item, block access or cross a wall. The top floor always shows an invalid red stair preview.
+
+The eight corresponding tiles upstairs reveal the stairwell and cannot receive items, rugs or paint. Moving, rotating or deleting the stairs restores the original finish and releases the old reservations. Undo and redo update both floors together. Count the stair purchase only once.
 
 ### Door and window counts
 

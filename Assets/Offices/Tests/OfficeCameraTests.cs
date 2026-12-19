@@ -35,14 +35,48 @@ namespace MyMangaPublisher.Offices.Tests
             return ray.GetPoint(distance);
         }
 
+        [Test]
+        public void FloorTransitionHasDedicatedLayerAndRevealShader()
+        {
+            Assert.That(LayerMask.NameToLayer("OfficeTransition"), Is.GreaterThan(0));
+            Assert.NotNull(Resources.Load<Shader>("OfficeFloorReveal"));
+        }
+
+        void CheckSteepLimit()
+        {
+            Assert.False(view.orthographic);
+            Assert.That(Vector3.Angle(Vector3.down, view.transform.forward), Is.EqualTo(3f).Within(.001f));
+        }
+
+        [Test]
+        public void BothPresetsKeepPerspectiveWhenFramingTheFloor()
+        {
+            Assert.IsFalse(view.orthographic);
+            Assert.That(Vector3.Angle(Vector3.down, view.transform.forward), Is.EqualTo(40f).Within(.001f));
+            controls.ToggleAngle();
+            CheckSteepLimit();
+            controls.SetBuildMenu(true);
+            CheckSteepLimit();
+            controls.FrameFloor();
+            CheckSteepLimit();
+            controls.ToggleAngle();
+            Assert.That(Vector3.Angle(Vector3.down, view.transform.forward), Is.EqualTo(40f).Within(.001f));
+        }
+
+        void Aim(float pitch)
+        {
+            controls.ToggleAngle();
+            controls.Orbit(Vector2.up * ((OfficeCamera.MaximumTilt - pitch) * view.pixelHeight / 160f));
+        }
+
         void Settle() => controls.Move(Vector2.zero, 0, 1f);
 
         [TestCase(false)]
         [TestCase(true)]
-        public void ZoomOutFromBuildOverviewWidensTheView(bool angled)
+        public void ZoomOutFromBuildOverviewWidensTheView(bool steep)
         {
             controls.SetBuildMenu(true);
-            if (angled) controls.ToggleAngle();
+            if (steep) controls.ToggleAngle();
             float overview = view.orthographicSize;
             controls.Zoom(-1, view.pixelRect.center);
             Settle();
@@ -51,9 +85,9 @@ namespace MyMangaPublisher.Offices.Tests
 
         [TestCase(false)]
         [TestCase(true)]
-        public void ZoomKeepsThePointedAtTileUnderTheMouse(bool angled)
+        public void ZoomKeepsThePointedAtTileUnderTheMouse(bool steep)
         {
-            if (angled) controls.ToggleAngle();
+            if (steep) controls.ToggleAngle();
             controls.Move(Vector2.zero, 1, .27f);
             var pointer = new Vector2(690, 465);
             var point = Ground(pointer);
@@ -94,7 +128,7 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
-        public void ExtremeOrbitStaysAboveTheFloorAndStopsAtTopDown()
+        public void ExtremeOrbitStaysAboveTheFloorAndStopsShortOfVertical()
         {
             controls.Move(Vector2.one, 0, 5);
             var center = view.pixelRect.center;
@@ -109,15 +143,15 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.That(point.z, Is.InRange(-.001f, 20.001f));
             controls.Orbit(new Vector2(0, -5000));
             Assert.IsFalse(controls.Angled);
-            Assert.AreEqual(-1f, view.transform.forward.y, .001f);
+            CheckSteepLimit();
             Assert.That(Vector3.Distance(point, Ground(center)), Is.LessThan(.001f));
         }
 
         [TestCase(false)]
         [TestCase(true)]
-        public void RotationHoldsFocusAndKeyboardPanFollowsScreenAxes(bool angled)
+        public void RotationHoldsFocusAndKeyboardPanFollowsScreenAxes(bool steep)
         {
-            if (angled) controls.ToggleAngle();
+            if (steep) controls.ToggleAngle();
             var center = view.pixelRect.center;
             controls.Zoom(10, center);
             Settle();
@@ -148,7 +182,7 @@ namespace MyMangaPublisher.Offices.Tests
             var before = Ground(center);
             float size = view.orthographicSize;
             controls.ToggleAngle();
-            Assert.IsTrue(controls.Angled);
+            CheckSteepLimit();
             Assert.AreEqual(size, view.orthographicSize);
             Assert.That(Vector3.Distance(before, Ground(center)), Is.LessThan(.001f));
             controls.ToggleAngle();
@@ -183,7 +217,7 @@ namespace MyMangaPublisher.Offices.Tests
         [TestCase(80f)]
         public void TiltedViewKeepsStraightWallsAndACloserFrontEdge(float pitch)
         {
-            controls.Orbit(Vector2.up * ((90f - pitch) * view.pixelHeight / 160f));
+            Aim(pitch);
             Assert.IsFalse(view.orthographic);
             Vector2 Project(float x, float z) => view.WorldToScreenPoint(new Vector3(x, 2.4f, z));
             var front = Vector2.Distance(Project(0, 0), Project(20, 0));
@@ -196,19 +230,18 @@ namespace MyMangaPublisher.Offices.Tests
             var direction = (b - a).normalized;
             Assert.That(Mathf.Abs(Vector2.Dot(Vector2.Perpendicular(direction), mid - a)), Is.LessThan(.01f));
 
-            // Walls always project onto their floor edges again in the plan view.
             controls.Orbit(Vector2.down * 2000);
-            Assert.IsTrue(view.orthographic);
+            CheckSteepLimit();
             Vector2 bottom = view.WorldToScreenPoint(Vector3.zero);
-            Assert.That(Vector2.Distance(bottom, Project(0, 0)), Is.LessThan(.01f));
+            Assert.That(Vector2.Distance(bottom, Project(0, 0)), Is.GreaterThan(.1f));
         }
 
         [TestCase(10f)]
         [TestCase(50f)]
-        [TestCase(89f)]
+        [TestCase(87f)]
         public void ZoomAtAnAngleKeepsFloorPickingAccurate(float pitch)
         {
-            controls.Orbit(Vector2.up * ((90f - pitch) * view.pixelHeight / 160f));
+            Aim(pitch);
             var tile = new Vector3(8.5f, 0, 15.5f);
             Vector2 pixel = view.WorldToScreenPoint(tile);
             controls.Zoom(20, pixel);

@@ -71,7 +71,7 @@ namespace MyMangaPublisher.Offices
 
         // Cache scaled model heights once, never query renderers during a grid check.
         // Surface props can use different scales on a desktop and a bookcase.
-        readonly Dictionary<(string id, SurfaceType host, bool sideways), float> heights = new();
+        Dictionary<(string id, SurfaceType host, bool sideways), float> heights = new();
 
         public void RegisterHeight(string id, float height, SurfaceType host = SurfaceType.None, int rotation = 0)
         {
@@ -175,7 +175,7 @@ namespace MyMangaPublisher.Offices
             var target = level ?? moving?.Level ?? MountLevel.Full;
             bool shelf = target != MountLevel.Full;
             if (width < 1 || width > 2 || (shelf && width != 2) ||
-                (moving != null && (!Owns(moving) || moving.IsShelf != shelf)))
+                (moving != null && (!CanReceive(moving) || moving.IsShelf != shelf)))
                 return false;
 
             if (fixture is WallFixture.Curtains or WallFixture.DoorSurround)
@@ -213,7 +213,7 @@ namespace MyMangaPublisher.Offices
             for (int i = 0; i < width; i++)
             {
                 var face = i == 0 ? first : NextFace(first);
-                if (!TryGetTile(face.AdjacentTile, out _) || !HasWall(face.Origin, face.Horizontal) ||
+                if (!TryGetTile(face.AdjacentTile, out _) || IsStairOpening(face.AdjacentTile) || !HasWall(face.Origin, face.Horizontal) ||
                     (fixture != WallFixture.DoorSurround && HasDoor(face.Origin, face.Horizontal)) ||
                     (fixture != WallFixture.Curtains && HasWindow(face.Origin, face.Horizontal)) ||
                     (target != MountLevel.Upper && Blocked(face, MountLevel.Lower)) ||
@@ -258,6 +258,15 @@ namespace MyMangaPublisher.Offices
             var previous = item.Face;
             var before = item.Level;
             var after = level ?? before;
+            if (!Owns(item))
+            {
+                var from = item.Owner;
+                Transfer(item, default, null, -1, face, after);
+                History?.Record(() => from.Transfer(item, default, null, -1, previous, before),
+                    () => Transfer(item, default, null, -1, face, after), from.History);
+                ItemPlaced?.Invoke(item);
+                return true;
+            }
             if (previous.Equals(face) && before == after) return true;
             Relocate(item, face, after);
             History?.Record(() => Relocate(item, previous, before), () => Relocate(item, face, after));

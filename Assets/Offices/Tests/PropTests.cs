@@ -378,7 +378,8 @@ namespace MyMangaPublisher.Offices.Tests
                     Assert.NotNull(source.GetComponentInChildren<MeshRenderer>(true), source.name);
                     if (entry.HasVariants) Assert.That(entry.variants[i].thumbnail, Is.InRange(0, 2002));
 
-                    var grid = new TileGrid(8, 8);
+                    var grid = entry.propKind == FurnitureKind.Stairs
+                        ? new OfficeBuilding(9, 10)[0] : new TileGrid(8, 8);
                     var origin = new Vector2Int(4, 4);
                     var pose = new FloorPlacement(origin, size);
                     bool onSurface = entry.IsAccessory;

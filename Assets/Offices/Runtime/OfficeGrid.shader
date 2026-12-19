@@ -9,7 +9,10 @@ Shader "My Manga Publisher/Office Grid"
         _Pin ("Selected", Color) = (0.95, 0.39, 0.16, 1)
         [HideInInspector] _FloorPatterns ("Floor patterns", 2DArray) = "" {}
         [HideInInspector] _RoomMask ("Room preview", 2D) = "black" {}
+        [HideInInspector] _Openings ("Stair openings", 2D) = "black" {}
         [HideInInspector] _FloorMap ("Floor finishes", 2D) = "black" {}
+        [HideInInspector] _StairDrop ("Distance to floor below", Float) = 0
+        [HideInInspector] _StairGrid ("Lower floor size and origin", Vector) = (0,0,0,0)
         [HideInInspector] _Wall ("Wall display", Float) = 0
         [HideInInspector] _Hover ("Hover cell", Vector) = (-1,-1,0,0)
         [HideInInspector] _Selection ("Pinned cell", Vector) = (-1,-1,0,0)
@@ -32,9 +35,10 @@ Shader "My Manga Publisher/Office Grid"
             float4 _Tile, _Line, _Major, _Cursor, _Pin;
             float4 _Hover, _Selection, _ChairFacing;
             float4 _HoverSeats, _SelectionSeats;
-            float _Blocked, _Wall;
+            float _Blocked, _Wall, _StairDrop;
+            float4 _StairGrid;
             UNITY_DECLARE_TEX2DARRAY(_FloorPatterns);
-            sampler2D _FloorMap, _RoomMask;
+            sampler2D _FloorMap, _RoomMask, _Openings;
             float4 _FloorSettings; // repeat in metres, guide opacity, painting, room wall inset
             float4 _FloorBrush;
             struct Varyings
@@ -51,6 +55,18 @@ Shader "My Manga Publisher/Office Grid"
                 o.local = v.vertex.xyz;
                 o.size = float2(length(unity_ObjectToWorld._m00_m10_m20), length(unity_ObjectToWorld._m02_m12_m22));
                 o.normal = v.normal;
+                if (_StairDrop > 0)
+                {
+                    // Keep the opening's screen outline, but draw at the depth and
+                    // grid coordinates of the floor below, behind the stair treads.
+                    float3 world = mul(unity_ObjectToWorld, v.vertex).xyz;
+                    float3 toEye = lerp(_WorldSpaceCameraPos - world, UNITY_MATRIX_V[2].xyz, unity_OrthoParams.w);
+                    world -= toEye * (_StairDrop / max(toEye.y, 0.0001));
+                    o.position = UnityWorldToClipPos(world);
+                    o.size = _StairGrid.xy;
+                    o.local.xz = (world.xz - _StairGrid.zw) / o.size - 0.5;
+                    o.normal = float3(0, 1, 0);
+                }
                 return o;
             }
 
@@ -96,6 +112,8 @@ Shader "My Manga Publisher/Office Grid"
                 bool painting = _FloorSettings.z > 0;
                 bool room = _FloorSettings.w > 0;
                 float4 tileUV = float4((cell + 0.5) / i.size, 0, 0);
+                // Preserve the finish under the stairwell for a move or undo.
+                clip(0.5 - tex2Dlod(_Openings, tileUV).r);
                 float4 edges = 0;
                 if (room)
                 {
@@ -129,6 +147,12 @@ Shader "My Manga Publisher/Office Grid"
                 color = lerp(color, _Major.rgb, saturate(2.5 - min(edge.x,edge.y)));
 
                 color = lerp(surface, color, opacity);
+                if (_StairDrop > 0)
+                {
+                    // Dim the lower level and fade the far boundary in shallow views.
+                    float inside = saturate(min(min(p.x, p.y), min(i.size.x - p.x, i.size.y - p.y)) + 0.5);
+                    return float4(lerp(_Major.rgb * .45, color * .54, inside), 1);
+                }
                 float4 selectedArea = withSeatRows(cell, _Selection, _SelectionSeats);
                 bool pinned = all(cell >= selectedArea.xy) && all(cell < selectedArea.xy + selectedArea.zw);
                 if (pinned || hovered)

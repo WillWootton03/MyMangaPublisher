@@ -88,7 +88,14 @@ namespace MyMangaPublisher.Offices
         public event Action<BuildTool> StructurePlaced;
 
         // Scene setup is not a player action. Start tracking on the first menu open.
-        public BuildHistory StartBuildHistory() => History ??= new BuildHistory();
+        internal void EnsureHistory() => History ??= new BuildHistory();
+
+        public BuildHistory StartBuildHistory()
+        {
+            if (building == null) EnsureHistory();
+            else if (History == null) building.StartBuildHistory();
+            return History;
+        }
 
         public decimal AssetCost { get; private set; }
         public int Width => occupied.GetLength(0);
@@ -227,7 +234,7 @@ namespace MyMangaPublisher.Offices
 
         bool Walkable(Vector2Int tile, PlacedItem moving = null)
         {
-            if (!TryGetTile(tile, out _) || UnderShelf(tile)) return false;
+            if (!TryGetTile(tile, out _) || UnderShelf(tile) || IsStairOpening(tile)) return false;
             var occupant = ItemAt(tile);
             return occupant == null || occupant == moving;
         }
@@ -329,7 +336,8 @@ namespace MyMangaPublisher.Offices
         bool SplitsItem(Vector2Int edge, Vector2Int across)
         {
             var other = edge - across;
-            return RequiresAccess(ItemAt(edge), other) || RequiresAccess(ItemAt(other), edge) ||
+            return CutsOpening(edge, other) || CutsOpening(other, edge) ||
+                   RequiresAccess(ItemAt(edge), other) || RequiresAccess(ItemAt(other), edge) ||
                    RugAt(edge)?.GroupArea.Contains(other) == true || SplitsMount(edge, across) ||
                    ItemAt(edge)?.GroupArea.Contains(other) == true ||
                    ItemAt(other)?.GroupArea.Contains(edge) == true;
@@ -603,8 +611,8 @@ namespace MyMangaPublisher.Offices
             return false;
         }
 
-        static bool RequiresAccess(PlacedItem item, Vector2Int tile) =>
-            item != null && !item.IsMounted && item.Kind.NeedsFrontAccess() && item.Placement.InteractionTile == tile;
+        bool RequiresAccess(PlacedItem item, Vector2Int tile) =>
+            StairAccess(item, tile) || item != null && !item.IsMounted && item.Kind.NeedsFrontAccess() && item.Placement.InteractionTile == tile;
 
         // Only committed edits (including history replay) change the counts.
         void UpdateAccess(Vector2Int tile, bool remove)
@@ -618,7 +626,7 @@ namespace MyMangaPublisher.Offices
             int count = reservedAccess[tile.x, tile.y];
             if (count == 0) return false;
             // A moving fixture may reuse its own standing tile only if nobody else needs it.
-            return count > 1 || !Owns(moving) || !RequiresAccess(moving, tile);
+            return count > 1 || !(StairAccess(moving, tile) || Owns(moving) && RequiresAccess(moving, tile));
         }
 
         bool FrontAccessible(FloorPlacement pose, PlacedItem moving)
@@ -636,7 +644,7 @@ namespace MyMangaPublisher.Offices
             if (!Contains(area) || CrossesWall(area)) return false;
             foreach (var cell in area.allPositionsWithin)
             {
-                if (BlocksAccess(cell, moving)) return false;
+                if (IsStairOpening(cell) || BlocksAccess(cell, moving)) return false;
                 if (lightCount > 0 && LightAt(cell) is PlacedItem light &&
                     !FitsUnderLight(light.AssetId, FloorTop(assetId, contents), contents?.Kind ?? FurnitureKind.Other))
                     return false;
@@ -654,6 +662,7 @@ namespace MyMangaPublisher.Offices
             if (!Contains(bounds) || CrossesWall(bounds)) return false;
             foreach (var cell in bounds.allPositionsWithin)
             {
+                if (IsStairOpening(cell)) return false;
                 var rug = RugAt(cell);
                 if (rug != null && rug != moving) return false;
             }
@@ -665,7 +674,7 @@ namespace MyMangaPublisher.Offices
             WallItem shelf = null, SurfaceType? surfaces = null, string assetId = null, int slot = -1)
         {
             assetId ??= moving?.AssetId;
-            if (moving != null && (!Owns(moving) || moving.Kind != kind || moving.Placement.Size != target.Size))
+            if (moving != null && (!CanReceive(moving) || moving.Kind != kind || moving.Placement.Size != target.Size))
                 return new PlacementPlan(false, target.Area);
 
             var allowed = kind == FurnitureKind.SurfaceItem
@@ -680,14 +689,15 @@ namespace MyMangaPublisher.Offices
             {
                 var light = LightAt(target.Area.min);
                 var below = ItemAt(target.Area.min);
-                bool clear = below == null || FitsUnderLight(assetId, FloorTop(below.AssetId, below), below.Kind);
+                bool clear = !IsStairOpening(target.Area.min) &&
+                    (below == null || FitsUnderLight(assetId, FloorTop(below.AssetId, below), below.Kind));
                 return new PlacementPlan(target.Size == Vector2Int.one && Contains(target.Area) && clear &&
                     (light == null || light == moving), target.Area);
             }
             if (kind == FurnitureKind.Rug)
                 return new PlacementPlan(RugFits(target.Area, moving), target.Area);
             if (kind == FurnitureKind.Oven && (target.Size != Vector2Int.one ||
-                (HasHood(moving) && moving.Placement.Area.min != target.Area.min)))
+                (Owns(moving) && HasHood(moving) && moving.Placement.Area.min != target.Area.min)))
                 return new PlacementPlan(false, target.Area);
             if (kind == FurnitureKind.Toilet && (target.Size != Vector2Int.one || RollConflictsWith(target)))
                 return new PlacementPlan(false, target.Area);
@@ -750,7 +760,8 @@ namespace MyMangaPublisher.Offices
                     FurnitureKind.Stairs => new Vector2Int(2, 4),
                     _ => Vector2Int.one
                 };
-                if (target.Size != size || !UpperSpaceFree(target.Area))
+                if (target.Size != size || !UpperSpaceFree(target.Area) ||
+                    kind == FurnitureKind.Stairs && !CanBuildStair(target, assetId, moving))
                     return new PlacementPlan(false, target.Area);
             }
             if (kind == FurnitureKind.Counter && (target.Size.y != 1 || target.Size.x is < 1 or > 2 ||
@@ -808,7 +819,7 @@ namespace MyMangaPublisher.Offices
             var pose = item.Placement;
             var host = plan.TargetSurface;
             Place(item, pose, host, plan.Slot);
-            History?.Record(() => Remove(item), () => Place(item, pose, host, plan.Slot));
+            RecordItem(item, () => Remove(item), () => Place(item, pose, host, plan.Slot));
             ItemPlaced?.Invoke(item);
             return true;
         }
@@ -836,6 +847,15 @@ namespace MyMangaPublisher.Offices
             // Surface drags and their undo records use angles relative to the host.
             if (item is SurfaceItem accessory)
                 previous = new FloorPlacement(previous.Area.min, Vector2Int.one, accessory.RotationOffset);
+            if (!Owns(item))
+            {
+                var from = item.Owner;
+                Transfer(item, target, nextHost, plan.Slot);
+                History?.Record(() => from.Transfer(item, previous, oldHost, oldSlot),
+                    () => Transfer(item, target, nextHost, plan.Slot), from.History);
+                ItemPlaced?.Invoke(item);
+                return true;
+            }
             if (oldHost == nextHost)
             {
                 if (oldHost == null && previous.Area.Equals(target.Area) && previous.Rotation == target.Rotation) return true;
@@ -844,7 +864,7 @@ namespace MyMangaPublisher.Offices
             }
 
             Move(item, target, nextHost, plan.Slot);
-            History?.Record(() => Move(item, previous, oldHost, oldSlot), () => Move(item, target, nextHost, plan.Slot));
+            RecordItem(item, () => Move(item, previous, oldHost, oldSlot), () => Move(item, target, nextHost, plan.Slot));
             ItemPlaced?.Invoke(item);
             return true;
         }
@@ -920,7 +940,7 @@ namespace MyMangaPublisher.Offices
             }
             // Floor styles, including rugs, must fit the original footprint.
             else if (size != item.Placement.Size) return false;
-            else if (item.Kind == FurnitureKind.CeilingLight)
+            else if (item.Kind is FurnitureKind.CeilingLight or FurnitureKind.Stairs)
             {
                 if (!Plan(item.Kind, item.Placement, item, assetId: source.name).Valid) return false;
             }
@@ -936,7 +956,9 @@ namespace MyMangaPublisher.Offices
 
             void Apply(string id, int width)
             {
+                if (item.Kind == FurnitureKind.Stairs) SetStair(item, true);
                 item.AssetId = id;
+                if (item.Kind == FurnitureKind.Stairs) SetStair(item, false);
                 if (item is WallItem mount && mount.Width != width)
                     Relocate(mount, mount.Face, mount.Level, width);
                 else ItemChanged?.Invoke(item);
@@ -945,7 +967,7 @@ namespace MyMangaPublisher.Offices
             string previous = item.AssetId, next = source.name;
             int oldWidth = item.Placement.Size.x;
             Apply(next, size.x);
-            History?.Record(() => Apply(previous, oldWidth), () => Apply(next, size.x));
+            RecordItem(item, () => Apply(previous, oldWidth), () => Apply(next, size.x));
             return true;
         }
 
@@ -954,7 +976,7 @@ namespace MyMangaPublisher.Offices
             if (!Owns(item) || HasHood(item)) return false;
             var removeItem = CaptureRemoval(item);
             removeItem(true);
-            History?.Record(() => removeItem(false), () => removeItem(true));
+            RecordItem(item, () => removeItem(false), () => removeItem(true));
             return true;
         }
 
@@ -999,6 +1021,7 @@ namespace MyMangaPublisher.Offices
 
         void Fill(RectInt area, PlacedItem item, bool remove = false)
         {
+            if (item.Kind == FurnitureKind.Stairs) SetStair(item, remove);
             // Stall toilets use the enclosure's interior and never reserve an outside tile.
             if (item.Kind.NeedsFrontAccess() && !item.IsMounted)
                 UpdateAccess(item.Placement.InteractionTile, remove);

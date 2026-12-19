@@ -10399,7 +10399,7 @@ MonoBehaviour:
     rooms: 0
     category: 17
     thumbnail: 1979
-    placement: "2 × 4 · Preview"
+    placement: "2 × 4 · Stairs"
     price: 2000
     size: {x: 2, y: 4}
     propKind: 35

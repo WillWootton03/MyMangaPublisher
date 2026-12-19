@@ -40,6 +40,8 @@ namespace MyMangaPublisher.Offices
 
         static string Duration(double ms) => ms < .0001 ? "<0.0001 ms" : $"{ms:0.0000} ms";
 
+        public void ClearTimings() => tickUntil = reportUntil = 0;
+
         public void RecordTiming(StepTiming sample)
         {
             if (!office.ShowTimingPopups) return;

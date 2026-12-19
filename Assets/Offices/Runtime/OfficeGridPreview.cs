@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using MyMangaPublisher.Simulation;
+using MyMangaPublisher.Gameplay;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -105,14 +106,42 @@ namespace MyMangaPublisher.Offices
         [SerializeField, Min(1)] float secondsPerWeek = SimulationManager.DefaultSecondsPerWeek;
         [Tooltip("End in December 1989 instead of December 2029. Set before entering Play mode.")]
         [SerializeField] bool demoCalendar;
-        [Tooltip("Display tick and period timings in the Unity Editor and development builds.")]
+        [Header("Diagnostics")]
+        [Tooltip("F3 toggles debug controls, performance warnings and timing popups in Editor and development builds.")]
+        [SerializeField] bool debugMode = true;
+        public bool DebugMode => Debug.isDebugBuild && debugMode;
+        [Tooltip("Show tick and week, month and year timing reports while Debug Mode is on.")]
         [SerializeField] bool showTimingPopups = true;
-        internal bool ShowTimingPopups => showTimingPopups;
+        internal bool ShowTimingPopups => DebugMode && showTimingPopups;
+        bool timingAttached;
+
+        void SyncDiagnostics()
+        {
+            bool enabled = ShowTimingPopups;
+            if (enabled == timingAttached) return;
+            timingAttached = enabled;
+            if (enabled) Clock.StepMeasured += menu.RecordTiming;
+            else
+            {
+                Clock.StepMeasured -= menu.RecordTiming;
+                menu.ClearTimings();
+            }
+        }
+
         public SimulationManager Clock { get; private set; }
 
         [Tooltip("Preview the controls for a decade. The next decade change updates this automatically.")]
         [SerializeField] BuildDecade menuDecade = BuildDecade.Eighties;
         public BuildDecade MenuDecade { get => menuDecade; set => menuDecade = value; }
+        [Header("Prototype")]
+        [SerializeField] GameSettings rosterSettings = new();
+        public GameState World { get; private set; }
+
+        internal void GenerateRoster(GameSettings settings)
+        {
+            World = WorldGenerator.Generate(settings);
+        }
+
         BuildMenu menu;
         string readout, hint;
 
@@ -139,8 +168,14 @@ namespace MyMangaPublisher.Offices
                 if (doorModel == null && row.tool == BuildTool.Door) doorModel = row.ModelAt(0);
                 if (windowModel == null && row.tool == BuildTool.Window) windowModel = row.ModelAt(0);
             }
+            try { GenerateRoster(rosterSettings); }
+            catch (System.ArgumentException error)
+            {
+                Debug.LogWarning(error.Message + " Using the default publishing test.");
+                GenerateRoster(new GameSettings());
+            }
             menu = new BuildMenu(this);
-            if (Debug.isDebugBuild) Clock.StepMeasured += menu.RecordTiming;
+            SyncDiagnostics();
             CreateLevels();
             var library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
             if (library != null) Sound = new OfficeAudio(gameObject, Grid, library);
@@ -374,6 +409,21 @@ namespace MyMangaPublisher.Offices
             if (departingFloor != null && (SlideTime >= 1 || !departingFloor.IsCreated() ||
                 screenSize.x != view.pixelWidth || screenSize.y != view.pixelHeight))
                 EndFloorSlide();
+            if (Debug.isDebugBuild && Input.GetKeyDown(KeyCode.F3))
+            {
+                debugMode = !debugMode;
+                Sound?.PlayEffect("ui_key");
+            }
+            SyncDiagnostics();
+            if (menu.RosterOpen && Input.GetKeyDown(KeyCode.Escape) && menu.DismissRosterDropdown()) return;
+            if (World != null && !menu.GameMenuOpen && !Input.GetMouseButton(0) &&
+                (Input.GetKeyDown(KeyCode.F2) || menu.RosterOpen && Input.GetKeyDown(KeyCode.Escape)))
+            {
+                orbitPointer = null;
+                menu.ToggleRoster();
+                return;
+            }
+            if (menu.RosterOpen) return;
             // Keep audio live while the menu owns office input. Build mode retains its cancel shortcut.
             if ((!BuildMenuOpen || menu.GameMenuOpen) && Input.GetKeyDown(KeyCode.Escape))
             {

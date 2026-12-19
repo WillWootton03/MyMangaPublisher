@@ -38,7 +38,9 @@ For a long close, split independent work across frames and publish the result on
 
 ## Debug view
 
-**Clock timing popups.** In the Editor and development builds, Show Timing Popups displays the latest completed tick and its processing time at bottom right. At weekly close, the top center shows the closing date, the mean of the ten tick durations, the weekly close alone and their combined weekly total (all ten ticks plus weekly close). Show month and year close times separately only when they run. Measure synchronous processor work in milliseconds with a monotonic stopwatch, excluding pacing, player pauses and drawing the popups. These samples help diagnose processing costs. The overall boundary limits above still apply.
+**Debug Mode.** In the Unity Editor and development builds, use F3 or the Debug Mode checkbox on Main Camera → Office Grid Preview. It starts enabled for prototyping. Switching it off hides the seed and scenario controls, stops [roster search warnings](#directory-searches) and disconnects the timing listener without changing the roster or clock. Release builds always run with debug mode off.
+
+**Clock timing popups.** While Debug Mode is on, Show Timing Popups displays the latest completed tick and its processing time at bottom right. At weekly close, the top center shows the closing date, the mean of the ten tick durations, the weekly close alone and their combined weekly total (all ten ticks plus weekly close). Show month and year close times separately only when they run. Measure synchronous processor work in milliseconds with a monotonic stopwatch, excluding pacing, player pauses and drawing the popups. These samples help diagnose processing costs. The overall boundary limits above still apply.
 
 Plan a toggleable **Performance** panel in development builds. Use one monotonic clock and matching Unity Profiler markers around each phase and resolver. Batch measurements by system. Enable per-record tracing only to investigate a slow batch.
 
@@ -83,6 +85,24 @@ Save before selecting and reload. Check order, projected ranges and any randomiz
 | Reject an invalid edit | Keep the previous values, caches and campaign state intact. |
 
 Use the [failure rules](#failure-rules) for stale reads, scope leaks or performance regressions. These are test expectations for the prototype.
+
+### Directory searches
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Performance</strong></span> **1 ms maximum per directory search.** Time each [search](Prototype.md#directory-filters) from clearing the results through range validation, name and role matching, calculating sort values and ordering the matches. Exclude rendering, profile and relationship loading, and logging. Run only on a directory refresh or a change to the query. Paging reuses the results.
+
+In Debug Mode, issue one Unity Console warning for **every** search strictly above 1 ms, including the population, active filters, ordering, match count and elapsed milliseconds. Use the unrounded measurement. Exactly 1 ms stays quiet. This diagnostic runs independently of Show Timing Popups. Keep warnings out of release builds.
+
+Run the explicit Unity Edit Mode test `RosterSearchTests.SearchMaximum` with seed 19800101 in World Preview (300 employees, 500 mangaka, five publishers). After warm-up, sample every sort field in both directions and combined searches, 100 times each. A single breach fails the maximum check. Inspect warnings and repeat on the reference player before sign-off. Check the warning threshold separately with controlled values just below, equal to and above the limit.
+
+**Prototype measurements on Unity 6000.5.6f1, seed 19800101.** The isolated Edit Mode run covered 87 queries × 100 samples. The median was 0.0174 ms, p99 was 0.0742 ms and the maximum was 0.1112 ms. In the full Editor suite, four of 8,700 warmed searches exceeded the previous 0.3 ms limit. The slowest was Negotiation descending for 300 employees at 0.5889 ms. The first directory open also logged 0.8154 ms for four employees in Publishing test. These measurements fall within the current 1 ms limit. Continue to monitor first use and warmed searches separately in development builds.
+
+### Roster lookups
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Performance</strong></span> **Publisher, employee and mangaka lookups.** The [prototype](Prototype.md#roster-storage) keeps one GUID dictionary per population. Known types take one lookup. A caller with only a GUID could need up to three. Measure these cases separately from [finding all relationships for one profile](#relation-storage), which scans the score dictionary.
+
+If untyped lookups become a bottleneck, retest the original design with one shared `Dictionary<Guid, Party>` for lookup and one list per population for iteration. Budget for higher memory overhead from the extra references and list capacity, plus keeping the lists and registry synchronized. This is a fallback to profile. Actual memory depends on collection capacity and workload.
+
+Compare both designs in the Unity player with the same seed and population sizes. Record p95 lookup and full-population traversal times, allocations and retained bytes after loading and after hiring and retirement cycles. Check identical results and roster order before considering a switch.
 
 ### Period dispatch trace
 

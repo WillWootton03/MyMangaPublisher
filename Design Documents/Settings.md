@@ -67,6 +67,8 @@ A campaign save also preserves its locked setup and the effective week of each l
 
 ## World size and publisher capacity
 
+Use **19800101** for the [Phase 1 publishing test](Prototype.md). The prototype notes record the exact settings, expected roster and replay steps.
+
 Rules in [00 Overview](00%20Overview.md) · [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Publishers](Publishers.md) · [Employees](Employees.md) · [Editors](Editors.md) · [Mangaka](Mangaka.md)
 
 | Control | Normal or current test value | Customization and limits |

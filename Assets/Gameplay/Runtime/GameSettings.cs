@@ -1,0 +1,117 @@
+using System;
+
+namespace MyMangaPublisher.Gameplay
+{
+    public enum RosterMode { PublishingTest, WorldPreview }
+    public enum Difficulty { Easy, Normal, Hard }
+    public enum Genre { Kodomo, Shonen, Shojo, Seinen, Josei, Gekiga }
+    public enum Role { Editor, Marketer, Researcher }
+    public enum Skill { Scouting, Story, ArtDirection, Scheduling, Mentoring, Morale, Negotiation, Management,
+        Creativity, Budgeting, Targeting, Research }
+    public enum ProductionSkill { Story, Art, Characters, Dialogue, Paneling, Worldbuilding }
+    public enum Passion { BurningPassion, Passion, Neutral, Dislike, Hate }
+    public enum PublisherStyle { Player, Safe, TrendChaser, TalentHunter, Niche }
+
+    [Serializable]
+    public sealed class GameSettings
+    {
+        public const int TestSeed = 19800101;
+        public int seed = TestSeed;
+        public RosterMode mode;
+        public Difficulty difficulty = Difficulty.Normal;
+        public string company = "First Issue";
+        public int testMangaka = 12;
+        public bool sampleHistory = true;
+        public int rivals = 4, editors = 200, marketers = 50, researchers = 50, mangaka = 500;
+        public int employeeMinAge = 18, employeeMaxAge = 35;
+        public int salaryFactor = 500, editorGenreXpCost = 5;
+
+        public GameSettings Copy() => (GameSettings)MemberwiseClone();
+
+        public void Validate()
+        {
+            if (!Enum.IsDefined(typeof(RosterMode),mode) || !Enum.IsDefined(typeof(Difficulty),difficulty)
+                || string.IsNullOrWhiteSpace(company)) throw new ArgumentException("Invalid company or preset.");
+            if (testMangaka < 1 || testMangaka > 10000 || rivals < 4 || rivals > 10 ||
+                editors < 3 || marketers < 0 || researchers < 0 || mangaka < 1 ||
+                (long)editors + marketers + researchers + mangaka > 100000)
+                throw new ArgumentException("Check pool sizes. World preview needs 4–10 rivals and at least three editors.");
+            if (employeeMinAge < 18 || employeeMaxAge > 69 || employeeMaxAge < employeeMinAge ||
+                salaryFactor < 1 || editorGenreXpCost < 1) throw new ArgumentException("Invalid employee settings.");
+        }
+    }
+
+    public readonly struct DifficultyRules
+    {
+        public readonly int Loan, Gift, LoanSlots, BankLimit;
+        public readonly decimal BankRate, BailoutRate, Cost;
+        public readonly float Audience, Research, WorkStress, SkillXp;
+        public DifficultyRules(Difficulty difficulty)
+        {
+            int offset = (int)difficulty - (int)Difficulty.Normal;
+            Loan = 50000 - offset * 12500;
+            Gift = 10000 - offset * 2500;
+            LoanSlots = 2 - offset;
+            BankLimit = 25000 - offset * 6250;
+            BankRate = .05m + offset * .025m;
+            BailoutRate = .05m + offset * .0125m;
+            Cost = 1m + offset * .25m;
+            Audience = 1f - offset * .25f;
+            Research = SkillXp = 1f - offset * .1f;
+            WorkStress = 1f + offset * .1f;
+        }
+    }
+
+    // Fixed integer operations keep draws independent of UnityEngine.Random and runtime versions.
+    // Store State to resume a stream. A setup seed alone restarts it from the beginning.
+    public sealed class GameRandom
+    {
+        uint state;
+        public int State => unchecked((int)state);
+        public GameRandom(int seed) => state = unchecked((uint)seed);
+
+        uint Draw()
+        {
+            unchecked
+            {
+                uint x = state += 0x9e3779b9u;
+                x = (x ^ (x >> 16)) * 0x21f0aaadu;
+                x = (x ^ (x >> 15)) * 0x735a2d97u;
+                return x ^ (x >> 15);
+            }
+        }
+
+        public GameRandom Fork() => new GameRandom(unchecked((int)Draw()));
+
+        public int Next(int count)
+        {
+            if (count <= 0) throw new ArgumentOutOfRangeException(nameof(count));
+            uint n = (uint)count, threshold = unchecked(0u - n) % n;
+            uint value;
+            do value = Draw(); while (value < threshold);
+            return (int)(value % n);
+        }
+
+        public int Range(int min, int max) => min == max ? min : min + Next(max-min+1);
+
+        public void Shuffle<T>(T[] items)
+        {
+            for (int i = items.Length - 1; i > 0; --i)
+            {
+                int j = Next(i + 1);
+                (items[i],items[j]) = (items[j],items[i]);
+            }
+        }
+
+        public Guid NextId()
+        {
+            unchecked
+            {
+                uint a = Draw(), b = Draw(), c = Draw(), d = Draw();
+                return new Guid((int)a, (short)b, (short)((b >> 16 & 0xfff) | 0x4000),
+                    (byte)((c & 63) | 128), (byte)(c >> 8), (byte)(c >> 16), (byte)(c >> 24),
+                    (byte)d, (byte)(d >> 8), (byte)(d >> 16), (byte)(d >> 24));
+            }
+        }
+    }
+}

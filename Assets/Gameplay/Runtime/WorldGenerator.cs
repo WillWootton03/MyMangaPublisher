@@ -1,0 +1,205 @@
+using System;
+using MyMangaPublisher.Names;
+
+namespace MyMangaPublisher.Gameplay
+{
+    public static class WorldGenerator
+    {
+        // Keep each pool independent, including its IDs and names.
+        public static GameState Generate(GameSettings settings)
+        {
+            var game = new GameState(settings,settings.seed);
+            var companies = game.Random.Fork();
+            var staff = game.Random.Fork();
+            var artists = game.Random.Fork();
+            bool test = settings.mode == RosterMode.PublishingTest;
+            var player = new Publisher
+            {
+                id = companies.NextId().ToString("N"), name = settings.company, tier = 1, officeTier = 1,
+                fans = 830, lastYearFans = 830, cashCents = game.PlayerRules.Loan*100L, loanCents = game.PlayerRules.Loan*100L
+            };
+            game.Add(player);
+            if (!test) AddRivals(game,companies);
+
+            var names = new NameGenerator(staff.Next);
+            // Keep only the opening editors for setup. Never select by dictionary order.
+            var opening = new Employee[test ? 4 : 3];
+            int editorCount = test ? opening.Length : settings.editors;
+            for (int i = 0; i < editorCount; i++)
+            {
+                var editor = Worker(settings,staff,names,Role.Editor);
+                game.Add(editor);
+                if (i < opening.Length) opening[i] = editor;
+                if (test) game.Employ(editor,player);
+            }
+            if (!test)
+            {
+                StartingTrio(opening,staff);
+                for (int i = 0; i < settings.marketers; i++) game.Add(Worker(settings,staff,names,Role.Marketer));
+                for (int i = 0; i < settings.researchers; i++) game.Add(Worker(settings,staff,names,Role.Researcher));
+            }
+
+            names = new NameGenerator(artists.Next);
+            int count = test ? settings.testMangaka : settings.mangaka;
+            for (int i = 0; i < count; i++)
+            {
+                // Test a mix of all skill bands before real recruitment is implemented.
+                var artist = Artist(artists,names,artists.Range(1,5));
+                game.Add(artist);
+                if (test && settings.sampleHistory && i < opening.Length)
+                {
+                    // Simulate historical work only in the developer fixture. No active contracts.
+                    game.Relations.SignedTitle(artist,player);
+                    game.Relations.Change(opening[i],artist,2);
+                }
+            }
+            return game;
+        }
+
+        static readonly string[] Imprints = { "Aoba", "Hoshi", "Kumo", "Minato", "Sora", "Haruka",
+            "Kitsune", "Asahi", "Hana", "Yuki", "Tsubasa", "Midori" };
+        static readonly int[] Budgets = { 100000,250000,600000,1500000,4000000 };
+        static readonly int[] Fans = { 830,5000,25000,100000,500000 };
+
+        static void AddRivals(GameState game, GameRandom rng)
+        {
+            var names = (string[])Imprints.Clone();
+            rng.Shuffle(names);
+            int index = 0;
+            for (int i = 0; i < game.Settings.rivals; i++)
+            {
+                int roll = rng.Range(1,100);
+                int tier = roll <= 20 ? 1 : roll <= 45 ? 2 : roll <= 75 ? 3 : roll <= 90 ? 4 : 5;
+                string name = names[index++]+" Press";
+                if (name == game.Settings.company) name = names[index++]+" Press";
+                game.Add(new Publisher
+                {
+                    id = rng.NextId().ToString("N"), name = name, tier = tier, officeTier = tier,
+                    style = (PublisherStyle)rng.Range(1,4), cashCents = Budgets[tier-1]*100L,
+                    fans = Fans[tier-1], lastYearFans = Fans[tier-1]
+                });
+            }
+        }
+
+        static void Identify(Person person, GameRandom rng, NameGenerator names)
+        {
+            person.id = rng.NextId().ToString("N");
+            person.gender = (Gender)rng.Next(2);
+            person.name = names.Generate(person.gender).FamilyNameFirst;
+            person.birthWeek = rng.Range(1,48);
+        }
+
+        static readonly string[] StaffTraits = { "Loyal","Workaholic","Ambitious","Brings Lunch",
+            "Eats at Desk","Iron Bladder","Talent Scout","Tough Love","Nurturer","Perfectionist","Smooth Talker","Lone Wolf" };
+
+        // Min/max primary skill, min/max level, main and secondary expertise.
+        static readonly (int low,int high,int minLevel,int maxLevel,int main,int other)[] Candidates =
+        {
+            (10,25,1,5,10,5), (25,40,1,10,25,10), (40,60,5,15,40,15),
+            (60,80,10,25,55,20), (80,100,15,30,70,25)
+        };
+
+        static Employee Worker(GameSettings settings, GameRandom rng, NameGenerator names, Role role)
+        {
+            int roll = rng.Range(1,100);
+            int tier = roll <= 40 ? 1 : roll <= 70 ? 2 : roll <= 88 ? 3 : roll <= 97 ? 4 : 5;
+            var band = Candidates[tier-1];
+            var employee = new Employee
+            {
+                tier = tier, role = role, age = rng.Range(settings.employeeMinAge,settings.employeeMaxAge),
+                level = rng.Range(band.minLevel,band.maxLevel), mainGenre = (Genre)rng.Next(6)
+            };
+            Identify(employee,rng,names);
+            for (int i = 0; i < 12; i++)
+            {
+                var department = i < 8 ? Role.Editor : i < 11 ? Role.Marketer : Role.Researcher;
+                employee.skills[i] = role == department ? rng.Range(band.low,band.high) : rng.Range(1,20);
+            }
+            for (int i = 0; i < 6; i++)
+                employee.expertise[i] = (Genre)i == employee.mainGenre ? band.main : band.other;
+            var traits = new string[role == Role.Editor ? StaffTraits.Length : 6];
+            Array.Copy(StaffTraits,traits,traits.Length);
+            rng.Shuffle(traits);
+            Array.Resize(ref traits,rng.Range(1,3));
+            employee.traits = traits;
+            return employee;
+        }
+
+        static void StartingTrio(Employee[] opening, GameRandom rng)
+        {
+            var skills = new[] {0,1,2,3,4,5,6,7};
+            rng.Shuffle(skills);
+            for (int i = 0; i < 3; i++)
+            {
+                var e = opening[i];
+                e.openingCandidate = true;
+                e.level = e.tier = 1;
+                for (int j = 0; j < 6; j++) e.expertise[j] = (Genre)j == e.mainGenre ? 10 : 5;
+                for (int j = 0; j < 8; j++) e.skills[j] = 10;
+                for (int j = 0; j < 3; j++) e.skills[skills[(i*3+j)%8]] = 30;
+            }
+        }
+
+        // Columns follow Passion. The two Neutral skills roll independently.
+        static readonly (int lo,int hi)[,] Bands =
+        {
+            { (20,20),(15,15),(10,10),(5,5),(0,0) },
+            { (30,40),(20,30),(10,20),(5,5),(0,0) },
+            { (50,60),(40,50),(30,40),(10,20),(0,10) },
+            { (70,80),(60,70),(40,50),(30,40),(20,30) },
+            { (80,90),(70,80),(60,70),(50,60),(40,50) }
+        };
+        static readonly Genre[][] Matches =
+        {
+            new[]{Genre.Shonen, Genre.Seinen, Genre.Josei, Genre.Gekiga},
+            new[]{Genre.Kodomo, Genre.Shojo, Genre.Gekiga},
+            new[]{Genre.Kodomo, Genre.Shonen, Genre.Shojo},
+            new[]{Genre.Seinen, Genre.Josei},
+            new[]{Genre.Kodomo, Genre.Gekiga},
+            new[]{Genre.Shonen}
+        };
+
+        static Genre Choose(GameRandom rng, Genre[] choices, Genre? exclude)
+        {
+            int skip = exclude.HasValue ? Array.IndexOf(choices,exclude.Value) : -1;
+            int pick = rng.Next(choices.Length - (skip < 0 ? 0 : 1));
+            return choices[skip >= 0 && pick >= skip ? pick+1 : pick];
+        }
+
+        static readonly string[][] TraitGroups =
+        {
+            new[]{"Gifted","Prodigy","Slow Learner"}, new[]{"Iron Will","Volatile"},
+            new[]{"Perfectionist","Slapdash"}, new[]{"Trend Chaser","Contrarian"},
+            new[]{"Loyal","Fickle"}, new[]{"Diva","Humble"}, new[]{"Crowd Pleaser"},
+            new[]{"Versatile","Picky"}, new[]{"Ambitious"}
+        };
+
+        static Mangaka Artist(GameRandom rng, NameGenerator names, int tier)
+        {
+            var a = new Mangaka { tier = tier, age = rng.Range(18,35),
+                passions = new[]{ Passion.BurningPassion, Passion.Passion, Passion.Dislike,
+                    Passion.Hate, Passion.Neutral, Passion.Neutral } };
+            Identify(a,rng,names);
+            rng.Shuffle(a.passions);
+            for (int i = 0; i < 6; i++)
+            {
+                int tag = (int)a.passions[i];
+                var band = Bands[tier-1,tag];
+                a.skills[i] = rng.Range(band.lo,band.hi);
+                a.caps[i] = rng.Range(a.skills[i],100-10*tag);
+                a.expertise[i] = 1;
+            }
+            var good = Matches[Array.IndexOf(a.passions,Passion.BurningPassion)];
+            var bad = Matches[Array.IndexOf(a.passions,Passion.Hate)];
+            a.preferred = Choose(rng,good,bad.Length == 1 ? bad[0] : (Genre?)null);
+            a.disliked = Choose(rng,bad,a.preferred);
+            int roll = rng.Range(1,100);
+            a.traits = new string[roll <= 50 ? 1 : roll <= 85 ? 2 : 3];
+            var groups = (string[][])TraitGroups.Clone();
+            rng.Shuffle(groups);
+            for (int i = 0; i < a.traits.Length; i++)
+                a.traits[i] = groups[i][rng.Next(groups[i].Length)];
+            return a;
+        }
+    }
+}

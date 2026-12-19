@@ -184,6 +184,11 @@ Keep this earlier table for comparison with the [prototype ranges](Mangaka.md#sk
 | 4 | 60-80 | 74 | 63 | 52 | 45 | 33 | 24 | 49 |
 | 5 | 80-100 | 94 | 85 | 71 | 66 | 52 | 43 | 69 |
 
+## Mangaka tier distribution and starting genre experience
+
+- **Starting pool.** Test a weighted draw that puts most new mangaka in tiers 1 and 2. Aim for roughly 1% in tier 5, about five in a pool of 500. Make the higher tiers progressively rarer. Proposed labels are Amateur (1), Semi-pro (2), Pro (3), Veteran (4) and Super Elite (5). Leave the exact split for tiers 1–4 open for testing.
+- **Genre experience.** Consider giving higher-tier mangaka more starting genre experience. Decide which genres benefit and how much each tier receives. Compare this with [using publication history](#past-manga-for-established-mangaka). The prototype currently gives each tier an equal chance and starts every genre at expertise 1.
+
 ## Past manga for established mangaka
 
 After prototyping, consider generating previous titles for some mangaka at game start. Derive their starting genre experience from that publication history. Keep debut mangaka without prior publications. Leave generated back catalogs out of the prototype.

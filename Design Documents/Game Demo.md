@@ -15,7 +15,7 @@ Apply the [demo locks](Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) befor
 | Platform and setting | Offline, single-player PC. The founder is 25, manages the company off-map and uses no workstation. Use the 1980s office, interface and equipment. |
 | Mode and difficulty | Tutorial always on. [Normal](Settings.md#difficulty-presets) with standard player multipliers. |
 | World | Dynamic roster, four AI rivals and the player. All five compete in Japan. The [economy](Events.md) is a separate setting. Apply only one economy at a time. |
-| Time | [Four weeks per month](Calendar%20and%20Simulation.md#the-simulation-clock), 48 per year, 480 maximum. Pause, 1×, 2× and 4×. Pause for required player decisions. |
+| Time | [Four weeks per month](Calendar%20and%20Simulation.md#the-simulation-clock), 48 per year, 480 maximum. Pause, 1×, 2× and 3×. Pause for required player decisions. |
 | Specialties | Shonen main, Kodomo secondary. Both are known. |
 | Topics | Fantasy, Mecha and Monster / Kaiju. Mark these known before generating fans. Reserve Superhero for Mission 11. |
 | Audience | [830 publisher fans](Fans.md). Start with 500 for Shonen, 250 for Kodomo and 20 for each of the other four genres. |
@@ -160,6 +160,6 @@ Build and test systems individually, then test their handoffs. The [four-editor 
 | Serialization fallback | Test a quality qualifier, a sales-only tie at the cutoff and a nonqualifier. The first two receive one prompt each. Complete Mission 21 via a fresh pitch in the third case. |
 | Stage gates | Reopen a report for Mission 15. Pay the loan early. Verify early credit for Missions 17, 18 and 21. Cancel a relocation, then confirm it. |
 | Final week | Test completion on the last week and a separate timeout. Include December publications in awards and apply tier movement before ending. |
-| Performance | Use the [timing targets and failure rules](Performance.md#timing-targets) at 1×, 2× and 4×. Measure ordinary weeks, month closes, year closes and the final decade boundary separately. |
+| Performance | Use the [timing targets and failure rules](Performance.md#timing-targets) at 1×, 2× and 3×. Measure ordinary weeks, month closes, year closes and the final decade boundary separately. |
 
 **Placement test.** Mission 6 uses separate [dining tables and chairs](Offices.md#dining-tables-and-chairs). Test a $200 table and $60 per chair. Use the $300 TV for the Enrichment test. See [Settings](Settings.md) for other provisional values.

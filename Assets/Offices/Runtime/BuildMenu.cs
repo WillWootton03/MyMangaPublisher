@@ -265,17 +265,15 @@ namespace MyMangaPublisher.Offices
         void DrawStatus(string readout, string hint)
         {
             float line = layout.Height * OfficeGridPreview.ReadoutHeight / 2;
-            float side = (office.BuildMenuOpen ? 164 : 142)*S;
             skin.Banner(new Rect(0,0,layout.Width,2*line));
-            skin.Text(new Rect(side,0,layout.Width-2*side,line), readout, Mathf.Min(17*S,line*.65f), skin.Head, true);
-            skin.Text(new Rect(side,line,layout.Width-2*side,line), hint, Mathf.Min(15*S,line*.63f), skin.Trim, true);
-            if (!office.BuildMenuOpen)
-            {
-                DrawMenuButton(new Rect(layout.Width-134*S,line*.42f,124*S,line*1.16f));
-                return;
-            }
-            if (Utility(new Rect(10*S,line*.42f,135*S,line*1.16f), Icon.Undo,"Undo  Ctrl Z",office.CanUndo)) office.UndoBuild();
-            if (Utility(new Rect(layout.Width-145*S,line*.42f,135*S,line*1.16f), Icon.Redo,"Redo  Ctrl Y",office.CanRedo)) office.RedoBuild();
+            float left = (office.BuildMenuOpen ? 158 : 14)*S;
+            float width = layout.Width - ClockWidth*S - left - 14*S;
+            skin.Text(new Rect(left,0,width,line), readout, Mathf.Min(17*S,line*.65f), skin.Head, true);
+            skin.Text(new Rect(left,line,width,line), hint, Mathf.Min(15*S,line*.63f), skin.Trim, true);
+            DrawClock(line);
+            if (!office.BuildMenuOpen) return;
+            if (Utility(new Rect(10*S,3*S,135*S,line-4*S), Icon.Undo,"Undo  Ctrl Z",office.CanUndo)) office.UndoBuild();
+            if (Utility(new Rect(10*S,line+S,135*S,line-4*S), Icon.Redo,"Redo  Ctrl Y",office.CanRedo)) office.RedoBuild();
         }
 
         bool Utility(Rect r, Icon icon, string text, bool enabled = true)

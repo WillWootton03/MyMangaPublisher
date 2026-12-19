@@ -159,7 +159,7 @@ The manager runs the [period processors](../Calendar%20and%20Simulation.md#perio
 
 ## Game clock: what runs when
 
-The simulation runs in weeks of 10 work steps (10–15 seconds at 1× speed). Finish the week, then close the month, then run year end. December week 4 releases count toward that year’s awards. The game pauses only for decisions the player has not delegated.
+The simulation runs in weeks of 10 work steps (30 seconds at 1× speed). Finish the week, then close the month, then run year end. December week 4 releases count toward that year’s awards. The game pauses only for decisions the player has not delegated.
 
 **Setup:** Settings (difficulty) → Game Modes and Tutorial (world, economy, rivals, genres, topics) → Calendar (January 1980, prestige 1, uncle's office, pick 1 of 3 editors)
 

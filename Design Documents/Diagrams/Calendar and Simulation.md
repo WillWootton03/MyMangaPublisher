@@ -54,7 +54,7 @@ classDiagram
   SimulationManager --> SimulationScheduler : requests due work
 ```
 
-`Tick` converts elapsed time into steps. One week takes 10–15 seconds at 1× and contains ten work steps at every speed. `GameSpeed` supports Paused, Normal (1×), Double (2×) and Quadruple (4×). `ClockPauseReason` distinguishes Player, Decision, Ceremony, Report and Warning from a title’s production pause. [Teams](../Teams.md#delegation) routes delegated decisions without stopping the clock. Tutorial prompts and other required choices hold the current phase until resolved.
+`Tick` converts elapsed time into steps. One week takes 30 seconds at 1× and contains ten work steps at every speed. `GameSpeed` supports Normal (1×), Double (2×) and Triple (3×). Pausing preserves the selected speed. `ClockPauseReason` distinguishes Player, Decision, Ceremony, Report and Warning from a title’s production pause. [Teams](../Teams.md#delegation) routes delegated decisions without stopping the clock. Tutorial prompts and other required choices hold the current phase until resolved.
 
 On save, preserve the week, step, elapsed fraction of the step, phase, pending decisions, committed work, random state and due dates that cannot be derived. On restore, rebuild active groups, dated jobs and caches. Resume at the unfinished action without replaying earlier steps or draws.
 

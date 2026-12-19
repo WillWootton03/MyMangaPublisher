@@ -1,1 +1,4 @@
-{"name":"MyMangaPublisher.Offices"}
+{
+    "name": "MyMangaPublisher.Offices",
+    "references": ["MyMangaPublisher.Simulation"]
+}

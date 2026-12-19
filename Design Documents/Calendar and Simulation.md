@@ -6,7 +6,11 @@ Each month has four weeks, each quarter 12, each year 48 and each decade 480. Ja
 
 Measure elapsed time in game weeks. A four-week term can cross a reporting boundary without changing length.
 
-One week takes 10–15 seconds at 1× speed. Players can pause or select 1×, 2× or 4×. Pause automatically for decisions the player must make. [Delegated decisions](Teams.md#delegation) leave the clock running. One week has ten work steps. Production advances in full steps. Research uses the same clock and can [complete within a step](Research.md#immediate-completion).
+For testing, a week takes 30 seconds at 1×, 15 at 2× and 10 at 3×.
+
+The top-right controls use the current decade’s theme. Show the week of the month, month, year, a continuous weekly progress bar without tick marks, play/pause, three speed buttons and the game menu. Space toggles pause. The number row and numpad keys 1, 2 and 3 select speed without changing the pause state. In build mode, Ctrl+1, Ctrl+2 and Ctrl+3 select desk, chair and room. Ignore these shortcuts while typing. The game menu and settings suspend time and preserve the player’s pause choice.
+
+Pause automatically for decisions the player must make. [Delegated decisions](Teams.md#delegation) leave the clock running. Fire one work step at each 10% boundary through 100%, at intervals of 3 seconds, 1.5 seconds or 1 second respectively. Keep partial progress through speed changes and pauses. Production advances in full steps. Research uses the same clock and can [complete within a step](Research.md#immediate-completion).
 
 | Interval | Scheduled work |
 | --- | --- |

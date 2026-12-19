@@ -140,7 +140,7 @@ classDiagram
   Floor *-- Room
 ```
 
-`OfficeService.BuildWall()` edits a tile edge (north, east, south or west). An edge holds a wall, door or window. Exterior walls come with the building. Count a purchased fixture once even when two rooms share its edge. Stairs and later elevators link floors.
+`OfficeService.BuildWall()` edits a tile edge (north, east, south or west). An edge holds a wall, door or window. Exterior walls come with the building. Charge each room once at $50 × width × depth, including shared-wall and nested rooms. See [room construction](../Offices.md#assets). Count a purchased fixture once even when two rooms share its edge. Stairs and later elevators link floors.
 
 `OfficeService.AssignRoom()` sets the room type. Check enclosure, a door, at least 3 × 3 tiles and the [room checklist](../Offices.md#rooms) shared with the tutorial. Optional objectives never block completion. A staff room requires a couch and an Enrichment item. Vending machines never qualify.
 
@@ -158,6 +158,8 @@ classDiagram
     +Vector2Int Position
     +int Rotation
     +Guid? MountId
+    +int AttachmentSlot
+    +ChairAt(int side) PlacedItem
     +decimal PurchasePrice
     +ResaleValue() decimal
   }
@@ -177,6 +179,7 @@ classDiagram
     <<enumeration>>
     Floor
     Desk
+    DiningSeat
     Wall
     ExteriorWall
   }
@@ -211,7 +214,10 @@ classDiagram
   OfficeService ..> AssetCatalog : checks unlocks
 ```
 
-- **Placement** supplies the tile, rotation and relevant desk or wall edge. Verify room compatibility, required research and available space before charging. Floor items occupy tiles. Desk attachments and wall mounts use their support. Exterior windows require an outside edge. A dining table and its chairs move and sell as one item.
+- **Placement** supplies the tile, rotation and relevant desk or wall edge. Verify room compatibility, required research and available space before charging. Rugs occupy a separate layer beneath floor furniture. A wall item claims one or two adjacent edges on one face at window height. Doors and windows reserve both faces. Desk attachments and wall mounts use their support. Exterior windows require an outside edge.
+- **Kitchen placement** uses [counter slots and overhead checks](../Offices.md#kitchen-placement). TileGrid checks both the wall fixture and the floor item against the same room-facing tile. A range hood requires an oven. A covered island loses access to both slots.
+- **Bathroom placement** follows the [stall and toilet roll rules](../Offices.md#bathroom-placement). The stall owns the floor tiles and one toilet slot. A standalone toilet reserves its front tile using the shared access grid. The roll and toilet move independently. When they share a tile, placement and rotation require the roll to be on a side wall.
+- **Dining chairs** use [four table-relative sides](../Offices.md#dining-tables-and-chairs), independent of accessory slots. Each chair is a separate purchase. Moving or removing the table includes its attached chairs. A chair can also be moved or removed individually. Highlight the table and occupied rows only. The DiningTable surface accepts one centered accessory.
 - **Research** owns equipment progression. The purchased asset identifies its model. Check its research requirement or starting availability. Never save a decade per item or replace placed equipment automatically. A later unlock cannot change an earlier purchase price.
 - **Costs** use `decimal`. Unknown prices and footprints stay [deferred](../Offices.md#office-build-checklist). Use the same resale rate for an individual sale and a whole-building sale.
 
@@ -271,7 +277,7 @@ classDiagram
 
 | Input | Rule |
 | --- | --- |
-| Capacity | Sum service in functional rooms. Oven 4, fridge 2, microwave 2, dining set 2, shower 4, toilet 2 and sink 1. |
+| Capacity | Sum service in functional rooms. Oven 4, fridge 2, microwave 2, furnished dining table 2, shower 4, toilet 2 and sink 1. |
 | Shortages | Compare all three totals to full headcount. With 10 staff and 9 kitchen places, two Brings Lunch holders still count. Only the other eight take the kitchen penalties. A tenth place restored before close prevents all kitchen penalties. |
 | Staff room and windows | Pass functional staff room availability once per office and window count per employee’s room to [Employees](../Employees.md#office-needs). |
 | Research | `Room.ResearchMultiplier()` returns 1.00–1.15 for a functional research room. Count the first two reference bookshelves and the second complete station [even if vacant](../Offices.md#research-rooms). Recompute when furnishings change. |

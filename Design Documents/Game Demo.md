@@ -72,7 +72,7 @@ Complete Missions 1–15 in order. For every [room objective](Offices.md#rooms),
 | 3 | Hire the first editor | Choose one regular editor from the three saved candidates. |
 | 4 | Build a staff room | Place a couch plus one Enrichment item, such as a TV. A vending machine does not qualify. |
 | 5 | Build a kitchen | Place a fridge and microwave. This starts Build Food Facilities. |
-| 6 | Build a dining hall | Place one dining table with bundled chairs. This finishes Build Food Facilities. |
+| 6 | Build a dining hall | Place a dining table and attach dining chairs. This finishes Build Food Facilities. |
 | 7 | Build a bathroom | Place a toilet, shower and sink. |
 | 8 | Accept the first pitch | Use a known genre and known topics. |
 | 9 | Sign the first one-shot | Complete the guided negotiation. Begin four production weeks. |
@@ -162,4 +162,4 @@ Build and test systems individually, then test their handoffs. The [four-editor 
 | Final week | Test completion on the last week and a separate timeout. Include December publications in awards and apply tier movement before ending. |
 | Performance | Use the [timing targets and failure rules](Performance.md#timing-targets) at 1×, 2× and 4×. Measure ordinary weeks, month closes, year closes and the final decade boundary separately. |
 
-**Deferred placement test.** Mission 6 requires the bundled $200 dining set. Its footprint is still [deferred for placement testing](Offices.md#building). Keep it configurable. Use the known $300 TV for the required Enrichment item while the arcade machine’s price and size are pending. See [Settings](Settings.md) for other provisional values.
+**Placement test.** Mission 6 uses separate [dining tables and chairs](Offices.md#dining-tables-and-chairs). Test a $200 table and $60 per chair. Use the $300 TV for the Enrichment test. See [Settings](Settings.md) for other provisional values.

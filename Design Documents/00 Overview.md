@@ -52,6 +52,24 @@ Most decisions happen in the inbox, staff list, catalog, contracts panel, ledger
 
 The 1980s office uses paper folders, stamps, desk calendars and Japanese music from the period. Typewriter, stamp and telephone sounds accompany actions. A fanfare marks the awards. The interface, art and music change each decade.
 
+### Game menu and sound settings
+
+Outside build mode, press **Esc** or click **Menu** to open the game menu. Esc backs out one screen at a time. The office ignores camera and build input while the menu is open. Both windows follow the office UI decade.
+
+The prototype lists Resume, Save, Load, Settings, Quit to Main Menu and Exit Game in that order. Only Settings and Exit Game are active. Exit Game closes the standalone game or ends Play mode in Unity.
+
+**Settings → Sound** adjusts Effects, UI and Music independently for the current session. All three sliders start at 100%. The output mix adds 6 dB overall and another 12 dB to gameplay effects before peak limiting. At full effects volume, a gameplay sound briefly lowers music by 6 dB for 60 ms, then restores it over 150 ms. Lower effects settings reduce the dip. Muted effects and UI clicks never trigger it. Changes take effect immediately. The music player keeps its current track and playback state.
+
+### Office audio
+
+The office prototype plays the full soundtrack in decade order, day then night, looping from the 2020s back to the 1980s. The bottom-left player shows the track title, progress, animated bars and previous, play/pause and next buttons. After five seconds of playback, Previous restarts the current song. At five seconds or earlier it goes back one track. Both actions preserve the pause state. Collapse the player to a music-note button without changing playback. Pausing music leaves effects active.
+
+Give new assets and player actions appropriate sound feedback as they are added. Standard build items inherit the placement cues. Selecting an item for placement or picking it up plays one pickup cue. A successful drop plays a distinct cue once, even for a group. Hovering, dragging between cells, failed or cancelled drops, undo and redo are silent. The prototype uses the first small or large placement variation for pickup and the second for drop.
+
+For new interactions, reuse an effect from the [audio library](../Assets/Offices/Resources/GameAudioLibrary.asset) through `OfficeAudio.PlayEffect` when the action occurs. After adding audio to `Assets/GameAssets`, run **Tools → My Manga Publisher → Refresh Audio Library** and check the action in Play mode with music both playing and paused.
+
+### Technology
+
 Use Unity and C# for offline, single-player PC play on modest hardware. Keep manga, mangaka and events in editable spreadsheets or JSON. Identify every saved record, such as publishers, employees, mangaka, manga and contracts, by a GUID. Support saves from the first playable build.
 
 Game Dev Story informs the pace and annual awards, Mad Games Tycoon 2 the office and production systems, and Football Manager the use of staff for scouting.

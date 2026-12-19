@@ -179,6 +179,40 @@ A previous isolated contract benchmark recorded these medians in milliseconds on
 
 Source for the historical sample is the separate payroll experiment, `MyMangaPublisher/Benchmarks/WeeklyContracts.md` and `Timings.csv`. Repeat it in the integrated build.
 
+### Office floor switching
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Performance</strong></span> **Resident floor visuals.** Keep all [office floors](Offices.md#changing-floors) loaded for the prototype. Share the catalogue, floor patterns, camera and audio. Toggle the two affected visual roots. A switch should reuse existing furniture, wall batches and openings. Unity still processes the children of each root during activation. Watch both switch time and retained memory as offices grow.
+
+| Proposed check | Target | Maximum |
+| --- | ---: | ---: |
+| Floor switch on the main thread | 5 ms p95 | 16.67 ms |
+| Managed allocations per warmed switch | 0 B | 1 KB |
+| Draw calls from inactive floors | 0 | 0 |
+
+**Initial Editor measurement.** In an isolated Unity play-mode test, two 20 × 20 floors each had 60 bins, with three staircases and an additional bin downstairs and a furnished workstation upstairs. After warm-up, 100 consecutive calls to `ChangeFloor` took 1.19 ms at p95 and 2.24 ms at worst. The calling thread allocated 0 managed bytes per switch. This measures the switch method with the build menu closed. Frame rendering, retained memory and player builds still need profiling.
+
+Profile the first switch separately. After warm-up, alternate floors 100 times in a player build. Repeat empty, furnished and while carrying a workstation. Include the frame containing the first render, managed allocations, live object counts and memory before and after repeated switches. Verify that interrupted drags leave no duplicate assets or missing attachments and that moving a stair restores the original floor finish. Compare two 20 × 20 floors with a furnished ten-floor office before adopting the [three-floor cache](Ideas%20for%20Development.md#office-floor-navigation). Use the shared alert and retest rules above.
+
+### Office door clearance
+
+**Current implementation.** Each [office floor](Offices.md#assets) keeps one `byte[,]` named `reservedAccess`. `TileGrid.SetDoor()` updates the tiles immediately in front of and behind a door. `Fill()` updates the standing tile at a water cooler’s taps. Stairs reserve one landing tile on each connected floor. Each tile counts how many fixtures need it, so removing one fixture preserves any other reservation. Placement reads one count per tile. Rugs can still cover walking space. Moves, removal and undo/redo use the same updates.
+
+**Memory cost.** The extra array uses one byte per tile, plus the managed array overhead. A 20 × 20 floor adds 400 bytes. A 100 × 100 floor adds 10,000 bytes (about 10 KB). Larger floors scale with tile count. The door dictionary still owns the door records.
+
+**Unity Editor comparison.** Tile reservations were about **56× faster** than the previous dictionary checks in the first test and **53× faster** when repeated with the array populated by `TileGrid`. These figures cover the door lookup alone. They exclude reservation updates, other placement checks and rendering.
+
+On a 20 × 20 floor with 12 doors, all three methods blocked the same 36 of 380 horizontal 2 × 1 desk positions. After warm-up, each of nine samples checked every position 100 times. Times below are medians in milliseconds per 1,000 checks.
+
+| Door clearance method | Initial test | Verification |
+| --- | ---: | ---: |
+| Previous · up to four door dictionary lookups per tile | 0.266079 | 0.263358 |
+| Current · one reservation count per tile | 0.004700 | 0.004945 |
+| Unity `Physics.OverlapBoxNonAlloc` against door colliders | 0.340600 | 0.335708 |
+
+**Correctness check.** Compare each tile’s count to its bordering doors on a floor without coolers. The counts matched across all 400 tiles before and after each of four room deletions, their undo and their redo. Also test overlapping door and cooler reservations so removing one never clears the other.
+
+**Rollback option.** If memory or keeping the counts in sync becomes a problem, remove the array and its updates from `SetDoor()` and `Fill()`. Restore the previous `BlocksAccess()` check. For each footprint tile, call `HasDoor()` on its four bordering edges, skipping the lookups when there are no doors. Check the four neighboring tiles for a cooler facing the tile and ignore the cooler being moved. Retest shared tiles, moves, room deletion and undo/redo before switching.
+
 ### Sales storage and ranking comparison
 
 **Standalone C# experiment.** Compare [approved retention](Sales.md#sales-history) with [optional histories](Ideas%20for%20Development.md#sales-history-and-all-time-rankings) and the [prototype rankings](Sales.md#all-time-manga-and-chapter-rankings). The following sizes are incremental managed allocations in bytes on .NET 11 x64 and Unity 6000.5.6f1’s standalone Mono 6.13 x86. Both use 300 titles × 120 chapters, or 36,000 releases. Warm up first, then verify repeat allocations. Pre-size collections to the stated count. Include the per-title list reference or central dictionary overhead. Exclude the rest of the manga objects, UI, serialization and temporary resize allocations.

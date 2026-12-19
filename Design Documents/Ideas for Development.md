@@ -196,9 +196,18 @@ If the [fixed 10% Conclusion](Manga.md#hidden-story-length-and-ending-notice) fe
 
 After the prototype, consider letting the publisher offer an ordinary contract to continue the series when a mangaka announces the ending. Decide how the mangaka responds and when another notice can occur. At expiry the prototype offers only [Continue with the Conclusion or Discontinue](Contracts.md#conclusion-arc-coverage).
 
+## Office floor navigation
+
+- **Recent floors.** If [profiling](Performance.md#office-floor-switching) warrants it, keep visuals for the three most recently visited floors, including the current floor. Evict the least recently used visuals on the fourth distinct visit. Retain every floor’s layout, purchases, history and simulation data. Compare memory savings against the cost of returning to an evicted floor.
+- **Direct floor entry.** Let the player edit the floor number on the stair control and press Enter to jump directly from floor 1 to floor 8, for example. Validate the destination against the building’s floor count and retain the same furniture transfer rules.
+
 ## Building inventory
 
 After the prototype, let the player keep furnishings in the build menu when moving instead of [automatically selling everything](Offices.md#moving-buildings). Preserve each stored item’s model and purchase price. Count it once toward owned resale value and exclude it from room functionality until placed again.
+
+## Compact 2 × 2 dining set
+
+Try shrinking the [dining table](Offices.md#dining-tables-and-chairs) horizontally and tucking all four chairs inside the original four tiles. Keep one chair per side and one centered tabletop accessory. Compare the chair spacing, leg clearance, selection and staff access on round and rectangular tables with the current layout, which reserves an extra row for each occupied side.
 
 ## Room size and staffing
 

@@ -127,6 +127,15 @@ namespace MyMangaPublisher.Simulation
             }
         }
 
+        // Debug stepping shares every tick and close handler with real time. Keep the player's pause state.
+        public void FinishWeek()
+        {
+            if (Finished) return;
+            int week = AbsoluteWeek;
+            ElapsedStepFraction = 0;
+            while (AbsoluteWeek == week && !Finished) AdvanceStep();
+        }
+
         void AdvanceStep()
         {
             var observer = StepMeasured;

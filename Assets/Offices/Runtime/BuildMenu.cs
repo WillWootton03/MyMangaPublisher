@@ -132,7 +132,11 @@ namespace MyMangaPublisher.Offices
             return amount < 0 ? "TBD" : "$" + amount;
         }
 
-        public void Dispose() => skin?.Dispose();
+        public void Dispose()
+        {
+            skin?.Dispose();
+            coverRenderer.Clear();
+        }
 
         public bool Dismiss()
         {
@@ -178,7 +182,7 @@ namespace MyMangaPublisher.Offices
 
         public bool Covers(Vector3 mouse)
         {
-            if (GameMenuOpen || RosterOpen) return true;
+            if (GameMenuOpen || RosterOpen || PublishingOpen) return true;
             var bounds = new BuildMenuLayout(Screen.width, Screen.height);
             var point = new Vector2(mouse.x, Screen.height - mouse.y);
             if (FloorPanel(bounds).Contains(point)) return true;
@@ -213,6 +217,11 @@ namespace MyMangaPublisher.Offices
                 skin?.Dispose();
                 era = decade;
                 skin = new BuildMenuSkin(catalogue, era);
+            }
+            if (PublishingOpen)
+            {
+                DrawPublishing();
+                return;
             }
             if (RosterOpen)
             {
@@ -274,7 +283,12 @@ namespace MyMangaPublisher.Offices
             bool rosterButton = office.World != null && !office.BuildMenuOpen;
             if (rosterButton && Utility(new Rect(10*S,line*.42f,135*S,line*1.16f),Icon.View,"Roster  F2"))
                 ToggleRoster();
-            float left = (office.BuildMenuOpen || rosterButton ? 158 : 14)*S;
+            bool publish = rosterButton && CanPublish;
+            bool waiting = office.World?.Publishing.Pending != null;
+            if (publish && Utility(new Rect(152*S,line*.42f,145*S,line*1.16f),Icon.View,waiting ? "Pick arc  F4" : "Publish  F4"))
+                TogglePublishing();
+            if (waiting) hint = publish ? "Choose the next arc in Publish to continue" : "Arc choice pending. Enable debug (F3) and open Publish (F4).";
+            float left = (publish ? 310 : office.BuildMenuOpen || rosterButton ? 158 : 14)*S;
             float width = layout.Width - ClockWidth*S - left - 14*S;
             skin.Text(new Rect(left,0,width,line), readout, Mathf.Min(17*S,line*.65f), skin.Head, true);
             skin.Text(new Rect(left,line,width,line), hint, Mathf.Min(15*S,line*.63f), skin.Trim, true);

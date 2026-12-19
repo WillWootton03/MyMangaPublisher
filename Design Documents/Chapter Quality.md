@@ -91,7 +91,9 @@ All three retain diminishing returns and the final 100 ceiling.
 | Motivation | -10% at 0, no change at 50, +10% at 100 |
 | Creativity | -10% at 0, no change at 50, +10% at 100 |
 | Effective editor skill | -15% at 0, no change at 50, +15% at 100 |
-| Random swing | Default ±5%. The player can set the range from 0% to ±10%. |
+| Random swing | Default ±10%, adjustable from 0% to ±10%. Each active player title rolls once per working week. Add the result to that week’s production modifiers. |
+
+🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> **Weekly production swing.** Compare ±10% with the previous ±5% and a 0% control. Replay the same titles and starting conditions across multiple seeds. Check whether weekly releases feel too erratic or obscure the impact of mood and stress. Compare with two- and four-week schedules, which combine several rolls. At normal pace a 60-point weekly base can gain or lose up to 6 points from the roll. Apply the usual chapter cap and scoring rules at release.
 
 **80 · Stress (A, testing).** Apply the penalty once using fractional stress. Stress of 50 gives −10% and 80 gives −16%. Reaching 100 during production still allows a scheduled release that week. The [mandatory hiatus](Mangaka.md#pace-stress-and-moods) begins the following week.
 

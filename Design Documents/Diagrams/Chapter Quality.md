@@ -241,7 +241,7 @@ All IDs are `Guid` (`System.Guid`).
 | `MoodModifier()` | ±1 percentage point per 5 points away from 50, for each of the three moods |
 | `Editor.EffectiveEditorSkill(genre)` | Read the assigned [editor’s fractional result](../Editors.md#skills) once for the title’s genre. Apply overload separately. |
 | `EditorSkillModifier()` | `(effective editor skill − 50) × 0.3` percentage points, limited to ±15% |
-| `RandomSwing()` | Default ±5%; the player can set 0% to ±10% |
+| `RandomSwing()` | [Default ±10%](../Chapter%20Quality.md#chapter-modifier-values), adjustable from 0% to ±10%. Roll once per active title per working week before accumulating production points. |
 | `ApplyCap()` | Prototype: all modifiers apply before the 130% limit. The two alternatives add traits and research, or research only, after the limit |
 | `ApplyDiminishingReturns()` | Up to 80% of the maximum costs 1 raw point per point, 80–90% costs 2, 90–100% costs 3 |
 | `FinalScore()` | Credited points ÷ cycle maximum × 100, clamped 0–100, rounded once |

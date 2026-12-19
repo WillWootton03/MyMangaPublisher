@@ -1,0 +1,1705 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efd436494abc2364197802471aeb50b0, type: 3}
+  m_Name: CoverLibrary
+  m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.CoverLibrary
+  elements:
+  - id: skyline
+    label: Skyline
+    aspect: 1.8754579
+    slots: 010000000000000003000000
+    masks:
+    - {fileID: 2800000, guid: cfc15012dee918447907a655d6ba41ce, type: 3}
+    - {fileID: 2800000, guid: 3ca1f891940f7f4478e428be47a72ed6, type: 3}
+    - {fileID: 2800000, guid: abf59bc197d3f1c4da5a9414ac825b98, type: 3}
+  - id: range
+    label: Mountains
+    aspect: 1.8188277
+    slots: 010000000200000000000000
+    masks:
+    - {fileID: 2800000, guid: 9219a9a53f6d62a4eab7e35569bbf675, type: 3}
+    - {fileID: 2800000, guid: 25ebf58094c710e458b851d4dedd29ba, type: 3}
+    - {fileID: 2800000, guid: a05679274de85f6479a44306748227ac, type: 3}
+  - id: roof
+    label: Rooftop
+    aspect: 2.860335
+    slots: 000000000100000000000000
+    masks:
+    - {fileID: 2800000, guid: f734aa12304af514fa52a4d97f2ddbd8, type: 3}
+    - {fileID: 2800000, guid: 76142ed5a22a19f4994ef172d3f1823c, type: 3}
+    - {fileID: 2800000, guid: a5647c91c31417f4ea7c3de077e0a9f6, type: 3}
+  - id: bridge
+    label: Viaduct
+    aspect: 3.864151
+    slots: 000000000000000001000000
+    masks:
+    - {fileID: 2800000, guid: e9a824b32baca2648a5a6650f5d36b0a, type: 3}
+    - {fileID: 2800000, guid: e68b53c3bf33157428bb0688155c9fda, type: 3}
+    - {fileID: 2800000, guid: b6fe051379a551549a03d09ad73c43a6, type: 3}
+  - id: gate
+    label: Torii gate
+    aspect: 0.8544922
+    slots: 01000000020000000000000003000000
+    masks:
+    - {fileID: 2800000, guid: 774b1a4d05dfa984ab2d7a220f788d50, type: 3}
+    - {fileID: 2800000, guid: c830bbfd5a713d842bf5cee36d6364bc, type: 3}
+    - {fileID: 2800000, guid: 18e4a06a850dfab4280cc244e23dc5a4, type: 3}
+    - {fileID: 2800000, guid: 94aac821d04dce24d951d10a807b88b6, type: 3}
+  - id: wires
+    label: Power lines
+    aspect: 1.3491436
+    slots: 000000000000000003000000
+    masks:
+    - {fileID: 2800000, guid: b190b024858358845aedddc6fd104b60, type: 3}
+    - {fileID: 2800000, guid: afc6d156018067944a966bb5e09010ee, type: 3}
+    - {fileID: 2800000, guid: 542a1ae5354928c488ce2224646427a2, type: 3}
+  - id: train
+    label: Local train
+    aspect: 6.243902
+    slots: 030000000000000002000000
+    masks:
+    - {fileID: 2800000, guid: 8060784a9b4cc334cb961838b702b8c7, type: 3}
+    - {fileID: 2800000, guid: aef8c5ec2e8c57342ae766cc25b7119e, type: 3}
+    - {fileID: 2800000, guid: 0934a9b7a83019845952e015b2b14fd4, type: 3}
+  - id: pines
+    label: Pines
+    aspect: 1.0128585
+    slots: 0100000000000000
+    masks:
+    - {fileID: 2800000, guid: e93fa3919d05bb14581d9df8e3b669cf, type: 3}
+    - {fileID: 2800000, guid: 16d4f5702a142d146bc20503fe4a36fd, type: 3}
+  - id: hero
+    label: Cape hero
+    aspect: 0.9628906
+    slots: 020000000000000000000000
+    masks:
+    - {fileID: 2800000, guid: a6d0484d02ed6174baecaefc7c9d22b5, type: 3}
+    - {fileID: 2800000, guid: 79a08d9193a2bbf45b4962a78c29f9b8, type: 3}
+    - {fileID: 2800000, guid: 3d9bf6bc33b70ab40957c515276c0031, type: 3}
+  - id: detective
+    label: Detective
+    aspect: 0.6123047
+    slots: 000000000000000001000000
+    masks:
+    - {fileID: 2800000, guid: 09b8fd7c5ce36954aaff67ea2bdaef25, type: 3}
+    - {fileID: 2800000, guid: d49ae9df28f54d84fb20bc4cbe88a40e, type: 3}
+    - {fileID: 2800000, guid: b1505361810778849b2feb25f8e7e3eb, type: 3}
+  - id: kaiju
+    label: Kaiju
+    aspect: 1.254902
+    slots: 020000000000000003000000
+    masks:
+    - {fileID: 2800000, guid: af20b2accb3e4a34ca2fbf0ea0797e7d, type: 3}
+    - {fileID: 2800000, guid: 5aa49d7a8302a8f479dd3b0f71105a85, type: 3}
+    - {fileID: 2800000, guid: ab6f386e7f22dd24ea752907799f689c, type: 3}
+  - id: runner
+    label: Runner
+    aspect: 1.1743119
+    slots: 0000000002000000
+    masks:
+    - {fileID: 2800000, guid: cf17253d028d2e14291a9fdecc3f8ca7, type: 3}
+    - {fileID: 2800000, guid: 11a918ae6e36b924ab26ec9089692e36, type: 3}
+  - id: disc
+    label: Sun / moon
+    aspect: 1
+    slots: 03000000
+    masks:
+    - {fileID: 2800000, guid: b593c4a2b3aa4d6439c4aebba03159f0, type: 3}
+  - id: cloud
+    label: Cloud bank
+    aspect: 4.6545453
+    slots: 03000000
+    masks:
+    - {fileID: 2800000, guid: c28d3f762360f8b4098b9a6aca545a04, type: 3}
+  - id: birds
+    label: Birds
+    aspect: 2.019724
+    slots: 00000000
+    masks:
+    - {fileID: 2800000, guid: b67e5b34eb80ee04196cf8a7621efe6a, type: 3}
+  - id: rain
+    label: Rain
+    aspect: 0.6669922
+    slots: 03000000
+    masks:
+    - {fileID: 2800000, guid: 0cebfd733c0b8bf46bdd054eec8392b6, type: 3}
+  - id: bloom
+    label: Sakura
+    aspect: 1
+    slots: 0200000003000000
+    masks:
+    - {fileID: 2800000, guid: bb4b15f0c56f46f42876f107c60bb3f4, type: 3}
+    - {fileID: 2800000, guid: 11909a79ea6da984c81b8a0a101d6541, type: 3}
+  - id: lamp
+    label: Streetlight
+    aspect: 0.70410156
+    slots: 030000000000000003000000
+    masks:
+    - {fileID: 2800000, guid: 57102d4c5dc8cd74b9091aa928facea9, type: 3}
+    - {fileID: 2800000, guid: 3b1cb83561733c54eb075df7acb330e0, type: 3}
+    - {fileID: 2800000, guid: a291ece3dbf17fc499f8b575a60ccfc9, type: 3}
+  - id: speed
+    label: Speed lines
+    aspect: 2.7306666
+    slots: 00000000
+    masks:
+    - {fileID: 2800000, guid: 4fac5a450ceacda44bf5421452da2575, type: 3}
+  - id: glint
+    label: Sparkles
+    aspect: 1.0417091
+    slots: 0300000002000000
+    masks:
+    - {fileID: 2800000, guid: bbb3fce04eb74da48b6e531e4da617de, type: 3}
+    - {fileID: 2800000, guid: 2366683afb4ec604da10a2b802bcb9e1, type: 3}
+  - id: mech
+    label: Mech
+    aspect: 1.2075472
+    slots: 000000000100000003000000
+    masks:
+    - {fileID: 2800000, guid: 46fb6ac75a7ec8148a1705eb5282b114, type: 3}
+    - {fileID: 2800000, guid: fcc617968bd4a3442adeaaf83b38fe76, type: 3}
+    - {fileID: 2800000, guid: 90240aced3d5693488fe5193471dcb32, type: 3}
+  - id: heart
+    label: Heart
+    aspect: 1.0711297
+    slots: 0200000003000000
+    masks:
+    - {fileID: 2800000, guid: 71fc67157ffc1c54cbdb32707f50432b, type: 3}
+    - {fileID: 2800000, guid: 17d85843aa4041e478efdda9fcf4be66, type: 3}
+  - id: orbit
+    label: Ringed planet
+    aspect: 1.7594502
+    slots: 030000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 55ab124205cf1274cb93a762b9d5d9bc, type: 3}
+    - {fileID: 2800000, guid: a021bbaf9b0279e4da552119f8023dab, type: 3}
+    - {fileID: 2800000, guid: 6022712d7dbe7054589f455786146748, type: 3}
+  - id: bat
+    label: Bat
+    aspect: 2.1557894
+    slots: 00000000
+    masks:
+    - {fileID: 2800000, guid: a22accfc65ad9774fbcd2ddb3c49dd5a, type: 3}
+  - id: kick
+    label: High kick
+    aspect: 0.98535156
+    slots: 0000000002000000
+    masks:
+    - {fileID: 2800000, guid: 92a5f06e44c742544a3c686c9be191f5, type: 3}
+    - {fileID: 2800000, guid: ed9cac34edc35e14fb114f6768356596, type: 3}
+  - id: lens
+    label: Magnifier
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: c95a126b543a94f44a681d7bd9fe3a05, type: 3}
+    - {fileID: 2800000, guid: c371ee81188b71841b19873847c6eb59, type: 3}
+    - {fileID: 2800000, guid: abf0807086ea3fd4aabce92366421a6c, type: 3}
+  - id: print
+    label: Fingerprint
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 0e6ed524e1ee1fa46a96089f12beb865, type: 3}
+    - {fileID: 2800000, guid: af7f3435bd6c2b74697a3080b98990b1, type: 3}
+    - {fileID: 2800000, guid: e0809f6aceb92f64db460a4b6c328a86, type: 3}
+  - id: tracks
+    label: Footprints
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 46cf27f3eb8a97243aad2e59536e3815, type: 3}
+    - {fileID: 2800000, guid: 84740bdb84257554eae8b86232c7b866, type: 3}
+    - {fileID: 2800000, guid: 656557a5654e3544bb2c782f4973fcec, type: 3}
+  - id: fracture
+    label: Heartbreak
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: f02e5420d84e3194c85f20498f99d498, type: 3}
+    - {fileID: 2800000, guid: b4db752b89e02f948978cd07b5ce17b4, type: 3}
+    - {fileID: 2800000, guid: 2c59ca3da6962d541b0c7a7a1c2014b5, type: 3}
+  - id: stage
+    label: Stage mask
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: e5a0d46b92a3d0c47955b361582854ba, type: 3}
+    - {fileID: 2800000, guid: 87529781399a4034194bacc399f996bd, type: 3}
+    - {fileID: 2800000, guid: 1445f2b71df99944ab561d8451fdeb70, type: 3}
+  - id: teardrop
+    label: Teardrop
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 527471849f7625541b155756e7800f6b, type: 3}
+    - {fileID: 2800000, guid: 32db732b4fcca634ebd9e34ba143528a, type: 3}
+    - {fileID: 2800000, guid: f19a9b4e7066fc246b36bcb90ddf4cbb, type: 3}
+  - id: kiss
+    label: Kiss
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: f764c7e92930e4f4baffb8b3370383db, type: 3}
+    - {fileID: 2800000, guid: 14ae9042e42626240ac9871eea6fb56c, type: 3}
+    - {fileID: 2800000, guid: d8a92d679155dc946acca280a618e5d4, type: 3}
+  - id: perfume
+    label: Perfume
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: b60e5fe3e4d10a74f8722dc28cde3f7e, type: 3}
+    - {fileID: 2800000, guid: d0111811e9d51d9498147c83b98ba616, type: 3}
+    - {fileID: 2800000, guid: 20b2a758664281f48bded7c5460c03f1, type: 3}
+  - id: masque
+    label: Masquerade
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 36ecf84425ec5ed4c9ceec4e53509b28, type: 3}
+    - {fileID: 2800000, guid: 8540e921b3d83f4458676ebfefea1c74, type: 3}
+    - {fileID: 2800000, guid: 606ca7fddc2b61a4594d2d0581ca10a1, type: 3}
+  - id: keep
+    label: Castle
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: d35d72b7ff1f9a94880237f180461676, type: 3}
+    - {fileID: 2800000, guid: d27cc2c51fcc8ad4cb186fa608c70243, type: 3}
+    - {fileID: 2800000, guid: 8cd1a3d83826e864f90f3a28a7a342f8, type: 3}
+  - id: wyvern
+    label: Dragon
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: f4675fc9f91a56242921c31f7fc95c6a, type: 3}
+    - {fileID: 2800000, guid: b4dfad67997358547bdc0398556c2a81, type: 3}
+    - {fileID: 2800000, guid: 95780adaec411024db5c80a9d72e289b, type: 3}
+  - id: jewel
+    label: Crystal
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: d48db4ef8965a8f42851c61b2bdbef22, type: 3}
+    - {fileID: 2800000, guid: b8835e9b6ea7ee848be83f03d20707e6, type: 3}
+    - {fileID: 2800000, guid: 268efa7e5681e7f428e2e735fe347994, type: 3}
+  - id: coronet
+    label: Crown
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 22576b6847669f1409755190acde1a49, type: 3}
+    - {fileID: 2800000, guid: e26178679c58ed64cb2d31ea1ef5532d, type: 3}
+    - {fileID: 2800000, guid: 5b45ea305a6d7f343ac463d46087ed00, type: 3}
+  - id: trio
+    label: Three hearts
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: dd3dd928b3ca4d14b821ab3184e526cb, type: 3}
+    - {fileID: 2800000, guid: 97ff005380698d14d8a31abe5e019b2e, type: 3}
+    - {fileID: 2800000, guid: de15723f34765c9449caa1568dee949c, type: 3}
+  - id: posy
+    label: Bouquet
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: f93acfc792faa06498161fe5268cb597, type: 3}
+    - {fileID: 2800000, guid: 5751f2e36d67d6f4b9389664b914fcbb, type: 3}
+    - {fileID: 2800000, guid: 8fe30728cdbb323458b00bc842536a4c, type: 3}
+  - id: pagoda
+    label: Pagoda
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: cabb11104bdca924d8b3fc483edcb97f, type: 3}
+    - {fileID: 2800000, guid: 48c97c44fea34ff4e8d6507cb29a3182, type: 3}
+    - {fileID: 2800000, guid: b2961339b1a3f7643abb0c8d90c1994e, type: 3}
+  - id: fan
+    label: Folding fan
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: a525941f940bf7e458eb23677d6c4044, type: 3}
+    - {fileID: 2800000, guid: a78093d35d31bd04a95072dea4c64028, type: 3}
+    - {fileID: 2800000, guid: c78cd4cad5f55c948915b58ed078e01b, type: 3}
+  - id: scroll
+    label: Scroll
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: a47fd41e0b70c6d4fad3348b7b87f81a, type: 3}
+    - {fileID: 2800000, guid: af55739322a02f541bd2b736d2c0666d, type: 3}
+    - {fileID: 2800000, guid: 654ee57038b60854191caeea771ad6c1, type: 3}
+  - id: skull
+    label: Skull
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: c96e9920e11f15a438edd9e83356aa9d, type: 3}
+    - {fileID: 2800000, guid: d3ad485f9e7b0d14e9c26bf763065c74, type: 3}
+    - {fileID: 2800000, guid: 737ded91d253ee8439d49666a0646cb6, type: 3}
+  - id: candle
+    label: Candle
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 1289855e73491c04482ef7225dfca68a, type: 3}
+    - {fileID: 2800000, guid: b3c5f1b340eea0143a94d0f6029a7754, type: 3}
+    - {fileID: 2800000, guid: 8a40b302b1cb24649b4280838e2944c8, type: 3}
+  - id: coffin
+    label: Coffin
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 341b5e71e1e0784459b2c9c0e3b3c02c, type: 3}
+    - {fileID: 2800000, guid: 79615682e38b8cb439226bd5c4a56d55, type: 3}
+    - {fileID: 2800000, guid: 5568403e1a494034eb2d380c0fe6c348, type: 3}
+  - id: starwand
+    label: Star wand
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 738191647412eca49a7257521747be26, type: 3}
+    - {fileID: 2800000, guid: 2190ffca809ffe3498bcdd969e0b74ed, type: 3}
+    - {fileID: 2800000, guid: e5fa42c429c75b3459ceac924b795ce9, type: 3}
+  - id: ribbon
+    label: Ribbon
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 425d7627a0c6254469a2ff4cc95e7230, type: 3}
+    - {fileID: 2800000, guid: d4276a8150393f8449ec452d9aa599d0, type: 3}
+    - {fileID: 2800000, guid: e45986bc6c0786945b8d87a4545037c5, type: 3}
+  - id: crescent
+    label: Moon charm
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 19d6393b07a11c945a5a8414e610391d, type: 3}
+    - {fileID: 2800000, guid: ed6bf01bc9934c2449411bd910017f28, type: 3}
+    - {fileID: 2800000, guid: 920c6e7cb23bf6944a20633eda7f066f, type: 3}
+  - id: gi
+    label: Training gi
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 3b943e2cb5a19b74ca5dfd69946e2ea6, type: 3}
+    - {fileID: 2800000, guid: c5ec1f6a255d2ba4990ffee73547d3fe, type: 3}
+    - {fileID: 2800000, guid: 691dacc695c930e4ab9311a1888f0c9b, type: 3}
+  - id: blackbelt
+    label: Black belt
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: d52af741d877240439bbe9973fb5ddb1, type: 3}
+    - {fileID: 2800000, guid: 63626f94870be174b98b457acd6b7148, type: 3}
+    - {fileID: 2800000, guid: 90e21276fae331847a7abd1c76589b93, type: 3}
+  - id: balance
+    label: Yin yang
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 3f8bcf7e1a062094098ca7752a5e0961, type: 3}
+    - {fileID: 2800000, guid: 8f1c1961635d8a84a9384950ad8804e5, type: 3}
+    - {fileID: 2800000, guid: 114fa56a191342242828c6a7f92c290f, type: 3}
+  - id: gear
+    label: Gear
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 6094d6ddd5b5f114e8b86f984c62b196, type: 3}
+    - {fileID: 2800000, guid: edda5996bda164540b23536bccd4da46, type: 3}
+    - {fileID: 2800000, guid: 0d2d11847d9854c4b8c3ec3532de0f05, type: 3}
+  - id: core
+    label: Power core
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: edf66b09b9aafd04f8229be217de07df, type: 3}
+    - {fileID: 2800000, guid: 220470b4983bf194ba668866bee0ade9, type: 3}
+    - {fileID: 2800000, guid: e394afcad0bdc3d49bce3a409a32df74, type: 3}
+  - id: gauntlet
+    label: Steel fist
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 018f461c84df5d14c83fd7bd4f57675d, type: 3}
+    - {fileID: 2800000, guid: d342db5fed8e171469c3e370a71e303b, type: 3}
+    - {fileID: 2800000, guid: 07a71ed782514aa479b6e809d76af88d, type: 3}
+  - id: slashes
+    label: Claw marks
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 87ef25ee9aec857459acbfbd5c495539, type: 3}
+    - {fileID: 2800000, guid: 7fb8bdac328390b49be96d202230030d, type: 3}
+    - {fileID: 2800000, guid: ac5c31ceaaed17045988eba36b95b6db, type: 3}
+  - id: stomp
+    label: Monster track
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 73d85650007c94143b0403ef61f6eb08, type: 3}
+    - {fileID: 2800000, guid: d1f45cc351ac1c549bea7725d882df26, type: 3}
+    - {fileID: 2800000, guid: ed457e7059c351942bf58accdd292a3a, type: 3}
+  - id: reptile
+    label: Beast eye
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 27ff76ca3a3a9f245a9cf598042f4166, type: 3}
+    - {fileID: 2800000, guid: da101abdb518595469615ef061735866, type: 3}
+    - {fileID: 2800000, guid: 469f6f4c41ccbeb42be6ddc03e5f8e3d, type: 3}
+  - id: labyrinth
+    label: Labyrinth
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: a8534e8442ce5294e8884edbfc0fd6cd, type: 3}
+    - {fileID: 2800000, guid: b2b44ea701da1854c9e291ccb31653ce, type: 3}
+    - {fileID: 2800000, guid: 121bf2a92c3015c40a3946c19ae538e8, type: 3}
+  - id: mind
+    label: Split mind
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 7adc0d0582c9f704fb15be9ddb505687, type: 3}
+    - {fileID: 2800000, guid: c44b643903293844383e56cdee1290e5, type: 3}
+    - {fileID: 2800000, guid: 54d4f1a0e78eaff48953aef8aa551442, type: 3}
+  - id: spiral
+    label: Spiral
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 77fd2d8e632c60747a9daa992c843010, type: 3}
+    - {fileID: 2800000, guid: 0936d7949169ef34c9de97cffa4e9507, type: 3}
+    - {fileID: 2800000, guid: 56d22d8c7cdde59438f0c2d705519adc, type: 3}
+  - id: vow
+    label: Rings
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 9ed06a501fb4ca444978b12c0d4f02be, type: 3}
+    - {fileID: 2800000, guid: e88dbbca68791de48ab72177d9b77f70, type: 3}
+    - {fileID: 2800000, guid: b87581265343dc548bc82a9f09e8dddd, type: 3}
+  - id: letter
+    label: Love letter
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: fc21cd30e6eee7745b9c1028ac87d22b, type: 3}
+    - {fileID: 2800000, guid: 16982450e1c698a4ab8a7dbcd8411d24, type: 3}
+    - {fileID: 2800000, guid: facf60863b405dd48be5f6b9dc5c73e8, type: 3}
+  - id: rose
+    label: Rose
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: a3b7978cce82441438f07cdd2630cb20, type: 3}
+    - {fileID: 2800000, guid: 455411591a5a89442b09165082f2bbf2, type: 3}
+    - {fileID: 2800000, guid: 35ed5f0030b8ace438ae82f9b06011dd, type: 3}
+  - id: banter
+    label: Banter
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 62b3332d7d6dfde47adb38be4294aaaa, type: 3}
+    - {fileID: 2800000, guid: 6fc8a670c8759a64f805e4c4042dea07, type: 3}
+    - {fileID: 2800000, guid: 9b7ff61ea8b288f439009a207b1d0c00, type: 3}
+  - id: fluster
+    label: Fluster
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 5ba91888b085e99498a064c0b7f55351, type: 3}
+    - {fileID: 2800000, guid: 042f15c36105aff4a9e6dd55e9a24775, type: 3}
+    - {fileID: 2800000, guid: ea0d5d1a221145e4384954670bd19676, type: 3}
+  - id: sweets
+    label: Chocolates
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: d00a624fc94caad4681afbee59e108f0, type: 3}
+    - {fileID: 2800000, guid: 4cf53623c12e55943827de4631efc9b9, type: 3}
+    - {fileID: 2800000, guid: ebd5c58e038dd6548a2bc53296e2c721, type: 3}
+  - id: bag
+    label: Satchel
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 05a5a6e05d928c040b592b391ba65912, type: 3}
+    - {fileID: 2800000, guid: 5fdd203cd64b7f84e9cd16ce9e075b4c, type: 3}
+    - {fileID: 2800000, guid: 6385f36878d6d9c43ac65d365faf5e77, type: 3}
+  - id: book
+    label: Textbook
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: cb456fdd9fde6634685baafa20273ba4, type: 3}
+    - {fileID: 2800000, guid: f56fb559007e4fa48924dac9c07fddbb, type: 3}
+    - {fileID: 2800000, guid: 13b48724ce1cf4f48a7f808667a18a0d, type: 3}
+  - id: bell
+    label: School bell
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 64ce4a9dd11931547bbc6467fbfa1ad7, type: 3}
+    - {fileID: 2800000, guid: 08586212b6cb2ce4088aeed73ddbbadd, type: 3}
+    - {fileID: 2800000, guid: 43caa83b3aa74eb4682f2cafa0945a7f, type: 3}
+  - id: rocket
+    label: Rocket
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: e24c8218e04278c4287697f0eb606064, type: 3}
+    - {fileID: 2800000, guid: 0f47f036b5198da4eb7571471d8078f4, type: 3}
+    - {fileID: 2800000, guid: e06cf545d7388854fb8f1bcdfe7e772c, type: 3}
+  - id: satellite
+    label: Satellite
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 5a296d41b83cb60428654df1f022e122, type: 3}
+    - {fileID: 2800000, guid: 015cc6c106bcdae46ba307c5cb9edb63, type: 3}
+    - {fileID: 2800000, guid: 181befe3c9b27174f94b415c20a5e22d, type: 3}
+  - id: saucer
+    label: Flying saucer
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: f9d6f3e248a7cb042ba15fa3837085ba, type: 3}
+    - {fileID: 2800000, guid: 2c7904aae2a813b40a8e29afb97c5d21, type: 3}
+    - {fileID: 2800000, guid: 1d0666c69255c1c4b9adad4ad94cd8ce, type: 3}
+  - id: lily
+    label: Lily
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: ae033f915a3873146886e5e5176ea5bd, type: 3}
+    - {fileID: 2800000, guid: 3b28bd169bacc9b4aaf4aa034bd9964a, type: 3}
+    - {fileID: 2800000, guid: 5212895df2dd3bb478dd0025655ae1d7, type: 3}
+  - id: butterfly
+    label: Butterfly
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: d5292790da4136742bd1b02fc3802e18, type: 3}
+    - {fileID: 2800000, guid: 10cfc7091020cdd4baf0b4bc3f392648, type: 3}
+    - {fileID: 2800000, guid: e832f4ee16e8e2c4eaa6bef8f8542ab4, type: 3}
+  - id: clips
+    label: Hair clips
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 40d0b804242da054c905a69a40da5696, type: 3}
+    - {fileID: 2800000, guid: 0e9e930ae75076c4db73b2803fbab8db, type: 3}
+    - {fileID: 2800000, guid: 3eae0ffeb6f81bf47b5878580a7325d3, type: 3}
+  - id: ties
+    label: Two ties
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 4a34a74b8434f6947a5758e1e94a8edd, type: 3}
+    - {fileID: 2800000, guid: 92ab8f1dd5f9a7a488e93f7a4cf8be3a, type: 3}
+    - {fileID: 2800000, guid: 5d36ec894f60c4342adb3c1334145045, type: 3}
+  - id: phones
+    label: Headphones
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: d10419a2795fbe049b8194396d380b46, type: 3}
+    - {fileID: 2800000, guid: 3bdc8e35d5357c042a83c36068afb23e, type: 3}
+    - {fileID: 2800000, guid: 2efc848be5309f94a8d1623f5fbb40e9, type: 3}
+  - id: planes
+    label: Paper planes
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 6544ec2b90dcf1d42a5902d701c36205, type: 3}
+    - {fileID: 2800000, guid: c7d1dec1e7de0ba4990b128479f6a50e, type: 3}
+    - {fileID: 2800000, guid: ebc1cd9151c063b4d9e089b38dbe9c03, type: 3}
+  - id: tea
+    label: Tea cup
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 8d7fd0ca323e1ec49ad36132987fe16b, type: 3}
+    - {fileID: 2800000, guid: 468b7ab9d699cac40a6a6d38c94d74c2, type: 3}
+    - {fileID: 2800000, guid: b577605dfd38d724ab30f6c90d90b7f4, type: 3}
+  - id: kitten
+    label: Cat
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 5dc0d6361f3c337479fdf2a4838cda66, type: 3}
+    - {fileID: 2800000, guid: 4aa367ed2ff187c49877e07900f93019, type: 3}
+    - {fileID: 2800000, guid: b8add031b7a5aa446a4381e7fe6abeca, type: 3}
+  - id: rice
+    label: Onigiri
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 6ec0e856a663ec84fb3ec634ec53ff53, type: 3}
+    - {fileID: 2800000, guid: 2ec507258412a4549957381b97e06a87, type: 3}
+    - {fileID: 2800000, guid: 7e58bf4d5d70fba43bd07cec715e7003, type: 3}
+  - id: ball
+    label: Football
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: db136b6f56397b24793e6dc7adf76a99, type: 3}
+    - {fileID: 2800000, guid: 2565e8de9e638bb48b6985509569c8b4, type: 3}
+    - {fileID: 2800000, guid: 8ff47ee8efa5c3949a052b873f388841, type: 3}
+  - id: medal
+    label: Gold medal
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: a7d60e7bc417f7640b0563e97f997c42, type: 3}
+    - {fileID: 2800000, guid: d422f9104f745284dac7c875733db5ed, type: 3}
+    - {fileID: 2800000, guid: 9b3acd709fde2f04fbbbbe13d5e4d1d3, type: 3}
+  - id: shoe
+    label: Sneaker
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 4828dc9300bc3104589e8fb8eff1f948, type: 3}
+    - {fileID: 2800000, guid: 816ca885dae367a4ba924a72c4dc3b7b, type: 3}
+    - {fileID: 2800000, guid: b9522ba5f91edc34ba8988e65a6abd94, type: 3}
+  - id: shades
+    label: Dark glasses
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: b0e24dd7cbbca1b4284dbb50d0a2004c, type: 3}
+    - {fileID: 2800000, guid: a25c570674b16a54994199c218767546, type: 3}
+    - {fileID: 2800000, guid: f53c7a5faf30b8e4faa87cba08cf4d32, type: 3}
+  - id: case
+    label: Briefcase
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: daf1f052328e23b4cacbae95336c6213, type: 3}
+    - {fileID: 2800000, guid: b712d2b3ffd37694f9d5a6389a70687c, type: 3}
+    - {fileID: 2800000, guid: fb39a23a19fd2e24885d9cede81ec29b, type: 3}
+  - id: hat
+    label: Fedora
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: a429134568e1cdd4b918a120ab38d74f, type: 3}
+    - {fileID: 2800000, guid: 23ee305aa6f08194fbeec27aad338b9a, type: 3}
+    - {fileID: 2800000, guid: 9cb849a6816e2174ea3a67ede5b60671, type: 3}
+  - id: domino
+    label: Hero mask
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: e0a16ab87844ce042a751a5b86023fa7, type: 3}
+    - {fileID: 2800000, guid: 9ee26539c03cffc4aa0bc9e3135a6ae7, type: 3}
+    - {fileID: 2800000, guid: 4b1291803b5e9ae41b55a8eb42692d18, type: 3}
+  - id: blast
+    label: Impact
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: ed1075af43706bb4caaa09d54a43efd1, type: 3}
+    - {fileID: 2800000, guid: bb562005362425d4d83c796b07d84edd, type: 3}
+    - {fileID: 2800000, guid: 53d5e1d4759b3b848b0f9b441ea777d2, type: 3}
+  - id: bolt
+    label: Lightning
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 8d96ec46a1654a94b89ab47ca4aa9ea8, type: 3}
+    - {fileID: 2800000, guid: 17e37c20c618f87438fc5c47091a1ea2, type: 3}
+    - {fileID: 2800000, guid: 74de39872745d28439122ef1caffa604, type: 3}
+  - id: spirit
+    label: Ghost
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 34aa913d940c6b64cbc96dd8b85b4a99, type: 3}
+    - {fileID: 2800000, guid: 75a44c2f9482e5c44a0cc64312b60d49, type: 3}
+    - {fileID: 2800000, guid: 2d74bfc3cdcfab44e81df36aff758c7a, type: 3}
+  - id: amulet
+    label: Omamori
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: f6bb2cf2b78c9d8468e465d7004bee81, type: 3}
+    - {fileID: 2800000, guid: c0cbde5b591e5cd4c9d160e453f8d37f, type: 3}
+    - {fileID: 2800000, guid: 9e4c96dde03f75a4087879fecc163a2b, type: 3}
+  - id: kitsune
+    label: Fox mask
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: e2935feee12ad3b4b863ef03dc4250bf, type: 3}
+    - {fileID: 2800000, guid: f09974b3ff47fe14ebcf1b150c21bcd7, type: 3}
+    - {fileID: 2800000, guid: e0916c1dec6b1bc42b5fdb3f5f15fa72, type: 3}
+  - id: timer
+    label: Stopwatch
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 431b0b6c1ef3a724dad7f423e35e4998, type: 3}
+    - {fileID: 2800000, guid: 8a03f5116e619604cb8e59034662982d, type: 3}
+    - {fileID: 2800000, guid: d81263fb939c0ac4eab6c824cceffb64, type: 3}
+  - id: keyhole
+    label: Keyhole
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: aae5cb6ed1bf14f41a0e611a7caf5e1f, type: 3}
+    - {fileID: 2800000, guid: b2fa68aedb4c515419c99fa1ea2ba5ce, type: 3}
+    - {fileID: 2800000, guid: 40c52cb2830e34540a5a3b3025137f93, type: 3}
+  - id: alert
+    label: Warning
+    aspect: 1
+    slots: 000000000200000003000000
+    masks:
+    - {fileID: 2800000, guid: 38f6e1022f3cd1548b141fa18be0d0ff, type: 3}
+    - {fileID: 2800000, guid: 1d49f29c194bf4e4abc29eefab26c83c, type: 3}
+    - {fileID: 2800000, guid: 1bd6393e3017f534f97165407005bb00, type: 3}
+  palettes:
+  - colors:
+    - {r: 0.09803922, g: 0.1764706, b: 0.39215687, a: 1}
+    - {r: 0.29803923, g: 0.62352943, b: 0.87058824, a: 1}
+    - {r: 0.9529412, g: 0.2627451, b: 0.19215687, a: 1}
+    - {r: 1, g: 0.9764706, b: 0.8980392, a: 1}
+    - {r: 1, g: 0.78039217, b: 0.22745098, a: 1}
+  - colors:
+    - {r: 0.08627451, g: 0.11764706, b: 0.21176471, a: 1}
+    - {r: 0.21176471, g: 0.2627451, b: 0.4117647, a: 1}
+    - {r: 0.9372549, g: 0.20784314, b: 0.18039216, a: 1}
+    - {r: 1, g: 0.94509804, b: 0.7411765, a: 1}
+    - {r: 1, g: 0.52156866, b: 0.3372549, a: 1}
+  - colors:
+    - {r: 0.1254902, g: 0.24705882, b: 0.3137255, a: 1}
+    - {r: 0.28235295, g: 0.52156866, b: 0.5058824, a: 1}
+    - {r: 0.9372549, g: 0.4509804, b: 0.4862745, a: 1}
+    - {r: 1, g: 0.9607843, b: 0.85490197, a: 1}
+    - {r: 0.6509804, g: 0.8627451, b: 0.827451, a: 1}
+  - colors:
+    - {r: 0.07058824, g: 0.11372549, b: 0.16470589, a: 1}
+    - {r: 0.18039216, g: 0.2627451, b: 0.28235295, a: 1}
+    - {r: 0.64705884, g: 0.3882353, b: 0.24705882, a: 1}
+    - {r: 1, g: 0.89411765, b: 0.627451, a: 1}
+    - {r: 0.9098039, g: 0.654902, b: 0.30980393, a: 1}
+  - colors:
+    - {r: 0.2, g: 0.13725491, b: 0.2509804, a: 1}
+    - {r: 0.46666667, g: 0.38039216, b: 0.5686275, a: 1}
+    - {r: 0.8509804, g: 0.34509805, b: 0.38431373, a: 1}
+    - {r: 1, g: 0.91764706, b: 0.78431374, a: 1}
+    - {r: 0.9372549, g: 0.72156864, b: 0.6627451, a: 1}
+  - colors:
+    - {r: 0.07058824, g: 0.09803922, b: 0.1764706, a: 1}
+    - {r: 0.28235295, g: 0.34509805, b: 0.6313726, a: 1}
+    - {r: 0.9607843, g: 0.34509805, b: 0.20784314, a: 1}
+    - {r: 1, g: 0.9019608, b: 0.6862745, a: 1}
+    - {r: 0.5764706, g: 0.6117647, b: 0.85882354, a: 1}
+  layouts:
+  - name: High Ground
+    layers:
+    - id: disc
+      x: 109
+      y: 98
+      w: 422
+      h: 422
+      rot: 0
+      flip: 0
+      slots: 03000000
+    - id: cloud
+      x: -46
+      y: 178
+      w: 245
+      h: 52.73179
+      rot: 0
+      flip: 0
+      slots: 03000000
+    - id: cloud
+      x: 451
+      y: 268
+      w: 215
+      h: 46.274834
+      rot: 0
+      flip: 0
+      slots: 03000000
+    - id: birds
+      x: 72
+      y: 101
+      w: 133
+      h: 65.835
+      rot: 0
+      flip: 0
+      slots: 00000000
+    - id: skyline
+      x: -27
+      y: 302
+      w: 660
+      h: 432
+      rot: 0
+      flip: 0
+      slots: 020000000100000003000000
+    - id: skyline
+      x: -73
+      y: 488
+      w: 820
+      h: 437
+      rot: 0
+      flip: 1
+      slots: 010000000000000004000000
+    - id: roof
+      x: -40
+      y: 609
+      w: 820
+      h: 298
+      rot: 0
+      flip: 0
+      slots: 000000000100000000000000
+    - id: hero
+      x: 22
+      y: 259
+      w: 403
+      h: 418.7013
+      rot: -10
+      flip: 0
+      slots: 020000000000000000000000
+  - name: April Line
+    layers:
+    - id: disc
+      x: 210
+      y: 110
+      w: 344
+      h: 344
+      rot: 0
+      flip: 0
+      slots: 03000000
+    - id: cloud
+      x: -73
+      y: 151
+      w: 315
+      h: 67.79801
+      rot: 0
+      flip: 0
+      slots: 03000000
+    - id: cloud
+      x: 394
+      y: 285
+      w: 246
+      h: 52.94702
+      rot: 0
+      flip: 0
+      slots: 03000000
+    - id: birds
+      x: 130
+      y: 282
+      w: 93
+      h: 46.035
+      rot: 0
+      flip: 0
+      slots: 00000000
+    - id: range
+      x: -55
+      y: 361
+      w: 705
+      h: 551
+      rot: 0
+      flip: 0
+      slots: 010000000000000001000000
+    - id: train
+      x: -150
+      y: 526
+      w: 930
+      h: 154
+      rot: 0
+      flip: 0
+      slots: 030000000000000002000000
+    - id: bridge
+      x: -170
+      y: 625
+      w: 970
+      h: 285
+      rot: 0
+      flip: 0
+      slots: 000000000000000001000000
+    - id: wires
+      x: -38
+      y: 92
+      w: 755
+      h: 588
+      rot: 0
+      flip: 1
+      slots: 000000000000000003000000
+    - id: bloom
+      x: 453
+      y: 24
+      w: 177
+      h: 177
+      rot: 22
+      flip: 0
+      slots: 0200000003000000
+    - id: bloom
+      x: 400
+      y: 122
+      w: 69
+      h: 69
+      rot: -18
+      flip: 0
+      slots: 0200000003000000
+    - id: bloom
+      x: 510
+      y: 244
+      w: 43
+      h: 43
+      rot: 14
+      flip: 0
+      slots: 0200000003000000
+    - id: bloom
+      x: 304
+      y: 332
+      w: 31
+      h: 31
+      rot: -19
+      flip: 0
+      slots: 0200000003000000
+    - id: bloom
+      x: -51
+      y: 756
+      w: 210
+      h: 210
+      rot: -18
+      flip: 0
+      slots: 0200000003000000
+    - id: bloom
+      x: 160
+      y: 782
+      w: 59
+      h: 59
+      rot: -8
+      flip: 0
+      slots: 0200000003000000
+  - name: Night Shift
+    layers:
+    - id: disc
+      x: 158
+      y: 139
+      w: 95
+      h: 95
+      rot: 0
+      flip: 0
+      slots: 03000000
+    - id: skyline
+      x: -28
+      y: 200
+      w: 687
+      h: 570
+      rot: 0
+      flip: 1
+      slots: 020000000100000004000000
+    - id: roof
+      x: -124
+      y: 585
+      w: 950
+      h: 332
+      rot: 0
+      flip: 0
+      slots: 000000000000000000000000
+    - id: lamp
+      x: 69
+      y: 26
+      w: 572
+      h: 815
+      rot: 0
+      flip: 0
+      slots: 030000000000000003000000
+    - id: disc
+      x: 218
+      y: 753
+      w: 242
+      h: 42
+      rot: 0
+      flip: 0
+      slots: 00000000
+    - id: detective
+      x: 192
+      y: 293
+      w: 290
+      h: 489
+      rot: 0
+      flip: 0
+      slots: 000000000000000001000000
+    - id: rain
+      x: -4
+      y: -4
+      w: 610
+      h: 919
+      rot: 0
+      flip: 0
+      slots: 03000000
+  - name: Spirit Pass
+    layers:
+    - id: disc
+      x: 94
+      y: 102
+      w: 412
+      h: 412
+      rot: 0
+      flip: 0
+      slots: 03000000
+    - id: cloud
+      x: -42
+      y: 138
+      w: 238
+      h: 51.225166
+      rot: 0
+      flip: 0
+      slots: 03000000
+    - id: cloud
+      x: 442
+      y: 201
+      w: 241
+      h: 51.87086
+      rot: 0
+      flip: 0
+      slots: 03000000
+    - id: birds
+      x: 243
+      y: 168
+      w: 128
+      h: 63.36
+      rot: 0
+      flip: 0
+      slots: 00000000
+    - id: range
+      x: -134
+      y: 331
+      w: 871
+      h: 595
+      rot: 0
+      flip: 0
+      slots: 010000000000000000000000
+    - id: pines
+      x: -108
+      y: 374
+      w: 346
+      h: 391
+      rot: 0
+      flip: 0
+      slots: 0100000000000000
+    - id: pines
+      x: 397
+      y: 363
+      w: 309
+      h: 430
+      rot: 0
+      flip: 1
+      slots: 0100000000000000
+    - id: gate
+      x: 51
+      y: 278
+      w: 498
+      h: 630
+      rot: 0
+      flip: 0
+      slots: 01000000020000000000000000000000
+    - id: pines
+      x: -56
+      y: 569
+      w: 229
+      h: 305
+      rot: 0
+      flip: 0
+      slots: 0000000000000000
+    - id: pines
+      x: 438
+      y: 585
+      w: 267
+      h: 301
+      rot: 0
+      flip: 1
+      slots: 0000000000000000
+    - id: glint
+      x: 94
+      y: 242
+      w: 32
+      h: 30.730158
+      rot: 0
+      flip: 0
+      slots: 0300000003000000
+    - id: glint
+      x: 452
+      y: 102
+      w: 55
+      h: 52.81746
+      rot: 0
+      flip: 0
+      slots: 0300000003000000
+  themes:
+  - topic: Detective
+    motifs:
+    - lens
+    - print
+    - tracks
+    - detective
+    - lamp
+    - skyline
+    modifiers:
+    - Missing
+    - Undercover
+    - Invisible
+    nouns:
+    - Clue
+    - Alibi
+    - Witness
+    titles:
+    - The Lunchbox Detectives
+    - Catch the Phantom!
+    - A Clue in Your Letter
+    - The Ninth Witness
+    - An Alibi for Two
+    - The Man in Room Six
+  - topic: Drama
+    motifs:
+    - fracture
+    - stage
+    - teardrop
+    - rain
+    - train
+    - wires
+    modifiers:
+    - Unspoken
+    - Tearful
+    - Fading
+    nouns:
+    - Promise
+    - Farewell
+    - Regret
+    titles:
+    - Our Little Stage
+    - One More Curtain Call
+    - The Day We Said Goodbye
+    - A Seat Left Empty
+    - When the Rain Lets Up
+    - Nobody Came Home
+  - topic: Ecchi / Erotic
+    motifs:
+    - kiss
+    - perfume
+    - masque
+    - heart
+    - bloom
+    - glint
+    modifiers:
+    - Blushing
+    - Secret
+    - Velvet
+    nouns:
+    - Kiss
+    - Masquerade
+    - Secret
+    titles:
+    - The Costume Mix-Up
+    - The Masked Trickster
+    - A Kiss in Disguise
+    - Velvet After Dark
+    - The Scent of Midnight
+    - Red Lipstick
+  - topic: Fantasy
+    motifs:
+    - keep
+    - wyvern
+    - jewel
+    - disc
+    - gate
+    - pines
+    modifiers:
+    - Enchanted
+    - Dragon
+    - Crystal
+    nouns:
+    - Dragon
+    - Kingdom
+    - Spell
+    titles:
+    - My Dragon Is Tiny!
+    - Break the Crystal Curse
+    - The Prince of Glass
+    - The Kingdom Beneath Us
+    - A Witch in Winter
+    - Ashes of the Crown
+  - topic: Harem
+    motifs:
+    - coronet
+    - trio
+    - posy
+    - heart
+    - bloom
+    - glint
+    modifiers:
+    - Rival
+    - Sevenfold
+    - Jealous
+    nouns:
+    - Suitor
+    - Rival
+    - Valentine
+    titles:
+    - Too Many Princes!
+    - Seven Rivals, One Crown
+    - Who Sent the Roses?
+    - House of Rivals
+    - Everyone Asked on Friday
+    - A Room for Three
+  - topic: Historical
+    motifs:
+    - pagoda
+    - fan
+    - scroll
+    - gate
+    - range
+    - pines
+    modifiers:
+    - Imperial
+    - Ancient
+    - Edo
+    nouns:
+    - Envoy
+    - Dynasty
+    - Shogun
+    titles:
+    - The Little Page of Edo
+    - Race to the Shogun
+    - The Silk Fan
+    - "The Emperor\u2019s Seal"
+    - Letters from Old Kyoto
+    - End of an Era
+  - topic: Horror
+    motifs:
+    - skull
+    - candle
+    - coffin
+    - bat
+    - kaiju
+    - rain
+    - gate
+    modifiers:
+    - Haunted
+    - Cursed
+    - Hollow
+    nouns:
+    - Phantom
+    - Nightmare
+    - Curse
+    titles:
+    - A Monster in My Socks
+    - Outrun the Nightmare
+    - The House That Cries
+    - Room Without a Door
+    - Someone Else Lives Here
+    - The Cellar Stairs
+  - topic: Magical / Magical Girl
+    motifs:
+    - starwand
+    - ribbon
+    - crescent
+    - glint
+    - disc
+    - bloom
+    modifiers:
+    - Starlit
+    - Moonlit
+    - Magic
+    nouns:
+    - Wand
+    - Charm
+    - Transformation
+    titles:
+    - My Wand Sneezes Stars
+    - Starfall Sisters
+    - The Ribbon of Wishes
+    - A Spell with a Price
+    - Moonlight on My Sleeve
+    - The Last Transformation
+  - topic: Martial Arts
+    motifs:
+    - gi
+    - blackbelt
+    - balance
+    - kick
+    - speed
+    - range
+    modifiers:
+    - Iron Fist
+    - Black Belt
+    - Tiger
+    nouns:
+    - Master
+    - Challenger
+    - Dojo
+    titles:
+    - "Panda\u2019s First Belt"
+    - Tiger Fist Rising
+    - My Rival Wears Red
+    - A Master Without a Name
+    - The Space Between Blows
+    - Bare Knuckles
+  - topic: Mecha
+    motifs:
+    - gear
+    - core
+    - gauntlet
+    - mech
+    - skyline
+    - speed
+    modifiers:
+    - Steel
+    - Chrome
+    - Armored
+    nouns:
+    - Pilot
+    - Automaton
+    - Reactor
+    titles:
+    - My Big Robot Friend
+    - Overdrive Zero
+    - The Pilot Next Door
+    - A Machine for Two
+    - What the Pilot Left Behind
+    - Rust on the Hull
+  - topic: Monster / Kaiju
+    motifs:
+    - slashes
+    - stomp
+    - reptile
+    - kaiju
+    - skyline
+    modifiers:
+    - Giant
+    - Titan
+    - Colossal
+    nouns:
+    - Beast
+    - Leviathan
+    - Titan
+    titles:
+    - "Please Don\u2019t Step on My Town"
+    - Roar of the Colossus
+    - My Gentle Giant
+    - The Beast Beneath the Bay
+    - After the Footsteps
+    - City Underfoot
+  - topic: Psychological
+    motifs:
+    - labyrinth
+    - mind
+    - spiral
+    - detective
+    - glint
+    - lamp
+    modifiers:
+    - Imaginary
+    - Fractured
+    - Borrowed
+    nouns:
+    - Memory
+    - Doubt
+    - Illusion
+    titles:
+    - My Shadow Talks Back
+    - Escape the Mind Maze
+    - Is That Really You?
+    - The Other Tenant
+    - "A Memory That Isn\u2019t Mine"
+    - The Face in the Glass
+  - topic: Romance
+    motifs:
+    - vow
+    - letter
+    - rose
+    - heart
+    - train
+    - bloom
+    - disc
+    modifiers:
+    - Love-Struck
+    - Secret
+    - Tender
+    nouns:
+    - Sweetheart
+    - Kiss
+    - Heart
+    titles:
+    - A Valentine for You
+    - Race to Your Heart
+    - The Letter I Never Sent
+    - Two Strangers in June
+    - Our Last First Date
+    - Love on the Night Bus
+  - topic: Romantic Comedy
+    motifs:
+    - banter
+    - fluster
+    - sweets
+    - heart
+    - bloom
+    - glint
+    - train
+    modifiers:
+    - Accidental
+    - Pretend
+    - Love-Struck
+    nouns:
+    - Crush
+    - Mix-Up
+    - Date
+    titles:
+    - Cupid Missed Again!
+    - Love Is a Contact Sport
+    - Oops, I Said It!
+    - Terms of a Fake Date
+    - The Plus-One Problem
+    - A Bad Day for Cupid
+  - topic: School
+    motifs:
+    - bag
+    - book
+    - bell
+    - train
+    - wires
+    - runner
+    modifiers:
+    - After-School
+    - Classroom
+    - Schoolyard
+    nouns:
+    - Classmate
+    - Yearbook
+    - School Bell
+    titles:
+    - The Chalkboard Club
+    - Class 2-B Takes Over
+    - The Seat Beside You
+    - The Empty Desk
+    - Our Old School Ties
+    - Detention
+  - topic: Science Fiction
+    motifs:
+    - rocket
+    - satellite
+    - saucer
+    - orbit
+    - skyline
+    - glint
+    - disc
+    modifiers:
+    - Orbital
+    - Cosmic
+    - Quantum
+    nouns:
+    - Satellite
+    - Starship
+    - Time Loop
+    titles:
+    - A Postcard from Mars
+    - Beyond Light Speed
+    - The Distance Between Stars
+    - Signal Delay
+    - Tomorrow Was Yesterday
+    - The Dead Satellite
+  - topic: "Sh\u014Djo-ai / Yuri"
+    motifs:
+    - lily
+    - butterfly
+    - clips
+    - heart
+    - bloom
+    - train
+    - disc
+    modifiers:
+    - Lily-White
+    - Blooming
+    - Violet
+    nouns:
+    - Lily
+    - Girlfriend
+    - Blossom
+    titles:
+    - The Lily Garden Club
+    - Two Girls Against the World
+    - Her Hand in Mine
+    - The Girl in the Next Flat
+    - She Brought Me Lilies
+    - Two Women at the Station
+  - topic: "Sh\u014Dnen-ai / Yaoi"
+    motifs:
+    - ties
+    - phones
+    - planes
+    - heart
+    - cloud
+    - train
+    - bridge
+    modifiers:
+    - Blue
+    - Unspoken
+    - Shared
+    nouns:
+    - Boyfriend
+    - Partner
+    - Love Letter
+    titles:
+    - The Boys Next Door
+    - Two Rivals, One Dream
+    - His Hand in Mine
+    - The Boy on the Balcony
+    - When He Calls Me Home
+    - Two Men on the Pier
+  - topic: Slice of Life
+    motifs:
+    - tea
+    - kitten
+    - rice
+    - train
+    - wires
+    - cloud
+    modifiers:
+    - Everyday
+    - Sunday
+    - Teatime
+    nouns:
+    - "Caf\xE9"
+    - Lunchbox
+    - Day Off
+    titles:
+    - A Cat Ate My Lunch
+    - The Great Breakfast Race
+    - Tea for Two
+    - Six Seats at the Counter
+    - Small Things on Sundays
+    - A Bowl of Rice
+  - topic: Sports
+    motifs:
+    - ball
+    - medal
+    - shoe
+    - runner
+    - speed
+    modifiers:
+    - Rookie
+    - All-Star
+    - Overtime
+    nouns:
+    - Striker
+    - Champion
+    - Final
+    titles:
+    - Team Tiny Tigers
+    - Overtime Heroes
+    - Number Nine Is Mine
+    - The Reserve Bench
+    - After the Final Whistle
+    - A Season of Defeat
+  - topic: Spy
+    motifs:
+    - shades
+    - case
+    - hat
+    - detective
+    - roof
+    - lamp
+    modifiers:
+    - Undercover
+    - Covert
+    - Double
+    nouns:
+    - Agent
+    - Spy
+    - Alias
+    titles:
+    - Operation Cookie Jar
+    - Agent Nine Goes Rogue
+    - A Kiss Undercover
+    - A Second Passport
+    - The Name He Gave Me
+    - No Safe House
+  - topic: Superhero
+    motifs:
+    - domino
+    - blast
+    - bolt
+    - hero
+    - skyline
+    - roof
+    modifiers:
+    - Masked
+    - Caped
+    - Super
+    nouns:
+    - Hero
+    - Vigilante
+    - Sidekick
+    titles:
+    - My Cape Is Too Long!
+    - Thunder Above the City
+    - The Hero Next Door
+    - No More Sidekicks
+    - Who Takes the Hero Home?
+    - A Cape in the Gutter
+  - topic: Supernatural
+    motifs:
+    - spirit
+    - amulet
+    - kitsune
+    - gate
+    - disc
+    - birds
+    modifiers:
+    - Ghostly
+    - Spirit
+    - Phantom
+    nouns:
+    - Ghost
+    - Shrine
+    - Spirit
+    titles:
+    - The Ghost in My Backpack
+    - Foxfire Rising
+    - The Spirit at My Window
+    - A Debt to the Dead
+    - The House of Lost Gods
+    - Ghosts of the Old Road
+  - topic: Thriller
+    motifs:
+    - timer
+    - keyhole
+    - alert
+    - rain
+    - lamp
+    - detective
+    modifiers:
+    - Last-Minute
+    - Vanishing
+    - Midnight
+    nouns:
+    - Fugitive
+    - Countdown
+    - Deadline
+    titles:
+    - The Clock Is Ticking!
+    - Run Before Midnight
+    - "Don\u2019t Open That Door"
+    - The Eleventh Minute
+    - Someone Knows My Name
+    - Last Train Out

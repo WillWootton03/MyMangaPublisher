@@ -149,21 +149,57 @@ namespace MyMangaPublisher.Gameplay
             { (70,80),(60,70),(40,50),(30,40),(20,30) },
             { (80,90),(70,80),(60,70),(50,60),(40,50) }
         };
-        static readonly Genre[][] Matches =
-        {
-            new[]{Genre.Shonen, Genre.Seinen, Genre.Josei, Genre.Gekiga},
-            new[]{Genre.Kodomo, Genre.Shojo, Genre.Gekiga},
-            new[]{Genre.Kodomo, Genre.Shonen, Genre.Shojo},
-            new[]{Genre.Seinen, Genre.Josei},
-            new[]{Genre.Kodomo, Genre.Gekiga},
-            new[]{Genre.Shonen}
-        };
 
-        static Genre Choose(GameRandom rng, Genre[] choices, Genre? exclude)
+        const int OtherMainPassionPercent = 60;
+        static readonly Genre[] Genres = (Genre[])Enum.GetValues(typeof(Genre));
+        static readonly ProductionSkill[] Skills = (ProductionSkill[])Enum.GetValues(typeof(ProductionSkill));
+
+        static void ChooseGenrePreferences(Mangaka artist, GameRandom rng)
         {
-            int skip = exclude.HasValue ? Array.IndexOf(choices,exclude.Value) : -1;
-            int pick = rng.Next(choices.Length - (skip < 0 ? 0 : 1));
-            return choices[skip >= 0 && pick >= skip ? pick+1 : pick];
+            int preferred = rng.Next(Genres.Length);
+            int disliked = rng.Next(Genres.Length-1);
+            // Skip the preferred entry, giving each remaining genre the same chance.
+            artist.preferred = Genres[preferred];
+            artist.disliked = Genres[disliked < preferred ? disliked : disliked+1];
+        }
+
+        static void AssignPassions(Mangaka artist, GameRandom rng)
+        {
+            // Randomize which skill leads each pair, independently of its position in the weights table.
+            var order = (ProductionSkill[])Skills.Clone();
+            rng.Shuffle(order);
+            bool bothMain = rng.Next(100) < OtherMainPassionPercent;
+            var main = Passion.BurningPassion;
+            var secondary = bothMain ? Passion.Neutral : Passion.Passion;
+            int hate = -1, dislike = -1;
+            foreach (var skill in order)
+            {
+                int i = (int)skill;
+                switch (ChapterProduction.SkillWeight(artist.preferred,skill))
+                {
+                    case .40:
+                        artist.passions[i] = main;
+                        main = bothMain ? Passion.Passion : Passion.Neutral;
+                        break;
+                    case .075:
+                        artist.passions[i] = secondary;
+                        secondary = Passion.Neutral;
+                        break;
+                    case .025:
+                        if (hate < 0) hate = i;
+                        else dislike = i;
+                        break;
+                    default:
+                        throw new InvalidOperationException("Unexpected genre skill weight.");
+                }
+            }
+
+            // Only the preferred genre's minor pair can receive negative tags. The shuffle breaks ties.
+            if (ChapterProduction.SkillWeight(artist.disliked,(ProductionSkill)dislike) >
+                ChapterProduction.SkillWeight(artist.disliked,(ProductionSkill)hate))
+                (hate,dislike) = (dislike,hate);
+            artist.passions[hate] = Passion.Hate;
+            artist.passions[dislike] = Passion.Dislike;
         }
 
         static readonly string[][] TraitGroups =
@@ -198,11 +234,10 @@ namespace MyMangaPublisher.Gameplay
 
         static Mangaka Artist(GameRandom rng, NameGenerator names, int tier)
         {
-            var a = new Mangaka { tier = tier, age = rng.Range(18,35),
-                passions = new[]{ Passion.BurningPassion, Passion.Passion, Passion.Dislike,
-                    Passion.Hate, Passion.Neutral, Passion.Neutral } };
+            var a = new Mangaka { tier = tier, age = rng.Range(18,35) };
             Identify(a,rng,names);
-            rng.Shuffle(a.passions);
+            ChooseGenrePreferences(a,rng.Fork());
+            AssignPassions(a,rng);
             for (int i = 0; i < 6; i++)
             {
                 int tag = (int)a.passions[i];
@@ -210,10 +245,6 @@ namespace MyMangaPublisher.Gameplay
                 a.skills[i] = rng.Range(band.lo,band.hi);
                 a.caps[i] = rng.Range(a.skills[i],100-10*tag);
             }
-            var good = Matches[Array.IndexOf(a.passions,Passion.BurningPassion)];
-            var bad = Matches[Array.IndexOf(a.passions,Passion.Hate)];
-            a.preferred = Choose(rng,good,bad.Length == 1 ? bad[0] : (Genre?)null);
-            a.disliked = Choose(rng,bad,a.preferred);
             int roll = rng.Range(1,100);
             a.traits = new string[roll <= 50 ? 1 : roll <= 85 ? 2 : 3];
             var groups = (string[][])TraitGroups.Clone();

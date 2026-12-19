@@ -12,6 +12,8 @@ namespace MyMangaPublisher.Gameplay
         public Employee[] employees;
         public Mangaka[] mangaka;
         public SavedRelation[] relations;
+        public MangaTitle[] titles;
+        public int closedWeek, swingPercent;
     }
 
     public sealed class GameState
@@ -22,6 +24,7 @@ namespace MyMangaPublisher.Gameplay
         public IReadOnlyDictionary<Guid,Publisher> Publishers => publishers;
         public IReadOnlyDictionary<Guid,Employee> Employees => employees;
         public IReadOnlyDictionary<Guid,Mangaka> Mangaka => mangaka;
+        public PublishingDesk Publishing { get; }
         public RelationBook Relations { get; }
         int nextOrder;
         public GameSettings Settings { get; }
@@ -33,6 +36,7 @@ namespace MyMangaPublisher.Gameplay
         {
             settings.Validate();
             Relations = new RelationBook(this);
+            Publishing = new PublishingDesk(this);
             Settings = settings.Copy();
             PlayerRules = new DifficultyRules(settings.difficulty);
             Random = new GameRandom(randomState);
@@ -75,7 +79,8 @@ namespace MyMangaPublisher.Gameplay
         {
             version = 1, settings = Settings.Copy(), randomState = Random.State,
             publishers = SnapshotRows(publishers), employees = SnapshotRows(employees), mangaka = SnapshotRows(mangaka),
-            relations = Relations.Export()
+            relations = Relations.Export(), titles = Publishing.Export(),
+            closedWeek = Publishing.LastWeek, swingPercent = Publishing.SwingPercent
         };
 
         public static GameState Restore(RosterSnapshot data)
@@ -91,6 +96,12 @@ namespace MyMangaPublisher.Gameplay
             }
             foreach (var artist in data.mangaka) game.Add(artist);
             foreach (var row in data.relations) game.Relations.Restore(row);
+            // Older v1 roster snapshots have no publishing records.
+            if (data.titles?.Length > 0 || data.closedWeek > 0)
+            {
+                game.Publishing.SwingPercent = data.swingPercent;
+                game.Publishing.Restore(data.titles,data.closedWeek);
+            }
             return game;
         }
     }

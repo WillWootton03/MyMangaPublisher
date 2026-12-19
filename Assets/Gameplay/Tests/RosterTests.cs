@@ -184,6 +184,61 @@ namespace MyMangaPublisher.Gameplay.Tests
         }
 
         [Test]
+        public void PreferredGenreHasASecondMainPassionAboutSixtyPercentOfTheTime()
+        {
+            var game = WorldGenerator.Generate(new GameSettings { testMangaka = 10000, sampleHistory = false });
+            foreach (Genre genre in Enum.GetValues(typeof(Genre)))
+            {
+                var artists = game.Mangaka.Values.Where(a=>a.preferred==genre).ToArray();
+                Assert.IsNotEmpty(artists,genre.ToString());
+                int paired = artists.Count(a=>ChapterProduction.SkillWeight(genre,
+                    (ProductionSkill)Array.IndexOf(a.passions,Passion.Passion))==.40);
+                Assert.That((double)paired/artists.Length,Is.InRange(.55,.65),genre.ToString());
+            }
+        }
+
+        [Test]
+        public void DislikedGenreOnlyRanksThePreferredGenresMinorPair()
+        {
+            var game = WorldGenerator.Generate(new GameSettings { testMangaka = 10000, sampleHistory = false });
+            var genres = (Genre[])Enum.GetValues(typeof(Genre));
+            int[,] counts = new int[genres.Length,genres.Length];
+            var tied = new System.Collections.Generic.HashSet<ProductionSkill>();
+            foreach (var artist in game.Mangaka.Values)
+            {
+                var preferred = artist.preferred;
+                var disliked = artist.disliked;
+                counts[(int)preferred,(int)disliked]++;
+                var hate = (ProductionSkill)Array.IndexOf(artist.passions,Passion.Hate);
+                var dislike = (ProductionSkill)Array.IndexOf(artist.passions,Passion.Dislike);
+                Assert.AreEqual(.025,ChapterProduction.SkillWeight(preferred,hate));
+                Assert.AreEqual(.025,ChapterProduction.SkillWeight(preferred,dislike));
+                Assert.GreaterOrEqual(ChapterProduction.SkillWeight(disliked,hate),
+                    ChapterProduction.SkillWeight(disliked,dislike));
+
+                if (preferred==Genre.Shonen && disliked==Genre.Seinen)
+                {
+                    Assert.AreEqual(ProductionSkill.Dialogue,hate);
+                    Assert.AreEqual(ProductionSkill.Paneling,dislike);
+                }
+                // Seinen and Josei use the same weights. Both minor skills should sometimes get Hate.
+                if (preferred==Genre.Seinen && disliked==Genre.Josei) tied.Add(hate);
+            }
+
+            Assert.AreEqual(2,tied.Count);
+            foreach (var preferred in genres)
+            {
+                int total = game.Mangaka.Values.Count(a=>a.preferred==preferred);
+                foreach (var disliked in genres)
+                {
+                    int n = counts[(int)preferred,(int)disliked];
+                    if (preferred==disliked) Assert.Zero(n);
+                    else Assert.That((double)n/total,Is.InRange(.15,.25),$"{preferred} / {disliked}");
+                }
+            }
+        }
+
+        [Test]
         public void BothRosterModesUseTheSameSeededMangaka()
         {
             var preview = Generate(mode:RosterMode.WorldPreview);
@@ -223,8 +278,11 @@ namespace MyMangaPublisher.Gameplay.Tests
                 for (int i=0;i<6;i++)
                 {
                     Assert.That(a.caps[i],Is.InRange(a.skills[i],100-10*(int)a.passions[i]));
-                    if (i==5 && a.passions[i]==Passion.Hate) Assert.AreEqual(Genre.Shonen,a.disliked);
-                    if (i==5 && a.passions[i]==Passion.BurningPassion) Assert.AreEqual(Genre.Shonen,a.preferred);
+                    var skill = (ProductionSkill)i;
+                    double weight = ChapterProduction.SkillWeight(a.preferred,skill);
+                    if (a.passions[i]==Passion.BurningPassion) Assert.AreEqual(.40,weight);
+                    if (a.passions[i]==Passion.Passion) Assert.True(weight==.40 || weight==.075);
+                    if (a.passions[i]==Passion.Dislike || a.passions[i]==Passion.Hate) Assert.AreEqual(.025,weight);
                 }
             }
         }

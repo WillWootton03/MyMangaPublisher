@@ -40,7 +40,16 @@ Keep the generation tier on the profile. [Preferred publisher prestige](#preferr
 | Paneling | Layout and flow |
 | Worldbuilding | Setting and lore |
 
-For each randomly generated mangaka, shuffle the six skills uniformly before choosing a manga genre. Assign Burning Passion (+25% XP), Passion (+15%), Dislike (−15%) and Hate (−25%) to the first four distinct skills in order. The remaining two are neutral. Any two different skills can receive the two passions, including Characters and Worldbuilding. Never reroll tags to match a genre, pitch or scouting request. Compare genres using the [skill weights and penalties](Chapter%20Quality.md#from-skills-to-points) after generation.
+Choose [both genres](#genre-preference-generation) before rolling skills. Use the preferred genre’s two main, two secondary and two minor skills from the [chapter weights](Chapter%20Quality.md#from-skills-to-points). Assign the tags once at generation. Pitches, scouting and later genre choices leave them unchanged.
+
+| Tag | Starting assignment | Skill XP |
+| --- | --- | ---: |
+| Burning Passion | Either main skill, equally likely | +25% |
+| Passion | 60% the other main skill, 40% either secondary skill with equal odds | +15% |
+| Neutral ×2 | The two remaining main or secondary skills | 0% |
+| Dislike and Hate | Only the preferred genre’s minor skills. Give Hate to the one weighted more heavily by the disliked genre. Break ties evenly. | −15% and −25% |
+
+For Shonen, Story or Characters gets Burning Passion. The other gets Passion 60% of the time. Art and Worldbuilding each have a 20% chance of Passion. Dialogue and Paneling split Dislike and Hate.
 
 **Starting skills for prototype testing.** After assigning tags, draw each skill independently and uniformly from the inclusive integer ranges below. Roll the two neutral skills separately. Fixed values need no roll. Keep the existing hidden potential caps for later growth.
 
@@ -172,20 +181,17 @@ For normal production, multiply base stress gain by **1 − 0.0015 × genre leve
 
 Each randomly generated mangaka has one preferred genre, one disliked genre and four neutral genres. Use these preferences for [starting expertise](#starting-genre-expertise). They do not restrict future titles or change genre XP earned per release.
 
-1. Assign the six skill tags first. Use Burning Passion for the preferred genre and Hate for the disliked genre. Keep all tags fixed.
-2. For each tag, find genres that use its skill as a [main skill worth 40%](Chapter%20Quality.md#from-skills-to-points). If none qualify, use the secondary matches worth 7.5%. The same table applies to both tags.
-3. Choose the preferred genre uniformly among candidates that leave at least one distinct disliked option. Exclude the chosen genre from the Hate candidates and choose uniformly from the rest. Save both choices.
+1. After rolling the tier, choose the preferred genre uniformly from all six. Choose the disliked genre uniformly from the other five. Each ordered pair has a 1 in 30 chance.
+2. **The preferred genre takes priority.** Assign [passions and neutral tags](#skills-and-passions) to its two main and two secondary skills. Keep those tags even when the disliked genre relies on the same skills.
+3. Compare only the preferred genre’s two minor skills using the disliked genre’s [chapter weights](Chapter%20Quality.md#from-skills-to-points). Give Hate to the higher-weight skill and Dislike to the other. On a tie, either skill has a 50% chance of Hate.
+4. Roll skills and hidden caps by tag and tier, then [starting expertise](#starting-genre-expertise). Save both preferences. Preserve authored historical profiles and existing saves.
 
-| Burning Passion or Hate skill | Eligible genres | Role |
-| --- | --- | --- |
-| Story | Shonen, Seinen, Josei, Gekiga | Main |
-| Art | Kodomo, Shojo, Gekiga | Main |
-| Characters | Kodomo, Shonen, Shojo | Main |
-| Dialogue | Seinen, Josei | Main |
-| Paneling | Kodomo, Gekiga | Secondary |
-| Worldbuilding | Shonen | Secondary |
+| Preferred | Disliked | Protected skills | Negative tags |
+| --- | --- | --- | --- |
+| Shonen | Seinen | Story, Characters, Art, Worldbuilding | Dialogue gets Hate (40% in Seinen). Paneling gets Dislike (2.5%). Story stays protected despite its 40% weight in both genres. |
+| Seinen | Josei | Story, Dialogue, Art, Characters | Paneling and Worldbuilding each weigh 2.5% in Josei. Randomly split Hate and Dislike between them. |
 
-For example, Hate in Worldbuilding makes Shonen the only disliked option. If Burning Passion is Characters, choose the preferred genre equally between Kodomo and Shojo. If Burning Passion is Story, choose equally among Seinen, Josei and Gekiga.
+🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> **Disliked genre distribution.** Deriving the disliked genre from Hate produced 44.31% Shonen dislikes. [Rolling both genres first](Prototype.md#mangaka-generation) reduced this to 16.57% across the same 50,000 mangaka. Monitor the mix as genres change.
 
 **Preference effects.** Apply the title’s genre modifier once to each of the six production skill XP shares. Preferences have no direct modifier to chapter production or stress gain. The existing Inspiration effects still apply.
 

@@ -1,5 +1,17 @@
 # Prototype
 
+## Roadmap
+
+1. Seeded rosters and relationships
+2. First publishing test
+   - **Next, before Phase 3** — [Mangaka moods and stress](#mangaka-moods-and-stress)
+3. First playable year with hiring, contracts and finances
+4. Company growth and competition
+5. Complete the 22-mission demo through December 1989
+6. Full Campaign through December 2029
+
+See the [system overview](00%20Overview.md) for dependencies.
+
 ## Phase 1 reference run
 
 **Project test seed — `19800101`** (January 1, 1980). Use this seed and the default **Publishing test** settings when comparing changes. Keep the same generator version, settings and name pools for a repeatable roster. Record a different test seed alongside the result whenever reproducing a bug.
@@ -19,7 +31,7 @@
 1. Enter Play mode in the office scene. Click **Roster** at the top left or press **F2**. The directory pauses the game clock while open. Close with **Esc**, **F2** or the close button.
 2. In the Editor and development builds, **F3** toggles **Debug Mode**. With it enabled, choose **Test seed** to restore the reference run. For a different run, enter a signed 32-bit integer and choose **Replay**. **New seed** generates a seed and displays it in the header. The seed shown in the header belongs to the loaded roster. Typing alone leaves that roster intact.
 3. Choose **Employees**, **Mangaka** or **Publishers**. Search by name or role and select a row to open **Profile**. Choose **Relationships** to see the scores. Selecting a linked name opens that person’s or publisher’s profile.
-4. To customize the initial roster, select **Main Camera** before Play mode and expand **Office Grid Preview → Prototype → Roster Settings**. Keep the chosen settings with the seed. Replaying replaces the current roster, including changes to its relationships. It leaves the office, date and clock speed intact.
+4. To customize the initial roster, select **Main Camera** before Play mode and expand **Office Grid Preview → Prototype → Roster Settings**. Keep the chosen settings with the seed. Replaying replaces the current roster, including relationships, active titles, saved covers and chapter history. It leaves the office, date and clock speed intact.
 
 ## Directory filters
 
@@ -30,6 +42,23 @@ Employee options include all 12 skills, level, age, tier and genre expertise. Ma
 ## Mangaka generation
 
 Both roster modes use the [tier probabilities](Mangaka.md#generation-tiers) and [starting genre levels](Mangaka.md#starting-genre-expertise). Before Play, edit **Main Camera → Office Grid Preview → Prototype → Roster Settings → Mangaka Tier Percentages**. The five whole percentages must total 100. **Test seed** restores defaults. An existing snapshot keeps its saved levels.
+
+**Genre check.** Generate a fresh roster and compare each mangaka’s [passion tags](Mangaka.md#skills-and-passions) with the [weights](Chapter%20Quality.md#from-skills-to-points) for their preferred genre. Expect Burning Passion on a main skill and Passion on the other main (60%) or a secondary (40%). Saved profiles keep their existing tags. Replaying an older seed can change disliked genres, skill rolls and expertise.
+
+**Shared skill check.** In Publishing test, replay seed `46` and select the seventh mangaka in roster order. This tier 3 mangaka prefers Shonen (level 17) and dislikes Seinen. [Preferred skills take priority](Mangaka.md#genre-preference-generation). Story 36 stays Neutral even though both genres heavily weight Story. Characters 60 has Burning Passion, Worldbuilding 50 has Passion and Art 34 is Neutral. Dialogue 0 gets Hate and Paneling 10 gets Dislike.
+
+**Distribution check.** Use seeds 1–100 with 500 mangaka each. Count preferences before hiring, including all 30 ordered genre pairs. Compare the previous rule that derived the disliked genre from Hate with the current rule that chooses both genres before assigning skills.
+
+| Genre | Preferred (both runs) | Disliked before | Disliked now |
+| --- | ---: | ---: | ---: |
+| Kodomo | 8,290 | 9,843 | 8,426 |
+| Shonen | 8,303 | 22,155 | 8,285 |
+| Shojo | 8,274 | 1,341 | 8,347 |
+| Seinen | 8,382 | 4,210 | 8,371 |
+| Josei | 8,449 | 4,118 | 8,211 |
+| Gekiga | 8,302 | 8,333 | 8,360 |
+
+All 50,000 had Burning Passion on a main skill. Both main skills received a positive tag in 29,978 cases (59.96%). No main or secondary skill received Hate or Dislike. All 1,696 Shonen–Seinen cases protected Story.
 
 With seed `19800101` and default settings, these counts verify replay. Other seeds will vary.
 
@@ -46,10 +75,34 @@ To check Super Elite profiles, select **World preview → Mangaka**, set **Range
 
 The directory and version 1 snapshots preserve creation order independently of dictionary iteration. Loading rebuilds that order from the saved arrays. Opening candidates and sample collaborations follow generation order.
 
+## Phase 2 publishing test
+
+In the office scene, use **F2** to select **Publishing test** with debug mode enabled (**F3**). Close the directory and build menu, then press **F4** or click **Publish**. The panel holds real time while open. **Esc** backs out of a picker or cover edit before closing the panel.
+
+1. Choose an employed editor and an available mangaka. Until live contracts are integrated, the test roster supplies the eligible mangaka. One mangaka works on one title. Editor slots and [overload](Editors.md#editor-overload) apply across all active titles.
+2. Select a genre and one or two distinct topics. The pickers start with [demo knowledge](Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) and gray out unknown or incompatible choices. **Test all research** temporarily opens the full compatible set for this roster. **Use demo research** restores the initial choices. Both toggles affect drafts only. The second topic is available for testing before research is integrated.
+3. Type a title or use the suggestion. **Edit cover** opens Backdrop Studio with the four existing layouts, six palettes and 97 original elements. Choose **My topics** or the full library. Randomize using the genre and selected topics, or drag, recolor, resize, flip and reorder individual layers. **Use cover** keeps the editable layout with the manga. **Cancel** drops the changes. Cover and title variations draw independently of the simulation.
+4. Choose a schedule and Beginning length. **Start production** assigns the team directly. If a work tick has already finished, the first full production week starts next week. **+ 1 week** completes the current calendar week. **Next release** advances every title together until the first release week or calendar end. It processes every release due that week. Close the desk to use the ordinary clock.
+5. Compare the last chapter, arc and title scores with the [quality rules](Chapter%20Quality.md). **Chapter history** retains each score. The most recent calculation is transient. **Test values** adjusts the [weekly production swing](Chapter%20Quality.md#chapter-modifier-values) for all titles (default ±10%) and the current mangaka’s stress and moods. Editor and pace changes affect future weeks. A break holds the work already done.
+6. When an arc ends, choose one of three [base arc proposals](Story%20Arcs.md) and set its length. If several titles need decisions, resolve them all before advancing. The [Conclusion](Manga.md#hidden-story-length-and-ending-notice) starts automatically when due. Use Space to resume a paused live clock after leaving the panel.
+
+**Genre skills.** In the mangaka picker, choose **Sort by → Genre skills** to rank available candidates for the selected manga genre. The score out of 200 is 70% of the two main skills’ sum plus 30% of the two secondary skills’ sum. Use the [chapter skill groups](Chapter%20Quality.md#from-skills-to-points) shown in green and yellow. For Shonen, use Story and Characters first, then Art and Worldbuilding. Ignore minor skills, genre preference and expertise. Sort highest first and break ties in roster order. This score only ranks candidates. Chapter production keeps its own weights.
+
+**Reference checks.** Using the reference seed, start a weekly title with a five-chapter Beginning. Five uninterrupted releases should open the arc picker. A one-shot takes four active weeks, then frees its editor slot. Compare manual steps with real time from the same initial week. Changing or canceling artwork must leave the simulation random state unchanged.
+
+### Mangaka moods and stress
+
+**Next prototype step, before the tutorial.** Production already reads Inspiration, Motivation, Creativity and stress. Stress changes through work and rest. The three moods currently rely on manual test edits.
+
+1. Add visible 0–100 meters and keep the test sliders for controlled comparisons. Show each change, its cause and the actions that can improve it.
+2. Implement [natural mood changes](Ideas%20for%20Development.md#mangaka-moods-and-stress-during-production) during work, releases and breaks. Set the rates through playtesting. Use the existing weekly stress update once.
+3. Score a chapter before applying its release feedback. Apply that feedback once to future work. Verify that a paused title receives no release feedback and that reloading does not repeat a change.
+4. Replay the same chapter with all moods at 50 and at 100, stress at zero and swing disabled. Vary each mood and stress separately, then repeat with ±5% and ±10% swing. Verify that players can recover from low moods through gameplay without editing test values.
+
 ## Test boundaries
 
-- **Publishing test** uses one publisher and four ordinary editors. Sample history gives each editor prior work with one of the first four mangaka. This simulates one signing and one collaboration per pair solely for checking [Relationships](Relationships.md). There are no live contracts or titles. Scores follow normal trait and morale rules. The directory lists stored scores only. A score of zero removes the pair.
+- **Publishing test** uses one publisher and four ordinary editors. Sample history gives each editor prior work with one of the first four mangaka. This simulates one signing and one collaboration per pair solely for checking [Relationships](Relationships.md). The roster starts without titles. The test assumes contract coverage through completion and records signing and completion relations directly. Scores follow normal trait and morale rules. The directory lists stored scores only. A score of zero removes the pair.
 - **World preview** starts before hiring. The [default pools](Settings.md#world-size-and-publisher-capacity) contain the player, four rivals, 200 editors including the three opening candidates, 50 marketers, 50 researchers and 500 mangaka. After normal generation, the [three opening editors](Editors.md#campaign-start) receive tier 1, level 1, starting genre expertise and the special editing skill spread. The fourth editor keeps the original roll. Relationships start empty. Rival hiring, starting manga and payroll processing come later.
 - **Test assumptions** include employee ages 18–35 and the [mangaka generation defaults](#mangaka-generation). Use the design documents for the [employee](Employees.md), [editor](Editors.md), [mangaka](Mangaka.md) and [publisher](Publishers.md) rules.
 - **Reproducibility** uses separate random streams for companies, staff and mangaka. `GameSettings.TestSeed` supplies the default in code. `RosterTests.PinnedPublishingTest` checks the seed, player GUID, first names and editor stats. Review that test and this record together before intentionally changing the baseline.
-- **Scope** covers roster generation and inspection. A serialized roster snapshot retains IDs, relationship scores and the random state for continuation tests. Full game saves, office layouts and calendar progression have separate lifecycles.
+- **Scope** covers the roster and the first publishing test. Continuation tests serialize team IDs, active production, pending arcs, covers, chapter scores, relationship scores and random state. The game clock, full saves and office layouts have separate lifecycles. Hiring, contract negotiations, sales, fan conversion, actual research unlocks and awards remain later work.

@@ -140,6 +140,7 @@ namespace MyMangaPublisher.Offices
         internal void GenerateRoster(GameSettings settings)
         {
             World = WorldGenerator.Generate(settings);
+            menu?.ForgetPublishingRoster();
         }
 
         BuildMenu menu;
@@ -175,6 +176,7 @@ namespace MyMangaPublisher.Offices
                 GenerateRoster(new GameSettings());
             }
             menu = new BuildMenu(this);
+            Clock.Weekly.WeekEnded += ProcessPublishing;
             SyncDiagnostics();
             CreateLevels();
             var library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
@@ -211,6 +213,7 @@ namespace MyMangaPublisher.Offices
             foreach (var material in decorMaterials.Values) Destroy(material);
             foreach (var mesh in curtainPanels.Values) Destroy(mesh);
             Sound?.Dispose();
+            if (Clock != null) Clock.Weekly.WeekEnded -= ProcessPublishing;
             if (menu != null) Clock.StepMeasured -= menu.RecordTiming;
             menu?.Dispose();
             if (outline == null) return;
@@ -403,6 +406,25 @@ namespace MyMangaPublisher.Offices
             Refresh();
         }
 
+        void ProcessPublishing(int week)
+        {
+            if (World?.Settings.mode != RosterMode.PublishingTest) return;
+            World.Publishing.CloseWeek(week);
+            if (World.Publishing.Pending != null) Clock.Pause();
+        }
+
+        internal void FinishPublishingWeek()
+        {
+            int decade = Clock.Year / 10;
+            Clock.FinishWeek();
+            SyncDecade(decade);
+        }
+
+        void SyncDecade(int previous)
+        {
+            if (Clock.Year / 10 != previous) menuDecade = (BuildDecade)(Clock.Year / 10 * 10);
+        }
+
         void Update()
         {
             Sound?.Tick();
@@ -415,6 +437,20 @@ namespace MyMangaPublisher.Offices
                 Sound?.PlayEffect("ui_key");
             }
             SyncDiagnostics();
+            if (menu.PublishingOpen)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape) && menu.DismissPublishingLayer()) return;
+                if (!menu.CanPublish || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.F4))
+                    menu.TogglePublishing();
+                return;
+            }
+            if (menu.CanPublish && !menu.RosterOpen && !menu.GameMenuOpen && !BuildMenuOpen &&
+                !Input.GetMouseButton(0) && Input.GetKeyDown(KeyCode.F4))
+            {
+                orbitPointer = null;
+                menu.TogglePublishing();
+                return;
+            }
             if (menu.RosterOpen && Input.GetKeyDown(KeyCode.Escape) && menu.DismissRosterDropdown()) return;
             if (World != null && !menu.GameMenuOpen && !Input.GetMouseButton(0) &&
                 (Input.GetKeyDown(KeyCode.F2) || menu.RosterOpen && Input.GetKeyDown(KeyCode.Escape)))
@@ -436,8 +472,9 @@ namespace MyMangaPublisher.Offices
             int decade = Clock.Year / 10;
             Clock.SecondsPerWeek = Mathf.Max(1, secondsPerWeek);
             // Use Unity's bounded game delta so loading stalls cannot spend a week.
-            Clock.Tick(Time.deltaTime);
-            if (Clock.Year / 10 != decade) menuDecade = (BuildDecade)(Clock.Year / 10 * 10);
+            if (World?.Publishing.Pending == null) Clock.Tick(Time.deltaTime);
+            else Clock.Pause();
+            SyncDecade(decade);
 
             // IMGUI owns text editing while the search field has keyboard focus.
             if (BuildMenuOpen && menu.Typing && !Input.GetMouseButtonDown(0) && !Input.GetMouseButtonDown(1))

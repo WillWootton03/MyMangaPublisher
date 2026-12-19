@@ -1,6 +1,6 @@
 # Ideas for Development
 
-Review these proposals after the prototype, tutorial and demo. Tables include current rules for comparison only.
+Review these proposals after the prototype, tutorial and demo unless the [roadmap](Prototype.md#roadmap) schedules them earlier. Tables include current rules for comparison only.
 
 ## Anime adaptations
 
@@ -187,6 +187,21 @@ Keep this earlier table for comparison with the [prototype ranges](Mangaka.md#sk
 ## Mangaka tier distribution and starting genre experience
 
 The prototype now uses [weighted generation tiers](Mangaka.md#generation-tiers) and [starting expertise by genre preference](Mangaka.md#starting-genre-expertise). The two Light balancing flags there retain the alternative distributions and the preferred-genre-only option. Compare the current starting levels with the publication history idea below.
+
+## Mangaka moods and stress during production
+
+**Next prototype step, before the tutorial.** During a playtest at zero stress, chapter quality was around 50 with Inspiration, Motivation and Creativity at 50 each. Raising all three to 100 brought quality to about 70. Keep that strong influence. These are observed scores, not fixed targets. The three [production modifiers](Chapter%20Quality.md#chapter-modifier-values) together add 30% of the weekly base at 100 compared with 50. Final quality also depends on other modifiers, the cap and diminishing returns.
+
+Give players ways to influence [moods and stress](Mangaka.md#pace-stress-and-moods) through ordinary publishing decisions. Show the cause of each change and a practical way to recover.
+
+| Value | Changes to test |
+| --- | --- |
+| Inspiration | Reward preferred genres and well-matched arcs. Test a decline when the mangaka works in a disliked genre. |
+| Motivation | Compare a chapter’s reception with expectations. Test gains after strong releases and losses after weak ones. Include sales and pay once available. |
+| Creativity | Test a loss from repeating arcs and recovery through variety or breaks. |
+| Stress | Show the cost of the selected schedule and how reducing pace or resting changes recovery. Keep the existing weekly calculation. |
+
+Let the three moods drift toward 50. Test whether a disappointing release can start a decline that players cannot reverse. Tune the rates and recovery options before the tutorial. See the [implementation and test plan](Prototype.md#mangaka-moods-and-stress).
 
 ## Past manga for established mangaka
 

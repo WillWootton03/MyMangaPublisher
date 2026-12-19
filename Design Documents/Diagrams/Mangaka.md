@@ -201,9 +201,9 @@ classDiagram
     +Generate(int year, Random rng) Mangaka
     -RollTier(Random rng) int
     +CreateHistorical(HistoricalMangakaData data) Mangaka
-    -AssignPassionTags(Mangaka mangaka, Random rng) void
-    -RollSkillsAndCaps(Mangaka mangaka, Random rng) void
     -ChooseGenrePreferences(Mangaka mangaka, Random rng) void
+    -AssignPassions(Mangaka mangaka, Random rng) void
+    -RollSkillsAndCaps(Mangaka mangaka, Random rng) void
     -RollStartingExpertise(Mangaka mangaka, Random rng) void
     -RollTraits(Random rng) List~MangakaTrait~
   }
@@ -273,7 +273,7 @@ Related classes · [Mangaka](#mangaka)
 
 | Member | Rule |
 | --- | --- |
-| `MangakaGenerator` | Generate ages 18–35 and draw one [generation tier](../Mangaka.md#generation-tiers) per random mangaka. [Shuffle tags first](../Mangaka.md#skills-and-passions), roll skills and hidden caps, then choose [distinct preferences](../Mangaka.md#genre-preference-generation) from Burning Passion and Hate. Use secondary matches when necessary. Apply [trait exclusions](../Mangaka.md#traits). Historical debuts use authored values. |
+| `MangakaGenerator` | Generate ages 18–35. Draw the [tier](../Mangaka.md#generation-tiers), then [both genres](../Mangaka.md#genre-preference-generation) uniformly without replacement. [Assign passions](../Mangaka.md#skills-and-passions) from the preferred genre first. The disliked genre ranks only the two minor skills for Hate and Dislike. Break ties evenly. Roll skills, caps, [traits](../Mangaka.md#traits) and starting expertise. Historical debuts use authored values. |
 | `AverageSkill() / PreferredPublisherPrestige()` | Mean of six skills × $1,000 sets base annual pay. [Best current skill](../Mangaka.md#preferred-publisher-prestige) sets preferred prestige. Personal fans and last quality determine [asking tier](../Contracts.md#what-the-mangaka-requests). |
 | `GrowthCalculator` | On publication use the six base shares from [Chapter Quality](Chapter%20Quality.md#class-diagram) in the [skill XP formula](../Mangaka.md#growth). Add passion, preference and Mentoring to the base rate, multiply by relation, then apply the learning trait once. Track [genre XP](../Mangaka.md#genres) separately on player and rival releases. |
 | `SkillTrack / GenreTrack` | Keep fractional progress. Skill cost is max(10, value × 10) up to the hidden cap. Use the [tier and preference table](../Mangaka.md#starting-genre-expertise) for initial levels. Roll each neutral genre separately. Start each track with 0 XP. Spend the current level in XP repeatedly up to 100. Use the pre-release level for production. |

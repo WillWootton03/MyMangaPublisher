@@ -6,6 +6,28 @@ namespace MyMangaPublisher.Simulation.Tests
     public class SimulationManagerTests
     {
         [Test]
+        public void ManualWeekCompletesOnlyRemainingStepsAndObservesFinalCloseOrder()
+        {
+            var clock = new SimulationManager(1980);
+            int steps = 0;
+            var order = new List<string>();
+            clock.Weekly.StepCompleted += (_,_) => steps++;
+            clock.Weekly.WeekEnded += week => order.Add("W"+week);
+            clock.Monthly.MonthEnded += week => order.Add("M"+week);
+            clock.YearEnd.YearEnded += week => order.Add("Y"+week);
+            clock.Tick(47*30+10);
+            Assert.AreEqual(473,steps);
+            clock.Pause();
+            order.Clear();
+            clock.FinishWeek();
+            clock.FinishWeek();
+            Assert.IsTrue(clock.Paused && clock.Finished);
+            Assert.AreEqual(480,steps);
+            Assert.AreEqual(0,clock.ElapsedStepFraction);
+            CollectionAssert.AreEqual(new[]{"W48","M48","Y48"},order);
+        }
+
+        [Test]
         public void TimingsFollowClosingWeekAndResetAtRollover()
         {
             var clock = new SimulationManager();

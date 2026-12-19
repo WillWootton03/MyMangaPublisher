@@ -13,6 +13,22 @@ A mangaka works on one title at a time. Skills and preferences affect production
 | Personal fans | 0 or more | A share of new series fans also follow the mangaka, based on [series quality](Fans.md#mangaka-fans). This following carries across publishers and determines the contract fan tier. Keep the year’s personal gains across all titles for [Awards](Awards.md#annual-fan-gains). |
 | Age | 18-35 at generation | Informs career progression and retirement |
 
+## Generation tiers
+
+**1A · B, prototype.** Draw a tier once for each randomly generated mangaka. Use the same tier for [starting skills](#skills-and-passions) and [starting genre expertise](#starting-genre-expertise). Each draw is independent. A small roster can have no Super Elite mangaka. Use the same rules for the initial pool and random retirement replacements.
+
+| Tier | Classification | Chance | Default roll (1–100) | Expected per 500 |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | Amateur | 50% | 1–50 | 250 |
+| 2 | Semi-Pro | 30% | 51–80 | 150 |
+| 3 | Professional | 14% | 81–94 | 70 |
+| 4 | Veteran | 5% | 95–99 | 25 |
+| 5 | Super Elite | 1% | 100 | 5 |
+
+Keep the generation tier on the profile. [Preferred publisher prestige](#preferred-publisher-prestige) depends on current skills and [contract asking tier](Contracts.md#what-the-mangaka-requests) depends on career results. Publisher prestige affects recruitment. It does not reroll the shared pool.
+
+🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> **Elite availability.** Test whether publishers can find experienced mangaka while 80% of the pool starts in tiers 1–2. Compare several seeds and check availability after rival hiring. If the pool is too bottom-heavy, try the other distributions in tier 1–5 order. **A** uses 45% / 30% / 17% / 7% / 1%. **C** uses 40% / 30% / 20% / 9% / 1%. Both retain the 1% Super Elite target.
+
 ## Skills and passions
 
 | Skill | Covers |
@@ -28,7 +44,7 @@ For each randomly generated mangaka, shuffle the six skills uniformly before cho
 
 **Starting skills for prototype testing.** After assigning tags, draw each skill independently and uniformly from the inclusive integer ranges below. Roll the two neutral skills separately. Fixed values need no roll. Keep the existing hidden potential caps for later growth.
 
-| Prestige | Burning Passion | Passion | Neutral (each) | Dislike | Hate |
+| Generation tier | Burning Passion | Passion | Neutral (each) | Dislike | Hate |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1 | 20 | 15 | 10 | 5 | 0 |
 | 2 | 30–40 | 20–30 | 10–20 | 5 | 0 |
@@ -78,7 +94,23 @@ The next point costs **max(10, current skill × 10) XP** up to the hidden cap. B
 
 ## Genres
 
-**Genre experience.** Every debut mangaka starts at level 1 and 0 earned XP in all six genres. On each player or rival release, award XP once in the published genre. Include one-shots. No other activity grants genre XP. Keep progress across titles and publishers, including after [weekly bidding](Contracts.md#weekly-bidding).
+### Starting genre expertise
+
+**1B · A, prototype.** After [choosing preferences](#genre-preference-generation), draw each of the six starting levels from the mangaka’s generation tier. Use inclusive, uniform integer rolls. Roll each of the four neutral genres independently. A fixed value needs no roll. Start each genre with zero XP toward its next level. Preserve existing levels and XP on load.
+
+| Generation tier | Preferred | Neutral (each) | Disliked |
+| --- | ---: | ---: | ---: |
+| 1 · Amateur | 1 | 1 | 1 |
+| 2 · Semi-Pro | 5–10 | 1–3 | 1 |
+| 3 · Professional | 15–25 | 3–8 | 1–3 |
+| 4 · Veteran | 30–45 | 8–15 | 3–5 |
+| 5 · Super Elite | 50–70 | 15–25 | 5–10 |
+
+🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> **Starting advantage.** Check early chapter quality, stress and growth for equal skill profiles with different starting expertise. At level 70, expertise alone adds 10.5 percentage points to production before the cap and reduces stress generation by 10.5%. If that lead is too large, test raising only the preferred genre and keeping the others at 1. Compare [publication history](Ideas%20for%20Development.md#past-manga-for-established-mangaka) once available.
+
+### Genre XP per release
+
+**Genre experience.** On each player or rival release, award XP once in the published genre. Include one-shots. No other activity grants genre XP. Keep progress across titles and publishers, including after [weekly bidding](Contracts.md#weekly-bidding).
 
 **Prototype B — base genre XP per release.** Use the scheduled interval. Postponements grant no extra XP. Each uninterrupted 48-week year of serialization in one genre grants 240 base XP in that genre.
 
@@ -103,7 +135,7 @@ Keep genre XP separate from [editor expertise](Employees.md#genre-expertise-xp) 
 | B — slower | Current level × 2 | 9,900 |
 | C — slowest | Current level × 10 | 49,500 |
 
-Projected levels at 240 base XP per year in a single genre, with no breaks or modifiers.
+Projected levels for a level 1 start at 240 base XP per year in a single genre, with no breaks or modifiers.
 
 | Years publishing | A | B | C |
 | ---: | ---: | ---: | ---: |
@@ -138,7 +170,7 @@ For normal production, multiply base stress gain by **1 − 0.0015 × genre leve
 
 ### Genre preference generation
 
-Each randomly generated mangaka has one preferred genre, one disliked genre and four neutral genres. Preferences do not restrict future titles or change starting expertise.
+Each randomly generated mangaka has one preferred genre, one disliked genre and four neutral genres. Use these preferences for [starting expertise](#starting-genre-expertise). They do not restrict future titles or change genre XP earned per release.
 
 1. Assign the six skill tags first. Use Burning Passion for the preferred genre and Hate for the disliked genre. Keep all tags fixed.
 2. For each tag, find genres that use its skill as a [main skill worth 40%](Chapter%20Quality.md#from-skills-to-points). If none qualify, use the secondary matches worth 7.5%. The same table applies to both tags.
@@ -245,7 +277,7 @@ At high stress, the player or mangaka can change pace.
 
 - **No active contract.** Retire immediately when the check succeeds.
 - **Active contract.** Save the decision and stop further rolls. Block new contracts and renewals. Honor the current agreement, including a [salary term between titles](Contracts.md#contract-types) and any required [Conclusion extension](Contracts.md#conclusion-arc-coverage). Retire at its actual end, even past age 70. Resolve retirement before activating a pending deal or returning the mangaka to recruitment.
-- **One replacement per retirement.** As soon as the mangaka retires, remove them from the active pool and generate one new mangaka aged 18–35 using the [standard generation rules](#skills-and-passions). Give the newcomer a fresh ID and add them to the available pool. Keep the retiree’s history and titles under the original ID. Save retirement and replacement together so reloading cannot generate another replacement. Scheduled [historical debuts](#getting-mangaka) remain separate.
+- **One replacement per retirement.** As soon as the mangaka retires, remove them from the active pool and generate one new mangaka aged 18–35 using the [standard generation rules](#generation-tiers). Give the newcomer a fresh ID and add them to the available pool. Keep the retiree’s history and titles under the original ID. Save retirement and replacement together so reloading cannot generate another replacement. Scheduled [historical debuts](#getting-mangaka) remain separate.
 
 For example, a mangaka turning 70 with six salary weeks left continues under that agreement. Generate the replacement only when the term actually ends.
 

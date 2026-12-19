@@ -139,7 +139,7 @@ flowchart LR
   subgraph OUT["Reads from Prestige"]
     direction TB
     EMP["<b>Employees</b><br/>highest searchable tier"]
-    MKO["<b>Mangaka</b><br/>candidate skill bands"]
+    MKO["<b>Mangaka</b><br/>candidate interest"]
     ED["<b>Editors</b><br/>declined pitch bar for rivals"]
     CON["<b>Contracts</b><br/>eligibility, interest and modifier"]
     PUBO["<b>Publishers</b><br/>rival staffing limits"]
@@ -195,7 +195,7 @@ flowchart LR
 | Mangaka → Prestige | Publishers of the decade's top three titles get direct prestige points |
 | Publishers → Prestige | The player and every rival are ranked together |
 | Calendar → Prestige | Monthly preview and annual settlement in that order. |
-| Prestige → Employees / Mangaka | Cap new candidate searches by current tier. Set starting skill bands for generated mangaka. |
+| Prestige → Employees / Mangaka | Cap employee searches by current tier. Influence mangaka recruitment while keeping [generation tiers](../Mangaka.md#generation-tiers) independent. |
 | Prestige → Editors / Contracts | Rival quality thresholds for declined pitches. Eligibility, interest and acceptance follow [Contracts](../Contracts.md#weekly-bidding). |
 | Prestige → Publishers | Update editor limits. Relegated rivals dismiss only excess editors and move offices later. |
 | Prestige → Offices / Research | Office tier unlocks and prestige-gated research |

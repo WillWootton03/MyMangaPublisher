@@ -138,6 +138,60 @@ namespace MyMangaPublisher.Gameplay.Tests
         }
 
         [Test]
+        public void MangakaTierRollsCoverTheEntirePercentileRange()
+        {
+            var settings = new GameSettings();
+            var weights = settings.mangakaTierPercentages;
+            var counts = new int[5];
+            for (int roll=1; roll<=100; roll++) counts[weights.TierForRoll(roll)-1]++;
+            CollectionAssert.AreEqual(new[] {50,30,14,5,1},counts);
+
+            settings.mangakaTierPercentages.veteran = 4;
+            Assert.Throws<ArgumentException>(()=>WorldGenerator.Generate(settings));
+            settings.mangakaTierPercentages.veteran = 7;
+            settings.mangakaTierPercentages.superElite = -1;
+            Assert.Throws<ArgumentException>(()=>WorldGenerator.Generate(settings));
+        }
+
+        [TestCase(1, 1,1, 1,1, 1,1)]
+        [TestCase(2, 5,10, 1,3, 1,1)]
+        [TestCase(3, 15,25, 3,8, 1,3)]
+        [TestCase(4, 30,45, 8,15, 3,5)]
+        [TestCase(5, 50,70, 15,25, 5,10)]
+        public void StartingGenreLevelsFollowTierAndPreference(int tier, int prefMin, int prefMax,
+            int neutralMin, int neutralMax, int dislikedMin, int dislikedMax)
+        {
+            var settings = new GameSettings { testMangaka = 48, mangakaTierPercentages = new MangakaTierChances
+            {
+                amateur = tier == 1 ? 100 : 0, semiPro = tier == 2 ? 100 : 0, professional = tier == 3 ? 100 : 0,
+                veteran = tier == 4 ? 100 : 0, superElite = tier == 5 ? 100 : 0
+            }};
+            var game = WorldGenerator.Generate(settings);
+            bool differentNeutrals = false;
+            foreach (var artist in game.Mangaka.Values)
+            {
+                Assert.AreEqual(tier,artist.tier);
+                Assert.AreNotEqual(artist.preferred,artist.disliked);
+                Assert.That(artist.expertise[(int)artist.preferred],Is.InRange(prefMin,prefMax));
+                Assert.That(artist.expertise[(int)artist.disliked],Is.InRange(dislikedMin,dislikedMax));
+                var neutral = artist.expertise.Where((_,i)=>(Genre)i!=artist.preferred && (Genre)i!=artist.disliked).ToArray();
+                Assert.AreEqual(4,neutral.Length);
+                Assert.True(neutral.All(n=>n>=neutralMin && n<=neutralMax));
+                Assert.True(artist.genreXp.All(x=>x==0));
+                differentNeutrals |= neutral.Distinct().Count()>1;
+            }
+            Assert.AreEqual(tier>1,differentNeutrals);
+        }
+
+        [Test]
+        public void BothRosterModesUseTheSameSeededMangaka()
+        {
+            var preview = Generate(mode:RosterMode.WorldPreview);
+            foreach (var artist in Generate().Mangaka.Values)
+                Assert.AreEqual(JsonUtility.ToJson(artist),JsonUtility.ToJson(preview.Mangaka[artist.Id]));
+        }
+
+        [Test]
         public void WorldPreviewContainsAllPoolsAndOpeningTrio()
         {
             var game = Generate(mode:RosterMode.WorldPreview);
@@ -151,6 +205,9 @@ namespace MyMangaPublisher.Gameplay.Tests
             Assert.AreEqual(50,game.Employees.Values.Count(e=>e.role==Role.Researcher));
             Assert.AreEqual(50,game.Employees.Values.Count(e=>e.role==Role.Marketer));
             Assert.AreEqual(500,game.Mangaka.Count);
+            // Pin this seed's draws. Other seeds can land above or below the target percentages.
+            CollectionAssert.AreEqual(new[] {256,153,63,19,9},
+                Enumerable.Range(1,5).Select(tier=>game.Mangaka.Values.Count(a=>a.tier==tier)));
             Assert.Zero(game.Relations.ActiveCount);
             var trio = game.Employees.Values.Where(e=>e.openingCandidate).ToArray();
             Assert.AreEqual(3,trio.Length);
@@ -159,7 +216,7 @@ namespace MyMangaPublisher.Gameplay.Tests
             foreach (var a in game.Mangaka.Values)
             {
                 Assert.AreNotEqual(a.preferred,a.disliked);
-                Assert.True(a.expertise.All(n=>n==1));
+                Assert.True(a.genreXp.All(x=>x==0));
                 Assert.AreEqual(2,a.passions.Count(x=>x==Passion.Neutral));
                 Assert.AreEqual(5,a.passions.Distinct().Count());
                 Assert.LessOrEqual(a.traits.Count(t=>t=="Gifted" || t=="Prodigy" || t=="Slow Learner"),1);

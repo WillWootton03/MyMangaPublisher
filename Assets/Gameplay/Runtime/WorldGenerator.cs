@@ -43,8 +43,8 @@ namespace MyMangaPublisher.Gameplay
             int count = test ? settings.testMangaka : settings.mangaka;
             for (int i = 0; i < count; i++)
             {
-                // Test a mix of all skill bands before real recruitment is implemented.
-                var artist = Artist(artists,names,artists.Range(1,5));
+                int tier = game.Settings.mangakaTierPercentages.TierForRoll(artists.Range(1,100));
+                var artist = Artist(artists,names,tier);
                 game.Add(artist);
                 if (test && settings.sampleHistory && i < opening.Length)
                 {
@@ -174,6 +174,28 @@ namespace MyMangaPublisher.Gameplay
             new[]{"Versatile","Picky"}, new[]{"Ambitious"}
         };
 
+        // Inclusive starting levels. Each of the four neutral genres rolls separately.
+        static readonly ((int lo,int hi) preferred, (int lo,int hi) neutral, (int lo,int hi) disliked)[] StartingExpertise =
+        {
+            ((1,1),   (1,1),  (1,1)),
+            ((5,10),  (1,3),  (1,1)),
+            ((15,25), (3,8),  (1,3)),
+            ((30,45), (8,15), (3,5)),
+            ((50,70), (15,25),(5,10))
+        };
+
+        static void RollStartingExpertise(Mangaka artist, GameRandom rng)
+        {
+            var bands = StartingExpertise[artist.tier-1];
+            for (int i = 0; i < artist.expertise.Length; i++)
+            {
+                var genre = (Genre)i;
+                var band = genre == artist.preferred ? bands.preferred :
+                    genre == artist.disliked ? bands.disliked : bands.neutral;
+                artist.expertise[i] = rng.Range(band.lo,band.hi);
+            }
+        }
+
         static Mangaka Artist(GameRandom rng, NameGenerator names, int tier)
         {
             var a = new Mangaka { tier = tier, age = rng.Range(18,35),
@@ -187,7 +209,6 @@ namespace MyMangaPublisher.Gameplay
                 var band = Bands[tier-1,tag];
                 a.skills[i] = rng.Range(band.lo,band.hi);
                 a.caps[i] = rng.Range(a.skills[i],100-10*tag);
-                a.expertise[i] = 1;
             }
             var good = Matches[Array.IndexOf(a.passions,Passion.BurningPassion)];
             var bad = Matches[Array.IndexOf(a.passions,Passion.Hate)];
@@ -199,6 +220,7 @@ namespace MyMangaPublisher.Gameplay
             rng.Shuffle(groups);
             for (int i = 0; i < a.traits.Length; i++)
                 a.traits[i] = groups[i][rng.Next(groups[i].Length)];
+            RollStartingExpertise(a,rng);
             return a;
         }
     }

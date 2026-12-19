@@ -13,6 +13,34 @@ namespace MyMangaPublisher.Gameplay
     public enum PublisherStyle { Player, Safe, TrendChaser, TalentHunter, Niche }
 
     [Serializable]
+    public struct MangakaTierChances
+    {
+        public int amateur, semiPro, professional, veteran, superElite;
+
+        public static MangakaTierChances Default => new()
+        {
+            amateur = 50, semiPro = 30, professional = 14, veteran = 5, superElite = 1
+        };
+
+        public void Validate()
+        {
+            if (amateur < 0 || semiPro < 0 || professional < 0 || veteran < 0 || superElite < 0 ||
+                (long)amateur + semiPro + professional + veteran + superElite != 100)
+                throw new ArgumentException("Mangaka tier percentages must be nonnegative and total 100.");
+        }
+
+        // Settings are validated once before generation. Each mangaka gets an independent roll.
+        public int TierForRoll(int percentile)
+        {
+            if (percentile < 1 || percentile > 100) throw new ArgumentOutOfRangeException(nameof(percentile));
+            if (percentile <= amateur) return 1;
+            if (percentile <= amateur + semiPro) return 2;
+            if (percentile <= amateur + semiPro + professional) return 3;
+            return percentile <= 100 - superElite ? 4 : 5;
+        }
+    }
+
+    [Serializable]
     public sealed class GameSettings
     {
         public const int TestSeed = 19800101;
@@ -23,6 +51,7 @@ namespace MyMangaPublisher.Gameplay
         public int testMangaka = 12;
         public bool sampleHistory = true;
         public int rivals = 4, editors = 200, marketers = 50, researchers = 50, mangaka = 500;
+        public MangakaTierChances mangakaTierPercentages = MangakaTierChances.Default;
         public int employeeMinAge = 18, employeeMaxAge = 35;
         public int salaryFactor = 500, editorGenreXpCost = 5;
 
@@ -30,6 +59,7 @@ namespace MyMangaPublisher.Gameplay
 
         public void Validate()
         {
+            mangakaTierPercentages.Validate();
             if (!Enum.IsDefined(typeof(RosterMode),mode) || !Enum.IsDefined(typeof(Difficulty),difficulty)
                 || string.IsNullOrWhiteSpace(company)) throw new ArgumentException("Invalid company or preset.");
             if (testMangaka < 1 || testMangaka > 10000 || rivals < 4 || rivals > 10 ||

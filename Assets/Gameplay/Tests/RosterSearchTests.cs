@@ -54,7 +54,7 @@ namespace MyMangaPublisher.Gameplay.Tests
             search.Run(game);
             var expected = game.Mangaka.Values.Where(m=>m.skills[(int)ProductionSkill.Paneling]<=10)
                 .OrderByDescending(m=>m.skills[(int)ProductionSkill.Worldbuilding]).ThenBy(m=>m.RosterOrder);
-            Assert.AreEqual(117,search.Results.Count);
+            Assert.AreEqual(224,search.Results.Count);
             CollectionAssert.AreEqual(expected,search.Results.Select(x=>x.Party));
             search.Reset(RosterPool.Mangaka);
             search.SortIndex = Field(search,"Preferred prestige");

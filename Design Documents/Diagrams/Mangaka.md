@@ -68,6 +68,7 @@ classDiagram
     +int BirthYear
     +int BirthWeek
     +int? HistoricalDebutYear
+    +int GenerationTier
     +CareerStatus Career
     +int? StressBreakEndsWeek
     +int? LegendDecade
@@ -197,11 +198,13 @@ Related classes · [Mangaka](#mangaka) · [WorkActivity](#mangaka)
 classDiagram
   direction TB
   class MangakaGenerator {
-    +Generate(int prestige, int year, Random rng) Mangaka
+    +Generate(int year, Random rng) Mangaka
+    -RollTier(Random rng) int
     +CreateHistorical(HistoricalMangakaData data) Mangaka
     -AssignPassionTags(Mangaka mangaka, Random rng) void
-    -RollSkillsAndCaps(Mangaka mangaka, int prestige, Random rng) void
+    -RollSkillsAndCaps(Mangaka mangaka, Random rng) void
     -ChooseGenrePreferences(Mangaka mangaka, Random rng) void
+    -RollStartingExpertise(Mangaka mangaka, Random rng) void
     -RollTraits(Random rng) List~MangakaTrait~
   }
 
@@ -270,10 +273,10 @@ Related classes · [Mangaka](#mangaka)
 
 | Member | Rule |
 | --- | --- |
-| `MangakaGenerator` | Generate ages 18–35. [Shuffle tags first](../Mangaka.md#skills-and-passions), roll skills and hidden caps, then choose [distinct preferences](../Mangaka.md#genre-preference-generation) from Burning Passion and Hate. Use secondary matches when necessary. Apply [trait exclusions](../Mangaka.md#traits). Historical debuts use authored values. |
+| `MangakaGenerator` | Generate ages 18–35 and draw one [generation tier](../Mangaka.md#generation-tiers) per random mangaka. [Shuffle tags first](../Mangaka.md#skills-and-passions), roll skills and hidden caps, then choose [distinct preferences](../Mangaka.md#genre-preference-generation) from Burning Passion and Hate. Use secondary matches when necessary. Apply [trait exclusions](../Mangaka.md#traits). Historical debuts use authored values. |
 | `AverageSkill() / PreferredPublisherPrestige()` | Mean of six skills × $1,000 sets base annual pay. [Best current skill](../Mangaka.md#preferred-publisher-prestige) sets preferred prestige. Personal fans and last quality determine [asking tier](../Contracts.md#what-the-mangaka-requests). |
 | `GrowthCalculator` | On publication use the six base shares from [Chapter Quality](Chapter%20Quality.md#class-diagram) in the [skill XP formula](../Mangaka.md#growth). Add passion, preference and Mentoring to the base rate, multiply by relation, then apply the learning trait once. Track [genre XP](../Mangaka.md#genres) separately on player and rival releases. |
-| `SkillTrack / GenreTrack` | Keep fractional progress. Skill cost is max(10, value × 10) up to the hidden cap. All six genres start at 1 with 0 XP. Spend the current level in XP repeatedly up to 100. Use the pre-release level for production. |
+| `SkillTrack / GenreTrack` | Keep fractional progress. Skill cost is max(10, value × 10) up to the hidden cap. Use the [tier and preference table](../Mangaka.md#starting-genre-expertise) for initial levels. Roll each neutral genre separately. Start each track with 0 XP. Spend the current level in XP repeatedly up to 100. Use the pre-release level for production. |
 | `TraitRules.DurationRange()` | Return the [duration range](../Mangaka.md#contract-duration-ranges) as a pair. Average matching minima and maxima separately. Use 70–130% only when no trait matches. |
 | `StressModel.ResolveWeek()` | Use [one rate per week](../Mangaka.md#pace-stress-and-moods). Take it easy gives −3 and 50% production. Between series gives −5. Take a break, illness and writer’s block each give −10. Mandatory burnout takes priority at −7. Clamp to 0–100. |
 | `WorkActivity` | At 100 stress finish the week and resolve any completed chapter. Preserve unfinished work. Begin the forced hiatus next week and continue until stress is at most 30. Save the hiatus state across weeks. |

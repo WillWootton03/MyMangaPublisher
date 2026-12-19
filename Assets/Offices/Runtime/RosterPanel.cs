@@ -241,6 +241,7 @@ namespace MyMangaPublisher.Offices
             if (partners.Count > RelationRows) DirPager(431,588,partners.Count,RelationRows,ref relationPage);
         }
 
+        static readonly string[] MangakaTierLabels = { "Amateur", "Semi-Pro", "Professional", "Veteran", "Super Elite" };
         static readonly string[] SkillLabels = { "Scouting","Story","Art direction","Scheduling","Mentoring",
             "Morale","Negotiation","Management","Creativity","Budgeting","Targeting","Research" };
 
@@ -259,7 +260,9 @@ namespace MyMangaPublisher.Offices
                 return;
             }
             var person = (Person)focus;
-            Line(432,237,584,$"Tier {person.tier}     /     Age {person.age}     /     {person.gender}     /     Stress {person.stress:0.#}",17,true);
+            string tier = person is Mangaka && person.tier >= 1 && person.tier <= MangakaTierLabels.Length
+                ? $"Tier {person.tier} · {MangakaTierLabels[person.tier-1]}" : $"Tier {person.tier}";
+            Line(432,237,584,$"{tier}     /     Age {person.age}     /     {person.gender}     /     Stress {person.stress:0.#}",17,true);
             Line(432,267,584,string.Join("   /   ",person.traits),16);
             if (person is Employee employee)
             {

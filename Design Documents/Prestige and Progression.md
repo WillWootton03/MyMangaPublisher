@@ -129,7 +129,7 @@ Show final points, rank and confirmed tier in year-end news, even when the tier 
 | Area | Effect | Rule lives in |
 | --- | --- | --- |
 | Recruitment | Current prestige caps the highest searchable candidate tier. Relegation lowers this cap immediately for new postings. | [Employees](Employees.md#job-postings) |
-| Mangaka candidates | Starting skill bands by prestige | [Mangaka](Mangaka.md) |
+| Mangaka candidates | Higher prestige attracts stronger candidates from the [shared pool](Mangaka.md#generation-tiers). | [Mangaka](Mangaka.md#getting-mangaka) |
 | Turned-down pitches | Rival prestige sets the minimum projected quality for considering a declined pitch | [Editors](Editors.md#declined-pitches) |
 | Contract bids | Prestige determines eligibility and the [acceptance modifier](Contracts.md#weekly-bidding) of −20, 0 or +20 points. Eligible rivals also gain 5 percentage points of interest per prestige tier. | [Contracts](Contracts.md#weekly-bidding) |
 | Rival staffing | Limit of 10 editors per current prestige tier. Dismiss only the excess, starting with the lowest average across the eight Editing skills. | [Publishers](Publishers.md#rival-editor-limits) |

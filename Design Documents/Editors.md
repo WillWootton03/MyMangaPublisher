@@ -24,7 +24,7 @@ The [scripted Superhero pitch](Game%20Modes%20and%20Tutorial.md#scripted-superhe
 - **Quality.** [Weighted pitch selection](#weighted-pitch-selection) determines which single pitch the player sees. Scouting and Talent Scout leave the monthly odds unchanged.
 - **Returning mangaka.** After a successful roll, give priority to a [salaried mangaka](Mangaka.md#pace-stress-and-moods) between series with stress below 20. Otherwise use the available pool. A returning mangaka receives no extra pitch.
 - **Search filters.** Direct editors or senior editors toward a genre, topic, minimum skill or particular passion. The Top 50 gives you a separate route to established mangaka.
-- **Pitch pool.** Roll independently for a known genre (80%) and known primary topic (70%). Known includes starting and researched content. Apply scouting preferences within the chosen pools. If a pool is empty, use the other eligible pool.
+- **Pitch pool.** Roll independently for a known genre (80%) and known primary topic (70%). Known includes starting and researched content. Apply scouting preferences within the chosen pools. If a pool is empty, use the other eligible pool. Rival editors consider only their main genre. Skip the pitch if that genre is ineligible.
 - **Secondary topic (testing).** After [Secondary topic research](Research.md#research-nodes), roll once per successful regular pitch. There is a **30%** chance of a second topic. If present, roll independently for **70% known** and **30% unknown**. Exclude the primary topic and respect genre restrictions. Use the same empty-pool fallback as above within the allowed topics. If no distinct eligible topic exists, keep just the primary.
 - **Overrides.** The two [research filters](Research.md#research-nodes) independently force known genres or known topics. The “Known topics only” filter covers both topic slots. Require a known genre and all topics known for the first tutorial pitch and all ordinary demo pitches.
 - **Research deadlines.** At acceptance, check current research. Each unknown topic is due in two weeks and an unknown genre in four. All clocks start together, so two unknown topics share the same deadline. [Separate teams](Research.md#researchers) can work in parallel. Wait for all unlocks before publication. On a [missed deadline](Contracts.md#missed-pitch-research-deadlines), drop only the proposed title if an existing salary covered it. Otherwise cancel the agreement signed for this pitch.
@@ -42,9 +42,9 @@ With both pools available and no overrides, the following mix covers the genre a
 
 ### Weighted pitch selection
 
-**83 and 86 · Pitch projections (testing).** For pitch selection and rival checks on declined pitches, assume zero stress (A) and a [monthly first chapter](Chapter%20Quality.md#production-schedules) with four weeks, 40 work steps and a 350-point target. Eligibility still uses actual stress. Production uses actual stress and the signed schedule. One-shots remain monthly.
+**83 and 86 · Pitch projections (testing).** For pitch selection and rival checks on declined pitches, assume zero stress (A) and a [monthly first chapter](Chapter%20Quality.md#production-schedules) with four weeks, 32–48 usable ticks and a 480-point target. Eligibility still uses actual stress. Production uses actual stress and the signed schedule. One-shots remain monthly. Project Full Production using the evaluating editor’s budget and expertise, current moods and Beginning fit. Apply curve B with zero random swing and no simulated events. A preview never spends ticks, changes moods or consumes release RNG.
 
-🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Balance risk.** At effective skill 75 and 80% fit, the projected 69 clears the [prestige 5 cutoff](#declined-pitches) of 65. With other modifiers at zero, a monthly chapter at 50 stress scores 62. Even at zero stress, releases every two weeks score 57 and weekly releases score 55. Compare projections with actual scores by schedule and track how often rivals’ acquired pitches fall below the cutoff.
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Projection bias.** At 5 points per tick, 80% fit, 10 ticks a week, full moods and neutral modifiers, monthly production reaches 160 of 480 and scores 73%. Weekly production reaches 40 of 150 and scores 67%. At stress 50 the weekly score drops to 64%, below the prestige 5 cutoff of 65. Track projection errors by schedule.
 
 1. Choose the genre once. Keep the genre, topic count and known or unknown pool for each topic fixed across all candidate ideas. Extra ideas from Talent Scout use the same rolls. Apply the same search filters to every idea.
 2. Calculate **Effective Scouting = 0.70 × Scouting + 0.30 × expertise in the selected genre**. Use the unrounded value to determine how many ideas the editor can evaluate. Talent Scout adds two.
@@ -71,9 +71,9 @@ Skip the comparison for scripted pitches, a priority returning mangaka, or fewer
 
 #### Talent Network balance checks
 
-🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Balance risk.** In the six-person test, level V raised mean projected quality by 5.75 points with one idea and 1.26 with five. With five ideas the strongest mangaka won 95.90% of searches. Check whether small pools repeatedly produce the same picks and whether research narrows the benefit of improving Scouting too much. Compare selection frequency and mean projected quality by eligible pool size and idea count in larger and more varied pools. Retain 3% and 5% per level as alternatives for retesting.
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Balance risk.** In the historical six-person test before curve B, level V raised mean projected quality by 5.75 points with one idea and 1.26 with five. With five ideas the strongest mangaka won 95.90% of searches. Check whether small pools repeatedly produce the same picks and whether research narrows the benefit of improving Scouting too much. Compare selection frequency and mean projected quality by eligible pool size and idea count in larger and more varied pools. Retain 3% and 5% per level as alternatives for retesting.
 
-**Controlled test.** Six eligible mangaka have effective Shonen skills of 25, 35, 45, 55, 65 and 75. With Effective Scouting 50 and no Talent Scout, compare three ideas. For this test, draw uniformly from the remaining pool, removing only the mangaka chosen for each idea. Keep Fantasy fixed (86% fit). Use the monthly projection at zero stress with no other modifiers. The tables give exact expectations for this pool, rounded to two decimals. The last table varies the idea count.
+**Historical controlled test, before curve B.** Six eligible mangaka have effective Shonen skills of 25, 35, 45, 55, 65 and 75. With Effective Scouting 50 and no Talent Scout, compare three ideas. For this test, draw uniformly from the remaining pool, removing only the mangaka chosen for each idea. Keep Fantasy fixed (86% fit). Use the monthly projection at zero stress with no other modifiers. The tables give exact expectations for this pool, rounded to two decimals. The last table varies the idea count.
 
 **Mean projected first-chapter quality with three ideas**
 
@@ -107,7 +107,7 @@ Skip the comparison for scripted pitches, a priority returning mangaka, or fewer
 
 ### Declined pitches
 
-A declined pitch leaves the inbox. Apply the [rejection penalty](Relationships.md#mangakapublisher-relation) once for a previously signed mangaka. Rivals can pursue an available mangaka if projected first-chapter quality meets or exceeds their threshold. Test A first.
+A declined pitch leaves the inbox. Apply the [rejection penalty](Relationships.md#mangakapublisher-relation) once for a previously signed mangaka. Rivals need a [free slot in the pitch’s genre](Publishers.md#editor-slot-reservations) and projected first-chapter quality at or above their threshold. Test A first.
 
 | Minimum projected first-chapter quality | Prestige 1 | Prestige 2 | Prestige 3 | Prestige 4 | Prestige 5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -118,20 +118,36 @@ A declined pitch leaves the inbox. Apply the [rejection penalty](Relationships.m
 
 ## Skills
 
-Skills use the [employee progression rules](Employees.md#skills-and-levels).
+Skills use the [employee progression rules](Employees.md#skills-and-levels). The recovery and work stress rules below apply to player titles. On [rival titles](Publishers.md#rival-series-simulation), Ideation sets Inspiration, Encouragement sets Motivation and Scheduling sets stress once per working week.
 
 | Skill | What it does |
 | --- | --- |
 | Scouting | Supplies 70% of Effective Scouting for pitch selection and forecasts. Genre expertise supplies 30%. |
-| Story | Feedback on plot, pacing and characters. Contributes 35% of effective editor skill |
-| Art Direction | Feedback on layouts and panels. Contributes 35% of effective editor skill |
-| Scheduling | Reduces delays and deadline stress |
+| Ideation | Each Inspiration tick restores 2 plus 0.05 per skill level. |
+| Encouragement | Each Motivation tick restores 2 plus 0.05 per skill level. |
+| Scheduling | At 50, normal work stress. Each level below adds 0.2 percentage points, each level above subtracts 0.4. The stress multiplier ranges from 1.10 at 0 to 0.80 at 100. |
 | Mentoring | Increases [mangaka production skill XP](Mangaka.md#growth). The editor earns [support XP](Employees.md#task-based-skill-xp) each active week. |
 | Morale | Reduces burnout and increases positive editor–mangaka relation gains by 0.5% per Morale point |
 | Negotiation | Cheaper contracts and more accurate [pay and duration estimates](Contracts.md#estimate-accuracy). Maximum error falls from ±50% at skill 0 to zero at 100. |
 | Management | Develops through work with editors and mangaka. A [future delegation option](Ideas%20for%20Development.md#senior-editor-delegation) would use this skill to unlock more demanding responsibilities. |
 
-**Effective editor skill = 0.35 × Story + 0.35 × Art Direction + 0.30 × expertise in the series genre.** Use the assigned editor’s ratings and keep the fractional result. [Chapter Quality](Chapter%20Quality.md#chapter-modifier-values) converts this value into the weekly production modifier.
+**Production.** Match expertise to the title’s genre. Each production tick adds `(expertise − 50) × 0.004` to the [production modifier](Chapter%20Quality.md#chapter-modifier-values). At 25, 50 and 75 this gives −10%, 0% and +10%. At 0 and 100 the limits are −20% and +20%. Zero is the calculator’s lower bound. The minimum rating is 1. Starting ratings follow the [tier table](#starting-genre-expertise). Keep [overload](#editor-overload) separate.
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Editor genre expertise.** Each level adds 0.4 percentage points to the production modifier. Compare 0, 25, 50, 75 and 100 (−20%, −10%, 0%, +10%, +20%) against the ±10% alternative. Hold level, title and moods fixed. Check whether a mismatched editor still lets an elite mangaka reach 100 too easily.
+
+**Weekly allocation.** Overall level grants a budget per active title. This is separate from simultaneous manga slots. The [selected preset](Mangaka.md#pace-stress-and-moods) divides these ticks between work and recovery.
+
+| Editor level | Usable ticks per week |
+| --- | ---: |
+| 1–5 | 8 |
+| 6–11 | 9 |
+| 12–17 | 10 |
+| 18–23 | 11 |
+| 24–30 | 12 |
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> Compare sustained chapter quality, stress and mood recovery at each editor threshold with the same seed and mangaka. Check that split schedules offer meaningful choices and that a weak start is recoverable. See the [prototype test plan](Prototype.md#mangaka-moods-and-stress).
+
+For [arc proposals](Story%20Arcs.md#choosing-the-next-arc), average both collaborators' matching expertise. For [rival length selection](Publishers.md#rival-arc-length), use the editor’s alone. Scouting controls the estimates shown to the player.
 
 Each genre has a 1–100 expertise rating. The editor earns [genre XP](Employees.md#genre-expertise-xp) only when a chapter in that genre is published.
 
@@ -226,13 +242,19 @@ At creation, roll a whole number from 1 to 100 for each editor in the [shared po
 
 | Roll | Candidate tier | Chance | Main genre | Each other genre |
 | --- | ---: | ---: | ---: | ---: |
-| 1–40 | 1 | 40% | 10 | 5 |
-| 41–70 | 2 | 30% | 25 | 10 |
-| 71–88 | 3 | 18% | 40 | 15 |
-| 89–97 | 4 | 9% | 55 | 20 |
-| 98–100 | 5 | 3% | 70 | 25 |
+| 1–40 | 1 | 40% | 10–15 | 5 |
+| 41–70 | 2 | 30% | 15–30 | 10 |
+| 71–88 | 3 | 18% | 30–50 | 15 |
+| 89–97 | 4 | 9% | 50–70 | 20 |
+| 98–100 | 5 | 3% | 70–90 | 25 |
 
 Publisher prestige affects willingness to join and caps the [candidate tier search range](Employees.md#job-postings). Hiring, rehiring, changing publishers and changes in publisher prestige leave the editor’s tier and earned expertise intact. An editor can still develop expertise by [publishing chapters](Employees.md#task-based-skill-xp).
+
+Save the chosen main genre with the editor. Roll its rating uniformly over the inclusive tier range. Give the same fixed value to all five other genres. A tier 5 Shonen editor starts with 70–90 in Shonen and 25 in each other genre. The three opening World Preview candidates still have 10 in their specialty and 5 elsewhere. Both sides use the same pool.
+
+**Assignment.** [Rival publishers](Publishers.md#rival-series-simulation) can assign an editor only to their saved main genre. A higher rating earned elsewhere does not change that specialty. Player titles can use any editor and apply the rating for the manga’s actual genre.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Performance</strong></span> **Specialist generation and matching.** Use an independent seeded stream and existing expertise arrays. Measure setup and reassignment separately from weekly production. Check scarcity and time spent locating a suitable editor in [Performance](Performance.md#rival-production-comparison).
 
 ## Related documents
 

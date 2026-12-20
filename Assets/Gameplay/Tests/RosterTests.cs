@@ -72,7 +72,7 @@ namespace MyMangaPublisher.Gameplay.Tests
             var e = game.Employees[EditorId];
             var m = game.Mangaka[ArtistId];
             game.Relations.Change(e,m,.25f);
-            e.CreditSkill(Skill.Story,6);
+            e.CreditSkill(Skill.Ideation,6);
             game.Random.Next(100);
             var json = JsonUtility.ToJson(game.Capture());
             var copy = GameState.Restore(JsonUtility.FromJson<RosterSnapshot>(json));
@@ -323,6 +323,24 @@ namespace MyMangaPublisher.Gameplay.Tests
         }
 
         [Test]
+        public void OnlyMainGenreRollsWithinEditorTier()
+        {
+            var world=Generate(GameSettings.TestSeed,RosterMode.WorldPreview);
+            int[] low={0,10,15,30,50,70}, high={0,15,30,50,70,90};
+            var editors=world.Employees.Values.Where(e=>e.role==Role.Editor).ToArray();
+            Assert.AreEqual(3,editors.Count(e=>e.openingCandidate));
+            foreach (var e in editors)
+            {
+                for(int g=0;g<6;g++)
+                {
+                    if ((Genre)g!=e.mainGenre) Assert.AreEqual(5*e.tier,e.expertise[g]);
+                    else if (e.openingCandidate) Assert.AreEqual(10,e.expertise[g]);
+                    else Assert.That(e.expertise[g],Is.InRange(low[e.tier],high[e.tier]));
+                }
+            }
+        }
+
+        [Test]
         public void GrowthKeepsSalaryAndExpertiseSeparate()
         {
             var game = Generate();
@@ -330,11 +348,12 @@ namespace MyMangaPublisher.Gameplay.Tests
             e.skills = new[]{30,30,30,10,10,10,10,10,12,12,12,8};
             Assert.AreEqual(9250,e.Benchmark(game.Settings));
             var salary = e.salaryCents;
+            e.expertise[0]=10;
             e.CreditGenre(Genre.Kodomo,52,game.Settings);
             Assert.AreEqual(11,e.expertise[0]);
             Assert.AreEqual(2,e.genreXp[0]);
             Assert.Zero(e.overallXp);
-            e.CreditSkill(Skill.Story,100);
+            e.CreditSkill(Skill.Ideation,100);
             Assert.AreEqual(2,e.level);
             Assert.AreEqual(salary,e.salaryCents);
             foreach(var (level,slots) in new[]{(1,1),(4,1),(5,2),(15,3),(25,4),(30,4)})

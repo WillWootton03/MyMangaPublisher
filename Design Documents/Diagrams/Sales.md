@@ -6,18 +6,20 @@
 
 All schedules and one-shots use [one payout at publication](../Sales.md#release-timing) for player and rival titles. Older chapters earn nothing more.
 
-1. Read the [eight pre-sale fan groups](../Fans.md#audience-by-target-group). Include initial followers on chapter one. Use the updated popularity and the released chapter’s quality.
-2. Apply the [purchase rules](../Sales.md#base-purchases-per-release) and each group’s campaign rate. Sum all eight results without rounding.
-3. Apply economy, difficulty, Legend status and signed schedule. Round once, then multiply by the price for the release year.
-4. Commit the result and post revenue once. [New fans](../Fans.md#launches-gains-and-losses) follow sales. One-shots and delayed releases use their actual publication date.
+1. Read [opening fan counts](../Fans.md#tracking-publisher-fans-by-title) and genre readership by demographic. Count shared followers once, under the series. New titles have zero series fans.
+2. Use [quality and Hype](../Sales.md#base-purchases-per-release) for publisher-only and outside demand. Apply group modifiers. Only buyers outside both followings get the schedule multiplier.
+3. Cap each source, apply [lateness](../Sales.md#late-chapters) once and round cumulative totals in a stable order.
+4. Post copies and format revenue once. Pass the temporary group breakdown to [Fans](../Fans.md#market-saturation) for conversion. Use the actual release week.
 
 ## Simulation and performance
 
 ```mermaid
 flowchart TB
-  A["Published chapter · player or rival"] --> B["Read pre-sale groups and calculate once"]
-  B --> C["Commit copies and revenue"]
-  C --> D["Credit fan changes once"]
+  A["Chapter · quality and Hype"] --> B["Three buyer groups per demographic"]
+  B --> S["Scale outside demand by schedule"]
+  S --> L["Cap each group · apply delay · round"]
+  L --> C["Commit copies × format price"]
+  C --> D["Fans · convert only buyers new to the series"]
   C --> E["Update monthly rows and running totals"]
   E --> F["Month close · ranks and report"]
   E --> G["Annual and decade totals for settlement"]
@@ -25,7 +27,7 @@ flowchart TB
 
 **[Dispatch](../Calendar%20and%20Simulation.md#period-processors).** WeeklyProcessor rotates the twelve-week publisher window once per week, including empty weeks. Manga resolves only due releases. MonthlyProcessor settles the current month after week 4 and before annual settlement. YearEndProcessor reads completed annual and decade totals before reset. A menu read never advances these processors.
 
-🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Performance</strong></span> **[Performance checks](../Performance.md#sales-storage-and-ranking-comparison).** Track paid releases, month rows, participating titles and rows read per sort. Test a $10,000 release with 2,000 new fans. The next week, reload, December close and report reads must never credit it twice. Log the [uncapped fan purchase component](../Sales.md#release-schedule-multipliers) separately from casual purchases in debug mode only.
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Performance</strong></span> **[Performance checks](../Performance.md#sales-storage-and-ranking-comparison).** Track paid releases, month rows, participating titles and rows read per sort. Test a [10,000-copy magazine release](../Sales.md#release-timing) at quality 80 with 4,000 series buyers. Expect $5,000 and 138 gains without other modifiers. Check reload and closing reports for duplicate credit. Compare [timings](../Performance.md#sales-and-fan-settlement).
 
 ## Class diagram
 
@@ -38,11 +40,11 @@ classDiagram
   direction TB
   class SalesCalculator {
     +ResolveRelease(Manga title, int chapter, int week, int score) SalesResult
-    +FanPurchases(long groupFans)$ decimal
-    +RemainingAudience(GroupGains audience, long fans)$ decimal
-    +CasualBuyers(remaining, p, q, mode)$ decimal
+    +PublisherRate(int score, float hype)$ decimal
+    +OutsideDemand(long remaining, long outside, int score, float hype)$ decimal
     +LegendMultiplier(bool legend, int score)$ decimal
-    +CopiesSold(decimal subtotal, SalesMultipliers factors)$ long
+    +LateFactor(int dueWeek, int actualWeek, int intervalWeeks)$ decimal
+    -SettleGroups(SalesMultipliers factors) GroupPurchases[]
   }
   class SalesBonuses {
     +decimal Specialty
@@ -51,22 +53,24 @@ classDiagram
     +Sum(DemographicGroup group) decimal
   }
   class SalesMultipliers {
-    +decimal ScheduleMultiplier
+    +decimal OutsideScheduleMultiplier
+    +decimal LateFactor
     +decimal Economy
     +decimal Difficulty
     +decimal Legend
   }
   class PriceTable {
-    +PricePerCopy(int year)$ decimal
+    +PricePerCopy(PublicationFormat format)$ decimal
   }
   SalesCalculator ..> SalesBonuses : per group
   SalesCalculator ..> SalesMultipliers : once per release
-  SalesCalculator ..> PriceTable : actual year
+  SalesCalculator ..> PriceTable : release format
+  SalesCalculator ..> GroupPurchases : three counts per group
 ```
 
-`SalesBonuses.Sum(group)` owns the grouped addition. Read Marketing’s shared eight rates and combine both topic slots in each fan group. Use the [single remaining audience and allocation](../Sales.md#sales-modifiers-and-pricing). Do not subtract all fans from every group. The chapter’s popularity already includes launch hype.
+`SalesBonuses.Sum(group)` combines the group’s marketing, specialty and title award. [Read opening counts](../Sales.md#sales-modifiers-and-pricing) across both topic slots once. Use genre readers after trends and subtract the series and publisher-only counts. Keep the resulting buyer counts only until settlement.
 
-Use `CasualFormula` (PopularityAndQuality, PopularityOnly, PopularityTimesQuality) and `StackingRule` (Grouped, Additive, Multiplicative) as independent test settings. Apply economy once in the selected formula. Neither alternative changes the final rounding order.
+Keep the [old buyer formulas](../Sales.md#previous-purchase-formulas-for-comparison) for comparison. Choose `StackingRule` (Grouped, Additive, Multiplicative) independently. Apply economy once in the selected formula. Neither alternative changes the final rounding order.
 
 ### Sales history
 
@@ -81,7 +85,16 @@ classDiagram
     +int AbsoluteWeek
     +long CopiesSold
     +decimal Revenue
+    +PublicationFormat Format
+    +GroupPurchases[] Buyers
   }
+  class GroupPurchases {
+    <<struct>>
+    +long Series
+    +long PublisherOnly
+    +long Outside
+  }
+  SalesResult *-- GroupPurchases : temporary
   class SalesLedger {
     +List~MonthRelease~ CurrentMonth
     +Dictionary~Guid, PublisherSales~ Publishers
@@ -212,8 +225,8 @@ Read the cutoff from the last occupied row of a full list. [Sales](../Sales.md#a
 
 | Type | Owning system | Used for |
 | --- | --- | --- |
-| `Manga`, `Genre` | Manga | Popularity, chapter score, yearly stats |
-| `GroupGains`, `SeriesFanBase`, `DemographicGroup` | [Fans](Fans.md#class-diagram) | Target readership and pre-sale fans across eight groups |
+| `Manga`, `Genre`, `PublicationFormat` | [Manga](Manga.md#active-title) | Due week, quality, Hype, format and annual stats |
+| `GroupGains`, `SeriesFanBase`, `PublisherFanBase`, `DemographicGroup` | [Fans](Fans.md#class-diagram) | Genre readers, both opening followings and overlap |
 | `YearlyMangaStats` | [Manga](Manga.md#annual-totals) | Weekly copies and annual title statistics |
 | `TopFiftyMenu` | [Publishers](Publishers.md#class-diagram) | Selected sort and profile links |
 | `MonthlyReportView`, `AchievementTracker` | Calendar and Simulation, Game Modes | Closed report and achievement evaluation |
@@ -224,14 +237,14 @@ All IDs are `Guid` (`System.Guid`).
 
 | Member | Rule |
 | --- | --- |
-| `FanPurchases()` | 70% of existing series fans, counted before this release's new fans |
-| `RemainingAudience()` | `max(0, genre audience − existing series fans)`; the 130% ceiling is only for fan gains |
-| `CasualBuyers()` | Prototype: `remaining × (0.70 × P + 0.30 × Q) × 0.02`. Alternatives: `remaining × P × 0.02` or `remaining × P × Q × 0.02` (P, Q as 0–1) |
+| `PublisherRate()` | Publisher-only buyers use 70% quality and 30% Hype, divided by 100. All series followers count once at base, including shared followers. |
+| `OutsideDemand()` | Reach 5% of readers left after series followers, limited to readers in neither group. Apply 70% Hype and 30% quality, divided by 100. |
 | `SalesBonuses.Sum()` | Add specialty, the group’s [running boost](../Marketing.md#demographic-targeting) and title award bonus once. The publisher award bonus affects new publisher fans only. |
 | `LegendMultiplier()` | Standard 1; Legend 5 at chapter quality 70+, 0.5 below |
-| `CopiesSold()` | Round the summed group subtotals × economy × difficulty × Legend × schedule once. Use ×1 weekly, ×1.5 every two weeks and ×3 monthly or one-shot. |
-| `PriceTable.PricePerCopy()` | 1980 $1.50, 1990 $1.75, 2000 $2.00, 2010 $2.25, 2020 $2.50 |
-| `SalesResult.Revenue` | Rounded copies × actual release price, posted once to the weekly ledger. |
+| `LateFactor()` | Read the saved due week before Manga resets it. Deduct 10% per started schedule interval late, at most 80%. Use the [Sales settings](../Settings.md#sales-and-rankings). |
+| `SettleGroups()` | Apply ×1 weekly, ×1.5 biweekly or ×3 monthly or one-shot to outside demand alone. [Cap, apply delay and round](../Sales.md#sales-modifiers-and-pricing). Group counts sum to total copies. |
+| `PriceTable.PricePerCopy()` | [Magazine $0.50 or self-published $1.00](../Sales.md#publication-format). |
+| `SalesResult.Revenue` | Whole copies × selected price. Keep counts in `Buyers` for conversion, then discard them. |
 | `MarketShare.AllShares()` | Publisher copies ÷ market copies in the last 12 weeks. Return zero on an empty market. |
 | `TopFiftyRanking.Build()` | Titles with at least one release this calendar year; resets each January; compares the same elapsed weeks |
 | `MetricFor()` | Total copies (default); average copies per chapter; total revenue; average chapter quality; lifetime fans (archived titles included); year-over-year growth (N/A for missing or zero prior totals, listed last) |
@@ -247,21 +260,22 @@ How Sales connects to the other systems. On the left are the systems that send i
 flowchart LR
   subgraph IN["Feeds into Sales"]
     direction TB
-    MAN["<b>Manga</b><br/>popularity, chapter score, release"]
-    FAN["<b>Fans</b><br/>existing series fans, genre audience,<br/>specialty"]
+    MAN["<b>Manga</b><br/>score, Hype, format and dates"]
+    FAN["<b>Fans</b><br/>genre, followers and overlap"]
     MKT["<b>Marketing</b><br/>running campaign boost"]
     AW["<b>Awards</b><br/>4-week series bonus"]
     EVT["<b>Events</b><br/>economy factor"]
     MK["<b>Mangaka</b><br/>Legend status"]
     GM["<b>Settings</b><br/>purchase rates, prices and difficulty"]
     TR["<b>Trends</b><br/>bigger genre audience"]
-    CAL["<b>Calendar</b><br/>decade price, January reset"]
+    CAL["<b>Calendar</b><br/>week and January reset"]
   end
 
   S(["<b>Sales</b>"])
 
   subgraph OUT["Reads from Sales"]
     direction TB
+    FANO["<b>Fans</b><br/>buyers by group and source"]
     FIN["<b>Finances</b><br/>release revenue"]
     PRE["<b>Prestige</b><br/>revenue points"]
     TRO["<b>Trends</b><br/>copies by genre"]
@@ -283,6 +297,7 @@ flowchart LR
   GM --> S
   TR --> S
   CAL --> S
+  S --> FANO
   S --> FIN
   S --> PRE
   S --> TRO
@@ -304,7 +319,7 @@ flowchart LR
   class GM,CAL,CALO,ACH setup
   class MK,MKO people
   class MAN,CON,MANO pub
-  class FAN,MKT,TR,TRO aud
+  class FAN,FANO,MKT,TR,TRO aud
   class FIN co
   class AW,EVT,PRE,AWO,PUB comp
   class S core
@@ -314,15 +329,16 @@ flowchart LR
 
 | Connection | What passes between them |
 | --- | --- |
-| Manga → Sales | The release, its schedule, popularity and chapter score |
-| Fans → Sales | Existing series fans (70% buy); the genre audience for casual buyers; specialty +15% / +5% |
+| Manga → Sales | Due and actual weeks, schedule, score, Hype and format |
+| Fans → Sales | Genre readers, series fans, matching publisher fans, shared followers and specialty |
 | Marketing → Sales | Running campaign boost, full for target groups and partial for crossover groups |
 | Awards → Sales | For four weeks, +10% for the first series win and +5 percentage points per extra win, capped at +30% per title |
 | Events → Sales | The economy factor, such as 0.90 in a 10% recession |
 | Mangaka → Sales | A Legend's chapters sell ×5 at quality 70+ and ×0.5 below |
-| Settings → Sales | Purchase rates, formula options, prices and the difficulty sales multiplier. |
+| Settings → Sales | Purchase rates, late loss and cap, formula options, prices and the difficulty sales multiplier. |
 | Trends → Sales | Read target audiences after trend adjustments through Fans. Never add a direct trend multiplier. |
-| Calendar → Sales | The decade sets the price per copy; the Top 50 resets in January |
+| Calendar → Sales | Publication week and January Top 50 reset |
+| Sales → Fans | Convert publisher-only and outside buyers once using the release format. Schedule and delay already applied. |
 | Sales → Finances | Each release's revenue is posted to the weekly ledger |
 | Sales → Prestige | +1 prestige point per $10,000 of revenue |
 | Sales → Trends | Copies by genre across all publishers rank next year's trends |

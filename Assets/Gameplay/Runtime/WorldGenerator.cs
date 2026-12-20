@@ -21,13 +21,15 @@ namespace MyMangaPublisher.Gameplay
             game.Add(player);
             if (!test) AddRivals(game,companies);
 
+            // Changing expertise must not shift names, traits, IDs or the mangaka stream.
+            var expertise = new GameRandom(settings.seed ^ 0x45585054);
             var names = new NameGenerator(staff.Next);
             // Keep only the opening editors for setup. Never select by dictionary order.
             var opening = new Employee[test ? 4 : 3];
             int editorCount = test ? opening.Length : settings.editors;
             for (int i = 0; i < editorCount; i++)
             {
-                var editor = Worker(settings,staff,names,Role.Editor);
+                var editor = Worker(settings,staff,names,Role.Editor,expertise);
                 game.Add(editor);
                 if (i < opening.Length) opening[i] = editor;
                 if (test) game.Employ(editor,player);
@@ -93,13 +95,13 @@ namespace MyMangaPublisher.Gameplay
             "Eats at Desk","Iron Bladder","Talent Scout","Tough Love","Nurturer","Perfectionist","Smooth Talker","Lone Wolf" };
 
         // Min/max primary skill, min/max level, main and secondary expertise.
-        static readonly (int low,int high,int minLevel,int maxLevel,int main,int other)[] Candidates =
+        static readonly (int low,int high,int minLevel,int maxLevel,int main,int other,int mainMin,int mainMax)[] Candidates =
         {
-            (10,25,1,5,10,5), (25,40,1,10,25,10), (40,60,5,15,40,15),
-            (60,80,10,25,55,20), (80,100,15,30,70,25)
+            (10,25,1,5,10,5,10,15), (25,40,1,10,25,10,15,30), (40,60,5,15,40,15,30,50),
+            (60,80,10,25,55,20,50,70), (80,100,15,30,70,25,70,90)
         };
 
-        static Employee Worker(GameSettings settings, GameRandom rng, NameGenerator names, Role role)
+        static Employee Worker(GameSettings settings, GameRandom rng, NameGenerator names, Role role, GameRandom editorExpertise = null)
         {
             int roll = rng.Range(1,100);
             int tier = roll <= 40 ? 1 : roll <= 70 ? 2 : roll <= 88 ? 3 : roll <= 97 ? 4 : 5;
@@ -115,8 +117,9 @@ namespace MyMangaPublisher.Gameplay
                 var department = i < 8 ? Role.Editor : i < 11 ? Role.Marketer : Role.Researcher;
                 employee.skills[i] = role == department ? rng.Range(band.low,band.high) : rng.Range(1,20);
             }
+            int main = editorExpertise?.Range(band.mainMin,band.mainMax) ?? band.main;
             for (int i = 0; i < 6; i++)
-                employee.expertise[i] = (Genre)i == employee.mainGenre ? band.main : band.other;
+                employee.expertise[i] = (Genre)i == employee.mainGenre ? main : band.other;
             var traits = new string[role == Role.Editor ? StaffTraits.Length : 6];
             Array.Copy(StaffTraits,traits,traits.Length);
             rng.Shuffle(traits);

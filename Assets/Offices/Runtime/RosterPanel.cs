@@ -242,7 +242,7 @@ namespace MyMangaPublisher.Offices
         }
 
         static readonly string[] MangakaTierLabels = { "Amateur", "Semi-Pro", "Professional", "Veteran", "Super Elite" };
-        static readonly string[] SkillLabels = { "Scouting","Story","Art direction","Scheduling","Mentoring",
+        static readonly string[] SkillLabels = { "Scouting","Ideation","Encouragement","Scheduling","Mentoring",
             "Morale","Negotiation","Management","Creativity","Budgeting","Targeting","Research" };
 
         void DrawProfile()

@@ -46,10 +46,10 @@ Use the player flag to distinguish the player from rivals. Only rivals have a pu
 | 4 | 15% | $1,500,000 |
 | 5 | 10% | $4,000,000 |
 
-- **Staff.** Rivals can lose employees to poaching. Track skills, levels and salaries. Normally assume 100% productivity and skip mood, stress, facilities and burnout. Apply [temporary overload](#temporary-overload-after-relegation) during relegation.
-- **Editors only.** Rival publishers hire editors from the [shared pool](Employees.md#hiring-firing-and-poaching) after the player picks a starting editor. Reserve 30% of starting funds for first-year editor salaries. Hire the best affordable editors within both budget and headcount limits. A limit does not guarantee a full roster.
+- **Staff.** Rivals can lose employees to poaching. Track skills, levels and salaries. Assume 100% employee productivity and skip ordinary employee mood, stress, facilities and burnout checks. The [mangaka’s working conditions](#rival-series-simulation) still affect production. Apply [temporary overload](#temporary-overload-after-relegation) during relegation.
+- **[Planned hiring](Prototype.md#roadmap).** Rival publishers hire only editors from the [shared pool](Employees.md#hiring-firing-and-poaching) after the player picks a starting editor. Reserve 30% of starting funds for first-year editor salaries. Hire the best affordable editors within both budget and headcount limits. A limit does not guarantee a full roster.
 - **Pitches.** Rival editors roll for [original pitches](Editors.md#pitches) monthly, even if the player never declines one. Full editors cannot roll. Use the [monthly quality projection](Editors.md#weighted-pitch-selection) for selection. Editors applies its [prestige thresholds](Editors.md#declined-pitches) only to pitches the player declined. Contracts checks [target eligibility and rival interest](Contracts.md#rival-bid-chances) once per opportunity before bidding. Recheck eligibility as required for revised offers without rerolling interest.
-- **Production.** Assign one editor per running title. Check actual [available slots](#editor-slot-reservations) before pursuing work. An unfilled job provides no manga slots.
+- **Production.** Assign one [main-genre editor](Editors.md#starting-genre-expertise) per running title. Check the editor’s specialty and [available slots](#editor-slot-reservations) together. If no specialist is available, defer the title.
 - **Other departments.** Rivals hire no marketers or researchers in the prototype. Unemployed candidates still follow the [12-month replacement rule](Employees.md#tracking-unemployment).
 - **Resizing.** Apply the editor limit immediately when prestige changes. Schedule the [office move](#rival-office-moves) separately.
 - **New titles.** Most rival titles should come from editor pitches, including eligible pitches declined elsewhere. Review the share of new titles from pitches versus targeted recruitment during testing. All rival styles follow the [selective bidding rules](Contracts.md#rival-bid-chances). The current publisher can respond to an advance offer for its own mangaka.
@@ -95,7 +95,7 @@ Change the occupied tier and [settle the move](Finances%20and%20Economy.md#month
 | 4 | 100,000 |
 | 5 | 500,000 |
 
-Use the opening total for [LastYearFans](Prestige%20and%20Progression.md#annual-fan-points). These fans count once as publisher followers. They earn no opening prestige or award points. Calculate each title’s initial followers separately under the normal release rules. Later tier changes never reset the audience.
+Use the opening total for [LastYearFans](Prestige%20and%20Progression.md#annual-fan-points). These fans count once as publisher followers. They earn no opening prestige or award points. Each new title starts at zero. Use [common sales and format rules](Sales.md#base-purchases-per-release) and [buyer conversion](Fans.md#market-saturation) from the first release. Existing titles retain their followers. Later tier changes never reset the audience.
 
 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Balance risk.** Test whether the Tier 4–5 starting advantage compounds too quickly. Compare first-year sales, net fan change and promotions by starting tier with [14A occupancy](#starting-rival-manga) held constant. Check how often a smaller rival can catch up and how quickly inactive audiences decline.
 
@@ -111,7 +111,7 @@ Use the opening total for [LastYearFans](Prestige%20and%20Progression.md#annual-
 | 4 | 70% | 7 | 17 |
 | 5 | 80% | 8 | 19 |
 
-The target counts active titles only. Respect available mangaka, affordability, staffed capacity and any enabled [title ceiling](Settings.md#how-to-limit-rival-manga). Assign each title to a real editor. Leave a shortfall if the target cannot be met. For example, a Tier 3 rival with 24 slots targets 14 series. If only 12 are affordable, start with 12 and leave 12 slots open. A replacement rival uses its own roster and Tier 1 target.
+The target counts active titles only. Respect available mangaka, affordability, staffed capacity and any enabled [title ceiling](Settings.md#how-to-limit-rival-manga). Assign each title to a real editor whose main genre matches it. Leave a shortfall if the target cannot be met. For example, a Tier 3 rival with 24 slots targets 14 series. If only 12 are affordable, start with 12 and leave 12 slots open. A replacement rival uses its own roster and Tier 1 target.
 
 ### Rival editor limits
 
@@ -127,11 +127,11 @@ Use the rival’s current prestige × 10. The player’s staffing capacity remai
 
 On relegation, dismiss only editors above the new headcount limit. **Dismissals = max(0, current editor count − 10 × new prestige tier).** For example, a drop to tier 3 dismisses seven editors from a roster of 37 and none from a roster of 28.
 
-Rank editors by the mean of their [eight Editing skills](Employees.md#salary-and-raises) and dismiss the lowest averages first until the roster meets the limit. Exclude genre expertise, overall level and skills from other departments. Return dismissed editors to the shared pool and start their unemployment clock that month. Reassign active titles to free slots before pending bids.
+Rank editors by the mean of their [eight Editing skills](Employees.md#salary-and-raises) and dismiss the lowest averages first until the roster meets the limit. Exclude genre expertise, overall level and skills from other departments. Return dismissed editors to the shared pool and start their unemployment clock that month. Reassign active titles to matching specialist slots before pending bids.
 
 ### Temporary overload after relegation
 
-**Prototype rule.** Fill free slots first. Distribute any remaining series among retained editors and keep every title running. Use the [editor overload calculation](Editors.md#editor-overload), including Workaholic and Workload Planning. Apply the current production penalty once to each affected release. Apply stress once per affected editor at weekly close, even in a week without releases. Stop the penalties as the excess clears. Skip ordinary rival workplace checks.
+**Prototype rule.** Fill matching specialist slots first. Distribute remaining series among retained editors of the correct genre. Hold unsupported series until a matching editor is available. Use the [editor overload calculation](Editors.md#editor-overload), including Workaholic and Workload Planning. Apply the production penalty once to each affected weekly contribution. Apply stress once per affected editor at weekly close, even in a week without releases. Stop the penalties as the excess clears. Skip ordinary rival workplace checks.
 
 Block new titles while anyone is overloaded. Withdraw unsupported bids and use newly available slots to relieve overload first. Resume new signings when everyone is within capacity and a slot is free.
 
@@ -139,13 +139,15 @@ For example, 80 active series and 70 normal slots leave 10 temporary assignments
 
 ### Editor slot reservations
 
+**Planned staffing.** [Phase 3](Prototype.md#roadmap) covers how a rival selects an eligible employee, hires another specialist or defers work. The production check accepts or rejects an editor already supplied to the simulator.
+
 Use the same level-based manga slots for every publisher. Prestige caps the rival’s editor headcount. An individual editor’s overall level determines their title capacity.
 
-**Free slots per editor = max(0, normal manga slots − assigned titles − pending reservations).** Sum free slots across editors. For example, levels 4, 9 and 17 provide 1 + 2 + 3 = 6 slots. With five running series and one pending bid, the publisher has zero free slots.
+**Free slots per editor = max(0, normal manga slots − assigned titles − pending reservations).** Sum free slots across editors for headcount planning. For a particular manga count only editors whose main genre matches. For example, levels 4, 9 and 17 provide 1 + 2 + 3 = 6 slots. With five running series and one pending bid, the publisher has zero free slots.
 
-1. Before considering an incoming pitch, a declined pitch or an outbound bid for new work, check for a free slot on an actual editor. With none free, skip the search or bid. Use free slots after reservations for monthly pitch odds.
+1. Before considering an incoming pitch, a declined pitch or an outbound bid for new work, check for a free slot on an editor whose main genre matches the title. With none free, skip the search or bid. Use free slots after reservations for monthly pitch odds.
 2. Reserve one slot on an eligible editor when pursuing a new title. Count the reservation once across all three offers or weeks. The best scout may advise the bid even if a different editor holds the slot.
-3. Recheck capacity before submitting and signing. If an editor leaves, reassign active titles first, then move outstanding reservations to free slots. Withdraw an unsupported bid before it can win. Never double-book a slot.
+3. Recheck specialty and capacity before submitting and signing. If an editor leaves, reassign active titles first, then move outstanding reservations to matching free slots. Withdraw an unsupported bid before it can win. Never double-book a slot.
 4. For a winning advance bid, keep the slot reserved until the current contract actually ends, including Conclusion extensions. At that boundary, [confirm the agreement](Contracts.md#pending-advance-agreements) using the reservation or another eligible editor. If the publisher cannot proceed, release the slot and return the eligible mangaka to the pool immediately. Convert the reservation into an assignment when the new work starts. Keep it between weekly rounds. Release it on final refusal, withdrawal, loss or expiry. Renewing the same active title uses its existing slot. An approach for new work cannot rely on a projected vacancy.
 
 #### Looking up a reservation
@@ -184,22 +186,30 @@ At weekly close, use [Finances](Finances%20and%20Economy.md#bankruptcy) to check
 
 ## Rival series simulation
 
-Use the [chapter production schedule](Chapter%20Quality.md#production-schedules) to generate one baseline per arc and one saved score per release.
+**Implemented in Unity.** The simulator checks the assigned editor’s [saved main genre](Editors.md#starting-genre-expertise) against the manga’s genre at startup and weekly close. A Kodomo specialist cannot start a Shonen title for a rival, even with an open slot. A mismatched title from an older save keeps its history and progress but earns no new points and cannot release until the assignment matches. Players can assign across genres.
+
+Resolve each active rival title once at weekly close. Read the [AI production controls](Settings.md#rival-production-difficulty) once for the batch. See the [change log](Changelogs/Change%20Log%201%20Sales%20and%20AI%20Publishing.md#ai-publishing) for the previous Balanced model.
 
 1. **Arc length.** [Choose and save the chapter count](#rival-arc-length) once at arc start. Apply the usual length penalty to fit before calculating the baseline.
-2. **Arc baseline.** At arc start, save **100 × adjusted points per step × scheduled steps × arc fit ÷ cycle maximum × arc factor**. Enter fit as a fraction and draw the arc factor once from 0.90 to 1.10 to represent ordinary mood, editor input and stress. Use the [scheduled maximum](Chapter%20Quality.md#production-schedules) and keep the result unrounded.
-3. **Chapters.** At publication, multiply the saved baseline by an independent chapter factor from 0.90 to 1.10 and by **1 − current overload penalty** expressed as a fraction. Use zero penalty for unaffected editors. Clamp to 0–100 and round once to a whole score. Save that score for sales, fans, prestige, awards and chapter history. Never reroll on load, compound from a previous score or apply player production modifiers again.
+2. **Arc baseline.** At arc start, save **adjusted points per tick × arc fit × arc factor**. Enter fit as a fraction and draw the arc factor once from 0.90 to 1.10 for arc variation. Keep the per-tick result unrounded.
+3. **Weekly production.** All 8–12 actions from the assigned editor’s overall level produce points. Recompute the following values once from the current editor. Do not simulate individual actions, roll work events, drain moods, reserve recovery ticks or start new burnout breaks. Complete any already active legacy hiatus under its previous recovery rule.
+   - Motivation = max(20, Encouragement). Inspiration = max(20, Ideation). Stress = min(80, 100 − Scheduling).
+   - With skill influence k = 0.40, each mood factor is `1 − 0.0075 × k × (100 − mood)`. Stress subtracts `0.002 × k × stress` from the additive modifier. At these settings, motivation and inspiration each retain at least 70% and stress deducts at most 6.4 percentage points.
+   - Apply [genre expertise, traits and overload](Chapter%20Quality.md#chapter-modifier-values) at full strength. Multiply the locked arc rate by both mood factors and the combined modifier, with a minimum of zero. Multiply by the usable tick count, **1.50** points per tick and the rival difficulty multiplier once. Add only this week’s points to chapter progress.
+   - **Publication.** Only when due, multiply accumulated points by one chapter factor from 0.90 to 1.10 and score with curve B. Save the result. No tick processing, extra weekly rolls or player prompts. Use a separate saved rival random stream.
 4. **Quality averages.** Update the arc and series totals and counts at publication. Use the unrounded mean of published chapter scores for each arc or series, including the closing chapter. The baseline serves only to generate scores.
 5. **Genre XP.** Each simulated publication grants the mangaka [genre XP](Mangaka.md#genres) once in the published genre. Generating the arc baseline grants none.
 6. **Everything else.** Popularity, fans, sales, awards and legends follow the same rules as your manga, so the two can be compared directly.
 
-**Score check.** With 5 adjusted points per step, 10 weekly steps, 86% fit, a 110-point maximum and both random factors at 1, the baseline is 100 × 5 × 10 × 0.86 ÷ 110 ≈ 39.09. The published score is 39. With a 15% overload penalty it is 33. The baseline stays unchanged.
+**Normal difficulty check.** Ten ticks, a locked rate of 4, neutral traits and genre modifiers, and all three support skills at 50 give 50 Motivation, 50 Inspiration and 50 stress. Weekly points = 10 × 4 × 0.85 × 0.85 × 0.96 × 1.50 = 41.616. With a release factor of 1, a weekly chapter scores **68%**. Player production and the existing fan thresholds are unchanged.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Performance</strong></span> **Rival production trial.** Check specialist assignment, weekly processing, allocation and release spikes against the [performance baseline](Performance.md#rival-production-comparison). Keep the active list and participant references. No per-tick scan or per-week lookup across the whole candidate pool.
 
 ### Rival arc length
 
-**14E · B, testing.** Use the assigned editor’s [effective editor skill](Editors.md#skills) for the series genre, keeping fractional values. For arcs with a length penalty, use the [schedule-adjusted range and no-penalty band](Story%20Arcs.md#length-and-selection).
+**14E · B, testing.** Use the assigned editor’s [editor genre expertise](Editors.md#skills) for the series genre, keeping fractional values. For arcs with a length penalty, use the [schedule-adjusted range and no-penalty band](Story%20Arcs.md#length-and-selection).
 
-**Chance of landing inside the band = 20% + 70% × (effective editor skill ÷ 100).** Skill 0 gives 20%, skill 50 gives 55% and skill 100 gives 90%.
+**Chance of landing inside the band = 20% + 70% × (editor genre expertise ÷ 100).** Skill 0 gives 20%, skill 50 gives 55% and skill 100 gives 90%.
 
 Roll once. On success, choose uniformly among whole chapter counts inside the band. On failure, choose uniformly among all valid counts outside it. If every valid count is inside, select directly from that range. Keep the chosen length through editor changes and reloads. One-shots and Conclusion arcs retain their fixed lengths.
 

@@ -97,7 +97,7 @@ At 500 or more employees or after adding several roles, review [employee pool sc
 
 - **Skill XP.** Each skill runs 1 to 100, and the next point costs (current skill × 10) XP. Skills rise slowly through work.
 - **Overall level.** Levels range from 1 to 30. The next level costs current level × 10 overall XP.
-- **Overall XP.** Employees also earn 1 overall XP for every 10 departmental skill XP. Keep the skill XP and carry remainders across roles. For example, 6 Story XP and 4 Scheduling XP grant 1 overall XP. Exclude [genre XP](#genre-expertise-xp). Test slot unlock times across roles.
+- **Overall XP.** Employees also earn 1 overall XP for every 10 departmental skill XP. Keep the skill XP and carry remainders across roles. For example, 6 Ideation XP and 4 Scheduling XP grant 1 overall XP. Exclude [genre XP](#genre-expertise-xp). Test slot unlock times across roles.
 
 | Level | Unlock |
 | --- | --- |
@@ -119,7 +119,7 @@ Award XP for work performed. Moving an editor into research grants no XP until t
 | --- | --- | ---: |
 | Present a pitch, even if declined | Scouting | 10 per pitch presented |
 | Negotiate a contract | Negotiation | 10 per negotiation |
-| Complete a chapter as its editor | Story, Art Direction and Scheduling | 5 each |
+| Complete a chapter as its editor | Ideation, Encouragement and Scheduling | 5 each |
 | Support an assigned mangaka during active production | Mentoring and Morale | 5 each per mangaka per active production week |
 | Manage employees | Management | 2 per employee managed per week |
 | Contribute research points to a project | Research | 1 base XP per 10 [credited RP](Research.md#final-contribution-and-xp). Keep fractions. Excess RP earns no XP. |
@@ -127,7 +127,7 @@ Award XP for work performed. Moving an editor into research grants no XP until t
 
 **82 · Weekly support (B, testing).** Count each assigned mangaka once per active week. Skip fully paused weeks. Publication adds no extra Mentoring or Morale XP. Before modifiers, four active weeks on a monthly chapter or one-shot give 20 XP in each skill. One title active for all 48 weeks gives 240 in each at any release frequency.
 
-**Example without modifiers or prior XP carryover.** Chapter completion alone gives 5 XP each to Story, Art Direction and Scheduling. Those 15 departmental XP grant 1 overall XP with 5 carried forward. If the editor also supported one mangaka that week, add 5 Mentoring and 5 Morale XP. The week then totals 25 departmental XP, or 2 overall XP with 5 carried forward. The 5 [genre XP](#genre-expertise-xp) stay separate.
+**Example without modifiers or prior XP carryover.** Chapter completion alone gives 5 XP each to Ideation, Encouragement and Scheduling. Those 15 departmental XP grant 1 overall XP with 5 carried forward. If the editor also supported one mangaka that week, add 5 Mentoring and 5 Morale XP. The week then totals 25 departmental XP, or 2 overall XP with 5 carried forward. The 5 [genre XP](#genre-expertise-xp) stay separate.
 
 For work performed together, apply the [editor–mangaka XP multiplier](Relationships.md#editormangaka-relation-and-xp) once to each partner’s eligible XP. Preserve fractions. A relation of 50 increases 5 base XP to 5.5. Other work receives no bonus from that pair.
 
@@ -172,7 +172,7 @@ Calculate a separate average for each department using the employee’s current 
 
 | Department | Skills included | Calculation |
 | --- | --- | --- |
-| [Editing](Editors.md#skills) | Scouting, Story, Art Direction, Scheduling, Mentoring, Morale, Negotiation and Management | Sum ÷ 8 |
+| [Editing](Editors.md#skills) | Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale, Negotiation and Management | Sum ÷ 8 |
 | [Marketing](Marketing.md#marketers) | Creativity, Budgeting and Targeting | Sum ÷ 3 |
 | [Research](Research.md#researchers) | Research | Research rating |
 
@@ -247,7 +247,7 @@ On hire, add the publisher ID to a short list of employers only if it is new. Al
 
 For editors, this score is the editor–publisher relation. Each month employed grants a base +1 through Relationships. Loyal increases gains. Unmet office needs and refused raises reduce the score. See [relation changes](Relationships.md#employeepublisher-relation).
 
-In the prototype, [rivals](Publishers.md#ai-publishers) hire editors only. Track skills, levels and agreed salaries. Assume 100% productivity and skip ordinary facilities, mood, stress and burnout checks. Apply quality and stress penalties only to affected editors during [temporary overload after relegation](Publishers.md#temporary-overload-after-relegation).
+The [rival staffing plan](Publishers.md#ai-publishers) covers editors only. Track skills, levels and agreed salaries. Assume 100% employee productivity and skip ordinary workplace checks for facilities, mood, stress and burnout. The editor’s skills still set the [rival mangaka’s working conditions](Publishers.md#rival-series-simulation). Apply quality and stress penalties only to affected editors during [temporary overload after relegation](Publishers.md#temporary-overload-after-relegation).
 
 ## Shared traits
 

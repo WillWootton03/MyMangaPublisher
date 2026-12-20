@@ -34,7 +34,7 @@ A prestige-gated node can only be started at that level or higher. Research alre
 2. Use the [shared clock](Calendar%20and%20Simulation.md#period-processors). While the rate is steady, the next possible completion is **remaining RP ÷ combined RP per week** weeks away. If that instant falls inside a work step, process the credit at that instant. Recalculate after staffing, room, skill or modifier changes, crediting elapsed work at the old rate first. A paused clock earns nothing. A zero-output project waits for a change.
 3. Pool contributions for the same instant before testing completion. **Check every RP credit immediately.** At or above the requirement, cap progress, apply the unlock or report once, release the participating teams and notify waiting systems at that instant. Resolve credits before a deadline or year reset at the same instant. No extra credit at the end of the step or week. A new assignment can use only time after it starts.
 
-**Early finish.** At 95/100 RP with 100 RP per week after modifiers, the last 5 RP take 0.05 weeks. The unlock is available halfway through the first of the ten steps, at 5% of the week.
+**Early finish.** At 95/100 RP with 100 RP per week after modifiers, the last 5 RP take 0.05 weeks. The unlock is available 60% through the first of twelve ticks, at 5% of the week.
 
 ### Final contribution and XP
 
@@ -79,6 +79,7 @@ The six branches are Genres and topics, Story arcs, Office, Business, Staff and 
 | Loan interest I to V | Business | One per decade | Each level subtracts 5% of the [locked bank rate](Finances%20and%20Economy.md#bank-loan-payments-and-rate-changes) before event changes. Five levels total 25%. | By tier |
 | Contract costs I to V | Business | One per decade | -2% contract costs each | By tier |
 | Per chapter contracts | Business | After your first one-shot release | Unlock per-chapter contracts | 200 RP + $10,000 |
+| [Self-publishing](Sales.md#publication-format) | Business | Prestige 2 | Unlock standalone chapters alongside magazines. 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Test prestige 3 if magazines become obsolete. | 500 RP + $25,000 |
 | Per-arc contracts | Business | Prestige 2 | Unlock [one-arc agreements](Contracts.md#contract-types) | 500 RP + $25,000 |
 | Per time period contracts | Business | Prestige 3 | Unlocks the Per time period contract | 900 |
 | Per completed manga contracts | Business | Prestige 4 | Unlocks the Per completed manga contract | 1,400 |
@@ -92,6 +93,7 @@ The six branches are Genres and topics, Story arcs, Office, Business, Staff and 
 | Assistants I to V | Production | One per prestige level | +3% mangaka points each | By tier |
 | Mangaka health I to V | Production | One per prestige level | -5% mangaka stress gain each | By tier |
 | Creative support I to V | Production | One per prestige level | +2 mangaka inspiration each | By tier |
+| Weekly presets | Production | One unlock per split preset | Encouragement, Ideation, Balanced, Take It Easy, Creative Recovery, Relaxed Production. See [weekly pacing](Mangaka.md#pace-stress-and-moods). | RP and cash costs pending |
 
 ### Staff recruitment
 
@@ -109,7 +111,7 @@ These projects use the standard cost for their required prestige tier. Recruitme
 
 - **Genres and topics.** Unlock the two chosen genres. In a regular Campaign, pick three distinct topics, one suited to each genre and one neutral to both. If necessary, use a third topic neutral to the main genre. Reserve Superhero for its scripted pitch whenever the tutorial is enabled. The demo uses [fixed topics](Game%20Modes%20and%20Tutorial.md#tutorial-and-demo). Mark the three topics as researched before [generating fans](Fans.md#starting-topic-distribution). All other genres can be researched immediately.
 - **Office.** Start with 1980s items. Research later upgrades in any room order. Equipment and benefits appear in [Offices](Offices.md#assets).
-- **Business.** Start with only the [one-shot contract](Contracts.md#contract-types). Bank loans start with a one-year term. See [Finances](Finances%20and%20Economy.md#bank-borrowing-limit) for borrowing limits.
+- **Business.** Start with only the [one-shot contract](Contracts.md#contract-types). Bank loans start with a one-year term. See [Finances](Finances%20and%20Economy.md#bank-borrowing-limit) for borrowing limits. Magazines are available immediately. Self-publishing is a separate permanent Business node at prestige 2. Apply the usual tier 2 cost and RP rules. Unlocking a format does not change old releases or contract types.
 
 ## Story arc research
 

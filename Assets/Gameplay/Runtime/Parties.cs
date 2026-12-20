@@ -66,8 +66,10 @@ namespace MyMangaPublisher.Gameplay
         public decimal Benchmark(GameSettings settings) => settings.salaryFactor *
             (level + Math.Max(Average(Role.Editor),Math.Max(Average(Role.Marketer),Average(Role.Researcher))));
 
-        public float EffectiveEditing(Genre genre) =>
-            .35f * (Rating(Skill.Story) + Rating(Skill.ArtDirection)) + .30f * expertise[(int)genre];
+        public int WeeklyTicks => level >= 24 ? 12 : level >= 18 ? 11 : level >= 12 ? 10 : level >= 6 ? 9 : 8;
+        // One live editor effect. A second event supersedes both the target and expiration.
+        public string effectTitle;
+        public int effectEndWeek, productionBonus;
         public float EffectiveScouting(Genre genre) => .70f * Rating(Skill.Scouting) + .30f * expertise[(int)genre];
 
         public void CreditSkill(Skill skill, float amount)
@@ -106,7 +108,8 @@ namespace MyMangaPublisher.Gameplay
         public Passion[] passions = new Passion[6];
         public Genre preferred, disliked;
         public int fans;
-        public float inspiration = 50, motivation = 50, creativity = 50;
+        public float inspiration = 50, motivation = 50;
+        public const int Creativity = 50;
         public int PreferredPrestige
         {
             get

@@ -41,7 +41,7 @@ For a ranked selection, read the [effective settings](Settings.md#trends-and-eve
 
 For example, the male teen weights total 87. With 8,700 male teens, the baseline is 500 Kodomo, 5,500 Shonen, 800 Shojo, 1,200 Seinen, 300 Josei and 400 Gekiga readers. A major Shonen trend raises that group’s Shonen audience to 6,875 for the year.
 
-The calculation affects the market only. Follow [Fans](Fans.md#starting-fans-and-classification) for the publisher’s 830 starting fans.
+This calculation allocates the [reader market](Fans.md#reader-market). Publisher fans are separate. The [player starts at zero](Fans.md#starting-fans-and-classification) by default.
 
 ## Trend selection by world setting
 

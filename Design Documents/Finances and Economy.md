@@ -22,7 +22,7 @@ Track publisher cash weekly. A bank loan or one-time family bailout can help the
 
 Use decimal amounts for the ledger, payments, balances and projections. Keep decimal precision through each calculation. Round for display and settle any residual amount on the last payment. Use one unit for rates internally (5% = 0.05 and +2 percentage points = +0.02).
 
-Post cash flows weekly. Credit each chapter’s [full revenue](Sales.md#release-timing) at publication. The weekly cash check includes that entry once. Opening the next week or issuing a monthly report never pays it again. Close each [four-week month](Calendar%20and%20Simulation.md#the-simulation-clock) after collecting any monthly loan payments, then issue the report. Each full repayment year has 12 payments. See [difficulty](Game%20Modes%20and%20Tutorial.md#difficulty) for starting loan amounts and multipliers.
+Post cash flows weekly. Credit each chapter’s [full revenue](Sales.md#release-timing) at publication. Multiply settled copies by the [format price](Sales.md#publication-format) of $0.50 in a magazine or $1.00 when self-published. This is gross revenue before ordinary contract costs. The weekly cash check includes that entry once. Opening the next week or issuing a monthly report never pays it again. Close each [four-week month](Calendar%20and%20Simulation.md#the-simulation-clock) after collecting any monthly loan payments, then issue the report. Each full repayment year has 12 payments. See [difficulty](Game%20Modes%20and%20Tutorial.md#difficulty) for starting loan amounts and multipliers.
 
 ### Starting loan payoff gift
 

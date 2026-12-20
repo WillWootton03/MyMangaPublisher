@@ -69,13 +69,14 @@ flowchart TD
   MK -->|signs| CON
   REL -->|acceptance odds| CON
   CON -->|signed series| MAN
-  ED -->|editor skill| CQ
+  ED -->|level and expertise| CQ
   MK -->|skills and moods| CQ
   ARC -->|arc fit| CQ
   CQ -->|chapter score| MAN
-  MAN -->|popularity and quality| FAN
-  MAN -->|popularity and quality| SAL
-  FAN -->|readers buy| SAL
+  MAN -->|genre, topics, score and prior arc mean| FAN
+  MAN -->|score, Hype, format and dates| SAL
+  FAN -->|readers, followers and overlap| SAL
+  SAL -->|buyers by source and format| FAN
   TR -->|bigger audiences| FAN
   MKT -->|boosts| SAL
   SAL -->|revenue| FIN
@@ -159,16 +160,17 @@ The manager runs the [period processors](../Calendar%20and%20Simulation.md#perio
 
 ## Game clock: what runs when
 
-The simulation runs in weeks of 10 work steps (30 seconds at 1× speed). Finish the week, then close the month, then run year end. December week 4 releases count toward that year’s awards. The game pauses only for decisions the player has not delegated.
+The simulation runs in weeks of 12 work ticks (30 seconds at 1× speed). Finish the week, then close the month, then run year end. December week 4 releases count toward that year’s awards. The game pauses only for decisions the player has not delegated.
 
 **Setup:** Settings (difficulty) → Game Modes and Tutorial (world, economy, rivals, genres, topics) → Calendar (January 1980, prestige 1, uncle's office, pick 1 of 3 editors)
 
 **Every week**
 
-1. **Chapter Quality** and **Research** — advance production and credit staffed projects during the ten steps. Apply credits before simultaneous deadlines.
-1. **Manga** — resolve due releases, including simplified rival scores. Check missed slots, then expire due marketing campaigns.
+1. **Chapter Quality** and **Research** — advance player production and credit staffed projects during the twelve ticks. Apply credits before simultaneous deadlines.
+1. **Publishers** — close player production and run [rival production](Publishers.md#rival-production) once at weekly close, including weeks between releases.
+1. **Manga** — resolve due releases using each rival’s saved score. Check missed slots, then expire due marketing campaigns.
 1. **Offices**, **Employees** and **Mangaka** — check player facilities once, settle work, support XP and recovery.
-1. **Events** — roll eligible triggers, then select up to three random events.
+1. **Events** — resolve series events on ticks, then weekly triggers until three total.
 1. **Contracts** and **Finances** — advance agreements once per publisher, post installments and remaining charges, refresh expenses and check cash.
 
 **Every 4th week · month end**
@@ -211,7 +213,7 @@ flowchart TD
   D --> E["<b>Editors</b><br/>evaluate up to 7 ideas by Effective Scouting<br/>present the single best pitch"]
   E --> F{"Player decides, or a<br/><b>Teams</b> senior editor if delegated"}
   F -->|decline| G["<b>Relationships</b><br/>rejection penalty if signed before"]
-  G --> H["<b>Publishers</b><br/>a rival may take it if projected quality<br/>meets its prestige threshold"]
+  G --> H["<b>Publishers</b><br/>pitch meets rival’s quality threshold<br/>and a matching specialist has room"]
   F -->|accept| I["<b>Manga</b><br/>roll the hidden story length"]
   I --> SC{"Current salary covers this title?"}
   I -.-> K["<b>Research</b> deadlines start together<br/>2 weeks per unknown topic, 4 for a genre"]
@@ -241,7 +243,7 @@ flowchart TD
     direction TB
     U["<b>Sales</b> Top 50, later catalog approach or profile"] --> V{"Available, signed together before<br/>and relation above 0?"}
     V -->|no| X["Blocked"]
-    V -->|yes| Y2["<b>Contracts</b> weekly bidding, up to 3 weeks<br/>interested rivals reserve an editor slot and bid"]
+    V -->|yes| Y2["<b>Contracts</b> weekly bidding, up to 3 weeks<br/>rivals reserve a matching specialist and bid"]
     Y2 -->|nobody signs| Z["<b>Mangaka</b><br/>4-week stress break, offers blocked"]
   end
   Y2 -->|you win| Q
@@ -269,15 +271,16 @@ What happens during production and in what order a release resolves. The order m
 ```mermaid
 flowchart TD
   I1["<b>Mangaka</b><br/>skills, moods, stress,<br/>genre level, traits"] --> P
-  I2["<b>Editors</b><br/>Story, Art Direction,<br/>genre expertise, overload"] --> P
+  I2["<b>Editors</b><br/>8–12 usable ticks,<br/>genre expertise ±20%, overload"] --> P
   I3["<b>Story Arcs</b><br/>arc fit, length, repetition"] --> P
   I4["<b>Research</b> and <b>Events</b><br/>bonuses, illness, writer's block"] --> P
-  P["<b>Chapter Quality</b> · each production week (1, 2 or 4 per chapter)<br/>weekly points = max(0, base ÷ weeks × pace × (1 + sum of modifiers))"]
-  P --> R1["1 · <b>Chapter Quality</b><br/>cap at 130%, diminishing returns, score 0–100"]
-  R1 --> R2["2 · <b>Manga</b><br/>initialize popularity with launch bonus once<br/>apply this chapter’s change"]
-  R2 --> R3["3 · <b>Fans</b><br/>chapter 1 only: initial followers from publisher fans"]
-  R3 --> R4["4 · <b>Sales</b><br/>fan buyers + casual buyers, × modifiers × era price"]
-  R4 --> R5["5 · <b>Fans</b><br/>every release, including one-shots<br/>series gains, then mangaka and publisher conversions"]
+  P["<b>Chapter Quality</b> · player production tick<br/>rate × two mood factors × adjusted modifier, minimum zero"]
+  P --> R1["1 · <b>Chapter Quality</b><br/>150 / 270 / 480 target, curve B, 100 only at target"]
+  AI["<b>Rivals</b> · one weekly contribution<br/>apply chapter factor when due"] --> R1
+  R1 --> R2["2 · <b>Manga</b><br/>retain prior arc mean · update popularity<br/>include launch bonus once"]
+  R2 --> R3["3 · <b>Fans</b><br/>series, publisher only and outside<br/>new titles start with zero followers"]
+  R3 --> R4["4 · <b>Sales</b><br/>schedule on outside demand only<br/>cap, apply delay, round · copies × format price"]
+  R4 --> R5["5 · <b>Fans</b><br/>convert non-series buyers · tier and arc losses<br/>then mangaka and publisher conversions"]
   R5 --> R6["6 · Progress<br/><b>Mangaka</b> skill and genre XP · editor XP<br/><b>Relationships</b> gains · <b>Prestige</b> points · <b>Awards</b> yearly totals"]
   MKT["<b>Marketing</b><br/>one running campaign result"] -.-> R4
   MKT -.-> R5
@@ -305,7 +308,7 @@ flowchart TD
 
 **Notes**
 - Sales uses specialty, campaign, award, economy, difficulty, Legend and schedule modifiers. One-shots earn chapter rewards and the manga completion relation gain. They skip the arc bonus and arc relation gain.
-- Rival titles skip the production weeks and use a simplified score, then follow steps 2–6 exactly like yours.
+- Rivals accumulate [weekly points](../Publishers.md#rival-series-simulation). At release they apply one chapter factor, use the same scoring curve and continue through steps 2–6.
 
 ## Series lifecycle: arcs and endings
 
@@ -567,22 +570,22 @@ flowchart TD
 
 ## Rival publishers
 
-AI rivals use simplified versions of the player's systems but compete in the same market, staff pool and rankings.
+Rivals share the reader market, staff pool and rankings. [Production](Publishers.md#rival-production) requires the editor’s saved main genre to match the manga. [Phase 3](../Prototype.md#roadmap) covers how rivals choose and hire specialists.
 
 ```mermaid
 flowchart TD
   A1["<b>Publishers</b> each AI rival<br/>starting budget by tier · editor cap 10 × tier<br/>move offices 1–3 months after a tier change<br/>style: safe, niche, trend chaser or talent hunter"]
   A1 --> SIM
   subgraph SIM["Simplified rules"]
-    A2["<b>Employees</b><br/>editors only, normally 100% productive"]
+    A2["<b>Employees</b><br/>editors only · match the main genre"]
     A3["<b>Research</b><br/>unlocks arrive automatically"]
-    A4["<b>Chapter Quality</b><br/>one arc factor, then one chapter factor<br/>apply excess workload once"]
+    A4["<b>Weekly production</b><br/>arc rate, editor conditions and full budget<br/>apply overload and output once<br/>score only at release"]
   end
   A1 --> GET
   subgraph GET["How rivals get new titles"]
-    G1["<b>Editors</b><br/>own monthly pitches"]
+    G1["<b>Editors</b><br/>monthly pitches in main genre"]
     G2["Your declined pitches<br/>at or above their quality threshold"]
-    G3["<b>Contracts</b><br/>bids with a reserved editor slot"]
+    G3["<b>Contracts</b><br/>reserve a matching specialist"]
   end
   A1 --> SHARED
   subgraph SHARED["Same rules and pools as the player"]
@@ -592,7 +595,7 @@ flowchart TD
     S4["<b>Awards</b> and <b>Prestige</b><br/>yearly ladder"]
     S5["<b>Events</b><br/>world events"]
   end
-  A1 --> X["Relegation · dismiss only excess staff<br/>lowest Editing average first<br/>fill free slots before overloading"]
+  A1 --> X["Relegation · dismiss only excess staff<br/>lowest Editing average first<br/>fill matching slots before overloading"]
   A1 --> Y["Tier 1 · four consecutive negative weeks<br/>close and replace without transferring history"]
   classDef setup fill:#eef1f5,stroke:#64748b,stroke-width:1.5px,color:#1f2328
   classDef people fill:#f3eefc,stroke:#7c3aed,stroke-width:1.5px,color:#1f2328

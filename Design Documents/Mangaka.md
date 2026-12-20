@@ -8,7 +8,7 @@ A mangaka works on one title at a time. Skills and preferences affect production
 | --- | --- | --- |
 | 6 skills | 0–100 each | Genre weights determine each skill’s contribution |
 | Potential cap | Hidden per skill | Draw between starting skill and the tag maximum. The maxima are 100 for Burning Passion, 90 for Passion, 80 for Neutral, 70 for Dislike and 60 for Hate. Show [Scouting estimates](Editors.md#scouting-forecasts). |
-| Inspiration, Motivation, Creativity | 0–100 | Each changes [chapter points](Chapter%20Quality.md#chapter-modifier-values) by 1% per 5 points away from 50 |
+| Inspiration and Motivation | 0–100 each | Multiply [production](Chapter%20Quality.md#chapter-modifier-values) by each mood’s effectiveness. Creativity is reserved at 50 with no effect or editable control. |
 | Stress | 0–100 | [Linear production penalty](Chapter%20Quality.md#chapter-modifier-values) of 0.2 percentage points per stress point. At 100, finish the current production week before the hiatus |
 | Personal fans | 0 or more | A share of new series fans also follow the mangaka, based on [series quality](Fans.md#mangaka-fans). This following carries across publishers and determines the contract fan tier. Keep the year’s personal gains across all titles for [Awards](Awards.md#annual-fan-gains). |
 | Age | 18-35 at generation | Informs career progression and retirement |
@@ -27,7 +27,7 @@ A mangaka works on one title at a time. Skills and preferences affect production
 
 Keep the generation tier on the profile. [Preferred publisher prestige](#preferred-publisher-prestige) depends on current skills and [contract asking tier](Contracts.md#what-the-mangaka-requests) depends on career results. Publisher prestige affects recruitment. It does not reroll the shared pool.
 
-🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> **Elite availability.** Test whether publishers can find experienced mangaka while 80% of the pool starts in tiers 1–2. Compare several seeds and check availability after rival hiring. If the pool is too bottom-heavy, try the other distributions in tier 1–5 order. **A** uses 45% / 30% / 17% / 7% / 1%. **C** uses 40% / 30% / 20% / 9% / 1%. Both retain the 1% Super Elite target.
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Elite availability.** Test whether publishers can find experienced mangaka while 80% of the pool starts in tiers 1–2. Compare several seeds and check availability after rival hiring. If the pool is too bottom-heavy, try the other distributions in tier 1–5 order. **A** uses 45% / 30% / 17% / 7% / 1%. **C** uses 40% / 30% / 20% / 9% / 1%. Both retain the 1% Super Elite target.
 
 ## Skills and passions
 
@@ -115,7 +115,7 @@ The next point costs **max(10, current skill × 10) XP** up to the hidden cap. B
 | 4 · Veteran | 30–45 | 8–15 | 3–5 |
 | 5 · Super Elite | 50–70 | 15–25 | 5–10 |
 
-🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> **Starting advantage.** Check early chapter quality, stress and growth for equal skill profiles with different starting expertise. At level 70, expertise alone adds 10.5 percentage points to production before the cap and reduces stress generation by 10.5%. If that lead is too large, test raising only the preferred genre and keeping the others at 1. Compare [publication history](Ideas%20for%20Development.md#past-manga-for-established-mangaka) once available.
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Starting advantage.** Check early chapter quality, stress and growth for equal skill profiles with different starting expertise. At level 70, expertise alone adds 10.5 percentage points to production before scoring and reduces stress generation by 10.5%. If that lead is too large, test raising only the preferred genre and keeping the others at 1. Compare [publication history](Ideas%20for%20Development.md#past-manga-for-established-mangaka) once available.
 
 ### Genre XP per release
 
@@ -155,7 +155,7 @@ Projected levels for a level 1 start at 240 base XP per year in a single genre, 
 
 ### Genre expertise and production
 
-**Prototype A.** Add 0.15 percentage points per level in the manga’s genre before the production cap. Use the level before chapter XP. Level 1 adds 0.15% and level 100 adds 15%.
+**Prototype A.** Add 0.15 percentage points per level in the manga’s genre in the tick modifier. Use the level before chapter XP. Level 1 adds 0.15% and level 100 adds 15%.
 
 For normal production, multiply base stress gain by **1 − 0.0015 × genre level** before other stress modifiers. At level 50, a weekly chapter adds 3 × 0.925 = 2.775 stress. This 0.15% reduction per level affects new stress only. Recovery and the [production penalty for current stress](Chapter%20Quality.md#chapter-modifier-values) use their own rules.
 
@@ -191,7 +191,7 @@ Each randomly generated mangaka has one preferred genre, one disliked genre and 
 | Shonen | Seinen | Story, Characters, Art, Worldbuilding | Dialogue gets Hate (40% in Seinen). Paneling gets Dislike (2.5%). Story stays protected despite its 40% weight in both genres. |
 | Seinen | Josei | Story, Dialogue, Art, Characters | Paneling and Worldbuilding each weigh 2.5% in Josei. Randomly split Hate and Dislike between them. |
 
-🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> **Disliked genre distribution.** Deriving the disliked genre from Hate produced 44.31% Shonen dislikes. [Rolling both genres first](Prototype.md#mangaka-generation) reduced this to 16.57% across the same 50,000 mangaka. Monitor the mix as genres change.
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Disliked genre distribution.** Deriving the disliked genre from Hate produced 44.31% Shonen dislikes. [Rolling both genres first](Prototype.md#mangaka-generation) reduced this to 16.57% across the same 50,000 mangaka. Monitor the mix as genres change.
 
 **Preference effects.** Apply the title’s genre modifier once to each of the six production skill XP shares. Preferences have no direct modifier to chapter production or stress gain. The existing Inspiration effects still apply.
 
@@ -242,27 +242,53 @@ Loyal and Fickle remain opposites. Ambitious affects contract duration only for 
 
 ## Pace, stress and moods
 
-At high stress, the player or mangaka can change pace.
+**Player titles** use the presets and ongoing mood changes below. For [rival titles](Publishers.md#rival-series-simulation), the assigned specialist’s skills set the mangaka’s working conditions once each working week. Use the full tick budget without work costs, recovery ticks or new burnout breaks. Complete an existing break from an older save first.
 
-**Normal production (test values).** Spread each chapter’s base stress evenly across its scheduled production weeks at 100% pace. Keep fractional stress between weeks. Do not add stress again at publication.
+**Signing.** Set Inspiration and Motivation from current stress and recent successes and failures. The weights remain open. Use 50 each for controlled tests only. Keep live values across chapters, arcs, new titles under the same agreement and saves. Clamp each to 0–100. Creativity stays fixed at 50 and contributes nothing to production or arc selection.
 
-| Schedule | Production weeks | Base stress per chapter | Stress per normal week |
-| --- | ---: | ---: | ---: |
-| Weekly | 1 | +3 | +3 |
-| Every two weeks | 2 | +2 | +1 |
-| Monthly | 4 | +1 | +0.25 |
+Choose a weekly preset. The [editor’s level](Editors.md#skills) sets the usable ticks. The [calendar](Calendar%20and%20Simulation.md#period-processors) always runs twelve. Full Production and Break are available at the start. Unlock the other six separately through [research](Research.md#research-nodes). The player cannot choose individual tick counts.
+
+| Preset | Production | Motivation | Inspiration | Stress recovery | Access |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Full Production | 100% | 0% | 0% | 0% | Starting |
+| Encouragement | 80% | 20% | 0% | 0% | Research |
+| Ideation | 80% | 0% | 20% | 0% | Research |
+| Balanced | 70% | 10% | 10% | 10% | Research |
+| Take It Easy | 80% | 0% | 0% | 20% | Research |
+| Creative Recovery | 60% | 20% | 20% | 0% | Research |
+| Relaxed Production | 60% | 0% | 0% | 40% | Research |
+| Break | 0% | 0% | 0% | 100% | Starting |
+
+**1C · Option A — weekly rounding.** Multiply each share by the usable ticks, round down, then give the remaining ticks to the largest fractional remainders. Start fresh every week, including after a preset change. Carry no fractions or activity debt between weeks. For example, Balanced at eight ticks yields five production ticks and one of each recovery type. Preserve the current week’s plan across saves. Apply a changed preset to the next unstarted week. When remainders are equal, the prototype comparison uses table order.
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> Check rounding at every budget from 8 to 12. At eight ticks Creative Recovery gives 4.8, 1.6 and 1.6 before rounding. Check for persistent bias when Motivation and Inspiration tie for the last tick.
+
+**Work and recovery.** After scoring each production tick, spend 1 Inspiration and 1 Motivation and add 1 base stress. An Inspiration tick adds `2 + 0.05 × Ideation`. A Motivation tick adds `2 + 0.05 × Encouragement`. A stress recovery tick removes 2 stress. Each recovery tick affects only its own value and adds no points. Retain fractional changes, clamping each value to 0–100 after the tick.
+
+Apply Scheduling, mangaka genre expertise, traits, health research and difficulty only to work stress. Each week locks the editor budget and preset on the first clock tick. Spend the budget on consecutive ticks starting at tick 1. A title with 8 usable ticks finishes at tick 8 and skips ticks 9–12. Spend production first, then Motivation, Inspiration and stress relief. A new preset or editor takes effect next week. The same sequence runs during fast-forward.
+
+| Activity | Points | Motivation | Inspiration | Stress |
+| --- | ---: | ---: | ---: | ---: |
+| Production | Current tick | −1 | −1 | +1 before modifiers |
+| Motivation | 0 | +2 + 0.05 × Encouragement | 0 | 0 |
+| Inspiration | 0 | 0 | +2 + 0.05 × Ideation | 0 |
+| Stress relief | 0 | 0 | 0 | −2 |
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Work costs and recovery.** Test 8–12 ticks for every schedule. At 10 ticks, Balanced spends seven on work and one per recovery type. With both support skills at 60 and neutral stress modifiers, the net change is −2 to each mood and +5 stress before clamping. Check whether frequent burnout or mood depletion makes sustained production impractical, especially for monthly titles. Compare against the previous weekly base stress of 3, 1 or 0.25 by schedule and 5 base mood recovery.
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Timing alternative.** Keep live per-tick effects for testing. Compare with a single week-end update using opening values if depletion is too punitive. Skipping time still processes every remaining tick under the current rule.
 
 | Recovery activity | Chapter production | Weekly stress change (test values) |
 | --- | ---: | ---: |
-| Take it easy | 50% | −3 |
 | Between series | 0% | −5 |
-| Take a break (also used for illness and writer’s block) | 0% | −10 |
+| Voluntary Break | 0% | −2 per usable tick (−16 to −24) |
+| Illness or writer’s block | 0% | −10 once per paused week |
 | Forced burnout hiatus | 0% | −7 |
 
-- **Weekly stress.** Apply one activity rate per week across ten work steps. Use the normal weekly rate for the active schedule before stress modifiers. Recovery replaces the normal release rate. Keep stress between 0 and 100.
-- **Illness and writer’s block.** For each week paused by either [event](Events.md), use the same stress recovery as Take a break (−10 per week for testing). Apply it once, with no production or additional recovery. A mandatory burnout hiatus still takes priority.
-- **85 · Burnout (A, testing).** If stress reaches 100 during production, finish that week. If the chapter is complete, publish it and resolve sales, fans, XP and any completion rewards before the hiatus. Otherwise preserve progress. For example, a monthly chapter pauses after week 2 if burnout occurs then, but publishes if burnout occurs in week 4. Starting the following week, the mandatory hiatus takes priority until stress falls to 30 or below. At the test rate, recovery from 100 to 30 takes 10 weeks. A voluntary break reduces stress by the same 70 points in 7 weeks if taken before burnout.
-- **Moods** drift slowly back toward 50. Inspiration rises with preferred genres and good-fit arcs and falls with disliked genres. Motivation rises with sales, popularity and pay. Creativity falls when arc types repeat and recovers during breaks. Its current value also weights [regular arc proposals](Story%20Arcs.md#choosing-the-next-arc) once at the decision. This draw does not change the arc’s compatibility score.
+- **Recovery priority.** Break spends the full weekly budget on stress recovery and pauses publication. Resolve illness, writer’s block, burnout and between-series rest once per eligible week instead of a tick plan. Never credit a second week-end recovery. Split schedules advance the chapter even when their production ticks yield zero.
+- **Illness and writer’s block.** For each week paused by either [event](Events.md), remove 10 stress for the paused week. Apply it once, with no production or additional recovery. A mandatory burnout hiatus still takes priority.
+- **85 · Burnout (A, testing).** If stress reaches 100 during production, finish that week. If the chapter is complete, publish it and resolve sales, fans, XP and any completion rewards before the hiatus. Otherwise preserve progress. For example, a monthly chapter pauses after week 2 if burnout occurs then, but publishes if burnout occurs in week 4. Starting the following week, the mandatory hiatus takes priority until stress falls to 30 or below. At the test rate, recovery from 100 to 30 takes 10 weeks. A voluntary Break with 10 usable ticks removes up to 20 stress in one week.
+- **Release feedback.** Score the completed work first. Apply changes from genre preference and arc fit to Inspiration, and from reception, popularity and pay to Motivation, only for future work. Keep these amounts open for tuning. Do not charge a second chapter stress amount or apply passive drift. Preserve the explicit award and research effects.
 - **Between series.** Salary continues. At stress below 20 the mangaka has [priority for the next successful pitch](Editors.md#pitches). Otherwise they keep resting.
 
 ## Pay, poaching and retiring

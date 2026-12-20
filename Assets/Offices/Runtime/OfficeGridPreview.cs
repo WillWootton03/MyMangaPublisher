@@ -176,6 +176,7 @@ namespace MyMangaPublisher.Offices
                 GenerateRoster(new GameSettings());
             }
             menu = new BuildMenu(this);
+            Clock.Weekly.StepCompleted += ProcessProductionTick;
             Clock.Weekly.WeekEnded += ProcessPublishing;
             SyncDiagnostics();
             CreateLevels();
@@ -213,7 +214,11 @@ namespace MyMangaPublisher.Offices
             foreach (var material in decorMaterials.Values) Destroy(material);
             foreach (var mesh in curtainPanels.Values) Destroy(mesh);
             Sound?.Dispose();
-            if (Clock != null) Clock.Weekly.WeekEnded -= ProcessPublishing;
+            if (Clock != null)
+            {
+                Clock.Weekly.StepCompleted -= ProcessProductionTick;
+                Clock.Weekly.WeekEnded -= ProcessPublishing;
+            }
             if (menu != null) Clock.StepMeasured -= menu.RecordTiming;
             menu?.Dispose();
             if (outline == null) return;
@@ -406,11 +411,27 @@ namespace MyMangaPublisher.Offices
             Refresh();
         }
 
+        internal void FinishPublishingTick()
+        {
+            int decade=Clock.Year/10;
+            Clock.FinishStep();
+            SyncDecade(decade);
+        }
+
+        void ProcessProductionTick(int week, int step)
+        {
+            if (World?.Settings.mode == RosterMode.PublishingTest) World.Publishing.AdvanceTick(week,step);
+        }
+
         void ProcessPublishing(int week)
         {
-            if (World?.Settings.mode != RosterMode.PublishingTest) return;
-            World.Publishing.CloseWeek(week);
-            if (World.Publishing.Pending != null) Clock.Pause();
+            if (World==null) return;
+            if (World.Settings.mode==RosterMode.PublishingTest)
+            {
+                World.Publishing.CloseWeek(week);
+                if (World.Publishing.Pending!=null) Clock.Pause();
+            }
+            World.Rivals.CloseWeek(week);
         }
 
         internal void FinishPublishingWeek()

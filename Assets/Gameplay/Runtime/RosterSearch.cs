@@ -41,7 +41,7 @@ namespace MyMangaPublisher.Gameplay
             if (staff)
             {
                 foreach (Skill skill in Enum.GetValues(typeof(Skill)))
-                    fields.Add(new Field(skill == Skill.ArtDirection ? "Art direction" : skill.ToString(),
+                    fields.Add(new Field(skill.ToString(),
                         p => ((Employee)p).Rating(skill)));
                 fields.Add(new Field("Overall level",p => ((Employee)p).level));
             }

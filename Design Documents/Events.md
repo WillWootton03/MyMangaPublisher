@@ -4,9 +4,11 @@ See the [Events diagrams](Diagrams/Events.md) for the implementation flow. Pause
 
 ## How often events happen
 
-For the player, roll independently each week per active series (2%), active research project (2%), editor (0.5%) and marketer (0.5%). The staffing rate assumes about 80 employees.
+Roll independently before each usable tick for running player manga, including one-shots. Default 2% per title per tick, adjustable in debug. Include recovery actions in mixed plans. Skip full breaks, suspended and finished titles, and all ticks beyond the editor’s weekly budget. Only draw the eligible [event type](#series-event-selection) after success. Apply it immediately and honor any pause before continuing. Do not roll for the series again at week end.
 
-Resolve up to three random events from the weekly rolls. If more trigger, select three uniformly without replacement. Exclude monthly break requests, scripted events, mandatory notices and year-end world events from the limit.
+**Shared limit.** Accept the first three successful random events per player week. Increment the counter before opening a prompt. Stop random rolls at three. At weekly close use remaining slots for active research projects (2% each), editors and marketers (0.5% each). Store the counter, roll outcome, traversal cursor and random state to resume exactly once. Reset at the next week. Exclude monthly break requests, scripted events, mandatory notices and year-end world events.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Event frequency and ordering.** At 2% per usable tick, the chance of at least one trigger before the shared cap is 14.92% over 8 ticks, 18.29% over 10 and 21.53% over 12. Compare illness, interruption rates and the share of weeks with no slots left for staff events. Verify stable order across saves and fast-forward.
 
 ### Monthly break requests
 
@@ -47,10 +49,10 @@ These notifications use the event window. Their triggering rules belong to the l
 | Event | Rolled by | What happens (placeholder values) |
 | --- | --- | --- |
 | Break request | One month-end check per eligible player mangaka | Approve a week off to delay the release and income by one week. The title loses 2% of fans. Use [break recovery](Mangaka.md#pace-stress-and-moods) and add 5 publisher relation points before traits. Refusal adds 5 stress and costs 10 relation points. |
-| Writer's block | A manga being serialized | Production pauses for 2 weeks. Apply [Take a break recovery](Mangaka.md#pace-stress-and-moods) each paused week (−10 stress). The release slips by the paused time and the title stays Ongoing. [Postponement payment rules](Contracts.md#weekly-installments) apply. |
-| Illness | A serialized manga | Delay the release 1, 2 or 4 weeks (common, less common or rare). Apply [Take a break recovery](Mangaka.md#pace-stress-and-moods) each paused week (−10 stress). The title loses 2%, 4% or 8% of fans respectively. [The contract continues](Contracts.md#renewals-rival-bids-and-cancellation). |
-| Editor eureka | An editor | +10% quality on one assigned title for four weeks. |
-| Editor slump | An editor | −10% quality on one assigned title for four weeks. |
+| Writer's block | A manga being serialized | Production pauses for 2 weeks. Apply [interruption recovery](Mangaka.md#pace-stress-and-moods) each paused week (−10 stress). The release slips by the paused time and the title stays Ongoing. [Postponement payment rules](Contracts.md#weekly-installments) apply. |
+| Illness | A serialized manga | Delay the release 1, 2 or 4 weeks (common, less common or rare). Apply [interruption recovery](Mangaka.md#pace-stress-and-moods) each paused week (−10 stress). The title loses 2%, 4% or 8% of fans respectively. [The contract continues](Contracts.md#renewals-rival-bids-and-cancellation). |
+| Editor eureka | An editor | +10% production on one assigned title for four weeks. |
+| Editor slump | An editor | −10% production on one assigned title for four weeks. |
 | Research inspiration | A research project | +15% RP for four weeks. |
 | Research dead zone | A research project | −15% RP for four weeks. |
 | Marketing high | A marketer | +2.5% marketing productivity for four weeks. |
@@ -84,9 +86,9 @@ World effects, illness risk timers and production pauses follow their own rules.
 
 ### Series event selection
 
-**Prototype A.** Each triggered series draws one eligible outcome. Moving the former 25% break request to month end leaves 75 relative weight points. Keep the 2% weekly trigger. 🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> Check illness frequency during balancing because its share rises from 25% to one-third when all six outcomes qualify. Use exact weights for the draw and round only for display.
+**Prototype A.** Each triggered series draws one eligible outcome. Moving the former 25% break request to month end leaves 75 relative weight points. Keep the 2% tick trigger. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> Check illness frequency during balancing because its share rises from 25% to one-third when all six outcomes qualify. Use exact weights for the draw and round only for display.
 
-| Weekly series event | Relative weight | Share if all six qualify |
+| Series event on a successful tick | Relative weight | Share if all six qualify |
 | --- | ---: | ---: |
 | Writer’s block | 20 | 26.67% |
 | Illness lasting 1 week | 15 | 20.00% |
@@ -102,7 +104,7 @@ Remove ineligible outcomes before drawing and divide each remaining weight by th
 
 ### Increased illness risk
 
-**Option A.** Change the share of illnesses within the event pool. The weekly trigger stays at 2% under either condition.
+**Option A.** Change the share of illnesses within the event pool. The per-tick trigger stays at 2% under either condition.
 
 - Refusing a break request increases risk for that manga for the next four weeks.
 - The [2020 historical event](#historical-timeline) triggers at year end. The increased illness risk lasts through January–June 2021, the first six months after the trigger.
@@ -113,10 +115,10 @@ After removing ineligible outcomes, find the normal share of triggered events th
 
 | Eligible outcomes | Normal illness share | Increased illness share | Remaining share for other events |
 | --- | ---: | ---: | ---: |
-| All six weekly outcomes | 25/75 = ⅓ | ⅔ | ⅓ |
+| All six series outcomes | 25/75 = ⅓ | ⅔ | ⅓ |
 | Neither editor outcome available | 25/45 = 5/9 | 100% (capped) | 0% |
 
-With all six eligible, increased risk gives illness shares of 40% for one week, 18.67% for two weeks and 8% for four weeks. Before the three-event limit, the weekly illness probability rises from about 0.67% to 1.33%. Other world events leave this calculation unchanged.
+With all six eligible, increased risk gives illness shares of 40% for one week, 18.67% for two weeks and 8% for four weeks. Before the three-event limit, the per-tick illness probability rises from about 0.67% to 1.33%. Other world events leave this calculation unchanged.
 
 ## World events
 

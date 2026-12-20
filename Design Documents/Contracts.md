@@ -39,7 +39,7 @@ The [publisher’s weekly budget](Finances%20and%20Economy.md#weekly-operating-e
 
 ### One-shot timing
 
-After required research, produce the one-shot on a fixed [four-week schedule](Calendar%20and%20Simulation.md#release-schedules) (40 steps). Publish at the end of week four. A one-week postponement moves publication to week five and keeps the agreement active.
+After required research, produce the one-shot on a fixed [four-week schedule](Calendar%20and%20Simulation.md#release-schedules) (48 clock ticks). Publish at the end of week four. A one-week postponement moves publication to week five and keeps the agreement active.
 
 ### Per-arc compensation
 
@@ -326,7 +326,7 @@ An active negotiation, bidding contest or pending agreement occupies the current
 
 When an advance bid wins, save its agreed offer, the mangaka, the current contract and the winning opportunity’s [editor reservation](Publishers.md#editor-slot-reservations). Release losing reservations. Keep the winning offer pending through any required Conclusion extension. It carries no payroll charge or signing gain until activated. Loading a save must preserve the winning terms and reservation without another bidding round.
 
-**4A · At the actual end of the current contract**, check the mangaka’s availability, the winning publisher’s budget and editor capacity. Count its own reserved slot as available. If that editor is unavailable, check other eligible editors at the same publisher.
+**4A · At the actual end of the current contract**, check the mangaka’s availability, the winning publisher’s budget and editor capacity. Count its own reserved slot as available. If that editor is unavailable, check other eligible editors at the same publisher. For a rival, both the reserved editor and any replacement must [match the title’s genre](Publishers.md#editor-slot-reservations). Player assignments remain unrestricted by genre.
 
 - **Checks pass.** Sign once on the accepted terms and convert the reservation to an assignment when work starts. Charge only the active agreement.
 - **Checks fail.** Withdraw the pending agreement and release its reservation. If the mangaka is otherwise eligible, return them to the available pool immediately. No four-week break, runner-up offer or automatic rebid. This is a failed activation after a win, distinct from a contest that closed without a winner.
@@ -339,7 +339,7 @@ Relationships checks prior signing and current relation. Contracts checks availa
 
 ### Weekly bidding
 
-Use weekly bidding for [advance offers](#renewals-rival-bids-and-cancellation) and for direct recruitment of an available mangaka through the Top 50, a list or another approach. Allow the player and interested rivals one offer each per week for up to three weeks. Before entering, a rival must [reserve an editor slot](Publishers.md#editor-slot-reservations) for the proposed work. Resolve competing offers together. A winning bid ends the contest immediately. After three failed offers, lock the bidder out for this opportunity, even if it changes editors. An offer at −100 eliminates that bidder immediately. Incoming pitches needing a new agreement and the [first serialization invitation](#one-shot-catalog-and-serialization) use up to three direct offers. An ordinary renewal does not open a weekly contest by itself.
+Use weekly bidding for [advance offers](#renewals-rival-bids-and-cancellation) and for direct recruitment of an available mangaka through the Top 50, a list or another approach. Allow the player and interested rivals one offer each per week for up to three weeks. Before entering, a rival must [reserve a matching specialist’s slot](Publishers.md#editor-slot-reservations) for the proposed work. Resolve competing offers together. A winning bid ends the contest immediately. After three failed offers, lock the bidder out for this opportunity, even if it changes editors. An offer at −100 eliminates that bidder immediately. Incoming pitches needing a new agreement and the [first serialization invitation](#one-shot-catalog-and-serialization) use up to three direct offers. An ordinary renewal does not open a weekly contest by itself.
 
 **Eligibility and prestige.** Compare current company prestige with [preferred publisher prestige](Mangaka.md#preferred-publisher-prestige). An AI publisher cannot target a mangaka above its prestige. For competitive bids, add the following modifier once after scoring terms and prior submissions. Treat the lower tier as a player-only case for testing.
 

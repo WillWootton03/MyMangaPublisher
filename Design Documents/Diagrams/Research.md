@@ -17,7 +17,7 @@ The [research tree](../Research.md#research-nodes) has six branches.
 | Genres and topics | New genres and topics; the second-topic option |
 | Story arcs | Two unlocks per genre and separate Analysis I–III tracks for the 18 base and genre arcs. Beginning and Conclusion have no Analysis nodes. |
 | Office | Upgrade one equipment category at a time, including building fixtures. |
-| Business | Market Trend Analysis, loan slots, sizes and terms, interest and contract cost discounts, the four extra contract types |
+| Business | Market Trend Analysis, loan slots, sizes and terms, interest and contract cost discounts, the four extra contract types and self-publishing |
 | Staff | Known-only filters, editor training, Talent Network comparisons, Workload Planning, staff comfort, stress care and recruitment |
 | Production | Assistants, Mangaka Health and Creative Support |
 
@@ -105,9 +105,9 @@ Resolve costs from [node data](../Research.md#cost-and-speed) and campaign setti
 | Genres and topics | `UnlockGenre`, `UnlockTopic`, `UnlockSecondaryTopic` |
 | Story arcs | `UnlockGenreArc`, `ArcAnalysis` |
 | Office | `DecadeEquipment` |
-| Business | `UnlockTrendReport`, `LoanSlot`, `LoanTerm`, `LoanSize`, `LoanInterestDiscount`, `ContractCostDiscount`, `UnlockContractType` |
+| Business | `UnlockTrendReport`, `LoanSlot`, `LoanTerm`, `LoanSize`, `LoanInterestDiscount`, `ContractCostDiscount`, `UnlockContractType`, `UnlockSelfPublishing` |
 | Staff | `KnownGenresOnly`, `KnownTopicsOnly`, `EditorTrainingXp`, `TalentNetworkComparisonChance`, `WorkloadPlanning`, `StaffComfortMood`, `StressCareReduction`, `RecruitmentLimit`, `MinimumSkillFilter`, `TraitFilter` |
-| Production | `AssistantsPoints`, `MangakaHealthStress`, `CreativeSupportInspiration` |
+| Production | `AssistantsPoints`, `MangakaHealthStress`, `CreativeSupportInspiration`, `UnlockWeeklyPreset` |
 
 ### Publisher knowledge
 
@@ -228,6 +228,7 @@ Publisher, team room, employee and active project references use GUIDs. Research
 | Business nodes | Market Trend Analysis 200 RP + $25,000; Loan Slots I–III; two- and five-year loans; Loan Size I–III; interest and contract cost I–V (−5% of the locked bank rate before events, −2% contract cost each); per-chapter 200 RP + $10,000 after the first one-shot; per-arc 500 RP + $25,000; salary 900 RP; whole manga 1,400 RP |
 | Staff I–V | Editor training +5% XP. [Talent Network](../Editors.md#talent-network) adds 10 percentage points per level for a second mangaka comparison (50% cap, testing). Workload Planning reduces editor and marketer output and stress penalties by 10% per level. Staff comfort +2 mood and Stress care −5% stress gain per level. |
 | Production I–V | Assistants +3% mangaka points, Mangaka health −5% mangaka stress gain and Creative support +2 inspiration per level. |
+| Production presets | Unlock each split separately. Full Production and Break are available from the start. |
 | Recruitment | Recruitment I / II / III raise postings to 20 / 30 / 50 candidates (in order); minimum skill filter at prestige 2, trait filter at prestige 3 |
 | `TrendReport` | Needs Market Trend Analysis; 800 RP per publisher per year from normal team output, no cash; reveals both trends; progress expires at the year boundary |
 | `SetStartingKnowledge()` | [Two genres and three distinct topics](../Research.md#starting-knowledge), with the neutral fallback or demo’s fixed topics. Keep Superhero locked for the tutorial. |
@@ -265,6 +266,7 @@ flowchart LR
   R --> E["Editors · known content, Talent Network and workload"]
   R --> M["Marketing · Workload Planning"]
   R --> C["Contracts · types and discounts"]
+  R --> PUBFORMAT["Manga · self-publishing"]
   R --> O["Offices · equipment by category"]
   R --> A["Story Arcs · genre arcs and analysis"]
   R --> L["Finances · loan upgrades"]
@@ -292,6 +294,7 @@ flowchart LR
 | Research → Marketing | [Workload Planning](../Marketing.md#marketer-overload) reduces output and stress penalties. Marketing channels still unlock by decade. |
 | Research → Editors | Known genres and topics, known-only filters, secondary-topic permission, Talent Network and Workload Planning. |
 | Research → Contracts | Per-chapter, per-arc, salary and whole-manga unlocks and Contract costs discounts. Notify Contracts of the per-chapter unlock before [serialization expiry](../Contracts.md#serialization-research-window). |
+| Research → Manga | [Self-publishing](../Sales.md#publication-format) becomes available after the prestige 2 Business project. Magazine is available at the start. |
 | Research → Story Arcs | Genre arc unlocks and Analysis I–III length hints |
 | Research → Trends | The completed report reveals the year's two trends |
 | Research → Finances | Loan slots, sizes, terms and interest discounts |

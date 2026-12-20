@@ -10,7 +10,7 @@ Measure elapsed processing time in milliseconds. The target applies to the 95th 
 
 | Simulation boundary | Target p95 | Maximum | Include |
 | --- | ---: | ---: | --- |
-| Ordinary week | 2 ms | 10 ms | All ten work steps, releases, state updates, events and ledger |
+| Ordinary week | 2 ms | 10 ms | All twelve work ticks, releases, state updates, events and ledger |
 | Month end | 5 ms | 20 ms | Entire closing week, monthly work and report data |
 | Year end | 50 ms | 250 ms | Entire December close, awards, rankings and next-year setup when applicable |
 | Decade end | 100 ms | 500 ms | Entire closing year-end boundary, decade rewards, review data and final standings when applicable |
@@ -40,7 +40,9 @@ For a long close, split independent work across frames and publish the result on
 
 **Debug Mode.** In the Unity Editor and development builds, use F3 or the Debug Mode checkbox on Main Camera → Office Grid Preview. It starts enabled for prototyping. Switching it off hides the seed and scenario controls, stops [roster search warnings](#directory-searches) and disconnects the timing listener without changing the roster or clock. Release builds always run with debug mode off.
 
-**Clock timing popups.** While Debug Mode is on, Show Timing Popups displays the latest completed tick and its processing time at bottom right. At weekly close, the top center shows the closing date, the mean of the ten tick durations, the weekly close alone and their combined weekly total (all ten ticks plus weekly close). Show month and year close times separately only when they run. Measure synchronous processor work in milliseconds with a monotonic stopwatch, excluding pacing, player pauses and drawing the popups. These samples help diagnose processing costs. The overall boundary limits above still apply.
+**Clock timing popups.** While Debug Mode is on, Show Timing Popups displays the latest completed tick and its processing time at bottom right. At weekly close, the top center shows the closing date, the mean of the twelve tick durations, the weekly close alone and their combined weekly total (all twelve ticks plus weekly close). Show month and year close times separately only when they run. Measure synchronous processor work in milliseconds with a monotonic stopwatch, excluding pacing, player pauses and drawing the popups. These samples help diagnose processing costs. The overall boundary limits above still apply.
+
+**Production regression.** Log active titles, clock ticks, allocated actions by type, event attempts, accepted events and elapsed time. Check all five editor budgets, a last-tick pause and a midweek reload after two events. Reject duplicate actions, repeated recovery, an extra random event, post-cap rolls and full roster scans. Compare normal speed, accelerated play and skip-to-release with the same seed. Include all 12 dispatches in the ordinary week budget. Use the [failure rules](#failure-rules) for timing or correctness failures.
 
 Plan a toggleable **Performance** panel in development builds. Use one monotonic clock and matching Unity Profiler markers around each phase and resolver. Batch measurements by system. Enable per-record tracing only to investigate a slow batch.
 
@@ -57,7 +59,7 @@ Plan a toggleable **Performance** panel in development builds. Use one monotonic
 For [ranked selection](Trends.md#annual-selection-and-tiebreakers), count six genre rows, participating titles, tie draws and chapter history reads. Expect a single pass over the participating titles and zero archive scans. Time selection separately from the market update within the year-end budget. Log population splits, current reader cells written and successful reveals.
 
 - Include December week 4. Test equal adjusted copies, 300,000 versus 250,000 new series fans, a chapter-weighted quality of 76 and empty genres. Reload a complete tie and check for the same pair and order without another draw.
-- Compare Dynamic and Historical at the 1989 close. Reallocate all eight groups across six genres with the new population. Preserve every group total before boosts. Repeat a major genre and verify that its increase applies once to baseline.
+- Compare Standard and Historical reader markets at the 1989 close with each demographic split. Reallocate all eight groups across six genres with the new population. Preserve every group total before boosts. Repeat a major genre and verify that its increase applies once to baseline.
 - Reveal the same pair through research without altering counts. Check the next year starts hidden. Verify that the December 2029 close archives the last pair without creating a 2030 selection, population update or research reminder.
 
 ### Editing teams
@@ -110,7 +112,7 @@ For each [period processor](Calendar%20and%20Simulation.md#period-processors), s
 
 Compare the trace with independently defined expectations for ordinary weeks, month ends and year ends. Flag local omissions, duplicates and out-of-order calls as [correctness failures](#failure-rules) even if timers pass. Identify the missing task and last successful call. Test a December close interrupted before loan collection. Verify one contract advance per publisher, one charge per due installment, one month close and one annual sequence. A report read must generate no calls.
 
-**Chapter scoring trace.** In the Unity Editor or a development build, enable tracing for a selected title before release. Capture its ID, chapter number, raw accumulated points, capped points, credited points and final score from the [existing calculation](Chapter%20Quality.md#modifiers-and-diminishing-returns). Keep the sample in the bounded debug history. Do not reroll modifiers, rescore past releases or write the trace into the save. With tracing off, skip the capture entirely.
+**Chapter scoring trace.** In the Unity Editor or a development build, enable tracing for a selected title before release. Capture its ID, chapter number, unrounded tick contributions, accumulated points, target share, curve band and final score from the [existing calculation](Chapter%20Quality.md#modifiers-and-diminishing-returns). Keep the sample in the bounded debug history. Do not reroll modifiers, rescore past releases or write the trace into the save. With tracing off, skip the capture entirely.
 
 Example warning with illustrative figures only
 
@@ -234,6 +236,22 @@ On a 20 × 20 floor with 12 doors, all three methods blocked the same 36 of 380 
 **Correctness check.** Compare each tile’s count to its bordering doors on a floor without coolers. The counts matched across all 400 tiles before and after each of four room deletions, their undo and their redo. Also test overlapping door and cooler reservations so removing one never clears the other.
 
 **Rollback option.** If memory or keeping the counts in sync becomes a problem, remove the array and its updates from `SetDoor()` and `Fill()`. Restore the previous `BlocksAccess()` check. For each footprint tile, call `HasDoor()` on its four bordering edges, skipping the lookups when there are no doors. Check the four neighboring tiles for a cooler facing the tile and ignore the cooler being moved. Retest shared tiles, moves, room deletion and undo/redo before switching.
+
+### Sales and fan settlement
+
+Time a batch of published chapters through [purchases and revenue](Sales.md#base-purchases-per-release), [series gains and losses](Fans.md#market-saturation), publisher conversion and personal following. These are standalone C# measurements on Windows, .NET 11 Release with tiered compilation disabled. They measure calculation time only. Compare the [three designs](Changelogs/Change%20Log%201%20Sales%20and%20AI%20Publishing.md#comparison-cases) on identical opening data.
+
+| Published chapters | Committed median (ms) | Interim median (ms) | New median (ms) | Extra vs committed (ms) | New p95 (ms) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 0.003560 | 0.003738 | 0.012633 | +0.009073 | 0.017848 |
+| 1,000 | 0.037075 | 0.036460 | 0.130960 | +0.093885 | 0.193295 |
+| 10,000 | 0.386850 | 0.371700 | 1.360800 | +0.973950 | 2.146050 |
+
+At 1,000 releases the new median was **3.53×** the committed cost and **3.59×** the interim cost. The new calculation separates three purchase sources, carries rounded counts across groups and accounts for overlap and two losses. The comparison measures their combined cost.
+
+**Reproduction.** Seed 1980. Prebuild 10,000 one-topic Shonen chapters with eight demographic groups, two target groups, five rotating tier floors, varying opening counts, overlap, scores and prior means. Cycle weekly, biweekly and monthly schedules. Alternate formats and skip arc losses on every tenth chapter as an arc opener. Use quality as the personal conversion score in all three runs. Warm each calculation for 15 batches of 10,000. Rotate test order over 51 samples per size. Time 20,000 releases per sample and divide by the number of batches. Percentiles describe those batch averages.
+
+**Unity follow-up.** Profile actual release weeks including record lookups, promotions, special modifiers, delays, arc completion, ledgers, reports and allocations. Those costs, world generation, launch setup and rendering are outside the timed loop. Compare against the weekly budget on target hardware. Verify that source purchases sum to copies, no source exceeds its readers, shared fans buy once and no sale converts an existing series fan again. Retest the [schedule example](Sales.md#release-example), zero followers, full groups and loss thresholds before optimizing.
 
 ### Sales storage and ranking comparison
 
@@ -451,3 +469,51 @@ Keep one row per reviewed run or issue. Store raw samples with the test artifact
 | Standalone .NET 11 x64 and Mono 6.13 x86, 2026-12-17 | Seed 17, 5,000 and 50,000 pairs | [Relation storage](#relation-storage) | 101 samples per workload | Isolated comparison | Retest in the player with saved history and churn. |
 | Standalone C#, .NET 11 and Mono | 300 titles × 120 chapters, plus 10,000-title .NET comparison | [Sales storage and rankings](#sales-storage-and-ranking-comparison) | Allocations and 101 timing samples per query | Isolated experiment | Check player-build costs and menu usage before expanding optional history or caches. |
 | Design stage | Integrated simulation | All | Unmeasured | Pending | Add the first player-build capture when available. |
+
+### Weekly chapter production benchmark
+
+Unity 6000.5.6f1 Edit Mode, seed 19800101. Compare the previous weekly calculation with all 12 clock ticks plus weekly close. Each title has its own editor and a weekly chapter due. Full Production, default swing, random events off. Average six four-week runs after one warm-up run. Exclude roster creation, rendering and unrelated simulation. These measurements include the new participant reference cache and release work, including XP. They measure the publishing system, not a whole frame.
+
+| Titles | Usable ticks | Old week (ms) | New mean clock tick (ms) | New close (ms) | New week (ms) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 8 | 0.257 | 0.0238 | 0.115 | 0.400 |
+| 100 | 10 | 0.254 | 0.0274 | 0.109 | 0.437 |
+| 100 | 12 | 0.259 | 0.0326 | 0.111 | 0.502 |
+| 500 | 12 | 1.339 | 0.1718 | 0.593 | 2.654 |
+| 1,000 | 12 | 2.716 | 0.3427 | 1.168 | 5.281 |
+
+At 100 titles and 10 usable ticks, Balanced averaged 0.362 ms per week. Two experimental splits in the benchmark copy averaged 0.309 ms for 50% work, 20% stress relief and 15% each mood, and 0.234 ms for 20% work with equal recovery shares. The thread allocation counter also returned zero for known allocations, so these timings establish no allocation bound. Measure arc boundaries, UI, other systems and longer runs separately.
+
+### Rival production comparison
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Performance</strong></span> **Specialist AI trial.** Track all of the following as high priority. Use the existing developer warnings and profiler capture rules when a budget is exceeded. Check the [production rules](Publishers.md#rival-series-simulation) and [settings](Settings.md#rival-production-difficulty) together.
+
+| Check | Regression signal |
+| --- | --- |
+| Editor generation and specialty matching | Extra per-title arrays, a search across the whole roster during weekly production, or any off-genre assignment. Time generation and hiring separately. |
+| 150% points and 40% support influence | More than one calculation per active title per week, processing rivals on player ticks, or applying a rate to already banked points. Compare identical teams and seeds. |
+| Week close, releases and memory | Repeat the 100-title test below. Investigate new steady-state allocations, sustained mean regressions or worse tail delays. Also test full shifts in the player build, arc boundaries, history growth, saves and loaded games. |
+| Long campaigns | Profile the default 200-editor pool with four and ten rivals, record unfilled specialist slots, weekly processing time, pass rates by mangaka tier, mood values, sales and fan retention. Repeat across seeds and external playtests. |
+
+**Baseline for 100 specialist titles.** Unity 6000.5.6f1, 64-bit Edit Mode, Mono, seed 19800101, four publishers, 100 level 12 editors, Normal. The same editor ratings, assignments, arc rates and mangaka went into each version. The previous plan spent seven actions on work and three on recovery. The trial used all ten with fixed conditions. Each row uses 3,000 warmups and 10,000 measured calls to `RivalSeriesSimulator.CloseWeek`, alternating order randomly. Times are milliseconds per 100-title week.
+
+| Workload | Version | Fastest 10 mean | Overall mean | Slowest 10 mean |
+| --- | --- | ---: | ---: | ---: |
+| Monthly titles, no releases | Previous | 0.02929 | 0.03247 | 0.15745 |
+| Monthly titles, no releases | Trial | 0.01549 | 0.01746 | 0.11870 |
+| All weekly titles releasing | Previous | 0.04878 | 0.05092 | 0.10903 |
+| All weekly titles releasing | Trial | 0.03433 | 0.03615 | 0.13622 |
+
+Average elapsed time fell 46.2% for progress and 29.0% for releases. The slowest ten release samples averaged 0.02719 ms longer. Recheck that tail under load. Timing excludes setup, UI, sales, saves, hiatuses, arc transitions and growing history buffers. Mean contributions rose from 5.811 to 20.627 points because the formula and work count changed together.
+
+**Memory.** Both rate structures measured 12 bytes. Over 10,000 warmed calls per version and workload, the Editor heap profiler showed zero net growth and zero collections. Its control allocation grew the heap by 933,888 bytes. The Editor thread counter failed that control and was discarded. A separate 32-bit Unity Mono run verified the counter with 1,040,000 allocated bytes and measured zero managed bytes during both steady-state loops. These checks do not bound retained histories or total game memory.
+
+#### Historical Balanced comparison
+
+The earlier trials below predate specialist-only assignments and fixed working conditions. Keep them for regression work. The former approximation and recovery cache are inactive.
+
+A separate 40-week timing sample per configuration used one editor per weekly title. The four-week sequence was repeated ten times after warm-up, with rotated execution order. At 100 active titles and 10 usable ticks, median times were 0.2485 ms for the old weekly player code, 0.3239 ms for Balanced player ticks, 0.0492 ms for the weekly rival pass, 0.0475 ms with a recovery cache, 0.0592 ms scanning a catalog with nine completed titles per active title, and 0.1647 ms resolving participant GUIDs. The rival pass includes genre XP. The player path also handles relationships, editor progression and skill XP.
+
+Keep the two participant references and active title list. On this 64-bit editor these cost 16 bytes of references per title and 8 bytes per reserved list slot before overhead. The optional recovery cache requires 8 bytes of fields per employee. Across four warmed Unity heap samples it added about 18 bytes per employee including allocation overhead. The gain was inconsistent across workloads. Leave this cache out for now.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Rival quality approximation.** Compare the saved chapter percentages using identical teams on Normal. The historical trial used no flat score correction. Across 18,000 comparisons, the largest absolute gap was **13 percentage points** (39% player versus 52% rival, or 48% versus 61% in the controlled sample). Only 30 comparisons reached a gap of at least 10 points. With random variation off, the largest gap was 5 points. Recheck this baseline separately from [difficulty adjustments](Settings.md#rival-production-difficulty). Across 12,000 generated comparisons the mean absolute gap was 0.67 percentage points with normal variation, with 89.21% within one point. Across 6,000 controlled comparisons at 25, 50, 75 and 100 skill and opening moods, the average absolute gap was 2.08 points. The 75 group averaged 60.29% for players and 62.36% for rivals, with a 3.03-point mean absolute gap. Check whether rating thresholds favor rivals before changing the weekly calculation.

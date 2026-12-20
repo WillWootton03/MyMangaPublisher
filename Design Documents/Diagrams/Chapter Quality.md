@@ -4,55 +4,32 @@
 
 ## What this system does
 
-Chapter Quality turns a mangaka's skills into a score from 0 to 100 for each chapter you publish. It works in four steps:
+Lock one fitted tick rate per arc. On [clock ticks](../Calendar%20and%20Simulation.md#period-processors) 1 through the title’s weekly limit, check eligible series events first. Spend at most one scheduled action per title. A recovery action changes one value. A production action earns points with pre-action moods and stress, then spends 1 of each mood and applies work stress. At publication use [curve B](../Chapter%20Quality.md#modifiers-and-diminishing-returns) once before [specialist scores and XP](#publication-results).
 
-1. **Lock the arc's base.**
-   - Weight the mangaka's six skills by the genre: two main skills count 40% each, two secondary skills 7.5%, two minor skills 2.5%.
-   - Turn that effective skill into points per work step.
-   - Take 10% off for each main skill below 15 or secondary skill below 10.
-   - Multiply by the chapter's work steps and the arc fit from Story Arcs.
-   - That base stays fixed for the whole arc.
-2. **Add points each production week.** Each week adds its share of the base, changed by:
-   - pace
-   - stress and the three moods
-   - the editor
-   - genre level, traits and research
-   - editor overload
-   - a random swing
-
-   An active week contributes at least zero points and counts toward the schedule. A paused week changes neither progress nor the count.
-3. **Score at release.**
-   - Cap the total at 130% of the locked base.
-   - Apply diminishing returns above 80% and 90% of the schedule's maximum.
-   - Turn the result into a whole score out of 100.
-4. **Hand out results.**
-   - The score goes to the Manga system.
-   - Manga adds Art and Characters scores to its annual totals for Awards.
-   - A skill XP pool is split across the mangaka's six skills.
-
-Scores are expected to be low early on: 50 is average and 70 is good.
-
-[Publishers](../Publishers.md#rival-series-simulation) supplies the final score for a rival release. Both paths use the same pre-XP specialist scores and publication processing.
-
+The release schedule sets the target. Editor level determines available ticks, and matching expertise changes each production tick by up to ±20%. The weekly [preset](../Mangaka.md#pace-stress-and-moods) determines how many ticks go to each activity. Break holds the chapter. Never add another weekly production amount.
 ---
 
 ## Simulation and performance
 
 ```mermaid
 flowchart TB
-  A["Player arc starts"] --> B["Lock the chapter base once"]
-  B --> C["Active week · add at least zero points"]
-  C --> D["Release · cap, apply diminishing returns and score"]
-  D -.-> T["Optional debug trace · raw, capped and credited points"]
-  R["Rival release · Publishers supplies one saved score"] --> F["Read pre-XP skills and calculate specialist scores"]
+  A["Arc start · lock fitted tick rate"] --> B["Ticks 1 through editor limit · check eligible events"]
+  B --> C{"Allocated action?"}
+  C -->|Production| P["Earn points then apply mood costs and stress"]
+  C -->|Recovery| X["Recover one value"]
+  C -->|None| N["No contribution"]
+  P --> D["At release · normalize and score once"]
+  D -.-> T["Debug only · tick inputs and unrounded share"]
+  W["Rivals · one contribution per working week"] --> R["At release · Publishers supplies one saved score"]
+  R --> F["Read pre-XP skills and calculate specialist scores"]
   D --> F
   F --> G["Manga records the release and annual totals"]
   G --> H["Apply publication XP once"]
 ```
 
-**[Work selection](../Calendar%20and%20Simulation.md#selecting-work).** Calculate the player base once per arc. Apply weekly modifiers only to active work. Score once at release before XP. Rival releases use the saved rival baseline. Paused weeks preserve progress.
+**[Work selection](../Calendar%20and%20Simulation.md#selecting-work).** Iterate running player titles only. Skip the entire title after its last usable tick. Preserve suspended progress. For rivals, [Publishers](Publishers.md#rival-production) applies the weekly editor conditions to the locked arc rate. Read the saved score at release. The calendar owns dispatch and event limits.
 
-**[Performance check](../Performance.md#failure-rules).** Count bases, active weeks and scores. Pause a monthly chapter for a week. Expect four active weeks, one final score and one XP split. With 60 points saved, a week worth −6 before the floor leaves 60 and advances one week. A pause leaves both values unchanged. Verify identical scores with tracing on and off.
+**[Performance check](../Performance.md#failure-rules).** Count active titles, event attempts, actions, scores and XP splits. Test four active weeks with a midweek pause and reload. Expect one publication and one XP award. Verify no repeated swing or recovery and no loss of earned points. Compare tracing on and off.
 
 ## Class diagram
 
@@ -65,11 +42,10 @@ classDiagram
     +EffectiveSkill(MangakaSkills skills, Genre genre) float
     +MinimumSkillPenalty(MangakaSkills skills, Genre genre) float
     +PointsPerStep(float effectiveSkill)$ float
-    +LockedArcBase(MangakaSkills skills, Genre genre, PublicationSchedule schedule, float arcFit) float
-    +WeeklyPoints(float base, PublicationSchedule schedule, float pace, ChapterModifiers mods)$ float
-    +ApplyCap(float rawPoints, float lockedBase, CapRule rule)$ float
-    +ApplyDiminishingReturns(float points, int maxPoints)$ float
-    +FinalScore(float accumulatedPoints, float lockedBase, PublicationSchedule schedule) int
+    +LockedArcBase(MangakaSkills skills, Genre genre, float arcFit) float
+    +TickPoints(float lockedRate, ChapterModifiers mods)$ float
+    +ApplyDiminishingReturns(float targetShare)$ float
+    +FinalScore(float accumulatedPoints, PublicationSchedule schedule) int
     +BuildReleaseResult(Manga manga, Mangaka mangaka, int finalScore) ScoredChapter
   }
   ChapterQualityCalculator ..> GenreSkillWeights
@@ -78,37 +54,32 @@ classDiagram
   ChapterQualityCalculator ..> QualitySettings
 ```
 
-Use `ReleaseSchedule` for production weeks and steps. `QualitySettings` supplies the point target. Add `WeeklyPoints()` to `ProductionState.AccumulatedPoints` through `AdvanceWeek()`. Save this unrounded value with `WeeksCompleted` and the locked base until the release resolves.
+`ProductionState` retains the unrounded total, active weeks and plan cursor. Use `AddTick()` to credit the computed contribution. `FinalScore()` uses the target from `QualitySettings`. Only the optional [debug trace](../Performance.md#debug-view) stores intermediate calculations.
 
-At release, `FinalScore()` uses the running total as raw points. The capped and credited values exist during this calculation. Only the optional [debug trace](../Performance.md#debug-view) retains all three for inspection. No trace fields belong on `ScoredChapter` or in the player’s chapter history.
-
-### Weekly modifiers
+### Tick modifiers
 
 ```mermaid
 classDiagram
   direction TB
   class ChapterModifierBuilder {
-    +Build(Manga manga, Mangaka mangaka, Editor editor, PublisherResearch research, Random rng) ChapterModifiers
-    +StressModifier(float stress)$ float
-    +MoodModifier(float mood)$ float
-    +EditorSkillModifier(float effectiveEditorSkill)$ float
-    +RandomSwing(float range, Random rng)$ float
+    +Build(Manga manga, Mangaka artist, Editor editor, float swing) ChapterModifiers
+    +MoodFactor(float mood)$ float
+    +EditorGenreModifier(float expertise)$ float
   }
   class ChapterModifiers {
-    +float Stress
-    +float Inspiration
-    +float Motivation
-    +float Creativity
-    +float EditorSkill
-    +float EditorOverload
-    +float GenreExpertise
+    +float InspirationFactor
+    +float MotivationFactor
+    +float StressPenalty
+    +float EditorGenre
+    +float MangakaGenre
+    +float Overload
     +float Traits
     +float Research
     +float Events
     +float RandomSwing
-    +Sum() float
+    +SignedSum() float
   }
-  ChapterModifierBuilder ..> Editor : reads effective skill
+  ChapterModifierBuilder ..> Editor : matching expertise
   ChapterModifierBuilder ..> OverloadCalculator : reads penalty
   ChapterModifierBuilder ..> ChapterModifiers : builds
   ChapterModifierBuilder ..> QualitySettings
@@ -136,7 +107,7 @@ classDiagram
   ChapterQualityCalculator ..> ScoredChapter : returns
 ```
 
-For player titles, pass `FinalScore()` to `BuildReleaseResult()`. For rivals, pass the saved score from `RivalSeriesSimulator.ChapterScore()` directly. The shared method captures Art and Characters before XP and prepares the XP split. Manga records the final score and adds specialist scores to `YearlyMangaStats`. Awards reads those totals after December closes.
+For player titles, pass `FinalScore()` to `BuildReleaseResult()`. For rivals, pass the chapter score saved during `RivalSeriesSimulator.CloseWeek()`. The [rival weekly formula](../Publishers.md#rival-series-simulation) applies only before scoring. The shared method captures Art and Characters before XP and prepares the XP split. Manga records the final score and adds specialist scores to `YearlyMangaStats`. Awards reads those totals after December closes.
 
 ### Genre weights and XP
 
@@ -182,14 +153,13 @@ classDiagram
     +int MainSkillMinimum
     +int SecondarySkillMinimum
     +float ShortfallPenalty
-    +float ProductionCap
-    +CapRule ActiveCapRule
+    +float MoodFloor
     +float StressPenaltyPerPoint
-    +float MoodPercentPerFivePoints
+    +float EditorNeutral
     +float EditorModifierLimit
     +float RandomSwingRange
-    +float DiminishingBandOne
-    +float DiminishingBandTwo
+    +float[] TargetShares
+    +float[] QualityKnots
     +float XpPerProductionWeek
     +float OneShotXp
     +float GenreWeightedXpShare
@@ -197,17 +167,12 @@ classDiagram
     +MaxPointsFor(PublicationSchedule schedule) int
     +ResetToDefaults() void
   }
-  class CapRule {
-    <<enumeration>>
-    AllBeforeCap
-    TraitsAndResearchAfterCap
-    ResearchAfterCap
-  }
+
   class ScoreGuide {
     <<static>>
     +Describe(int score)$ string
   }
-  QualitySettings --> CapRule
+
   ScoreGuide ..> ScoredChapter : describes final score
 ```
 
@@ -215,10 +180,10 @@ classDiagram
 
 | Type | Owning system | Used for |
 | --- | --- | --- |
-| `Manga` | Manga | Genre, schedule, locked arc base, accumulated weekly points |
+| `Manga` | Manga | Genre, schedule, locked tick rate and accumulated points |
 | `Genre`, `PublicationSchedule` | Manga | Skill weights, cycle size |
 | `Mangaka`, `MangakaSkills`, `ProductionSkill` | Mangaka | Skills, moods, stress, genre level, traits, pace |
-| `Editor`, `OverloadCalculator` | [Editors](Editors.md#class-diagram) | Effective skill for the title’s genre and the separate overload penalty |
+| `Editor`, `OverloadCalculator` | [Editors](Editors.md#class-diagram) | Matching genre expertise for the title’s genre and the separate overload penalty |
 | `ReleaseSchedule` | [Calendar and Simulation](Calendar%20and%20Simulation.md#calendar-and-release-calculations) | Derive production weeks and work steps from the current schedule |
 | `RivalSeriesSimulator` | [Publishers](Publishers.md#class-diagram) | Supplies a rival’s final chapter score once per release |
 | `ProductionState`, `YearlyMangaStats` | [Manga](Manga.md#class-diagram) | Unfinished progress and annual award totals |
@@ -234,17 +199,14 @@ All IDs are `Guid` (`System.Guid`).
 | `EffectiveSkill()` | Sum of each skill × its genre weight, kept unrounded |
 | `MinimumSkillPenalty()` | −10% of base points for each main skill below 15 and each secondary skill below 10, combined into one penalty |
 | `PointsPerStep()` | Effective skill 0–10: `0.5 + 0.05 × S`; 10–100: `S ÷ 10` |
-| `ReleaseSchedule` and `QualitySettings.MaxPointsFor()` | Weekly 1 week, 10 steps, 110 max; every two weeks 2 weeks, 20 steps, 210 max; monthly 4 weeks, 40 steps, 350 max. One-shots use the monthly cycle |
-| `LockedArcBase()` | Points per step × (1 − shortfall penalty) × work steps × arc fit; locked for the whole arc |
-| `WeeklyPoints()` | `max(0, (locked base ÷ scheduled weeks) × pace × (1 + sum of modifiers))`. Skip paused weeks. Never recompute past weeks. |
-| `StressModifier()` | −0.2 percentage points per stress point (−20% at 100) |
-| `MoodModifier()` | ±1 percentage point per 5 points away from 50, for each of the three moods |
-| `Editor.EffectiveEditorSkill(genre)` | Read the assigned [editor’s fractional result](../Editors.md#skills) once for the title’s genre. Apply overload separately. |
-| `EditorSkillModifier()` | `(effective editor skill − 50) × 0.3` percentage points, limited to ±15% |
-| `RandomSwing()` | [Default ±10%](../Chapter%20Quality.md#chapter-modifier-values), adjustable from 0% to ±10%. Roll once per active title per working week before accumulating production points. |
-| `ApplyCap()` | Prototype: all modifiers apply before the 130% limit. The two alternatives add traits and research, or research only, after the limit |
-| `ApplyDiminishingReturns()` | Up to 80% of the maximum costs 1 raw point per point, 80–90% costs 2, 90–100% costs 3 |
-| `FinalScore()` | Credited points ÷ cycle maximum × 100, clamped 0–100, rounded once |
+| `ReleaseSchedule` and `QualitySettings.MaxPointsFor()` | 1 week → 150, 2 weeks → 270, 4 weeks including one-shots → 480. |
+| `LockedArcBase()` | Rate × (1 − shortfall penalty) × final fit. Exclude tick count and live modifiers. |
+| `MoodFactor()` | 0.25 + 0.0075 × current value, independently for Inspiration and Motivation. |
+| `EditorGenreModifier()` | 0.004 × (matching expertise − 50), limited to ±20%. |
+| `SignedSum()` | Combine both genre terms, −0.002 × stress, overload, event, trait, research and one ±10% production swing. Exclude the two mood factors. |
+| `TickPoints()` | max(0, locked rate × both mood factors × (1 + signed sum)). Never subtract old points. |
+| `ApplyDiminishingReturns()` | Interpolate target shares 0, 20, 40, 60, 75, 100% to quality 0, 60, 80, 90, 95, 100%. |
+| `FinalScore()` | Return 100 only when accumulated points reach the target. Otherwise round once, halves up, maximum 99. |
 | `SpecialistScores` | Art: `0.70 × Art skill + 0.30 × chapter quality`; Characters the same with the Characters skill. Skills read before this chapter's XP |
 | `XpPoolForRelease()` | One-shot uses `OneShotXp` (600) once. Otherwise multiply `ReleaseSchedule.WeeksPerChapter()` by `XpPerProductionWeek` (100) for 100, 200 or 400. Delays add no XP. |
 | `BaseShare()` | `0.70 × genre weight + 0.05`; the six shares total 100% |
@@ -261,14 +223,14 @@ flowchart LR
   subgraph IN["Inputs"]
     direction TB
     MK["<b>Mangaka</b><br/>skills, moods, stress,<br/>genre level, traits, pace"]
-    ED["<b>Editors</b><br/>effective skill and overload"]
+    ED["<b>Editors</b><br/>level, genre expertise and overload"]
     PUB["<b>Publishers</b><br/>saved rival chapter score"]
     ARC["<b>Story Arcs</b><br/>arc fit"]
-    MAN["<b>Manga</b><br/>genre, schedule, pauses, weekly progress"]
+    MAN["<b>Manga</b><br/>genre, schedule, pauses, tick progress"]
     RES["<b>Research</b><br/>Assistants bonus"]
     EVT["<b>Events</b><br/>editor eureka and slump"]
-    CAL["<b>Calendar</b><br/>10 work steps per week"]
-    SET["<b>Settings</b><br/>random swing, cap rule, weights"]
+    CAL["<b>Calendar</b><br/>12 ticks per week"]
+    SET["<b>Settings</b><br/>random swing, curve B, weights"]
   end
 
   Q(["<b>Chapter Quality</b>"])
@@ -278,7 +240,7 @@ flowchart LR
     MANO["<b>Manga</b><br/>chapter score and<br/>annual totals"]
     MKO["<b>Mangaka</b><br/>skill XP shares"]
     AW["<b>Awards</b><br/>Art and Characters scores"]
-    SAL["<b>Sales</b><br/>chapter score for casual buyers"]
+    SAL["<b>Sales</b><br/>quality for publisher-only and outside demand"]
     FAN["<b>Fans</b><br/>chapter score for publisher conversion"]
   end
 
@@ -317,16 +279,16 @@ flowchart LR
 
 | Connection | What passes between them |
 | --- | --- |
-| Mangaka → Chapter Quality | Skills set the effective skill; moods, stress, genre level and traits change weekly points; pace (normal or take it easy) scales them |
-| Editors → Chapter Quality | The editor’s effective skill gives up to ±15%. Overload reduces production on all assigned titles. |
-| Publishers → Chapter Quality | Use the saved rival score for the common release result. Skip the player production formula, cap and random swing. |
-| Story Arcs → Chapter Quality | The arc's final fit multiplies the locked base |
+| Mangaka → Chapter Quality | Skills set the effective skill; moods, stress, genre level and traits change production ticks under the chosen preset |
+| Editors → Chapter Quality | The editor’s matching expertise gives up to ±20%. Overload reduces production on all assigned titles. |
+| Publishers → Chapter Quality | Use the saved rival score for the common release result. Skip the player production tick loop and swing. |
+| Story Arcs → Chapter Quality | The arc's final fit multiplies the locked rate |
 | Manga → Chapter Quality | Genre and schedule; a paused week adds no points; the running total is saved on the title |
 | Research → Chapter Quality | Assistants add +3% mangaka points per level |
 | Events → Chapter Quality | Editor eureka adds +10% and editor slump −10% for four weeks |
-| Calendar → Chapter Quality | Each week is 10 work steps |
-| Settings → Chapter Quality | Random swing range, cap rule and all weights can be changed |
+| Calendar → Chapter Quality | 12 ticks per week, 8–12 usable |
+| Settings → Chapter Quality | Random swing range, curve B and all weights can be changed |
 | Chapter Quality → Manga | The whole score out of 100 for the release |
 | Chapter Quality → Mangaka | The release's XP pool split across the six skills |
 | Chapter Quality → Manga → Awards | Manga accumulates Art and Characters scores using one shared chapter count. Awards reads the totals, including closed titles. |
-| Chapter Quality → Sales / Fans | The chapter's own score is used for casual buyers and for publisher fan conversion |
+| Chapter Quality → Sales / Fans | Score drives publisher-only and outside purchases, series conversion and losses, and chapter publisher conversion. Use the prior mean only for the arc loss check. |

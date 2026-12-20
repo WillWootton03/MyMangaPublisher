@@ -4,71 +4,99 @@
 
 ## Release timing
 
-For player and rival publishers, credit the full sales revenue once at publication, then apply that release’s [fan changes](Fans.md#launches-gains-and-losses) once. This applies to weekly, every-two-week and monthly series, including final chapters, and to one-shots. A delay moves both results to the actual release week. Production weeks without a release generate no sales or fans from that chapter.
+For player and rival publishers, **sales** count purchases (whole copies sold). **Monetary sales** are revenue from those purchases. **Fan sales** are new series fans gained from buyer conversion. At publication, settle sales once, post revenue and apply that release’s [fan changes](Fans.md#launches-gains-and-losses) once. This applies to weekly, every-two-week and monthly series, including final chapters, and to one-shots. A delay reduces sales for the late chapter and moves both results to the actual release week. Production weeks without a release generate no sales or fans from that chapter.
 
-For example, a monthly chapter published in week 4 earns $10,000 and attracts 2,000 new series fans. Credit both in full in week 4. The player enters the next week with those results already recorded. The same chapter contributes $0 and zero additional fans in later weeks. A December week 4 release counts toward the year that just ended.
+For example, a magazine chapter with 10,000 settled purchases in week 4 earns $5,000 that week. If 4,000 buyers already follow the series, only 6,000 can join. At quality 80 with no other bonuses, 6,000 × 2% × 1.15 gives 138 new series fans. The player enters the next week with both results recorded. Later weeks earn nothing from the same release. A December week 4 chapter counts toward the year that just ended.
+
+## Late chapters
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Timing penalty.** At publication, compare the actual absolute week with the chapter’s [original due week](Manga.md#from-pitch-to-ending). Count each started interval late, including a partial interval. The signed schedule sets the interval at 1 week for weekly, 2 for biweekly and 4 for monthly. A one-shot uses its four-week cycle. Month and year boundaries do not reset the count.
+
+- `weeksLate = max(0, actualWeek − nextReleaseWeek)`
+- `intervalsLate = ceil(weeksLate / intervalWeeks)` using fractional division
+- `salesFactor = 1 − min(0.80, 0.10 × intervalsLate)`
+
+Apply this factor once to the combined purchases after the schedule multiplier and before rounding. Each missed interval costs 10 percentage points of the original sales, up to 80%. The release always retains at least 20% of its otherwise expected purchases before rounding. Never reduce the price per copy or charge the penalty again on revenue or fan conversion.
+
+| Weeks late | Weekly loss | Biweekly loss | Monthly loss |
+| ---: | ---: | ---: | ---: |
+| 0 | 0% | 0% | 0% |
+| 1 | 10% | 10% | 10% |
+| 2 | 20% | 10% | 10% |
+| 3 | 30% | 20% | 10% |
+| 4 | 40% | 20% | 10% |
+| 5 | 50% | 30% | 20% |
+| 8 | 80% | 40% | 20% |
+| 16 | 80% | 80% | 40% |
+| 32 or more | 80% | 80% | 80% |
+
+**Reset after publication.** A weekly chapter due July week 1 that arrives in week 2 loses 10%. In week 4 it loses 30%. With 1,000 expected outside buyers, 700 sales remain. At quality 80 a self-published chapter earns $700 and 14 new series fans before other modifiers. The next chapter is due August week 1 without that penalty. Canceled chapters earn nothing.
 
 ## Copies and revenue
 
 ### Base purchases per release
 
-Count [initial followers](Fans.md#launches-gains-and-losses) before the first sale. Use the same pre-sale fan count for purchases and remaining audience. Add new fans from that release afterward.
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Audience and purchase rates.** Check low-Hype launches and mature titles in small and large markets. Compare with [Change Log 1 Sales and AI Publishing](Changelogs/Change%20Log%201%20Sales%20and%20AI%20Publishing.md). The same rules apply to the player and rivals, from the first chapter through the last, including one-shots. No automatic publisher draw.
 
-Existing fans buy at a 70% rate for testing. For example, 1,000 initial followers produce 700 base purchases before modifiers. Count those 1,000 followers only once when calculating the casual audience. Remaining audience = max(0, [genre audience from the selected demographic groups](Fans.md#audience-by-target-group) − existing series fans). Reserve the 130% crossover ceiling for [fan gains](Fans.md#market-saturation).
+Resolve each age and gender group separately. Use the [genre-specific reader count](Fans.md#audience-by-target-group) for that group after trends. Use chapter quality `Q` and the title’s updated [popularity](Manga.md#popularity) `H`, called **Hype** in the calculator. Both are scores from 0 to 100. There is no second Hype stat. Topic fit already affects quality.
 
-Let P be current manga popularity divided by 100 and Q be the released chapter’s overall quality divided by 100. The casual purchase rate starts at 2% for testing. Tune it independently of the fan acquisition rate.
+| Opening counts within one group | Meaning |
+| --- | --- |
+| N | Readers allocated to the manga’s genre |
+| S | Readers following this series |
+| P | Readers following this publisher in the matching genre, summed across topics once |
+| B | Readers following both, regardless of which they followed first |
 
-**Option C — prototype**\*
+Read [overlap](Fans.md#tracking-publisher-fans-by-title) before any changes. For the purchase calculation only, limit S and P to N and B to the feasible interval `max(0, S + P − N) … min(S, P)`. A smaller market never deletes saved fans. Let `U = P − B` and `O = N − S − U`. This partitions the audience into three distinct groups. Never count attribution as additional people.
 
-Casual buyers = remaining audience × (0.70 × P + 0.30 × Q) × 0.02
+| Buyer group | Eligible readers | Base demand before modifiers |
+| --- | ---: | --- |
+| Series followers, including B | S | 100% × S |
+| Publisher followers outside the series | U | U × (0.70 × Q + 0.30 × H) ÷ 100 |
+| Outside both followings | O | min(O, 0.05 × (N − S)) × (0.70 × H + 0.30 × Q) ÷ 100 |
 
-\* **Alternatives for later testing.** Use one formula per test run. Keep the same audience, fan count and purchase rate when comparing results.
+Use the latter two sources for the genre’s [target groups](Fans.md#audience-by-target-group). Count existing crossover series followers once in their own group. Never apply the genre weights twice. Five percent is the audience reached before the buy rate. The limit of O stops an almost saturated group from supplying duplicate buyers. The three groups combined cannot exceed N.
 
-- **A — Popularity only.** Casual buyers = remaining audience × P × 0.02
-- **B — Popularity multiplied by quality.** Casual buyers = remaining audience × P × Q × 0.02
+### Release example
 
-Add fan purchases and casual purchases to get base copies sold. Casual purchases do not automatically create fans. For a genre audience of 1,000,000 with 100,000 existing series fans, popularity 60 and chapter quality 80, the remaining audience is 900,000.
+The male-teen Shonen group in an even 10 million market contains 1,250,000 × 55/87 ≈ 790,230 genre readers. Use 1,000 series fans, 2,500 publisher fans and 100 following both. At quality 65 and Hype 20, 2,400 publisher-only readers buy at 51.5%. Outside reach is 39,461.5 readers at 33.5%. Keep fractions until settlement. Assume on time, Normal, no other modifiers and room for all buyers.
 
-| Formula | Fan purchases | Casual buyers | Base copies |
-| --- | ---: | ---: | ---: |
-| C (prototype) | 70,000 | 11,880 | 81,880 |
-| A | 70,000 | 10,800 | 80,800 |
-| B | 70,000 | 8,640 | 78,640 |
+| Schedule | Series | Publisher only | Outside both before rounding | Whole copies | Magazine revenue | Self-published revenue |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Weekly | 1,000 | 1,236 | 13,219.6025 | 15,456 | $7,728 | $15,456 |
+| Biweekly | 1,000 | 1,236 | 19,829.40375 | 22,065 | $11,032.50 | $22,065 |
+| Monthly or one-shot | 1,000 | 1,236 | 39,658.8075 | 41,895 | $20,947.50 | $41,895 |
+
+The weekly sale has 14,456 buyers eligible for [new series conversion](Fans.md#market-saturation). At 2% × 65/80 that gives 235 self-published gains or 270 magazine gains. Calculate any series loss separately.
+
+### Previous purchase formulas for comparison
+
+The [change log](Changelogs/Change%20Log%201%20Sales%20and%20AI%20Publishing.md) distinguishes the committed model, the interim draft and the current rules. For historical comparisons with the original 2% casual rate, test popularity alone, popularity × quality, or 70% popularity + 30% quality on normalized scores. None stacks with current reach.
 
 ### Release schedule multipliers
 
-Use the signed schedule for player and rival titles. A delay changes the date only. These prototype values apply once per release.
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Outside sales only.** Multiply only demand from readers who follow neither the publisher nor the series. An outside buyer who joins this series can buy as a follower on the next release. Test across four-week periods and near saturation. The signed schedule survives delays.
 
-| Schedule | Copies sold | [New series fans](Fans.md#market-saturation) |
-| --- | ---: | ---: |
-| Weekly | ×1 | ×1 |
-| Every two weeks | ×1.5 | ×1.5 |
-| Monthly | ×3 | ×3 |
-| One-shot | ×3 | ×3 |
+| Schedule | Outside purchase multiplier |
+| --- | ---: |
+| Weekly | ×1 |
+| Every two weeks | ×1.5 |
+| Monthly | ×3 |
+| One-shot | ×3 |
 
-Multiply the combined fan and casual purchases before rounding. A one-shot uses ×3 once, even though its production cycle is monthly. [Popularity changes](Manga.md#publication-frequency) use their own schedule rule.
-
-🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Balance issue to test.** At the 70% purchase rate, 100,000 existing fans account for 70,000 copies per weekly release, 105,000 per biweekly release and 210,000 per monthly release or one-shot, before casual purchases and other modifiers. The latter two rates exceed one copy per existing fan. In debug mode, track copies attributed to existing fans separately from casual purchases. Keep intermediate amounts out of the save. Leave this component uncapped for the prototype. Compare both per-release and four-week totals.
+Apply the multiplier before rounding, capped by the remaining distinct outside readers. With 1,000 series purchases, 200 publisher-only purchases and 1,000 outside purchases, weekly sales are 2,200, biweekly 2,700 and monthly or one-shot 4,200 when enough readers remain. The schedule never multiplies the first two groups, conversion rates or gains a second time. [Popularity](Manga.md#publication-frequency) follows its own schedule rule.
 
 ### Sales modifiers and pricing
 
-**Option C — grouped modifiers (prototype)**\*
+**Option C — grouped modifiers.** For each group add specialty, [running campaign](Marketing.md#demographic-targeting) and title award bonuses. Multiply each source’s demand by `(1 + grouped bonus) × economy × difficulty × Legend`. Only outside demand also receives the schedule multiplier.
 
-**Copies sold = round(sum of group subtotals × economy × difficulty × Legend multiplier × sales schedule multiplier)**
+1. Read all eight groups and sum each group’s topic counts once. Calculate the [three demands](#base-purchases-per-release) without rounding. Launch promotions already affect Hype. The direct trend fan bonus, readership events and publisher award conversion bonus do not multiply sales.
+2. Apply [specialty](Fans.md#publisher-fans), campaign and [title award](Awards.md#rewards-besides-prestige) rates once. Use the same campaign snapshot for sales and fan conversion. A 10% recession gives 0.90. Apply the applicable [difficulty](Game%20Modes%20and%20Tutorial.md#difficulty) once. Use 1 for standard mangaka, 5 for a Legend scoring 70 or higher and 0.5 for a Legend below 70. Keep the [Legend fan rule](Fans.md#legend-fan-penalty) separate.
+3. Apply [schedule](#release-schedule-multipliers) only to outside sales. Bound each result to zero through its own distinct audience (S, U or O). Apply the [late factor](#late-chapters) once to these bounded amounts. This preserves the penalty even for a sold-out release. Never spill excess demand into another group.
+4. Round the total once, halves up. Preserve the buyer breakdown by differencing rounded running totals in stable demographic order and, within each group, series then publisher-only then outside. The source counts must sum to settled copies. Pass the latter two source counts by group to Fans. A zero group contributes zero.
+5. Multiply whole copies by the release’s [format price](#publication-format). Send one result to the ledger, rankings and fan calculations. Only distinct buyers outside the series can convert. The debug view may inspect source subtotals. Do not keep a permanent per-chapter buyer ledger.
 
-Each group subtotal is (fan purchases + casual purchases) × (1 + specialty + running campaign boost for that group + title award bonus). With a uniform bonus this equals base copies × (1 + combined bonus) before the remaining factors.
-
-1. Read the eight [fan groups](Fans.md#audience-by-target-group) before new gains. Combine both topic counts within each group. Apply the purchase rate to existing fans in their own groups, including crossover fans.
-2. Calculate casual purchases once from the remaining target audience above. Split that total across eligible groups in proportion to their trend-adjusted genre readership. A target audience of zero gives zero casual purchases. Subtract existing fans only in the original combined calculation. The 130% ceiling applies only to fan gains.
-3. Combine fan and casual purchases within each group. Keep fractional copies until step 8.
-4. Apply [company specialty](Fans.md#publisher-fans), the shared eight-group [running campaign result](Marketing.md#demographic-targeting) and the active [title award bonus](Awards.md#rewards-besides-prestige) once per group. Sum the eight unrounded subtotals. Launch hype already contributes through popularity. The publisher’s award fan bonus and the trend fan bonus do not multiply sales.
-5. Multiply by the applicable economic sales factor. A 10% recession uses 0.90. Follow [Events](Events.md) for the selected economy. Audience-only events do not directly change sales.
-6. Apply the [difficulty multiplier](Game%20Modes%20and%20Tutorial.md#difficulty) once.
-7. Apply the Legend multiplier. Use 1 for a standard mangaka. For a Legend use 5 at chapter quality 70 or higher and 0.5 below 70. Apply the [Legend fan penalty](Fans.md#legend-fan-penalty) separately.
-8. Apply the [sales schedule multiplier](#release-schedule-multipliers) once and round the total to whole copies.
-9. Multiply rounded copies by the era price and record revenue in the weekly ledger.
-
-\* **Balance tests.** Keep A and B as alternatives to steps 4 and 5. Use the same base purchases, difficulty, Legend rule, schedule and final rounding in all three tests. These options are independent of the casual buyer formulas above.
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Balance tests.** Retain A and B as alternatives to the grouped stacking rule. For each comparison assume enough eligible readers and no delay. Keep the same difficulty, Legend, schedule, caps and final rounding.
 
 | Sales stacking rule | Equation for the same release | Copies sold |
 | --- | --- | ---: |
@@ -76,21 +104,24 @@ Each group subtotal is (fan purchases + casual purchases) × (1 + specialty + ru
 | A — additive | 100,000 × (1 + 0.15 + 0.20 + 0.10 − 0.10) | 135,000 |
 | B — multiplicative | 100,000 × 1.15 × 1.20 × 1.10 × 0.90 | 136,620 |
 
-**Targeting check.** A running campaign adds 20% to 700 base purchases from target groups and 10% to 300 from crossover groups. The subtotal is 840 + 330 = 1,170 copies before other factors.
+**Targeting check.** In an isolated modifier test before source caps, a running campaign adds 20% to 700 base purchases from target groups and 10% to 300 from crossover groups. The subtotal is 840 + 330 = 1,170 copies before other factors.
 
-The stacking table uses a weekly release (×1), the primary genre, a 20% effective campaign boost, a 10% award bonus and a 10% recession. Difficulty is Normal and the mangaka is a standard mangaka. Under C, sales reach 145,000 before the recession and fall by 14,500 copies. At the 1980 price, the release earns $195,750.
+The stacking comparison uses a weekly release, main specialty, +20% campaign, +10% award, 10% recession, Normal difficulty and a standard mangaka. Under C, sales reach 145,000 before the recession. The 130,500 settled copies earn $65,250 in a magazine or $130,500 when self-published.
 
-| Year from | Price per copy |
-| --- | --- |
-| 1980 | $1.50 |
-| 1990 | $1.75 |
-| 2000 | $2.00 |
-| 2010 | $2.25 |
-| 2020 | $2.50 |
+### Publication format
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Revenue and audience growth.** Compare cash flow and acquisition for first issues and established series. Choose one available format for each release. Until changed, use the title’s selected format. Default to Magazine. Check access before publication and settle the chosen format only once. Changing format affects future chapters only.
+
+| Format | Availability | Revenue per settled copy | Multiplier on new series fans |
+| --- | --- | ---: | ---: |
+| Magazine | From the start | $0.50 | ×1.15 |
+| Self-published standalone chapter | [Business research](Research.md#research-nodes) at prestige 2 | $1.00 | ×1.00 |
+
+The format changes revenue and acquisition, leaving demand unchanged. The magazine bonus applies once before fan rounding. No decade price multiplier, print inventory, printer fee or recurring income applies. Keep [printing and the +25% alternative](Ideas%20for%20Development.md#magazine-and-public-releases) for later tests. Rivals use the same format rules and their existing automatic research unlocks.
 
 ## Sales history
 
-Settle a release once using its manga ID and chapter number. A temporary result carries these identifiers, the publisher ID, actual week, whole copies and revenue. Pass the same result to all consumers. Finances owns the money entry. Sales never pays it a second time. Save the committed release and pending work together so loading or opening a report cannot replay a sale.
+Settle a release once using its manga ID and chapter number. A temporary result carries these identifiers, the publisher ID, actual week, format, whole copies, temporary buyer counts by source and group, and revenue. Pass the same result to all consumers. Finances owns the money entry. Sales never pays it a second time. Save the committed release and pending work together so loading or opening a report cannot replay a sale.
 
 | Owner and data | Stored values | When to clear |
 | --- | --- | --- |

@@ -19,7 +19,15 @@ namespace MyMangaPublisher.Gameplay
         public Genre genre;
         public int topic, secondTopic = -1;
         public ReleaseCycle cycle;
-        public WorkPace pace;
+        public WorkPace pace, activePace;
+        public int budget, interruptedWeeks, lastEventWeek, lastEventTick;
+        public bool hitBurnout;
+        public ProductionEvent lastEvent;
+        public TickAction lastAction;
+        public string nextEditorId;
+        public double lastContribution;
+        [NonSerialized] internal Employee editorCache;
+        [NonSerialized] internal Mangaka artistCache;
         public int startWeek, dueWeek, lastReleaseWeek, workWeeks, pausedWeeks;
         public bool completed, burnout;
         public int target, totalQuality;
@@ -36,14 +44,13 @@ namespace MyMangaPublisher.Gameplay
         public int Weeks => ChapterProduction.Weeks(cycle);
         // Only the most recent calculation is needed for the live debug view.
         [NonSerialized] public ChapterScore? lastCalculation;
-        [NonSerialized] public double lastContribution;
 
         internal void StartArc(Mangaka artist, ArcKind kind, int length)
         {
             double baseFit = StoryRules.Fit(genre,topic,secondTopic,kind)/100d;
             double fit = StoryRules.AdjustFit(baseFit,kind,cycle,length,arcs);
             arcs.Add(new StoryArc { kind=kind, firstChapter=scores.Count+1, length=length,
-                fit=fit, lockedBase=ChapterProduction.LockedBase(artist,genre,cycle,fit) });
+                fit=fit, lockedBase=ChapterProduction.LockedBase(artist,genre,fit) });
             choices = Array.Empty<ArcOffer>();
         }
 
@@ -57,18 +64,21 @@ namespace MyMangaPublisher.Gameplay
             scores.Add((byte)result.Quality);
             totalQuality += result.Quality;
             Arc.qualitySum += result.Quality;
-            UpdatePopularity();
+            UpdatePopularity(artist.tier);
             lastCalculation = result;
             lastReleaseWeek = week;
             progress = workWeeks = 0;
             dueWeek = week+Weeks;
         }
 
-        void UpdatePopularity()
+        public static int DeclineThreshold(int tier) => tier<=1 ? -1 : 5*Math.Min(5,tier);
+
+        void UpdatePopularity(int tier)
         {
             double q = ArcQuality;
-            double distance = q<=40 ? 40-q : q-60;
-            double change = distance<0 ? 0 : (q<=40 ? -1 : 1)*(.12+2.88*distance*distance/1600);
+            int cutoff = DeclineThreshold(tier);
+            double change = q>=60 ? .12+2.88*Math.Pow((q-60)/40,2) :
+                q<=cutoff ? -(.12+2.88*Math.Pow((cutoff-q)/cutoff,2)) : 0;
             double sum = 0;
             int weight = 0;
             for (int i=1; i<=3 && i<arcs.Count; i++)
@@ -84,6 +94,7 @@ namespace MyMangaPublisher.Gameplay
                 double adjustment = Math.Sign(difference)*Math.Clamp((Math.Abs(difference)-5)*.05,0,1.5);
                 change += adjustment*(change==0 ? .5 : Math.Abs(change));
             }
+            if (q>cutoff && change<0) change = 0;
             change = Math.Clamp(change*(Weeks==1 ? 1 : Weeks==2 ? 1.5 : 3),-5,5);
             if (change>0 && popularity>90) change *= (100-popularity)/10;
             popularity = Math.Clamp(popularity+change,0,100);
@@ -92,7 +103,7 @@ namespace MyMangaPublisher.Gameplay
     }
 
     // One desk per world. Catalog order is permanent. Only active titles enter the weekly loop.
-    public sealed class PublishingDesk
+    public sealed partial class PublishingDesk
     {
         readonly GameState game;
         readonly List<MangaTitle> catalog = new();
@@ -116,12 +127,12 @@ namespace MyMangaPublisher.Gameplay
         public MangaTitle Pending { get; private set; }
 
         internal PublishingDesk(GameState world) => game=world;
-        public Mangaka Artist(MangaTitle t) => game.Mangaka[Guid.Parse(t.artistId)];
-        public Employee Editor(MangaTitle t) => game.Employees[Guid.Parse(t.editorId)];
+        public Mangaka Artist(MangaTitle t) => t.artistCache ??= game.Mangaka[Guid.Parse(t.artistId)];
+        public Employee Editor(MangaTitle t) => t.editorCache ??= game.Employees[Guid.Parse(t.editorId)];
         public int Assigned(Employee e) => assignments.TryGetValue(e,out int count) ? count : 0;
         public bool Busy(Mangaka artist)
         {
-            if (artist.stress>=100) return true;
+            if (artist.stress>=100 || game.Rivals.Busy(artist)) return true;
             foreach (var t in active) if (t.artistId==artist.id) return true;
             foreach (var t in resting) if (t.artistId==artist.id && t.burnout) return true;
             return false;
@@ -138,7 +149,7 @@ namespace MyMangaPublisher.Gameplay
         public MangaTitle Start(string name, Employee editor, Mangaka artist, Genre genre, int topic, int second,
             ReleaseCycle cycle, int length, int firstWeek)
         {
-            if (string.IsNullOrWhiteSpace(name) || firstWeek<=lastWeek) throw new ArgumentException("Check the title and start week.");
+            if (string.IsNullOrWhiteSpace(name) || firstWeek<=lastWeek || (CurrentTick>0 && firstWeek<=TickWeek)) throw new ArgumentException("Check the title and start week.");
             if (editor==null || !Guid.TryParse(editor.employer,out var employer) ||
                 !game.Publishers.TryGetValue(employer,out var publisher) || !publisher.IsPlayer)
                 throw new ArgumentException("Select a player editor.");
@@ -166,10 +177,16 @@ namespace MyMangaPublisher.Gameplay
         {
             if (!active.Contains(title)) throw new InvalidOperationException("Title is not active.");
             CheckEditor(editor,title.publisherId);
+            if (CurrentTick>0 && title.startWeek<=TickWeek)
+            {
+                title.nextEditorId = editor==Editor(title) ? null : editor.id;
+                return;
+            }
             var old = Editor(title);
             if (editor==old) return;
             ChangeLoad(old,-1);
             title.editorId = editor.id;
+            title.editorCache = editor;
             ChangeLoad(editor,1);
         }
 
@@ -209,12 +226,14 @@ namespace MyMangaPublisher.Gameplay
             public bool release;
         }
 
-        // Sole weekly entry. Calculate all contributions before an editor can level up or a slot is freed.
+        // Manual skip and the ordinary calendar settle through the same tick cursor.
         public void CloseWeek(int week)
         {
             if (week<=lastWeek) return;
             if (Pending!=null) throw new InvalidOperationException("Choose the next arc before advancing.");
+            AdvanceTick(week,ProductionPlan.ClockTicks);
             lastWeek = week;
+            CurrentTick = 0;
             for (int i=resting.Count-1; i>=0; i--)
             {
                 var previous = resting[i];
@@ -229,25 +248,18 @@ namespace MyMangaPublisher.Gameplay
                 if (week<title.startWeek) continue;
                 var artist = Artist(title);
                 var editor = Editor(title);
-                title.lastContribution = 0;
-                if (title.burnout || title.pace==WorkPace.Break)
+                bool interrupted = title.interruptedWeeks>0;
+                if (interrupted) title.interruptedWeeks--;
+                if (title.burnout || interrupted || title.activePace==WorkPace.Break)
                 {
                     title.pausedWeeks++;
-                    Recover(title,artist,10);
+                    if (title.burnout || interrupted) Recover(title,artist,10);
+                    if (title.hitBurnout) title.burnout=true;
                     continue;
                 }
                 title.pausedWeeks = 0;
-                int overload = ChapterProduction.Overload(editor,Assigned(editor));
-                int limit = SwingPercent*100;
-                double swing = game.Random.Range(-limit,limit)/10000d;
-                title.lastContribution = ChapterProduction.WeeklyPoints(title.Arc.lockedBase,title.cycle,
-                    title.pace,artist,editor,title.genre,overload,swing);
-                title.progress += title.lastContribution;
                 title.workWeeks++;
-                float gain = ChapterProduction.StressGain(artist,title.genre,title.cycle,title.pace);
-                if (gain>0) gain *= game.PlayerRules.WorkStress;
-                artist.stress = Math.Clamp(artist.stress+gain,0,100);
-                title.burnout = artist.stress>=100;
+                title.burnout = title.hitBurnout;
                 work.Add(new Contribution { title=title, editor=editor, artist=artist,
                     xpRate=(1+.002f*game.Relations.Score(editor,artist))*game.PlayerRules.SkillXp,
                     release=title.workWeeks==title.Weeks });
@@ -279,14 +291,21 @@ namespace MyMangaPublisher.Gameplay
                 editor.CreditSkill(Skill.Morale,reward);
                 if (row.release)
                 {
-                    editor.CreditSkill(Skill.Story,reward);
-                    editor.CreditSkill(Skill.ArtDirection,reward);
+                    editor.CreditSkill(Skill.Ideation,reward);
+                    editor.CreditSkill(Skill.Encouragement,reward);
                     editor.CreditSkill(Skill.Scheduling,reward);
                     editor.CreditGenre(row.title.genre,reward,game.Settings);
                 }
                 UpdateLoadMood(editor,overloaded,count);
             }
             work.Clear();
+            RollStaffEvents(week);
+            foreach (var title in active)
+            {
+                if (string.IsNullOrEmpty(title.nextEditorId)) continue;
+                Assign(title,game.Employees[Guid.Parse(title.nextEditorId)]);
+                title.nextEditorId=null;
+            }
         }
 
         static void Recover(MangaTitle title, Mangaka artist, int normalRecovery)
@@ -300,7 +319,7 @@ namespace MyMangaPublisher.Gameplay
             var t = row.title;
             var artist = row.artist;
             var editor = row.editor;
-            var score = ChapterProduction.Score(t.progress,t.Arc.lockedBase,t.cycle);
+            var score = ChapterProduction.Score(t.progress,t.cycle);
             t.Record(week,score,artist);
             Releases++;
             LastPublished = t;
@@ -323,7 +342,7 @@ namespace MyMangaPublisher.Gameplay
             else
             {
                 Pending ??= t;
-                t.choices = StoryRules.Propose(game.Random,t,artist.creativity,editor.EffectiveScouting(t.genre));
+                t.choices = StoryRules.Propose(game.Random,t,JointExpertise(t),editor.EffectiveScouting(t.genre));
             }
         }
 

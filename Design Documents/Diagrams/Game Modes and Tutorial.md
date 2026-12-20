@@ -328,7 +328,7 @@ flowchart LR
 | [Finances](../Finances%20and%20Economy.md), [Offices](../Offices.md), [Manga](../Manga.md) and [Fans](../Fans.md) → Game Modes | Profit, payoff, relocation, publication and audience changes. |
 | [Prestige](../Prestige%20and%20Progression.md), [Sales](../Sales.md), [Awards](../Awards.md) and [Calendar](../Calendar%20and%20Simulation.md) → Game Modes | Confirmed year-end tier changes, market share, award wins, report views and tutorial cutoff. |
 | Game Modes → [Publishers](../Publishers.md#ai-publishers) | Number of rivals; historical counterparts or random rivals |
-| Game Modes → [Fans](../Fans.md#publisher-fans) | Specialty genres (+15% / +5%) and the 830 starting fans |
+| Game Modes → [Fans](../Fans.md#publisher-fans) | Specialty genres (+15% / +5%) and the selected starting fans (default zero) |
 | Game Modes → [Research](../Research.md#starting-knowledge) | Starting genres and topics; the double-speed Superhero project |
 | Game Modes → [Editors](../Editors.md#campaign-start) | The choice of three starting editors; the scripted Superhero pitch |
 | [Employees](../Employees.md#hiring-firing-and-poaching), [Research](../Research.md#researchers) and [Contracts](../Contracts.md#contract-types) → Game Modes | Hires, researcher placement, completed projects and signed contracts trigger the relevant objectives. |

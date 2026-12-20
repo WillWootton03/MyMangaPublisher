@@ -17,12 +17,12 @@ Apply the [demo locks](Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) befor
 | World | Dynamic roster, four AI rivals and the player. All five compete in Japan. The [economy](Events.md) is a separate setting. Apply only one economy at a time. |
 | Time | [Four weeks per month](Calendar%20and%20Simulation.md#the-simulation-clock), 48 per year, 480 maximum. Pause, 1×, 2× and 3×. Pause for required player decisions. |
 | Specialties | Shonen main, Kodomo secondary. Both are known. |
-| Topics | Fantasy, Mecha and Monster / Kaiju. Mark these known before generating fans. Reserve Superhero for Mission 11. |
-| Audience | [830 publisher fans](Fans.md). Start with 500 for Shonen, 250 for Kodomo and 20 for each of the other four genres. |
+| Topics | Fantasy, Mecha and Monster / Kaiju. Mark these known before audience setup. Reserve Superhero for Mission 11. |
+| Audience | [Zero player fans](Fans.md#starting-fans-and-classification). The standard 1980 market has 10 million readers. |
 | Company | Prestige 1, one manual editing team, no staff, no signed mangaka. Generate [three starting editors](Editors.md#campaign-start) once. Hire only the chosen candidate. |
 | Office | [Uncle’s Tier 1 building](Offices.md#starting-layout), two 20 × 20 floors. One enclosed office with a door, desk, computer on the desk and chair. No meeting room. No initial lease fee. Rent is $480 per week. |
 | Financing | $50,000 cash and an equal starting debt. The uncle’s loan uses one of two loan slots. Repay at 0% over 120 monthly installments of about $416.67. Retain precision until final settlement. |
-| Publishing | One-shot contracts only at the start. The first publication opens the Business research project for per-chapter contracts. |
+| Publishing | Start with magazine one-shots. [Self-publishing](Sales.md#publication-format) requires separate Business research at prestige 2. The first publication opens the Business research project for per-chapter contracts. |
 
 ## Included features
 
@@ -35,7 +35,7 @@ The demo uses the rules in the linked design documents. The table distinguishes 
 | [Mangaka](Mangaka.md) and [Relationships](Relationships.md) | Review pitches, work with returning mangaka, build relations and manage breaks, delays, skills and genre XP. Apply normal aging and retirement rules. |
 | [Contracts](Contracts.md) | Negotiate pitches, revisit qualifying one-shots, sign and renew series, and handle cancellation or discontinuation. The guided offer is specific to Missions 9 and 11. |
 | [Manga](Manga.md), [Story Arcs](Story%20Arcs.md) and [Chapter Quality](Chapter%20Quality.md) | Choose arcs for series, manage weekly, biweekly or monthly schedules and review chapter scores, popularity, fan totals and title history. One-shots have a fixed four-week production cycle. |
-| [Sales](Sales.md) and [Fans](Fans.md) | Settle every published chapter once, including later chapters. Credit sales and fan changes in the release week. Apply schedule multipliers once. Ordinary gaps generate no repeat release income. |
+| [Sales](Sales.md) and [Fans](Fans.md) | Settle every published chapter once, including later chapters. Credit sales and fan changes in the release week. Apply the schedule multiplier once to buyers outside both followings. Use the same conversion rules from chapter one. Ordinary gaps generate no repeat release income. |
 | [Research](Research.md) | Equip research rooms, assign researchers and spend cash and RP on unlocks. Superhero and Per chapter contracts are the two required projects. Other eligible research follows its usual prerequisites and the demo restrictions below. |
 | [Publishers](Publishers.md) | Compete with rivals for sales, fans, staff and mangaka. Browse Japan’s Top 50 manga and inspect profiles. Later player approaches require availability, a prior signing and a positive relation. Use weekly bidding for those approaches. |
 | [Events](Events.md) and [Trends](Trends.md) | Resolve eligible events, stress breaks, economic effects and yearly trends. Active trends affect sales and fans even before the player researches the market report. |
@@ -112,7 +112,7 @@ Complete all four in any order. Mission 21 has five required steps.
 
 | # | Mission | Completion check |
 | ---: | --- | --- |
-| 19 | Reach 10,000 publisher fans | Use the publisher’s following. The target is a playtest value. |
+| 19 | Reach 10,000 publisher fans | Use the publisher’s following. 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Test the 10,000 target from a zero-fan start with the new conversion rates. |
 | 20 | Reach prestige 2 | Use the confirmed annual tier. A promotion straight from tier 1 to tier 3 passes the threshold. Monthly standings are provisional. |
 | 21 | Start a serialized manga | Complete all five [serialization steps](#serialization-and-mission-21) below. |
 | 22 | Move out of the uncle’s office | Confirm and complete a move to another building. Sell the old contents at 60% of purchase price and apply the destination lease fee once. A canceled quote earns no credit. |
@@ -154,7 +154,7 @@ Build and test systems individually, then test their handoffs. The [four-editor 
 
 | Test | Expected result |
 | --- | --- |
-| New game and reload | Five publishers, 830 player fans, one furnished office, three consistent candidates, $50,000 cash and matching debt. No meeting-room shortage. |
+| New game and reload | Five publishers, zero player fans by default, one furnished office, three consistent candidates, $50,000 cash and matching debt. No meeting-room shortage. |
 | First publication | Delay a release by one week. Sales, fans, gift and the next-week pitch follow actual publication. Reopen the save before and after the gift. |
 | Guided research | Pause through setup. Try the baseline, a final credit exactly at the deadline and insufficient setup funds. Check progress, charges and failure separately. |
 | Serialization fallback | Test a quality qualifier, a sales-only tie at the cutoff and a nonqualifier. The first two receive one prompt each. Complete Mission 21 via a fresh pitch in the third case. |

@@ -56,7 +56,7 @@ Multiply the full campaign boost by this share for crossover groups only. At Tar
 | Adults | +10% | +10% |
 | Elderly | +10% | +10% |
 
-Apply each group’s rate once to its eligible base sales and new fan gains. Preserve existing demographic counts. When new fans have no recorded source group, use the [genre distribution](Fans.md#audience-distribution-by-genre) before applying the boost. Sum unrounded results. Keep the original casual audience and fan ceiling. A group with no base activity gets no extra sales or fans.
+Apply each group’s rate once to its eligible sales and once to its eligible new fan gains. Keep purchase origin through conversion. For sales, respect each [buyer group’s capacity](Sales.md#sales-modifiers-and-pricing). For gains, respect [eligible buyers](Fans.md#market-saturation). A group with no base activity gets no extra sales or fans.
 
 Read the [Fans target table](Fans.md#audience-by-target-group) once per configuration. Cache one eight-bit membership mask per genre and rebuild it if the table changes. A running campaign produces one eight-group result for [Sales](Sales.md#sales-modifiers-and-pricing) and [Fans](Fans.md#market-saturation) to share. Use age **and** gender. Gekiga gives the full boost to male and female adults and elderly readers. With the same example it gives those four groups +20% and the four child and teen groups +10%. See the [isolated targeting benchmark](Performance.md#marketing-targeting).
 

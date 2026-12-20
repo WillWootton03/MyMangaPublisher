@@ -13,7 +13,10 @@ namespace MyMangaPublisher.Gameplay
         public Mangaka[] mangaka;
         public SavedRelation[] relations;
         public MangaTitle[] titles;
-        public int closedWeek, swingPercent;
+        public int closedWeek, swingPercent, currentTick, tickWeek, eventsThisWeek, eventPercent;
+        public bool staffEvents;
+        public int rivalState, rivalWeek;
+        public MangaTitle[] rivalTitles;
     }
 
     public sealed class GameState
@@ -25,6 +28,7 @@ namespace MyMangaPublisher.Gameplay
         public IReadOnlyDictionary<Guid,Employee> Employees => employees;
         public IReadOnlyDictionary<Guid,Mangaka> Mangaka => mangaka;
         public PublishingDesk Publishing { get; }
+        public RivalSeriesSimulator Rivals { get; }
         public RelationBook Relations { get; }
         int nextOrder;
         public GameSettings Settings { get; }
@@ -37,6 +41,7 @@ namespace MyMangaPublisher.Gameplay
             settings.Validate();
             Relations = new RelationBook(this);
             Publishing = new PublishingDesk(this);
+            Rivals = new RivalSeriesSimulator(this,settings.seed);
             Settings = settings.Copy();
             PlayerRules = new DifficultyRules(settings.difficulty);
             Random = new GameRandom(randomState);
@@ -77,16 +82,28 @@ namespace MyMangaPublisher.Gameplay
         // Serialize this transfer object immediately. Restore builds fresh indexes without rerolling.
         public RosterSnapshot Capture() => new()
         {
-            version = 1, settings = Settings.Copy(), randomState = Random.State,
+            version = 3, currentTick = Publishing.CurrentTick, tickWeek = Publishing.TickWeek,
+            eventsThisWeek = Publishing.EventsThisWeek, eventPercent = Publishing.EventPercent,
+            staffEvents = Publishing.StaffEvents, settings = Settings.Copy(), randomState = Random.State,
             publishers = SnapshotRows(publishers), employees = SnapshotRows(employees), mangaka = SnapshotRows(mangaka),
+            rivalTitles = Rivals.Export(), rivalState = Rivals.RandomState, rivalWeek = Rivals.LastWeek,
             relations = Relations.Export(), titles = Publishing.Export(),
             closedWeek = Publishing.LastWeek, swingPercent = Publishing.SwingPercent
         };
 
         public static GameState Restore(RosterSnapshot data)
         {
-            if (data.version != 1) throw new ArgumentException("Unsupported roster version.");
-            var game = new GameState(data.settings,data.randomState);
+            if (data.version < 1 || data.version > 3) throw new ArgumentException("Unsupported roster version.");
+            var settings = data.settings;
+            if (data.version < 3)
+            {
+                // Older saves only had difficulty, work costs and recovery.
+                settings = settings.Copy();
+                var rates = RivalProductionRates.For(Difficulty.Normal);
+                if (settings.overrideRivalProduction) rates.points = settings.customRivalProduction.points;
+                settings.customRivalProduction = rates;
+            }
+            var game = new GameState(settings,data.randomState);
             foreach (var p in data.publishers) game.Add(p);
             foreach (var employee in data.employees)
             {
@@ -96,12 +113,22 @@ namespace MyMangaPublisher.Gameplay
             }
             foreach (var artist in data.mangaka) game.Add(artist);
             foreach (var row in data.relations) game.Relations.Restore(row);
-            // Older v1 roster snapshots have no publishing records.
-            if (data.titles?.Length > 0 || data.closedWeek > 0)
+            if (data.version>=2) game.Publishing.RestoreTicks(data);
+            else if (data.titles!=null)
+            {
+                // Legacy bases included ten steps per week and the full release cycle.
+                foreach (var title in data.titles)
+                {
+                    foreach (var arc in title.arcs) arc.lockedBase/=10*title.Weeks;
+                    title.pace=(int)title.pace switch { 1=>WorkPace.Easy, 2=>WorkPace.Break, _=>WorkPace.FullProduction };
+                }
+            }
+            if (data.version>=2 || data.titles?.Length > 0 || data.closedWeek > 0)
             {
                 game.Publishing.SwingPercent = data.swingPercent;
                 game.Publishing.Restore(data.titles,data.closedWeek);
             }
+            if (data.rivalTitles!=null) game.Rivals.Restore(data);
             return game;
         }
     }

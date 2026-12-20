@@ -25,13 +25,13 @@ The [current difficulty presets](Settings.md#difficulty-presets) cover the start
 
 ### Rival difficulty options
 
-**Future experiments only.** The [prototype uses option A](Settings.md#difficulty-presets). Difficulty modifies the player’s results while rivals use Normal. Keep world generation and the separate bidding-frequency experiment independent.
+**Future experiments beyond production.** The [prototype supports rival production overrides](Settings.md#rival-production-difficulty). Other rival difficulty fields remain at Normal. Keep world generation and the separate bidding-frequency experiment independent.
 
 | Option | How rival modifiers work |
 | --- | --- |
 | B — Shared | Give rivals the same effective multipliers as the player, including custom overrides. |
 | C — Inverse | Mirror each multiplier around ×1.00. For these tests, rival multiplier = 2 − player multiplier. |
-| Custom AI | Let the player configure rival multipliers independently by field, starting from Normal. Show the resulting player and AI values together. |
+| Custom AI | Extend independent rival multipliers to sales, fan growth, research and expenses, starting from Normal. Show the resulting player and AI values together. |
 
 | Hard example | Player | A · Normal AI | B · Shared | C · Inverse |
 | --- | ---: | ---: | ---: | ---: |
@@ -95,6 +95,8 @@ Scale related point thresholds or convert back to the original units for XP, rep
 At 300 RP a genre with a true 20% share might appear as 27%. Show the sampled estimate only. Showing both exact bounds would reveal the true share at their midpoint. Test whether low-skill reports are too useful or too noisy. Independent estimates may sum to more or less than 100%, so label them as estimates.
 
 ## Additional balance experiments
+
+**Optional rival work schedules.** Test whether an editor’s personality, the mangaka’s moods and stress, and recent chapter quality should influence a weekly choice between production, recovery and a break. Compare quality and burnout against the [current weekly calculation](Publishers.md#rival-series-simulation) using the same seed and assignments. Keep the decision at weekly close and use the separate rival random stream.
 
 **Rival pitch selection.** If rivals regularly publish weak titles from pitches the player declined, try [Option C in Editors](Editors.md#declined-pitches). Keep the scouting rules unchanged when comparing it with Option A.
 
@@ -186,11 +188,23 @@ Keep this earlier table for comparison with the [prototype ranges](Mangaka.md#sk
 
 ## Mangaka tier distribution and starting genre experience
 
-The prototype now uses [weighted generation tiers](Mangaka.md#generation-tiers) and [starting expertise by genre preference](Mangaka.md#starting-genre-expertise). The two Light balancing flags there retain the alternative distributions and the preferred-genre-only option. Compare the current starting levels with the publication history idea below.
+The prototype now uses [weighted generation tiers](Mangaka.md#generation-tiers) and [starting expertise by genre preference](Mangaka.md#starting-genre-expertise). The two Medium balancing flags there retain the alternative distributions and the preferred-genre-only option. Compare the current starting levels with the publication history idea below.
 
 ## Mangaka moods and stress during production
 
-**Next prototype step, before the tutorial.** During a playtest at zero stress, chapter quality was around 50 with Inspiration, Motivation and Creativity at 50 each. Raising all three to 100 brought quality to about 70. Keep that strong influence. These are observed scores, not fixed targets. The three [production modifiers](Chapter%20Quality.md#chapter-modifier-values) together add 30% of the weekly base at 100 compared with 50. Final quality also depends on other modifiers, the cap and diminishing returns.
+### Proposed weekly tick allocation
+
+The [calendar](Calendar%20and%20Simulation.md#period-processors), [editor budgets](Editors.md#skills), [weekly presets](Mangaka.md#pace-stress-and-moods), [chapter scoring](Chapter%20Quality.md) and [Settings](Settings.md#chapter-quality-and-xp) now own the test rules. The [ten-tick research experiment](#ten-contribution-ticks-per-week) remains a separate future idea.
+
+**Comparison options only.** For production, compare editor genre expertise ±20% with ±10%. For mood effectiveness compare the 25% baseline with a 5% floor or a 50% baseline. For scoring compare linear and curves A and C with B. For output quality 0, 60, 80, 90, 95 and 100, input percentages are 0, 30, 50, 65, 80, 100 for A and 0, 15, 35, 55, 75, 100 for C. Compare weekly, biweekly and monthly targets of 120/240/480 or 180/300/480 against 150/270/480. One-shots use monthly targets.
+
+### Popularity decline by mangaka tier
+
+The [Manga popularity rules](Manga.md#base-popularity-curve-for-playtesting) now own the test cutoffs. Compare the same title at adjacent tier boundaries.
+
+### Earlier mood playtest and alternatives
+
+An earlier test at zero stress moved chapter quality from roughly 50 to 70 when all mood controls went from 50 to 100. This predates the new curve. Keep it as historical context only.
 
 Give players ways to influence [moods and stress](Mangaka.md#pace-stress-and-moods) through ordinary publishing decisions. Show the cause of each change and a practical way to recover.
 
@@ -198,10 +212,46 @@ Give players ways to influence [moods and stress](Mangaka.md#pace-stress-and-moo
 | --- | --- |
 | Inspiration | Reward preferred genres and well-matched arcs. Test a decline when the mangaka works in a disliked genre. |
 | Motivation | Compare a chapter’s reception with expectations. Test gains after strong releases and losses after weak ones. Include sales and pay once available. |
-| Creativity | Test a loss from repeating arcs and recovery through variety or breaks. |
-| Stress | Show the cost of the selected schedule and how reducing pace or resting changes recovery. Keep the existing weekly calculation. |
+| Future starting skill | Consider a use for the reserved value after the two active moods are balanced. |
+| Stress | Show the cost of the selected schedule and how reducing pace or resting changes recovery. Compare full and split work budgets. |
 
-Let the three moods drift toward 50. Test whether a disappointing release can start a decline that players cannot reverse. Tune the rates and recovery options before the tutorial. See the [implementation and test plan](Prototype.md#mangaka-moods-and-stress).
+Test recovery from a disappointing release before the tutorial. Keep passive drift toward 50 as a future alternative. See the [test plan](Prototype.md#mangaka-moods-and-stress).
+
+## Production size and audience reach
+
+**Shelved for future consideration.** Exclude production sizes, their point requirements, research unlocks and reach multipliers from the prototype. The following is the previous 2A proposal in case the idea is revisited.
+
+**Archived Option A.** Apply production size once to the unrounded [copies sold](Sales.md#copies-and-revenue) and once to the unrounded [new series fan gains](Fans.md#market-saturation) after the other release multipliers. Preserve the existing audience ceiling for fans and round once. Leave existing followers and the initial follower draw unchanged. Revenue uses the resulting copies, so it gets no second size multiplier.
+
+| Production size | Prestige for access | Copies and new fans |
+| --- | --- | ---: |
+| Very Small | 1, available at start | ×0.20 |
+| Small | 2, research | ×0.50 |
+| Medium | 3, research | ×1.00 |
+| Large | 4, research | ×1.50 |
+| Very Large | 5, research | ×2.00 |
+
+Give smaller productions lower chapter point requirements and more quality per point so a new team can publish weekly and gain experience. The minimum points, quality targets and consequences of missing the minimum remain open.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Very Large at ×2 combined with a monthly or one-shot release at ×3 yields ×6 before other bonuses and fan saturation. Compare weekly and four-week totals, purchases per existing fan and time to saturation. Test first at equal quality and popularity, then at equal production points.
+
+## New-game settings and market growth
+
+Make every independent [setting](Settings.md) editable when creating a new game. Include opening fans, reader counts and splits, purchase rates, loss curves and format pricing. Validate combinations, preview dependent values and save the chosen configuration and seed. Keep totals calculated from their inputs.
+
+**Future market option.** Explore growth driven by purchases in the previous year. For example, test 15 million annual copies against a 10 million reader market. Repeat purchases do not identify new people, so compare against [fixed decade totals](Fans.md#reader-market) before choosing a growth rate. Keep the historical market available.
+
+## Magazine and public releases
+
+The active [format rules](Sales.md#publication-format) now use magazines at $0.50 with +15% series fans and standalone chapters at $1.00. A magazine lets the player test an unproven pairing before switching to self-publishing.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Alternatives only.** Test +25% if magazines see little use. With 3,000 projected new fans and enough eligible buyers, +15% gives 3,450 and +25% gives 3,750. Test prestige 3 instead of prestige 2 if early self-publishing dominates. Keep timing, audience and quality constant when comparing.
+
+### In-house and contracted printing
+
+**Future development.** For standalone chapters, let the publisher print in-house or negotiate a print run with an outside printer. The contract specifies quantity, an upfront fee and a percentage of gross sales revenue. Leave the fee and percentage negotiable.
+
+Limit actual copies sold to the lesser of demand and available printed copies. With 100,000 printed and demand of 89,200, sell 89,200 and leave 10,800 unsold. Calculate the printer's share only on copies sold. Charge the upfront fee once when ordering. Decide later how to handle unsold stock.
 
 ## Past manga for established mangaka
 
@@ -271,16 +321,16 @@ Future option C. Let the player register interest in a mangaka at any time and r
 
 Keep these alternatives for later testing if the [prototype modifier](Chapter%20Quality.md#modifiers-and-diminishing-returns) gives weak editors too little influence. Compare the same talented mangaka under different editors and check whether excellent chapters remain achievable.
 
-- **Option B, hard ceiling.** Limit final chapter quality to 75 + 0.25 × effective editor skill. At skill 20 the ceiling is 80. At skill 80 it is 95.
+- **Option B, hard ceiling.** Limit final chapter quality to 75 + 0.25 × editor genre expertise. At skill 20 the ceiling is 80. At skill 80 it is 95.
 - **Option C, soft ceiling.** Keep quality up to the threshold and apply diminishing returns only to the excess. Tune the threshold and reduction rate in playtesting.
 
 ## Skill targets and annual totals
 
 Consider this alternative after testing the [70/30 specialist scores](Chapter%20Quality.md#art-and-characters-scores). It would measure the work produced in each skill independently of the XP distributed to the mangaka.
 
-1. For each genre and release cycle, set a target for each of the six skills. One possible starting point is the cycle maximum multiplied by the genre weight. A weekly Shonen chapter has 110 available credited points. Story and Characters would each target 44, Worldbuilding and Art 8.25 each, and Paneling and Dialogue 2.75 each.
+1. For each genre and release cycle, set a target for each of the six skills. One possible starting point is the cycle maximum multiplied by the genre weight. A weekly Shonen chapter has a 150-point target. Story and Characters would each target 60, Worldbuilding and Art 11.25 each, and Paneling and Dialogue 3.75 each.
 2. Calculate actual contributions independently for each skill. For example, test evaluating each skill on the points curve with the chapter’s production conditions, then weighting the credited result by that skill’s genre share. Splitting the same combined result by those weights would give every skill an identical percentage of its target.
-3. Score a skill as 100 × earned points divided by its target, capped at 100. Earning 6.6 of 8.25 Art points gives 80. Decide in testing whether all six targets must be met for overall quality 100.
+3. Score a skill as 100 × earned points divided by its target, capped at 100. Earning 9 of 11.25 Art points gives 80. Decide in testing whether all six targets must be met for overall quality 100.
 4. Add earned points and available targets to annual totals for both the title and its mangaka at release. A mangaka’s totals span all their titles that year. Keep Art, Story and the other four skills separate. Compare raw totals, which reward volume, with the percentage of available points earned, which accounts for different chapter counts, genres and schedules. Test both on weekly and monthly series before changing awards.
 
 ## Randomized compatibility tables

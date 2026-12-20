@@ -59,9 +59,9 @@ The ideal length is the rounded midpoint. Allow 20% of the difference between en
 
 Check for a [Conclusion notice](Manga.md#hidden-story-length-and-ending-notice) only at a completed arc boundary. If none is due, the editor presents three regular proposals from the mangaka. The player chooses one using [fit estimates](Editors.md#scouting-forecasts) for that genre.
 
-**19A · C — Creativity weights for testing.** Use the mangaka’s current [Creativity](Mangaka.md#pace-stress-and-moods) when the decision opens. Start with the six base arcs and that genre’s unlocked arcs. Exclude invalid combinations, Beginning and Conclusion. Keep previous arc types eligible. [Research](Research.md#story-arc-research) controls unlocks and length guidance independently.
+**19A · Joint genre expertise.** Use the unrounded mean of the mangaka’s and assigned editor’s expertise in this manga’s genre. A mangaka at 90 and an editor at 60 give 75. Recalculate only when creating a new proposal set. Start with the six base arcs and that genre’s unlocked arcs. Exclude invalid combinations, Beginning and Conclusion. Keep previous arc types eligible. [Research](Research.md#story-arc-research) controls unlocks and length guidance independently.
 
-| Unmodified fit | Creativity 0 | Creativity 50 | Creativity 100 |
+| Unmodified fit | Joint expertise 0 | Joint expertise 50 | Joint expertise 100 |
 | --- | ---: | ---: | ---: |
 | 100% | ×1 | ×1.5 | ×2 |
 | 93% | ×1 | ×1.375 | ×1.75 |
@@ -71,10 +71,12 @@ Check for a [Conclusion notice](Manga.md#hidden-story-length-and-ending-notice) 
 | 66% | ×1 | ×0.75 | ×0.5 |
 | 60% | ×1 | ×0.625 | ×0.25 |
 
-1. Calculate each eligible arc’s [unmodified fit](#calculating-fit) once, before length and repetition. For intermediate Creativity, interpolate linearly between adjacent columns. At 75 Creativity, a 93% arc has weight 1.5625.
-2. Draw one arc with probability equal to its weight divided by the sum of remaining weights. Remove it and repeat until there are three distinct proposals. At zero Creativity, the draw is uniform. Validate custom weights before play so every eligible pool can supply all three choices.
-3. The editor estimates unmodified fit using [Scouting](Editors.md#scouting-forecasts). Keep the exact fit internal except for the forecast permitted by Scouting. Creativity influences the draw, while Scouting controls precision. Analysis only guides length.
+1. Calculate each eligible arc’s [unmodified fit](#calculating-fit) once, before length and repetition. For intermediate expertise, interpolate linearly between adjacent columns. At 75 expertise, a 93% arc has weight 1.5625.
+2. Draw one arc with probability equal to its weight divided by the sum of remaining weights. Remove it and repeat until there are three distinct proposals. At zero expertise, the draw is uniform. Validate custom weights before play so every eligible pool can supply all three choices.
+3. The editor estimates unmodified fit using [Scouting](Editors.md#scouting-forecasts). Keep the exact fit internal except for the forecast permitted by Scouting. Joint expertise influences the draw, while Scouting controls precision. Analysis only guides length.
 4. [Manga](Manga.md#from-pitch-to-ending) saves the ordered proposals and shown estimates while the decision is pending. A [delegated selection](Teams.md#delegation) uses the same choices where enabled. Confirm the schedule-adjusted length and apply penalties once at arc start. Never trim an arc to the remaining contract or hidden target.
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Arc variety.** At joint expertise 75, a 93% fit has weight 1.5625. Compare suggestion diversity at 0, 50 and 100 and verify no reroll when replacing the editor after a draw.
 
 **Example — Shojo with Science Fiction.** The table shows sample estimates for the same three proposals. The player sees only their editor’s column. Effective Scouting of 90 or higher reveals exact fit.
 

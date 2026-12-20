@@ -3,9 +3,9 @@
 ## Roadmap
 
 1. Seeded rosters and relationships
-2. First publishing test
-   - **Next, before Phase 3** — [Mangaka moods and stress](#mangaka-moods-and-stress)
+2. First publishing test with [mangaka moods and stress](#mangaka-moods-and-stress) and [weekly AI production](#rival-difficulty-test)
 3. First playable year with hiring, contracts and finances
+   - **AI editor staffing.** Decide whether to assign an [available specialist](Publishers.md#editor-slot-reservations), hire one or defer the title. Test the standard pool when all matching editors are busy or a new hire exceeds the budget.
 4. Company growth and competition
 5. Complete the 22-mission demo through December 1989
 6. Full Campaign through December 2029
@@ -19,7 +19,7 @@ See the [system overview](00%20Overview.md) for dependencies.
 | Check | Expected result |
 | --- | --- |
 | Scene | `Assets/Offices/Scenes/OfficeGrid.unity` |
-| Starting company | First Issue, prestige tier 1, office tier 1, 830 fans |
+| Starting company | First Issue, prestige tier 1, office tier 1, [0 starting fans](Fans.md#starting-fans-and-classification) in the new design. The current 830-fan Unity fixture predates this change. |
 | Difficulty | Normal, $50,000 borrowed from the uncle and $50,000 outstanding |
 | Employees | 4 hired editors, starting with Oshima Natsumi, age 18, tier 1, level 1 |
 | Mangaka | 12, starting with Endo Hatsu |
@@ -73,7 +73,7 @@ To check Super Elite profiles, select **World preview → Mangaka**, set **Range
 
 `GameState` stores publishers, employees and mangaka in three separate dictionaries keyed by GUID. IDs must be unique across all three. The [relationship book](Relationships.md#score-storage) stores scores separately and uses each relation type to choose the partner’s dictionary. See [roster lookup performance](Performance.md#roster-lookups) for the fallback.
 
-The directory and version 1 snapshots preserve creation order independently of dictionary iteration. Loading rebuilds that order from the saved arrays. Opening candidates and sample collaborations follow generation order.
+The directory and version 3 snapshots preserve creation order independently of dictionary iteration. Loading rebuilds that order from the saved arrays. Opening candidates and sample collaborations follow generation order.
 
 ## Phase 2 publishing test
 
@@ -83,7 +83,7 @@ In the office scene, use **F2** to select **Publishing test** with debug mode en
 2. Select a genre and one or two distinct topics. The pickers start with [demo knowledge](Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) and gray out unknown or incompatible choices. **Test all research** temporarily opens the full compatible set for this roster. **Use demo research** restores the initial choices. Both toggles affect drafts only. The second topic is available for testing before research is integrated.
 3. Type a title or use the suggestion. **Edit cover** opens Backdrop Studio with the four existing layouts, six palettes and 97 original elements. Choose **My topics** or the full library. Randomize using the genre and selected topics, or drag, recolor, resize, flip and reorder individual layers. **Use cover** keeps the editable layout with the manga. **Cancel** drops the changes. Cover and title variations draw independently of the simulation.
 4. Choose a schedule and Beginning length. **Start production** assigns the team directly. If a work tick has already finished, the first full production week starts next week. **+ 1 week** completes the current calendar week. **Next release** advances every title together until the first release week or calendar end. It processes every release due that week. Close the desk to use the ordinary clock.
-5. Compare the last chapter, arc and title scores with the [quality rules](Chapter%20Quality.md). **Chapter history** retains each score. The most recent calculation is transient. **Test values** adjusts the [weekly production swing](Chapter%20Quality.md#chapter-modifier-values) for all titles (default ±10%) and the current mangaka’s stress and moods. Editor and pace changes affect future weeks. A break holds the work already done.
+5. Compare the last chapter, arc and title scores with the [quality rules](Chapter%20Quality.md). **Chapter history** retains each score. The most recent calculation is transient. **Test values** adjusts the [per-tick production swing](Chapter%20Quality.md#chapter-modifier-values) for all player titles (default ±10%) and the current mangaka’s stress, Motivation and Inspiration. Editor and pace changes affect future weeks. A break holds the work already done.
 6. When an arc ends, choose one of three [base arc proposals](Story%20Arcs.md) and set its length. If several titles need decisions, resolve them all before advancing. The [Conclusion](Manga.md#hidden-story-length-and-ending-notice) starts automatically when due. Use Space to resume a paused live clock after leaving the panel.
 
 **Genre skills.** In the mangaka picker, choose **Sort by → Genre skills** to rank available candidates for the selected manga genre. The score out of 200 is 70% of the two main skills’ sum plus 30% of the two secondary skills’ sum. Use the [chapter skill groups](Chapter%20Quality.md#from-skills-to-points) shown in green and yellow. For Shonen, use Story and Characters first, then Art and Worldbuilding. Ignore minor skills, genre preference and expertise. Sort highest first and break ties in roster order. This score only ranks candidates. Chapter production keeps its own weights.
@@ -92,17 +92,26 @@ In the office scene, use **F2** to select **Publishing test** with debug mode en
 
 ### Mangaka moods and stress
 
-**Next prototype step, before the tutorial.** Production already reads Inspiration, Motivation, Creativity and stress. Stress changes through work and rest. The three moods currently rely on manual test edits.
+**Unity test.** Choose any of the eight presets in Publishing test. The six research presets are available here for testing. **+ 1 tick** advances the entire world by one clock tick. Read the live activity and point total on Production. Use **Test values** to set editor level, swing and series event chance. Disable weekly editor events and set series chance and swing to 0 for controlled comparisons. **Next release** stops after 52 attempts if interruptions prevent publication. Only automatic production events and assigned editor effects run in this test. Month-end requests, fan penalties, research gates, signing weights and release feedback remain separate work. See [Chapter Quality](Chapter%20Quality.md), [weekly presets](Mangaka.md#pace-stress-and-moods), [editor budgets](Editors.md#skills) and [Events](Events.md#how-often-events-happen).
 
-1. Add visible 0–100 meters and keep the test sliders for controlled comparisons. Show each change, its cause and the actions that can improve it.
-2. Implement [natural mood changes](Ideas%20for%20Development.md#mangaka-moods-and-stress-during-production) during work, releases and breaks. Set the rates through playtesting. Use the existing weekly stress update once.
-3. Score a chapter before applying its release feedback. Apply that feedback once to future work. Verify that a paused title receives no release feedback and that reloading does not repeat a change.
-4. Replay the same chapter with all moods at 50 and at 100, stress at zero and swing disabled. Vary each mood and stress separately, then repeat with ±5% and ±10% swing. Verify that players can recover from low moods through gameplay without editing test values.
+1. Run 12 clock ticks at each speed. Check two titles together. One should show Tick 1/8 through 8/8 and stop while the other continues to 10/10. Neither should gain points, change moods or stress, or roll series events after its limit. Check all editor levels, weekly preset rounding and saves within a week. Check series triggers until the third random event. Validate immediate interruptions and no replay on resume.
+2. Show 0–100 Inspiration, Motivation and stress meters, the cause of each change and ways to recover. Keep test controls for these values. Hold Creativity at 50 with no gameplay effect. Verify work and stress are credited only once.
+3. Test changes during production, recovery and breaks. If testing release feedback, score the chapter first and apply feedback once to future work. Check that paused titles and reloading cannot duplicate changes.
+4. With a fixed seed, zero stress and swing disabled, compare both moods at 50 and 100. Vary each mood and stress separately, then repeat with ±5% and ±10% swing. Test ±20% editor expertise against the ±10% alternative. The controlled 50/50 fixture is independent of the future signing calculation. Compare full production with split schedules and verify recovery without manual edits.
+5. Test weekly, biweekly, monthly and one-shot targets of 150, 270, 480 and 480. Check each curve B join and scores immediately below target. Reserve 100 for a full target. Verify popularity declines by tier, not prestige.
+
+### Rival difficulty test
+
+Open **Esc → Settings → Rival AI**. Game follows the campaign preset. Normal uses 100% difficulty, 150% points per tick and 40% skill influence. Check the [reference calculation](Publishers.md#rival-series-simulation) for 41.616 weekly points and 68% quality. The preview consumes no random draws. Existing chapter progress remains intact. Roster snapshots keep overrides. Earlier versions keep the difficulty multiplier and use the new output and influence defaults.
+
+Use Unity Edit Mode `RivalProductionTests` for staffed titles. A rival editor’s main genre must match the series. Check that a Kodomo specialist cannot start a Shonen title even with an open slot. Player assignments can use any genre. See [what changed](Changelogs/Change%20Log%201%20Sales%20and%20AI%20Publishing.md#ai-publishing). For repeatable balance checks, open `AI Editor Comparison.html` beside `Chapter Quality Comparison.html` and `Sales and Fan Comparison.html`. Select Mangaka to see pass rates by tier.
+
+The calculator uses seed 19800101 and a test-only expanded pool of 800 editors for 500 unique specialist assignments across six genre scenarios. The default game has 200 editors. The three starters are excluded from the test. At 150% / 40%, 96.2% of 23,169 weekly chapters reached their tier floor. This fixture excludes real hiring scarcity. Repeat over many seeds, with normal pool sizes, longer campaigns and outside playtesters before accepting the balance. See [High · Performance](Performance.md#rival-production-comparison).
 
 ## Test boundaries
 
 - **Publishing test** uses one publisher and four ordinary editors. Sample history gives each editor prior work with one of the first four mangaka. This simulates one signing and one collaboration per pair solely for checking [Relationships](Relationships.md). The roster starts without titles. The test assumes contract coverage through completion and records signing and completion relations directly. Scores follow normal trait and morale rules. The directory lists stored scores only. A score of zero removes the pair.
-- **World preview** starts before hiring. The [default pools](Settings.md#world-size-and-publisher-capacity) contain the player, four rivals, 200 editors including the three opening candidates, 50 marketers, 50 researchers and 500 mangaka. After normal generation, the [three opening editors](Editors.md#campaign-start) receive tier 1, level 1, starting genre expertise and the special editing skill spread. The fourth editor keeps the original roll. Relationships start empty. Rival hiring, starting manga and payroll processing come later.
+- **World preview** starts before hiring. The [default pools](Settings.md#world-size-and-publisher-capacity) contain the player, four rivals, 200 editors including the three opening candidates, 50 marketers, 50 researchers and 500 mangaka. After normal generation, the [three opening editors](Editors.md#campaign-start) receive tier 1, level 1, starting genre expertise and the special editing skill spread. The fourth editor keeps the original roll. Relationships start empty. Rivals start without manga or payroll processing.
 - **Test assumptions** include employee ages 18–35 and the [mangaka generation defaults](#mangaka-generation). Use the design documents for the [employee](Employees.md), [editor](Editors.md), [mangaka](Mangaka.md) and [publisher](Publishers.md) rules.
 - **Reproducibility** uses separate random streams for companies, staff and mangaka. `GameSettings.TestSeed` supplies the default in code. `RosterTests.PinnedPublishingTest` checks the seed, player GUID, first names and editor stats. Review that test and this record together before intentionally changing the baseline.
 - **Scope** covers the roster and the first publishing test. Continuation tests serialize team IDs, active production, pending arcs, covers, chapter scores, relationship scores and random state. The game clock, full saves and office layouts have separate lifecycles. Hiring, contract negotiations, sales, fan conversion, actual research unlocks and awards remain later work.

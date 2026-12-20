@@ -11,10 +11,12 @@ Use [Story Arcs](Story%20Arcs.md) for arc selection and fit, [Chapter Quality](C
 | Genre | One of six reader categories. Decides which arc types are available |
 | Topics | Choose a primary topic. [Secondary topic research](Research.md#research-nodes) allows a second on new titles. Lock both at creation. Their order sets the [fan split](Fans.md#allocating-new-series-fans). |
 | Overall quality | Mean of all published chapter scores. Used for [mangaka fan conversion](Fans.md#mangaka-fans). [Sales](Sales.md#base-purchases-per-release) uses the current chapter’s score. |
-| Popularity | 0 to 100. Drives how many new fans the manga brings in. Arc quality determines the change each release. Gains slow sharply above 90. |
+| Publication format | Default to Magazine. Save the selected [format](Sales.md#publication-format) per title and record its price on each release. |
+| Popularity | 0 to 100. Arc quality determines the change each release. Gains slow sharply above 90. |
 | Fan base | Active series retain demographic counts. Finished titles retain one lifetime fan count. |
 | Publication cycle | Weekly, every two weeks or monthly, set by contract |
-| Staff | One mangaka and one assigned editor per series. [Overload](Editors.md#editor-overload) affects every title that editor manages. |
+| Next release | Save `nextReleaseWeek` as the absolute week the pending chapter was originally due. Display its week, month and year using the game calendar. Clear it when no chapter remains. |
+| Staff | One mangaka and one assigned editor per series. [Overload](Editors.md#editor-overload) affects every title that editor manages. Save the weekly preset, ordered allocation, cursor and fractional points across pauses. |
 | Status | Ongoing, Completed, Canceled or Discontinued |
 
 **Genres.** These six editorial categories each have a target audience and an annual award. Use the [full age and gender groups](Fans.md#audience-by-target-group) for targeting. [Monthly inactivity](Fans.md#monthly-inactivity) uses genre and age only. Any reader may follow any genre.
@@ -37,14 +39,16 @@ Only Seinen, Josei and Gekiga allow the Ecchi / Erotic topic.
 ## From pitch to ending
 
 1. On first pitch acceptance, set the [hidden target](#hidden-story-length-and-ending-notice) before checking [salary coverage](Contracts.md#contract-types). Use an existing salary agreement that covers the new title. Otherwise open [negotiations](Contracts.md#negotiation).
-2. At release, record chapter quality. On chapter one, initialize [starting popularity](#popularity) once with any eligible [launch bonus](Marketing.md#campaigns). Apply the chapter’s popularity change on every release. For chapter one, count [initial followers](Fans.md#launches-gains-and-losses) before calculating [sales](Sales.md#base-purchases-per-release). Add [new fans](Fans.md) only after sales. Record XP and prestige for the release.
+2. At release, preserve the prior arc mean and chapter count before recording quality. On chapter one initialize [popularity](#popularity) once with any [launch bonus](Marketing.md#campaigns). Update popularity (Hype) for every release. Settle [distinct buyers and revenue](Sales.md#base-purchases-per-release), then [fan gains and losses](Fans.md#launches-gains-and-losses). Chapter one starts with zero series fans. Record XP and prestige once.
 3. Resolve [chapter conversion and the arc bonus](Fans.md#publisher-fan-conversion) before checking for an ending or renewal. A serialized arc’s final chapter earns both conversions. A one-shot earns only chapter conversion.
 
-**Pending arc choice.** After a Beginning or regular arc closes and the ending check permits another regular arc, save the [three proposals](Story%20Arcs.md#choosing-the-next-arc) on this title’s pending decision. Store each type and its scouting endpoints in order. Retain a rolled length hint only if randomized. Derive deterministic ranges from the schedule and Research. Never reroll on reload, reassignment or reopening. Clear the list on selection or closure. Preserve the selected type and length if negotiations are pending. Start only with coverage. Keep the locked production base and length through a mid-arc renewal.
+**Pending arc choice.** After a Beginning or regular arc closes and the ending check permits another regular arc, save the [three proposals](Story%20Arcs.md#choosing-the-next-arc) on this title’s pending decision. Store each type and its scouting endpoints in order. Retain a rolled length hint only if randomized. Derive deterministic ranges from the schedule and Research. Never reroll on reload, reassignment or reopening. Clear the list on selection or closure. Preserve the selected type and length if negotiations are pending. Start only with coverage. Keep the locked per-tick rate and length through a mid-arc renewal.
 
 Follow the [release schedule](Calendar%20and%20Simulation.md#release-schedules). Breaks, illness, writer's block and burnout pause production but leave a title Ongoing. Players may approve breaks or adjust pace, but cannot pause production at will.
 
-**Publication deadlines.** Keep the next expected publication slot separate from the actual release job. A postponement moves only the release job. At weekly close, resolve publications first. For each due slot without a release, send [one missed deadline](Relationships.md#missed-publication-deadlines) to Relationships. Advance a serialized title’s check by its scheduled interval. After an actual release, schedule the next slot from that release. End checks when the title closes. A one-shot has one check four weeks after its planned start, even if production pauses. Save pending checks with the scheduler. They never publish chapters.
+**Next release.** For chapter one, set `nextReleaseWeek = firstProductionWeek + intervalWeeks − 1`, counting the starting week. Preserve this due week through pauses, rescheduling, editor changes and reloads. A postponement moves only the actual publication job. At publication, [Sales](Sales.md#late-chapters) measures the delay against the saved date before it changes. If another chapter follows, set `nextReleaseWeek = actualReleaseWeek + intervalWeeks` using its signed schedule. Clear the date on closure, including after a one-shot.
+
+**Publication deadlines.** The scheduler tracks the next relationship check separately from the chapter’s original due week. At weekly close, resolve publications first. For each due slot without a release, send [one missed deadline](Relationships.md#missed-publication-deadlines) to Relationships. Advance only the relationship check by the scheduled interval after each miss. After an actual release, align the check with the next chapter’s new due week. End checks when the title closes. A one-shot has one check four weeks after its planned start, even if production pauses. Save pending checks with the scheduler. They never publish chapters.
 
 | Permanent status | Trigger |
 | --- | --- |
@@ -131,27 +135,41 @@ Before the first release, read the mangaka’s [personal fan count](Fans.md#mang
 
 Add 15 for Legend status, 10 for the [Crowd Pleaser trait](Mangaka.md#traits) and the applicable [launch marketing bonus](Marketing.md). Apply each once and clamp the sum to 0–100. A Legend with 60,000 personal fans and Crowd Pleaser starts at 40 before marketing.
 
-Changes to personal fans never reset a title’s popularity. Each release updates popularity on the 0–100 scale and uses it for [fan growth](Fans.md#market-saturation). Gains slow above 90. Age has no direct effect. [Awards](Awards.md#popularity-at-the-ceremony) can raise popularity immediately.
+Changes to personal fans never reset a title’s popularity. Each release updates popularity on the 0–100 scale before [sales](Sales.md#base-purchases-per-release) and [buyer conversion](Fans.md#market-saturation). Gains slow above 90. Age has no direct effect. [Awards](Awards.md#popularity-at-the-ceremony) can raise popularity immediately.
 
 ### Base popularity curve for playtesting
 
 Use the current arc's unrounded running average Q after each published chapter. The first arc uses the same rule. Keep fractional popularity between releases.
 
+| Mangaka tier | Decline at or below | Growth starts at |
+| --- | ---: | ---: |
+| Amateur | Exempt | 60 |
+| Semi-pro | 10 | 60 |
+| Professional | 15 | 60 |
+| Veteran | 20 | 60 |
+| Super Elite | 25 | 60 |
+
+Use the mangaka's tier and the current arc’s unrounded average Q. Let D be the decline cutoff. Skip the loss calculation entirely for amateurs. Otherwise preserve the quadratic shape within the new band.
+
 | Arc quality | Base change per release |
 | --- | --- |
-| Q ≤ 40 | −(0.12 + 2.88 × ((40 − Q) ÷ 40)²) |
-| 40 < Q < 60 | 0 |
-| Q ≥ 60 | 0.12 + 2.88 × ((Q − 60) ÷ 40)² |
+| Eligible for decline and Q ≤ D | −(0.12 + 2.88 × ((D − Q) ÷ D)²) |
+| Q ≥ 60 | +0.12 + 2.88 × ((Q − 60) ÷ 40)² |
+| All other values | 0 |
 
-The 0.12 starting change makes scores of exactly 40 and 60 count. The proposed quadratic curve reaches a maximum change of three points in either direction. These examples precede any slowdown above 90 popularity.
+Apply the reader expectation adjustment, then prevent a negative quality-driven result for amateurs and for Q above D. This protection leaves unrelated events, inactivity, awards and [prestige scoring](Prestige%20and%20Progression.md#release-scoring) unchanged. [Series fan losses](Fans.md#series-fan-losses) use their own tier and arc thresholds.
 
-| Current arc quality | Popularity change per release |
-| --- | ---: |
-| 0 | -3.00 |
-| 10 | -1.74 |
-| 20 | -0.84 |
-| 30 | -0.30 |
-| 40 | -0.12 |
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Popularity thresholds.** Test each boundary and the same unrounded average just above it. Compare amateur retention and growth by release schedule. Check a weak chapter after a strong arc as well as the first arc.
+
+For a veteran, D = 20. Before expectation and schedule adjustments, Q = 0 gives −3, Q = 10 gives −0.84 and Q = 20 gives −0.12. An amateur at the same scores loses no popularity from quality. Quality below 10 can still cost an amateur series fans.
+
+| Current arc quality (Veteran) | Popularity change per release |
+| ---: | ---: |
+| 0 | −3.00 |
+| 10 | −0.84 |
+| 20 | −0.12 |
+| 30 | 0 |
+| 40 | 0.00 |
 | 50 | 0.00 |
 | 60 | +0.12 |
 | 70 | +0.30 |
@@ -174,7 +192,7 @@ For the first arc, skip the reader expectation adjustment and apply the schedule
 1. Subtract the benchmark from current arc quality. Differences from −5 through +5 inclusive give no adjustment.
 2. For each point beyond that tolerance, add 5% for improvement or subtract 5% for decline. Cap the modifier at +150% or −150%.
 3. Multiply the signed modifier by the absolute size of the base popularity change. When the base change is zero, use 0.5 as the reference value. Add the result to the signed base change.
-4. Multiply the adjusted gain or loss by the [publication frequency multiplier](#publication-frequency), then limit the result to −5 through +5 popularity points per chapter. Apply the slowdown above 90 to gains only. Keep the final popularity score between 0 and 100. Ceremony awards are separate from the chapter limit.
+4. If the result is negative and the title is protected under the [tier rules](#base-popularity-curve-for-playtesting), set it to zero. Multiply the adjusted gain or loss by the [publication frequency multiplier](#publication-frequency), then limit the result to −5 through +5 popularity points per chapter. Apply the slowdown above 90 to gains only. Keep the final popularity score between 0 and 100. Ceremony awards are separate from the chapter limit.
 
 For weekly releases, completed arcs scoring 70, 60 and 60 from newest to oldest set a benchmark of 65. At current quality 80, the improvement is 15 points. Ten points exceed the tolerance, giving a +50% modifier. The base gain of 0.84 becomes 1.26 before any slowdown.
 

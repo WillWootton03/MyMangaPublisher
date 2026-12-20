@@ -5,7 +5,6 @@ namespace MyMangaPublisher.Gameplay
 {
     public enum ReleaseCycle { Weekly, Biweekly, Monthly, OneShot }
     public enum ArcKind { Tournament, Training, Rescue, Mystery, Confession, War, Beginning, Conclusion }
-    public enum WorkPace { Normal, Easy, Break }
 
     [Serializable]
     public struct ArcOffer
@@ -110,7 +109,7 @@ namespace MyMangaPublisher.Gameplay
             { -1, -1,  0,  1,  0,  1 }, // War
         };
         static readonly int[] Fits = {60,66,73,80,86,93,100};
-        static readonly double[] CreativityWeights = {.25,.5,.75,1,1.5,1.75,2};
+        static readonly double[] ExpertiseWeights = {.25,.5,.75,1,1.5,1.75,2};
         static readonly (int min,int max)[] Lengths = {(48,69),(11,21),(22,32),(33,47),(5,10),(70,100)};
 
         public static bool Allows(Genre genre, int topic) => topic >= 0 && topic < Topics.Count &&
@@ -142,13 +141,19 @@ namespace MyMangaPublisher.Gameplay
             return ((low*quarters+2)/4,(high*quarters+2)/4);
         }
 
+        internal static (int min,int max) SafeBand(int low,int high)
+        {
+            int middle=(low+high+1)/2, leeway=(high-low+2)/5;
+            return (middle-leeway,middle+leeway);
+        }
+
         public static double AdjustFit(double baseFit, ArcKind kind, ReleaseCycle cycle,
             int length, IReadOnlyList<StoryArc> history)
         {
             if (kind == ArcKind.Beginning || kind == ArcKind.Conclusion) return baseFit;
             var (low,high) = Range(kind,cycle);
-            int middle = (low+high+1)/2, leeway = (high-low+2)/5;
-            int outside = Math.Max(0,Math.Abs(length-middle)-leeway);
+            var (min,max)=SafeBand(low,high);
+            int outside=Math.Max(0,Math.Max(min-length,length-max));
             int last = history.Count-1, repeats = 0;
             while (last >= 0 && history[last--].kind == kind) repeats++;
             double repeatFactor = repeats > 0 ? Math.Pow(.70,repeats) :
@@ -156,17 +161,33 @@ namespace MyMangaPublisher.Gameplay
             return baseFit*(1-.01*outside)*repeatFactor;
         }
 
-        // Roll only at an arc boundary. Reopening the panel never consumes a draw.
-        internal static ArcOffer[] Propose(GameRandom rng, MangaTitle title, float creativity, float scouting)
+        internal static ArcKind PickRivalArc(GameRandom rng, MangaTitle title, double jointExpertise)
         {
-            var weights = new double[6];
-            double total = 0;
-            for (int i=0; i<weights.Length; i++)
+            Span<double> weights=stackalloc double[6];
+            double total=FillWeights(title,jointExpertise,weights);
+            double roll=rng.Next(1000000)*total/1000000;
+            int pick=0;
+            while (pick<weights.Length-1 && roll>=weights[pick]) roll-=weights[pick++];
+            return (ArcKind)pick;
+        }
+
+        static double FillWeights(MangaTitle title,double jointExpertise,Span<double> weights)
+        {
+            double total=0;
+            for (int i=0;i<weights.Length;i++)
             {
-                int rating = Rating(title.genre,title.topic,title.secondTopic,(ArcKind)i);
-                weights[i] = 1 + (CreativityWeights[3+rating]-1)*creativity/100;
-                total += weights[i];
+                int rating=Rating(title.genre,title.topic,title.secondTopic,(ArcKind)i);
+                weights[i]=1+(ExpertiseWeights[3+rating]-1)*jointExpertise/100;
+                total+=weights[i];
             }
+            return total;
+        }
+
+        // Roll only at an arc boundary. Reopening the panel never consumes a draw.
+        internal static ArcOffer[] Propose(GameRandom rng, MangaTitle title, double jointExpertise, float scouting)
+        {
+            Span<double> weights=stackalloc double[6];
+            double total=FillWeights(title,jointExpertise,weights);
             int error = Math.Max(0,9-(int)(scouting/10))*5;
             var offers = new ArcOffer[3];
             for (int i=0; i<offers.Length; i++)

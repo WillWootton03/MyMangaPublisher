@@ -4,16 +4,15 @@ namespace MyMangaPublisher.Gameplay
 {
     public readonly struct ChapterScore
     {
-        public readonly double Raw, Capped, Credited;
+        public readonly double Raw, TargetPercent, ExactQuality;
         public readonly int Quality;
 
-        internal ChapterScore(double raw, double capped, double credited, int quality)
+        internal ChapterScore(double raw, double share, double exact, int quality)
         {
-            Raw = raw; Capped = capped; Credited = credited; Quality = quality;
+            Raw = raw; TargetPercent = share; ExactQuality = exact; Quality = quality;
         }
     }
 
-    // Chapter Quality.md. Keep the arc's base fixed and sample live modifiers once per active week.
     public static class ChapterProduction
     {
         // Story, Art, Characters, Dialogue, Paneling, Worldbuilding. Units are 1/40.
@@ -36,9 +35,9 @@ namespace MyMangaPublisher.Gameplay
             ReleaseCycle.Monthly or ReleaseCycle.OneShot => 4,
             _ => throw new ArgumentOutOfRangeException(nameof(cycle))
         };
-        public static int Maximum(ReleaseCycle cycle) => Weeks(cycle) switch { 1=>110, 2=>210, _=>350 };
+        public static int Maximum(ReleaseCycle cycle) => Weeks(cycle) switch { 1=>150, 2=>270, _=>480 };
 
-        public static double LockedBase(Mangaka artist, Genre genre, ReleaseCycle cycle, double fit)
+        public static double LockedBase(Mangaka artist, Genre genre, double fit)
         {
             int weighted = 0, penalties = 0;
             for (int i=0; i<6; i++)
@@ -48,43 +47,65 @@ namespace MyMangaPublisher.Gameplay
                 if ((weight==16 && skill<15) || (weight==3 && skill<10)) penalties++;
             }
             // Keep the fractional weights and fit in decimal until the arc base is stored.
-            // Binary intermediates can turn 9.46 into 9.459999999999999 before a JSON round trip.
+            // Binary intermediates can turn 0.946 into 0.945999999999999 before a JSON round trip.
             decimal effective = weighted/40m;
             decimal points = effective < 10 ? .5m+.05m*effective : effective/10;
-            return (double)(points*(1-.1m*penalties)*Weeks(cycle)*10*(decimal)fit);
+            return (double)(points*(1-.1m*penalties)*(decimal)fit);
         }
 
         public static int Overload(Employee editor, int assigned) =>
             Math.Max(0,assigned-editor.PenaltyFreeSlots);
 
-        public static double WeeklyPoints(double lockedBase, ReleaseCycle cycle, WorkPace pace,
-            Mangaka artist, Employee editor, Genre genre, int overload, double swing)
+        public const float StressRecovery = 2;
+        public static float MoodRecovery(int supportSkill) => 2+.05f*supportSkill;
+
+        public static double OverloadPenalty(int overload) => Math.Min(.50,.025*overload*(overload+1));
+
+        public static double EditorModifier(int expertise) => Math.Clamp(.004*(expertise-50),-.20,.20);
+
+        public static double TickPoints(double rate, Mangaka artist, Employee editor, Genre genre,
+            int overload, double swing, double eventBonus = 0)
         {
-            if (pace==WorkPace.Break) return 0;
-            double modifier = .0015*artist.expertise[(int)genre] - .002*artist.stress
-                + .002*(artist.inspiration+artist.motivation+artist.creativity-150)
-                + Math.Clamp(.003*(editor.EffectiveEditing(genre)-50),-.15,.15)
-                - Math.Min(.50,.025*overload*(overload+1)) + swing;
+            return ProductionPoints(rate,artist,editor,genre,overload,swing,eventBonus,1d);
+        }
+
+        // Influence scales the gap from perfect working conditions, never the editor's genre bonus.
+        internal static double ProductionPoints(double rate, Mangaka artist, Employee editor, Genre genre,
+            int overload, double swing, double eventBonus, double influence)
+        {
+            int g = (int)genre;
+            double modifier = .0015*artist.expertise[g] - .002*influence*artist.stress
+                + EditorModifier(editor.expertise[g]) - OverloadPenalty(overload)
+                + swing + eventBonus;
             if (artist.Has("Perfectionist")) modifier += .10;
             if (artist.Has("Slapdash")) modifier -= .10;
-            return Math.Max(0,lockedBase/Weeks(cycle)*(pace==WorkPace.Easy ? .5 : 1)*(1+modifier));
+            double inspiration = .25+.0075*artist.inspiration;
+            double motivation = .25+.0075*artist.motivation;
+            if (influence!=1d)
+            {
+                inspiration = 1d-(1d-inspiration)*influence;
+                motivation = 1d-(1d-motivation)*influence;
+            }
+            return Math.Max(0,rate*inspiration*motivation*(1+modifier));
         }
 
-        public static ChapterScore Score(double raw, double lockedBase, ReleaseCycle cycle)
+        public static ChapterScore Score(double raw, ReleaseCycle cycle)
         {
-            double max = Maximum(cycle);
-            double capped = Math.Clamp(raw,0,lockedBase*1.30);
-            double credited = Math.Min(capped,.8*max)
-                + Math.Clamp(capped-.8*max,0,.2*max)/2
-                + Math.Clamp(capped-max,0,.3*max)/3;
-            int score = (int)Math.Round(credited*100/max,MidpointRounding.AwayFromZero);
-            return new ChapterScore(raw,capped,credited,Math.Clamp(score,0,100));
+            int target = Maximum(cycle);
+            double x = Math.Clamp(raw*100/target,0,100);
+            double quality = x switch
+            {
+                <20 => 3*x, <40 => 60+x-20, <60 => 80+(x-40)/2,
+                <75 => 90+(x-60)/3, _ => 95+(x-75)/5
+            };
+            int whole = raw>=target ? 100 : Math.Min(99,(int)Math.Round(quality,MidpointRounding.AwayFromZero));
+            return new ChapterScore(raw,x,quality,whole);
         }
 
-        internal static float StressGain(Mangaka artist, Genre genre, ReleaseCycle cycle, WorkPace pace)
+        public static float StressGain(Mangaka artist, Employee editor, Genre genre)
         {
-            if (pace==WorkPace.Easy) return -3;
-            float amount = Weeks(cycle) switch { 1=>3, 2=>1, _=>.25f };
+            int delta = editor.Rating(Skill.Scheduling)-50;
+            float amount = 1-delta*(delta<0 ? .002f : .004f);
             amount *= 1-.0015f*artist.expertise[(int)genre];
             if (artist.Has("Iron Will")) amount *= .75f;
             if (artist.Has("Volatile")) amount *= 1.25f;
@@ -120,7 +141,13 @@ namespace MyMangaPublisher.Gameplay
                 if (artist.skills[i]==artist.caps[i]) artist.xp[i] = 0;
             }
 
-            artist.genreXp[g] += GenreAward(cycle)*xpRate*learning;
+            AwardGenre(artist,genre,cycle,xpRate*learning);
+        }
+
+        internal static void AwardGenre(Mangaka artist, Genre genre, ReleaseCycle cycle, float rate)
+        {
+            int g=(int)genre;
+            artist.genreXp[g] += GenreAward(cycle)*rate;
             while (artist.expertise[g]<100 && artist.genreXp[g]>=artist.expertise[g])
             {
                 artist.genreXp[g] -= artist.expertise[g];

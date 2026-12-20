@@ -1,4 +1,5 @@
 using UnityEngine;
+using MyMangaPublisher.Gameplay;
 using static MyMangaPublisher.Offices.BuildMenuSkin;
 
 namespace MyMangaPublisher.Offices
@@ -8,7 +9,8 @@ namespace MyMangaPublisher.Offices
     {
         enum MenuPage { Closed, Game, Settings }
         MenuPage menuPage;
-        AudioChannel? sliding;
+        bool rivalTab;
+        int? sliding;
 
         public bool GameMenuOpen => menuPage != MenuPage.Closed;
 
@@ -20,6 +22,7 @@ namespace MyMangaPublisher.Offices
                 Typing = false;
             }
             sliding = null;
+            if (page==MenuPage.Settings) rivalTab=false;
             menuPage = page;
             office.Sound?.PlayEffect("ui_key");
         }
@@ -55,7 +58,7 @@ namespace MyMangaPublisher.Offices
 
             if (settings)
             {
-                DrawSound(Part(2, 54, w-4, h-56), s);
+                DrawSettings(Part(2, 54, w-4, h-56), s);
                 return;
             }
 
@@ -89,15 +92,37 @@ namespace MyMangaPublisher.Offices
             }
         }
 
-        void DrawSound(Rect body, float s)
+        void DrawSettings(Rect body, float s)
         {
             float sidebar = body.width/5;
             Box(new Rect(body.x, body.y, sidebar, body.height), Color.Lerp(skin.Paper, skin.Edge, .17f));
             Box(new Rect(body.x + sidebar, body.y, s, body.height), skin.Edge);
             var tab = new Rect(body.x, body.y+18*s, sidebar, 44*s);
-            Box(tab, skin.Tab);
-            Box(new Rect(tab.x, tab.y, 4*s, tab.height), skin.Trim);
-            skin.Text(tab, "Sound", 18*s, skin.Head);
+            void Tab(string label, bool rivals)
+            {
+                bool current = rivalTab==rivals;
+                if (current)
+                {
+                    Box(tab, skin.Tab);
+                    Box(new Rect(tab.x, tab.y, 4*s, tab.height), skin.Trim);
+                }
+                else if (Hot(tab)) Box(tab, skin.Hover);
+                skin.Text(tab, label, 17*s, current ? skin.Head : skin.Ink);
+                if (Click(tab) && !current)
+                {
+                    rivalTab=rivals;
+                    sliding=null;
+                    office.Sound?.PlayEffect("ui_key");
+                }
+            }
+            Tab("Sound",false);
+            tab.y+=48*s;
+            Tab("Rival AI",true);
+            if (rivalTab)
+            {
+                DrawRivalProduction(new Rect(body.x+sidebar,body.y,body.width-sidebar,body.height),s);
+                return;
+            }
 
             var audio = office.Sound;
             if (audio == null) return;
@@ -109,35 +134,99 @@ namespace MyMangaPublisher.Offices
             DrawLevel(row, s, audio, AudioChannel.Music, "Music");
         }
 
+        void DrawRivalProduction(Rect body, float s)
+        {
+            var settings=office.World.Settings;
+            var rates=settings.RivalProduction;
+            Rect Part(float x, float y, float w, float h) => new(body.x+x*s,body.y+y*s,w*s,h*s);
+            bool Button(float x, float width, string label, bool selected)
+            {
+                var r=Part(x,36,width,31);
+                if (selected) skin.Primary(r,Hot(r));
+                else skin.CardFace(r,Hot(r),false,true);
+                skin.Text(r,label,15*s,selected ? skin.AccentText : skin.Ink);
+                if (!Click(r)) return false;
+                office.Sound?.PlayEffect("ui_key");
+                return true;
+            }
+
+            string mode=settings.overrideRivalProduction ? "Custom" : settings.difficulty.ToString();
+            skin.Text(Part(24,5,460,28),"Rival production    /    "+mode,17*s,skin.Ink,false,TextAnchor.MiddleLeft);
+            if (Button(24,155,"Game · "+settings.difficulty,!settings.overrideRivalProduction))
+                settings.SetRivalProduction(null);
+            for (int i=0;i<3;i++)
+            {
+                var preset=(Difficulty)i;
+                var candidate=RivalProductionRates.For(preset);
+                bool selected=settings.overrideRivalProduction && rates.points==candidate.points &&
+                    rates.outputPercent==candidate.outputPercent && rates.influencePercent==candidate.influencePercent;
+                if (Button(185+i*102,96,preset.ToString(),selected)) settings.SetRivalProduction(candidate);
+            }
+
+            int Percent(int i, string label, int value, int min, int max)
+            {
+                var row=Part(24,72+i*48,460,45);
+                int? changed=DrawSlider(row,s,i,label,value+"%",value,min,max);
+                if (changed.HasValue && sliding==null) office.Sound?.PlayEffect("ui_key");
+                return changed ?? value;
+            }
+            int difficulty=Percent(0,"Difficulty multiplier",Mathf.RoundToInt(rates.points*100),
+                Mathf.RoundToInt(100*RivalProductionRates.Minimum),Mathf.RoundToInt(100*RivalProductionRates.Maximum));
+            int output=Percent(1,"Points per tick",rates.outputPercent,50,200);
+            int influence=Percent(2,"Skill influence",rates.influencePercent,0,100);
+            if (difficulty!=Mathf.RoundToInt(rates.points*100) || output!=rates.outputPercent || influence!=rates.influencePercent)
+            {
+                rates.points=difficulty/100f;
+                rates.outputPercent=output;
+                rates.influencePercent=influence;
+                settings.SetRivalProduction(rates);
+            }
+            // 40 base points, neutral modifiers, 50 in all three support skills.
+            double mood=1-.375*rates.Influence;
+            var preview=ChapterProduction.Score(40d*mood*mood*(1-.1*rates.Influence)*rates.Output,ReleaseCycle.Weekly);
+            skin.Text(Part(24,223,460,25),$"40 base · skills 50    /    {preview.Raw:0.0} points    /    {preview.Quality}% quality",
+                14*s,skin.Ink,false,TextAnchor.MiddleLeft);
+        }
+
         void DrawLevel(Rect row, float s, OfficeAudio audio, AudioChannel channel, string label)
         {
-            var hit = new Rect(row.x, row.y+28*s, row.width, 36*s);
-            var track = new Rect(hit.x+9*s, hit.center.y-3*s, hit.width-18*s, 6*s);
-            var e = Event.current;
-            if (e.type == EventType.MouseDown && e.button == 0 && Hot(hit)) sliding = channel;
-            if (sliding == channel && e.button == 0 &&
-                (e.type == EventType.MouseDown || e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
+            int level=audio.GetVolume(channel);
+            int? changed=DrawSlider(row,s,(int)channel,label,level+"%",level,0,100);
+            if (!changed.HasValue) return;
+            audio.SetVolume(channel,changed.Value);
+            if (sliding!=null) return;
+            if (channel==AudioChannel.Effects) audio.PlayEffect("place_small_02");
+            if (channel==AudioChannel.UI) audio.PlayEffect("ui_key");
+        }
+
+        // Tabs share a single drag owner. Return a value only for an actual pointer edit.
+        int? DrawSlider(Rect row, float s, int id, string label, string text, int value, int min, int max)
+        {
+            float labelHeight=rivalTab ? 21*s : 28*s;
+            var hit=new Rect(row.x,row.y+labelHeight,row.width,(rivalTab ? 24 : 36)*s);
+            var track=new Rect(hit.x+9*s,hit.center.y-3*s,hit.width-18*s,6*s);
+            var e=Event.current;
+            if (e.type==EventType.MouseDown && e.button==0 && Hot(hit)) sliding=id;
+            if (sliding==id && e.button==0 &&
+                (e.type==EventType.MouseDown || e.type==EventType.MouseDrag || e.type==EventType.MouseUp))
             {
-                float t = Mathf.InverseLerp(track.x, track.xMax, e.mousePosition.x);
-                audio.SetVolume(channel, Mathf.RoundToInt(t*100));
-                if (e.type == EventType.MouseUp)
-                {
-                    sliding = null;
-                    if (channel == AudioChannel.Effects) audio.PlayEffect("place_small_02");
-                    if (channel == AudioChannel.UI) audio.PlayEffect("ui_key");
-                }
+                float t=Mathf.InverseLerp(track.x,track.xMax,e.mousePosition.x);
+                if (e.type==EventType.MouseUp) sliding=null;
                 e.Use();
+                return Mathf.RoundToInt(Mathf.Lerp(min,max,t));
             }
-            if (e.type != EventType.Repaint) return;
-            int level = audio.GetVolume(channel);
-            skin.Text(new Rect(row.x, row.y, row.width, 26*s), label, 18*s, skin.Ink, false, TextAnchor.MiddleLeft);
-            skin.Text(new Rect(row.xMax-66*s, row.y, 66*s, 26*s), level+"%", 17*s, skin.Ink, true, TextAnchor.MiddleRight);
-            Box(track, Color.Lerp(skin.Edge, skin.Paper, .42f), 3*s);
-            float fill = track.width * level/100f;
-            if (level > 0) Box(new Rect(track.x, track.y, fill, track.height), skin.Accent, 3*s);
-            var knob = new Rect(track.x+fill-9*s, hit.center.y-10*s, 18*s, 20*s);
-            Box(knob, skin.Ink, skin.Radius*s);
-            Box(Inset(knob, 2*s), sliding == channel || Hot(hit) ? skin.Trim : skin.Card, skin.Radius*s);
+            if (e.type!=EventType.Repaint) return null;
+            float size=(rivalTab ? 15 : 18)*s;
+            var labelRect=new Rect(row.x,row.y,row.width-64*s,rivalTab ? 22*s : 26*s);
+            skin.Text(labelRect,label,size,skin.Ink,false,TextAnchor.MiddleLeft);
+            skin.Text(new Rect(row.xMax-64*s,row.y,64*s,labelRect.height),text,16*s,skin.Ink,true,TextAnchor.MiddleRight);
+            Box(track,Color.Lerp(skin.Edge,skin.Paper,.42f),3*s);
+            float fill=track.width*Mathf.InverseLerp(min,max,value);
+            if (fill>0) Box(new Rect(track.x,track.y,fill,track.height),skin.Accent,3*s);
+            var knob=new Rect(track.x+fill-9*s,hit.center.y-10*s,18*s,20*s);
+            Box(knob,skin.Ink,skin.Radius*s);
+            Box(Inset(knob,2*s),sliding==id || Hot(hit) ? skin.Trim : skin.Card,skin.Radius*s);
+            return null;
         }
     }
 }

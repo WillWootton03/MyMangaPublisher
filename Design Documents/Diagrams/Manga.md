@@ -17,17 +17,17 @@ While it runs, the manga keeps track of:
 
 Each release resolves in a fixed order:
 
-1. Score the chapter. Record it once in chapter history and update the series and arc averages. Capture Art and Characters scores using pre-XP skills.
+1. Save the prior arc mean and count for this settlement, then score the chapter. Record it once in chapter history and update the series and arc averages. Capture Art and Characters scores using pre-XP skills.
 2. On chapter one, initialize popularity with any eligible launch bonus once. Then update popularity on every release using the current arc average, including this chapter.
-3. Add initial followers on chapter one only.
-4. Calculate sales before adding new fans.
-5. Credit the full revenue in the release week, then record actual fan changes and chapter conversions once, including for one-shots. Add eligible gains to the current arc total.
+3. Read the three buyer groups from [opening audiences](../Sales.md#base-purchases-per-release). Start new titles at zero series fans.
+4. Calculate copies using quality, updated popularity (Hype), schedule and the saved due week. Only outside purchases scale by schedule. Reset the next due week from actual publication if the series continues.
+5. Post format revenue and settle [fan gains and losses](../Fans.md#launches-gains-and-losses) once, including for one-shots. Keep eligible gains for publisher conversion and gross gains for annual totals.
 6. Award publication XP, relation gains and prestige. Editor support XP is earned separately each active production week.
-7. For a completed serialized arc, apply the arc bonus including this chapter’s gains, then check for an ending or renewal. A one-shot completes without an arc bonus.
+7. For a completed serialized arc, apply the arc bonus on eligible gains through this chapter, then check for an ending or renewal. A one-shot completes without an arc bonus.
 
 The Manga system owns the order, popularity and endings. The other systems own their own math.
 
-Rival titles use the same `Manga` class. Their chapter scores come from the simplified rival model in Publishers, and everything after scoring runs the same way.
+Rival titles use the same `Manga` class. [Publishers](Publishers.md#rival-production) checks the editor’s main genre and adds progress once per working week. At release, use the saved chapter score for the common publication steps.
 
 ---
 
@@ -114,11 +114,19 @@ classDiagram
     +Guid? EditorId
     +Guid ContractId
     +float Popularity
+    +PublicationFormat Format
     +ArcProgress? CurrentArc
     +ProductionState Production
     +SeriesFanBase Fans
     +PendingArcDecision? PendingDecision
   }
+
+  class PublicationFormat {
+    <<enumeration>>
+    Magazine
+    SelfPublished
+  }
+  ActiveTitle --> PublicationFormat
 
   class ArcProgress {
     +ArcType Type
@@ -158,12 +166,17 @@ Related classes · [Manga](#manga) · [ProductionState](#production-and-pauses)
 classDiagram
   direction TB
   class ProductionState {
+    +int? NextReleaseWeek
     +int WeeksCompleted
     +float AccumulatedPoints
+    +WeeklyPreset Preset
+    +TickAction[] Allocation
+    +int NextAction
     +HashSet~PauseReason~ ActivePauses
     +int? PausedSinceWeek
     +SetPause(PauseReason reason, bool active, int week) void
-    +AdvanceWeek(float points, PublicationSchedule schedule) bool
+    +AddTick(float points) void
+    +FinishActiveWeek(PublicationSchedule schedule) bool
     +PausedWeeks(int week) int
   }
 
@@ -277,7 +290,7 @@ classDiagram
   class PopularityCalculator {
     <<static>>
     +StartingPopularity(Mangaka author, float boost)$ float
-    +ChapterChange(Manga title, PublicationSchedule cycle)$ float
+    +ChapterChange(Manga title, int mangakaTier, PublicationSchedule cycle)$ float
     +ApplySlowdown(float gain, float current)$ float
     +AwardGain(int wins)$ float
     +ClampAndRound(float previous, float change)$ float
@@ -337,14 +350,14 @@ Related classes · [MangaLifecycleService](#contracts-and-story-plan)
 
 `Manga` owns changes to a title. Its public fields represent readable values. Only the title’s methods can change its status, assignment, current arc or release history. `ActiveTitle` groups data released when the title closes. `ReleaseResolver` coordinates the release sequence, and `MangaLifecycleService` coordinates contract decisions.
 
-[Series data](../Manga.md#series-data) defines the six genres, 24 topics and topic restrictions. Use those values for `Genre` and `Topic`. [Story Arcs](../Story%20Arcs.md#length-and-selection) supplies `ArcType`, length and fit. [Chapter Quality](../Chapter%20Quality.md#modifiers-and-diminishing-returns) supplies the locked base, weekly points and the [ScoredChapter result](Chapter%20Quality.md#class-diagram) with quality, specialist scores and XP shares.
+[Series data](../Manga.md#series-data) defines the six genres, 24 topics and topic restrictions. Use those values for `Genre` and `Topic`. [Story Arcs](../Story%20Arcs.md#length-and-selection) supplies `ArcType`, length and fit. [Chapter Quality](../Chapter%20Quality.md#modifiers-and-diminishing-returns) supplies the locked rate, tick points and the [ScoredChapter result](Chapter%20Quality.md#class-diagram) with quality, specialist scores and XP shares.
 
 | Owner | What the implementation reads or keeps |
 | --- | --- |
 | Manga catalog | One permanent title ID. Keep the title, cover, publisher, mangaka, linked one-shot, topics, genre, status, dates, awards and arc summaries when a title closes. Keep active data only while Ongoing. Use the publisher to select player or [rival scoring](../Publishers.md#rival-series-simulation). |
 | [Editors](../Editors.md#pitches) and [Contracts](../Contracts.md#contract-types) | The accepted pitch holds the private plan until coverage starts. Look up the schedule through the current contract. Editor and contract references can change. Check research unlocks before publication. Derive research and decision holds from pending unlocks and choices. Include any time they actually pause production in the alert. |
 | [Marketing](../Marketing.md) and [Awards](../Awards.md#series-awards) | Look up campaigns and award records by title ID. Apply launch effects once. Derive wins and the four-week bonus window from the ceremony records, including across January. |
-| [Fans](../Fans.md#archiving-a-title) | While active, use the series fan base. [Fans](../Fans.md#publisher-fan-conversion) owns the arc breakdown and derives its total. Manga supplies the genre and locked topics. Settle conversions and penalties once on closure, keep one lifetime fan count and release the active data. Annual award totals stay separate. |
+| [Fans](../Fans.md#archiving-a-title) | While active, use the series fan base. [Fans](../Fans.md#publisher-fan-conversion) owns the arc breakdown and derives its total. Manga supplies the genre, topics, prior arc mean and chapter count. Settle conversions and penalties once on closure, keep one lifetime fan count and release the active data. Annual award totals stay separate. |
 | [Sales](../Sales.md#top-50-rankings) | Use release copies and revenue from `SalesResult`. Calculate year-over-year growth from the two weekly histories. A missing or zero prior total gives N/A. |
 
 ### Implementation rules
@@ -357,12 +370,12 @@ Related classes · [MangaLifecycleService](#contracts-and-story-plan)
 | `AcceptPitch() / CreateFromPitch()` | Save the target on acceptance. Reuse it on signing, loading or existing salary coverage. A linked series uses its one-shot’s target and starts fresh arc history. |
 | `HiddenStoryPlan` | [Draw once](../Manga.md#hidden-story-length-and-ending-notice) from the 1–1,000 table and retain only the private target (10–1,500). Check at the end of Beginning or a regular arc at or after 90% rounded up. Conclusion length is 10% rounded down, minimum one. |
 | `PendingDecision` | Persist the [ordered proposals](Story%20Arcs.md#proposal-selection) with their estimates and any randomized length hints. Clear them after selection or closure. Keep the selected type and length through pending negotiations. Clear the decision when resolved. At the qualifying boundary replace proposals with the ending notice. At simultaneous expiry require Continue or Discontinue. Only an unfinished Conclusion already underway gets [automatic coverage](../Contracts.md#conclusion-arc-coverage). |
-| `ProductionState` | Keep unrounded work and active weeks across pauses. Derive the next release from remaining active weeks and the calendar. Resume after every cause clears. Derive required weeks from schedule. Follow [postponement payments](../Contracts.md#weekly-installments). |
+| `ProductionState` | Keep preset, action order, cursor, unrounded work and active weeks across pauses. Save `NextReleaseWeek` as the original absolute due week until [Sales](../Sales.md#late-chapters) settles the chapter. Pauses change the forecast and release job only. Reset from the actual week or clear on closure. Resume after every cause clears. Derive required weeks from schedule. Follow [postponement payments](../Contracts.md#weekly-installments). |
 | `OverduePauses()` | Count uninterrupted weeks from the first pause until all causes clear. Show the [alert](../Manga.md#paused-manga-indicator) for player titles over one week. Derive the count, reasons and available actions from the results. |
-| `RecordChapterScore() / RecordFanGains()` | Reject a duplicate chapter or a closed title. Update history, release dates and arc score together before popularity. Record actual gains after sales for annual reporting. Read the arc’s fan total from Fans. Include the last chapter in both the arc quality and fan conversion before closing the arc. |
+| `RecordChapterScore() / RecordFanGains()` | Reject a duplicate chapter or a closed title. Record the actual release week, history and arc score before popularity. Retain the prior arc mean and original due week through settlement. Record actual gains after sales for annual reporting. Read the arc’s fan total from Fans. Include the last chapter in both the arc quality and fan conversion before closing the arc. |
 | `ChapterHistory` | [One byte per score](../Manga.md#chapter-history), loaded by title ID even after closure. Position gives chapter number. Count and mean use published scores only. No score before the first release. |
 | `ArcProgress / ArcHistory` | Use the locked player base or saved rival baseline. Divide arc score sum by published count after the first chapter. Use the last three completed arcs at 50/30/20%, renormalized for fewer. Use a null benchmark and skip the expectation modifier on the first arc. Keep the benchmark fixed until the arc ends. Append the completed arc only after its final popularity calculation. Keep types for repetition checks. |
-| `PopularityCalculator` | Apply the [curve and expectation modifier](../Manga.md#popularity), frequency and ±5 cap. Then slow gains above 90. [Award gains](../Awards.md#popularity-at-the-ceremony) bypass those limits. Clamp to 0–100 and round only positive gains reaching 99.95. |
+| `PopularityCalculator` | Apply the [curve and expectation modifier](../Manga.md#popularity), guard losses by mangaka tier (exempt, 10, 15, 20, 25), then apply frequency and ±5 cap. Growth starts at 60. Then slow gains above 90. [Award gains](../Awards.md#popularity-at-the-ceremony) bypass those limits. Clamp to 0–100 and round only positive gains reaching 99.95. |
 | `YearlyMangaStats` | Record each release once. Use one chapter count for quality, Art and Characters. Sum 64-bit weekly copies for matching weeks 1–48. Keep at most two 48-slot arrays per participating title. Include closed titles in rankings, awards and trend tiebreakers. Roll sales history and clear annual totals after the last year-end reader finishes. Retain the closing year for comparisons. |
 | `Close()` | Apply the [ending rules](../Manga.md#from-pitch-to-ending) exactly once. Reject repeat closure. Keep the same catalog entry, record the outcome and closing week, retain lifetime fans and discard active production data. A one-shot retains its hidden plan for linked serialization. Closed titles never resume. |
 
@@ -385,14 +398,13 @@ flowchart LR
     MKT["<b>Marketing</b><br/>launch popularity bonus"]
     RES["<b>Research</b><br/>unlock deadlines, second topic"]
     ARC["<b>Story Arcs</b><br/>proposals, arc type, length and fit"]
-    CQ["<b>Chapter Quality</b><br/>weekly points, chapter score"]
+    CQ["<b>Chapter Quality</b><br/>tick points, chapter score"]
     EVT["<b>Events</b><br/>illness, breaks, writer's block"]
     AWI["<b>Awards</b><br/>popularity from wins"]
     CAL["<b>Calendar</b><br/>game week and release timing"]
   end
 
   M(["<b>Manga</b>"])
-
 
   ED --> M
   CON --> M
@@ -432,8 +444,8 @@ flowchart LR
 
   subgraph OUT["Reads from Manga"]
     direction TB
-    SAL["<b>Sales</b><br/>popularity, score and weekly sales history"]
-    FAN["<b>Fans</b><br/>popularity, genre, topics, final status"]
+    SAL["<b>Sales</b><br/>quality, Hype, format and dates"]
+    FAN["<b>Fans</b><br/>quality, prior mean, genre and topics"]
     AWO["<b>Awards</b><br/>yearly totals and specialist scores<br/>including archived titles"]
     PRE["<b>Prestige</b><br/>saved chapter scores"]
     MKO["<b>Mangaka</b><br/>production skill and genre XP on release"]
@@ -481,15 +493,15 @@ flowchart LR
 | Marketing → Manga | A launch campaign adds to starting popularity once |
 | Research → Manga | Unknown genres or topics must be researched before publication. The secondary-topic unlock allows a second topic |
 | Story Arcs ↔ Manga | Story Arcs supplies type, locked length and fit. Manga returns recent arc types for repetition penalties. |
-| Chapter Quality → Manga | Weekly production points and the final chapter score |
+| Chapter Quality → Manga | Per-tick contributions and the final chapter score |
 | Events → Manga | Illness, approved breaks and writer's block pause production and delay releases; the title stays Ongoing |
 | Awards ↔ Manga | Wins add popularity at the ceremony; Manga supplies genre, yearly sales, fans, quality and specialist scores |
-| Manga → Sales | Popularity and the current chapter's score drive copies sold; yearly stats feed the Top 50 |
-| Manga → Fans | Popularity drives new fans; genre and topics decide where they go; the final status sets the fan loss on archive |
+| Manga → Sales | Score and Hype drive purchases. Use the release format for price, the signed schedule for outside demand and the due week for delay. Yearly stats feed the Top 50. |
+| Manga → Fans | Compare quality against the prior arc mean. Keep the buyer group and allocate gains by topic. The final status sets losses on archive. |
 | Manga → Trends | [Annual tiebreakers](../Trends.md#annual-selection-and-tiebreakers) use each participating title’s genre, new series fans, quality sum and chapter count. |
 | Manga → Prestige | Each saved chapter score counts once (+ above 70, − below 40) |
 | Manga → Mangaka | Publication grants production skill XP and genre XP. |
-| Manga → Employees | Publication grants editor XP in Story, Art Direction, Scheduling and the title’s genre. Each active week grants 5 base XP each in Mentoring and Morale per supported mangaka. Fully paused weeks grant none. |
+| Manga → Employees | Publication grants editor XP in Ideation, Encouragement, Scheduling and the title’s genre. Each active week grants 5 base XP each in Mentoring and Morale per supported mangaka. Fully paused weeks grant none. |
 | Manga → Relationships | Send one missed slot per due deadline without publication. Apply chapter, arc and title gains separately. Cancellation costs 10 editor–mangaka relation points and 30 mangaka–publisher points. Only a serialized title canceled before its Conclusion incurs another 20 on the publisher side. One-shots stay at 30. Discontinuation incurs neither penalty. |
 | Manga → Contracts | Send the ending notice and final status. Completion releases unused per-chapter coverage. A longer salary contract continues between titles. An eligible one-shot can lead to a separate linked series with the original plan. |
 | Manga → Publishers | Catalog, Top 50 profiles and chapter history for every publisher |

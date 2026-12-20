@@ -8,15 +8,15 @@ Editors are the employees who find new manga and look after each series. Product
 
 - **Pitches.** Once a month, each editor rolls for a pitch. The chance is free slots ÷ total slots, so busy editors bring fewer.
   - Roll for a known genre (80%) and known primary topic (70%). After the secondary topic unlock, 30% of pitches include a second topic. When present, it has an independent 70% chance of being known.
-  - Your search filters steer the choice.
+  - Player search filters steer the choice. Rivals use their main genre and skip the pitch when that genre is ineligible.
   - After a successful roll, a salaried mangaka between series with stress below 20 has priority.
   - Talent Network can compare two eligible mangaka for the same idea and keep the stronger one for its genre.
   - The editor compares up to 7 ideas, depending on **Effective Scouting** (70% Scouting + 30% genre expertise), and shows you only the best one.
 - **Accepting or declining.**
   - At acceptance, all unknown topics are due in two weeks and any unknown genre in four. The clocks run together.
-  - A declined pitch can go to a rival whose quality bar it meets.
+  - A rival needs a free slot on a matching specialist and a pitch that meets its quality threshold.
 - **Eight skills plus genre expertise.**
-  - The skills are Scouting, Story, Art Direction, Scheduling, Mentoring, Morale, Negotiation and Management.
+  - The skills are Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale, Negotiation and Management.
   - Each genre also has an expertise rating from 1 to 100.
 - **Scouting forecasts.** Effective Scouting decides how wide the shown ranges are for hidden mangaka caps and arc fit.
 - **Workload.** An editor has 1–4 manga slots based on level. After the Workaholic allowance, excess assignments reduce production on all assigned titles and add weekly stress.
@@ -42,21 +42,25 @@ flowchart TB
 
 ### Editor role and workload
 
+[Candidate generation](../Editors.md#starting-genre-expertise) saves one main genre and rolls its starting rating. The other five ratings start at the fixed tier value. `Editor.MainGenre` represents Unity’s `Employee.mainGenre`. [Rival production](Publishers.md#rival-production) checks this saved genre. Players may assign across genres.
+
 ```mermaid
 classDiagram
   direction TB
   class Editor {
     +Guid EmployeeId
-    +List~GenreExpertiseTrack~ GenreExpertise
+    +Genre MainGenre
+    +List~GenreExpertiseTrack~ ExpertiseTracks
     +List~EditorTrait~ Traits
     +List~Guid~ AssignedMangaIds
     +HashSet~Guid~ ReservedOpportunityIds «derived»
     +Guid? TeamId
     +bool IsSeniorEditor «derived»
     +ScoutingPreferences Preferences
-    +Expertise(Genre genre) int
     +EffectiveScouting(Genre genre) float
-    +EffectiveEditorSkill(Genre genre) float
+    +UsableTicks() int
+    +GenreExpertise(Genre genre) int
+    +WorkStressMultiplier() float
     +UnprotectedExtraTitles() int
     +IsOverloaded() bool
     +PitchChance(int freeSlots, int totalSlots)$ float
@@ -262,7 +266,7 @@ classDiagram
 | `EditorSlotBook` | [Publishers](Publishers.md) | Single owner of rival reservations and available slot counts |
 | `Mangaka`, `ProductionSkill` | Mangaka | Pitch candidates, search filters |
 | `Genre`, `Topic` | Manga | Pitch genre and topics, expertise |
-| `DepartmentSkill` | Employees | The eight Editing skills: Scouting, Story, Art Direction, Scheduling, Mentoring, Morale, Negotiation, Management |
+| `DepartmentSkill` | Employees | The eight Editing skills: Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale, Negotiation, Management |
 | `PublisherResearch`, `PublisherKnowledge` | [Research](Research.md) | Talent Network level, known genres and topics, known-only filters |
 | `EditingTeam` | [Teams](Teams.md) | Optional lead ID and delegation settings |
 
@@ -275,12 +279,15 @@ All IDs are `Guid` (`System.Guid`). An `Editor` is the editor role of an `Employ
 | `IsSeniorEditor` | Read-only Boolean. Resolve the team by `TeamId` and compare `team?.SeniorEditorId == EmployeeId`. No team or no appointment returns false. [Teams](../Teams.md#team-leadership) stores the single lead ID. Never save a second flag. |
 | `PitchChance()` | Divide `EditorSlotBook.FreeSlots(editor)` by `Employee.WorkSlots()`. The slot book subtracts assignments and pending reservations once. Follow the [reservation lifecycle](../Publishers.md#editor-slot-reservations) across offers and weeks. Skip the monthly roll at zero free slots. Workaholic only affects overload. |
 | `EffectiveScouting()` | `0.70 × Scouting + 0.30 × expertise in the genre` |
-| `EffectiveEditorSkill()` | `0.35 × Story + 0.35 × Art Direction + 0.30 × genre expertise` |
+| `UsableTicks()` | Editor levels 1, 6, 12, 18 and 24 start budgets of 8, 9, 10, 11 and 12 per title. Slots remain separate. |
+| `MainGenre` | Saved specialty for rival assignments and pitches. It stays the same as expertise ratings grow. |
+| `GenreExpertise()` | The actual series genre supplies ±20% in Chapter Quality, half of joint arc expertise, 30% of Effective Scouting and the skill for rival length selection. |
+| `WorkStressMultiplier()` | Scheduling at 0, 50, 100 gives ×1.10, ×1 and ×0.80. Interpolate each side separately. |
 | `IdeasEvaluated()` | Below 20 gives 1. At 20, 40, 60 and 80 the count rises to 2, 3, 4 and 5 respectively. Talent Scout adds 2 |
-| `GeneratePitch()` | Apply the [pitch pool rules](../Editors.md#pitches) once per successful search. Check `PublisherKnowledge.SecondaryTopicAllowed` before rolling for a second topic. Keep the genre and each topic pool fixed across all ideas. A null secondary pool means one topic. Respect known-only filters, distinct topics and empty-pool fallback. |
+| `GeneratePitch()` | Apply the [pitch pool rules](../Editors.md#pitches) once per successful search. Restrict rivals to `MainGenre`. Check `PublisherKnowledge.SecondaryTopicAllowed` before rolling for a second topic. Keep the genre and each topic pool fixed across all ideas. A null secondary pool means one topic. Respect known-only filters, distinct topics and empty-pool fallback. |
 | `SelectMangaka()` | Read the [Talent Network](../Editors.md#talent-network) level once per search via `PublisherResearch.LevelOf()`. For each idea, test a comparison chance of 10 percentage points per level, capped at 50%. Compare the two eligible mangaka by effective genre skill. Keep the first on ties. Skip scripted or priority returns and single-candidate pools. No extra scored idea, XP or quality modifier. |
 | `Pitch.SelectedIdea` | Save the winning mangaka, genre, topic or topics and projected quality together. Discard the other candidates. Opening the pitch or evaluating a declined offer uses that same selection. |
-| `ProjectFirstChapter()` | Resolve the mangaka by ID. Use [Beginning fit](../Story%20Arcs.md#calculating-fit) for the idea’s genre and all its topics. Apply [monthly first-chapter scoring](../Chapter%20Quality.md#production-schedules) at zero stress (4 weeks, 40 steps, 350 target). |
+| `ProjectFirstChapter()` | Resolve the mangaka by ID. Use [Beginning fit](../Story%20Arcs.md#calculating-fit) for the idea’s genre and all its topics. Apply [monthly first-chapter scoring](../Chapter%20Quality.md#production-schedules) at zero stress (4 weeks, 32–48 usable ticks, 480 target, curve B). |
 | `Accept()` | Call `MangaLifecycleService.AcceptPitch()` once to roll the hidden story length. Check current publisher knowledge against the selected idea. Return no deadline if everything is known. Otherwise set a shared two-week deadline for any missing topics and a four-week deadline for a missing genre, both from acceptance. |
 | `ResearchDeadline.IsMissed()` | Apply simultaneous research credits first. Check each due requirement against current knowledge. On the first miss, route the pitch to [Contracts](../Contracts.md#missed-pitch-research-deadlines) once. Clear outstanding deadlines and free the editor slot. Preserve any salary that already covered the pitch at acceptance. |
 | `Decline()` | A previously signed mangaka loses 10 relation once; the pitch leaves the inbox |
@@ -296,7 +303,7 @@ All IDs are `Guid` (`System.Guid`). An `Editor` is the editor role of an `Employ
 | `ReassignDelegated()` | Return only the IDs of manga still needing editors after filling open slots. An empty result requires no action. Otherwise recruit if enabled or send a nonblocking notice. |
 | `AutoHire()` | Recheck the team’s vacancies before recruiting to avoid duplicate hires. Assign new hires to uncovered titles. On failure send the same nonblocking notice with reassignment and hiring actions. |
 | `CreateStartingTrio()` | Three editors, each with five Editing skills at 10 and three at 30; all eight skills covered, one skill at 30 on two editors |
-| `RollGenreExpertise()` | Use the tier assigned once by `CandidateGenerator.RollTier()` at creation. Apply the [tier table](../Editors.md#starting-genre-expertise) once, from tier 1 (40%, main 10, others 5) to tier 5 (3%, main 70, others 25). Retain tier and expertise on rehiring. |
+| `RollGenreExpertise()` | Use `CandidateGenerator.RollTier()` once. Roll only the main rating within the [inclusive tier ranges](../Editors.md#starting-genre-expertise), from tier 1 (40%, main 10–15, others 5) to tier 5 (3%, main 70–90, others 25). Keep the genre, tier and earned expertise on rehiring. The three World Preview starters use 10 and 5. |
 | Traits | Talent Scout +2 ideas; Tough Love faster mangaka growth, more stress; Nurturer faster stress drop; Perfectionist higher quality, more late chapters; Smooth Talker +5% negotiation discount; Lone Wolf better alone, worse in a team |
 
 ---
@@ -325,7 +332,7 @@ flowchart LR
     direction TB
     EMPO["<b>Employees</b><br/>completed work for skill XP"]
     CON["<b>Contracts</b><br/>accepted pitch, Negotiation"]
-    CQ["<b>Chapter Quality</b><br/>editor skill, overload"]
+    CQ["<b>Chapter Quality</b><br/>level, expertise and overload"]
     MANO["<b>Manga</b><br/>editor assignment, vacancy pauses"]
     ARC["<b>Story Arcs</b><br/>fit estimates"]
     MKO["<b>Mangaka</b><br/>Mentoring XP, Morale"]
@@ -380,7 +387,8 @@ flowchart LR
 | Game Modes → Editors | The starting choice of three editors; the scripted Superhero pitch bypasses the monthly roll, topic filters and comparison once |
 | Calendar → Editors | Pitch rolls happen once a month |
 | Editors → Contracts | Reuse active salary coverage for an accepted pitch. Otherwise open negotiation if eligible. Negotiation lowers price and narrows estimates. Smooth Talker affects price only. |
-| Editors → Chapter Quality | Effective editor skill gives up to ±15%; overload takes points off every assigned title |
+| Editors → Chapter Quality | Level sets usable ticks. Matching genre expertise adds 0.4 percentage points per level from neutral 50, bounded to ±20%. Subtract overload once. |
+| Editors → Mangaka | Ideation and Encouragement add 0.05 per skill level to their respective recovery ticks. Scheduling scales new work stress. |
 | Editors → Manga | Editor assignment; a vacancy pauses uncovered titles and the paused-manga alert applies |
 | Editors → Story Arcs | Effective Scouting sets how precise the fit estimates are |
 | Editors → Mangaka | Mentoring raises skill XP; Morale speeds relation gains |

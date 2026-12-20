@@ -59,7 +59,7 @@ namespace MyMangaPublisher.Simulation
 
     public sealed class SimulationManager
     {
-        public const int StepsPerWeek = 10;
+        public const int StepsPerWeek = 12;
         public const int DefaultSecondsPerWeek = 30;
         public event Action<StepTiming> StepMeasured;
         double stepsTotalMs;
@@ -128,6 +128,13 @@ namespace MyMangaPublisher.Simulation
         }
 
         // Debug stepping shares every tick and close handler with real time. Keep the player's pause state.
+        public void FinishStep()
+        {
+            if (Finished) return;
+            ElapsedStepFraction = 0;
+            AdvanceStep();
+        }
+
         public void FinishWeek()
         {
             if (Finished) return;

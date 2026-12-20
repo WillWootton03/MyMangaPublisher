@@ -10,7 +10,9 @@ Track the publisher’s own followers by genre, topic, age group and gender. App
 
 Use the [six genres and 24 topics](Manga.md#series-data). A genre subtotal and a topic subtotal can include the same reader. Sum the matching groups once.
 
-After setting the two genres and [three starting topics](Research.md#starting-knowledge), divide the player’s **830 publisher fans** by genre, then topic and demographic group.
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **New game audience.** Start the player with **0 publisher fans** and zero fans for each new title. Set the opening publisher count in [new-game settings](Settings.md#fans-and-reader-markets). Save the actual opening value as the annual comparison baseline. Do not credit opening fans as earned gains.
+
+For a nonzero custom start or a rival, set the two genres and [three starting topics](Research.md#starting-knowledge) first. Scale the following original 830-fan example as relative weights, preserving the requested total.
 
 | Genre | Fans per genre | Total fans |
 | --- | ---: | ---: |
@@ -19,11 +21,11 @@ After setting the two genres and [three starting topics](Research.md#starting-kn
 | Four remaining genres | 20 | 80 |
 | **Total** | | **830** |
 
-**Rival setup.** Use [the rival’s opening fan total](Publishers.md#starting-rival-fans) in place of the player total. Scale the six starting genre weights proportionally (500, 250 and 20 for each other genre at default settings). Allocate whole fans by flooring the shares and distributing the remaining fans to the largest fractional remainders, breaking ties in the existing genre order. Then use the same starting topic and demographic rules below. Preserve the exact opening total. Keep the player’s 830 default unchanged.
+**Rival setup.** Use the [rival’s opening tier total](Publishers.md#starting-rival-fans) independently of the player setting. Floor proportional shares and award remaining readers by largest fractional remainder, breaking ties in genre order. Distribute topics and demographics the same way. Skip the allocation when the opening count is zero.
 
 ### Starting topic distribution
 
-Within each genre, assign 20% to each of the three starting topics. Divide the remaining 40% as evenly as possible across the other 21. Preserve whole genre totals. Later research leaves existing fans in their original groups.
+Within each genre, assign 20% to each of the three starting topics. Divide the remaining 40% as evenly as possible across the other 21. Preserve whole genre totals. Later research leaves existing fans in their original groups. The example below uses the 830-fan distribution above.
 
 | Genre | Fans per researched topic | All three researched topics | Other 21 topics combined | Total |
 | --- | ---: | ---: | ---: | ---: |
@@ -34,7 +36,7 @@ Within each genre, assign 20% to each of the three starting topics. Divide the r
 
 ### Audience distribution by genre
 
-- **Publisher and series fans.** Read down a genre column to split its fans across eight demographic groups. Apply this after assigning starting genres and topics. Do not apply decade estimates again.
+- **Opening fans.** Use a genre column when allocating unclassified followers, such as a custom nonzero start or a rival’s opening fans. During release conversion keep each buyer’s actual demographic.
 - **Reader market.** Read across a demographic row and normalize its six weights using [Trends](Trends.md#starting-market-shares). This allocates a known population among genres.
 
 | Demographic | Kodomo | Shonen | Shojo | Seinen | Josei | Gekiga |
@@ -77,16 +79,16 @@ An active title has one genre, so it needs only 8 or 16 demographic counters per
 
 ## Launches, gains and losses
 
-- **Chapter one (Option A).** Before calculating [first-release sales](Sales.md#base-purchases-per-release), draw 10% of publisher fans in the matching genre and age group and 2% from other genres. Add these followers to the series once, including for a one-shot. They count as existing series fans for the first purchase calculation. Exclude them from both chapter and arc publisher conversions because they already follow the publisher.
-- **Every release.** Immediately after sales in the [publication week](Sales.md#release-timing), calculate [new series fans](#market-saturation) once for chapter one, chapter two, every later chapter and one-shots. Apply the release’s conversions and any closing arc bonus in that week. Do not repeat them between releases. Only the initial draw from publisher fans is limited to the first release. [Popularity](Manga.md#popularity) drives the acquisition rate. Quality can affect both popularity and fan losses.
+- **Chapter one and one-shots.** Start with zero series followers. Do not draw fans automatically from the publisher. Publisher followers must buy and convert under the same rules as later chapters.
+- **Every release.** Save the previous arc mean before the new score enters it. After [sales](Sales.md#base-purchases-per-release) settle, calculate [new series fans](#market-saturation) and [quality losses](#series-fan-losses) independently. Post both once in the publication week. Apply chapter conversions and any completed arc bonus. Never repeat a payout between chapters.
 - **Inactive audiences.** Apply [monthly inactivity](#monthly-inactivity) once to publisher fans in unprotected genre and age groups.
 - **Series endings.** Apply the [loss for the final status](#tracking-publisher-fans-by-title) once.
 - **Legend penalty.** Below quality 70, [reverse a share of projected chapter fan gains](#legend-fan-penalty).
-- **Other changes.** Difficulty, events, awards, campaigns, prestige and trends affect fan totals. [Sales](Sales.md#base-purchases-per-release) calculates purchases separately.
+- **Other changes.** Difficulty, events, awards, campaigns, prestige and trends affect fan totals. [Sales](Sales.md#base-purchases-per-release) supplies the purchase count before conversion.
 
 ### Audience by target group
 
-**Option A — prototype.** For sales and the series fan ceiling, sum the [trend-adjusted readership](Trends.md#starting-market-shares) of the listed age and gender groups once. Use each group in full. Shonen targets male children and male teens. This determines audience size and full marketing eligibility. Fans from any group can still follow a title.
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Genre-specific readership.** For each target age and gender, use the [trend-adjusted genre count](Trends.md#starting-market-shares) in that group. For example, Shonen sells to male children and male teens in their respective Shonen pools. The calculator’s single-group example isolates male teens. Use each group once and retain its identity through [sales](Sales.md#base-purchases-per-release), marketing and conversion. Existing crossover followers remain in their actual groups.
 
 | Genre | Male target groups | Female target groups | Age groups protected from monthly loss (both genders) |
 | --- | --- | --- | --- |
@@ -97,9 +99,11 @@ An active title has one genre, so it needs only 8 or 16 demographic counters per
 | Josei | — | Teens, adults | Teens, adults |
 | Gekiga | Adults, elderly | Adults, elderly | Adults, elderly |
 
-Use the resulting audience for [base purchases](Sales.md#base-purchases-per-release). Multiply it by 1.30 only for the series fan ceiling. For example, 13,000 male children and 8,000 male teens already allocated to Shonen give an audience of 21,000 and a fan ceiling of 27,300. The separate publisher and series fan distribution rules still apply.
+For example, 13,000 male children and 8,000 male teens allocated to Shonen give 21,000 target readers. Do not add a crossover allowance. Each title has its own following. A reader may buy other titles independently. When a market shrinks, limit current purchases and gains without deleting stored followers.
 
 #### Alternatives for balance testing
+
+The following are inactive comparisons using the former shared ceiling. Never apply those limits to the active per-group calculation.
 
 **Option B — proportional overlap (inactive).** Only this alternative uses the former numerical targets of children 0–7 for Kodomo, boys 8–17 for Shonen, girls 8–17 for Shojo, men 18–40 for Seinen, women 18–40 for Josei and readers 41+ for Gekiga. Assume ages are uniformly distributed inside each group. Multiply that group’s genre readership by the number of eligible ages divided by all ages in the group, counting both endpoints. Keep the gender filter. For Shonen the same example becomes:
 
@@ -128,37 +132,63 @@ Use active title counts by genre. At most 6 genres × 4 age groups = 24 coverage
 
 ### Market saturation
 
-Use current popularity, including [award gains](Awards.md#popularity-at-the-ceremony). The prototype’s maximum base conversion is **2% per release**.
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Conversion from eligible buyers.** Use the two groups of [settled buyers](Sales.md#sales-modifiers-and-pricing) who did not follow this series before publication. A repeat series purchase earns revenue but cannot create another series fan. A publisher-only buyer can join this manga without joining the publisher twice. A lost follower cannot rejoin from this same purchase.
 
-1. Set **one ceiling per series** at 130% of the [selected genre audience](#audience-by-target-group) to allow for crossover readers. The ceiling covers all eight demographic groups together.
-2. Subtract the total current series following across all groups, including initial followers. Use zero if the result is negative.
-3. Calculate base new fans = remaining audience × (popularity ÷ 100) × 0.02. Split that total across all eight groups using the [genre column](#audience-distribution-by-genre). Preserve the source group for any gains already classified.
-4. Apply [trend and readership modifiers](#trend-and-readership-modifiers) and other fan gain modifiers, including [demographic targeting](Marketing.md#demographic-targeting) for running campaigns and any active four-week award bonus.
-5. Multiply each group’s unrounded gain once by the [release schedule multiplier](Sales.md#release-schedule-multipliers). Use ×1 weekly, ×1.5 every two weeks, ×3 monthly or ×3 for a one-shot. Use the signed schedule even after a delay. If the combined unrounded gain exceeds the remaining audience, scale every group by the same ratio (remaining audience ÷ combined gain). Round once while preserving the allowed total. Split by topic and credit actual gains only after the [Legend check](#legend-fan-penalty). A smaller market alone never removes existing fans.
-6. Use actual new series fans for mangaka and publisher conversions and the arc total. Never multiply those conversions, the arc completion bonus or the initial follower draw by the schedule again.
+1. For each demographic, eligible buyers = publisher-only purchases + outside purchases. Retain both counts. Never calculate acquisition on all copies or the unsold audience. Zero eligible buyers means zero gains.
+2. Use **quality-based conversion** by default. Multiply the **2%** base by chapter quality ÷ 80. At scores 40, 65, 80 and 100 the rates are 1%, 1.625%, 2% and 2.5%. The flat test uses 2% at every score. [Settings](Settings.md#fans-and-reader-markets) exposes the base independently of sales reach.
+3. Multiply the unrounded gain by **1.15 for a magazine** or **1.00 for self-publishing**. Apply applicable [trend and readership](#trend-and-readership-modifiers), specialty, campaign, difficulty and [title award](#award-bonuses) modifiers once at conversion. Schedule and lateness are already in the purchases. Clamp to eligible buyers and remaining genre readers in that group. Use differences between rounded cumulative gains in demographic order, preserving the whole total.
+4. Preserve each group. Attribute its rounded gains to publisher-only buyers in proportion to their share of eligible purchases, rounding halves up. Assign the rest to outside buyers. Split by [topic](#allocating-new-series-fans) without inflating totals. For publisher conversion, exclude readers already following the publisher.
+5. Resolve the [Legend exception](#legend-fan-penalty) before crediting projected gains. Actual new followers count toward personal, annual and lifetime gains even when net series growth is negative. Only eligible gains feed publisher conversions. A purchase never becomes two new series fans.
 
-For example, with a ceiling of 100,000 and 25,000 current fans, 75,000 readers remain. Popularity of 80 converts 1.6% of them into 1,200 new fans before modifiers. With no other modifiers, those 1,200 become 1,200 weekly, 1,800 every two weeks or 3,600 monthly or for a one-shot. At 90,000 current fans, the same popularity attracts 160 before modifiers.
+In the [weekly example](Sales.md#release-example), a self-published chapter gains 235 series fans. Of these, 100 already follow the publisher, leaving 135 eligible for publisher conversion. At quality 65 the 5% chapter rate yields 7 new publisher fans. These 7 also follow the series. They do not increase copies sold.
 
-🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Balance risk · shared ceiling.** For 1,000 base Shonen fans, the genre weights assign 100 to male children, 550 to male teens and 350 to crossover groups. Compare crossover share, time to saturation and the impact of targeted campaigns as the series nears its ceiling. Check that readers outside the target can still join and the combined gain never exceeds the remaining audience.
+### Series fan losses
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Two separate quality checks.** Use the **mangaka’s tier**, not the publisher’s prestige. Use the released chapter’s score, not its average with prior chapters. Compare it against the floor below and the unrounded mean of the **earlier** chapters in this arc. Skip only the arc check on the first chapter of each arc and for a one-shot. The [popularity curve](Manga.md#base-popularity-curve-for-playtesting) uses different cutoffs and includes the current chapter.
+
+| Mangaka tier | Amateur | Semi-pro | Professional | Veteran | Super Elite |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Quality floor | 10 | 20 | **35** | 50 | 65 |
+
+Measure shortfalls in **quality points**. At or above the tier floor there is no tier loss. Arc loss begins **10 points below** the prior mean, including equality. Use **reversed piecewise linear** interpolation by default. Each pair below is (shortfall, percent of opening series fans lost). Use zero before the first point, interpolate between adjacent points and hold the final percentage from 30 points onward.
+
+| Component | Reversed · active | Standard · comparison |
+| --- | --- | --- |
+| Tier · up to 9% | (1, 1), (11, 2.5), (21, 5), (30, 9) | (1, 1), (10, 5), (20, 7.5), (30, 9) |
+| Arc · up to 6% | (10, 1), (15, 1.5), (20, 2.5), (25, 4), (30, 6) | (10, 1), (15, 3), (20, 4.5), (25, 5.5), (30, 6) |
+
+**Mutually exclusive is off.** Add the two percentages before rounding. Their default combined cap is **15%**. Lose `round(opening series fans × combined rate)`, halves up, allocated proportionally across opening groups and topics. Reduce shared membership proportionally. This ordinary loss never removes publisher followers. End with `opening − losses + actual gains`, never below zero. Keep gross gains separate from net change. If the exclusive comparison is enabled, either positive rate blocks new gains before rounding losses. Sales stay unchanged.
+
+| Test with 1,000 followers and prior average 70 | Tier loss | Arc loss | Fans lost before gains |
+| --- | ---: | ---: | ---: |
+| Professional, chapter 20 quality | 3.5% | 6% | 95 |
+| Super Elite, quality 65 | 0% | 0% | 0 |
+| Super Elite, quality 60 | 1.6% | 1% | 26 |
+| Super Elite, quality 40 | 6.778% | 6% | 128 |
+| Super Elite, quality 35 | 9% | 6% | 150 |
+
+Use unrounded rates in calculations. The 30-point limit applies independently to each gap. See [Settings](Settings.md#sales-and-fan-balancing) for slider behavior. Check both curve directions, first chapters, small audiences and repeated releases. The [historical alternatives](Changelogs/Change%20Log%201%20Sales%20and%20AI%20Publishing.md) are comparison cases only.
 
 ### Trend and readership modifiers
 
 After calculating the trend-adjusted audience and base new fans, keep each group's gains separate. Either [annual trend](Trends.md#current-design) gives +10% to every demographic for a title in that genre, including readers outside its target. Use the same rate for each group without changing its demographic classification. A group with zero base gains remains at zero.
 
-For testing, add the matching [readership event](Events.md#dynamic-research-and-readership-events) percentage to the trend percentage. Apply the combined percentage once to that group’s new series fans before the schedule multiplier and remaining audience limit. Use actual gains for publisher conversions and arc totals. Do not apply these percentages again to fans converted from the same gains.
+For testing, add the matching [readership event](Events.md#dynamic-research-and-readership-events) percentage to the trend percentage. Apply the combined percentage once to that group’s new series fans before the eligible buyer and audience limits. Use actual gains for publisher conversions and arc totals. Do not apply these percentages again to fans converted from the same gains.
 
-With 100 base new fans per group for a trending Shonen title, male children and elderly men each gain 110. A Male Children Boost raises the boys' gain to 125, while a Male Children Problem lowers it to 95. Elderly men still gain 110 in either case. After June, only the trend bonus remains through December.
+With 100 base new fans in each target group for a trending Shonen title, male children and male teens each gain 110. A Male Children Boost raises the children’s gain to 125, while a Male Children Problem lowers it to 95. Male teens still gain 110 in either case. After June, only the trend bonus remains through December.
 
 ### Award bonuses
 
 Read the two [award windows](Awards.md#series-awards) independently. For four elapsed weeks, each recipient gets +10% for the first series win and +5 percentage points for each additional win, capped at +30% per recipient.
 
-- Apply the manga’s own bonus once to its new series fans before the schedule multiplier and shared ceiling.
+- Apply the manga’s own bonus once to new followers before capping them to eligible buyers.
 - Apply the publisher’s catalog-wide bonus once to new publisher fans at conversion, including eligible arc bonuses. The publisher window continues if the winning title ends. Keep the separate +5% Publisher of the Year reward outside these windows.
 
 ### Legend fan penalty
 
-**Option C — prototype.** For a Legend’s chapter scoring 70 or higher, award normal fan gains. Below 70, first calculate the usual [new series fans](#market-saturation) and [publisher chapter conversion](#publisher-fan-conversion) for this release. Replace each gain with a loss equal to that gain multiplied by the reversal rate. Never credit the projected gains first. Keep this calculation independent of [copies sold](Sales.md#sales-modifiers-and-pricing).
+**Option C — prototype.** For a Legend’s chapter scoring 70 or higher, award normal fan gains. Below 70, first calculate the usual [new series fans](#market-saturation) and [publisher chapter conversion](#publisher-fan-conversion) for this release. Replace each gain with a loss equal to that gain multiplied by the reversal rate. Never credit the projected gains first. The reversal affects fan counts only. Keep [settled sales and revenue](Sales.md#sales-modifiers-and-pricing) unchanged.
+
+Keep this special reversal separate from ordinary series quality losses. The existing amateur exception suppresses only a Legend reversal if an amateur ever holds Legend status. The regular tier and arc checks still apply. Cap combined losses at the opening following. Leave unrelated events independent.
 
 **Reversal rate = min(100%, (70 − chapter quality) × 5%)** for scores below 70.
 
@@ -170,7 +200,7 @@ Read the two [award windows](Awards.md#series-awards) independently. For four el
 | 55 | 75% |
 | 50 or lower | 100% |
 
-At quality 65, a projected 1,000 series fans would normally convert to 50 publisher fans. The release instead loses 250 series fans and 12.5 publisher fans before rounding. Round each loss once to a whole fan, with halves rounded up. Deduct only available series fans and [publisher fans attributed to this title](#tracking-publisher-fans-by-title). Keep counts at or above zero.
+At quality 65, 1,000 projected series fans who do not follow the publisher would normally convert to 50 publisher fans. The release instead loses 250 series fans and 12.5 publisher fans before rounding. Round each loss once to a whole fan, with halves rounded up. Deduct only available series fans and [publisher fans attributed to this title](#tracking-publisher-fans-by-title). Keep counts at or above zero.
 
 Count no projected gains toward lifetime fans, mangaka conversions or the arc’s new fan total. A completed arc still receives its separate bonus on actual gains during that arc.
 
@@ -194,8 +224,8 @@ For example, at series quality 85, a release that gains 1,000 fans adds 300 to t
 
 The last chapter of every completed arc earns **both** conversions, even when it ends the series.
 
-1. **Chapter conversion.** Apply the chapter rate to new series fans gained from this release. Use the individual chapter score even when it differs from the series average.
-2. **Arc completion.** Multiply actual new series fans across the arc, including the last chapter, by the final arc quality’s bonus rate. Pay this in addition to the chapter conversion and reset the arc count. Unfinished arcs and one-shots earn no arc bonus. A one-shot scoring 85 with 1,000 eligible new fans earns 100 publisher fans.
+1. **Chapter conversion.** Apply the chapter rate to actual new series fans who did not already follow the publisher. Use this chapter’s score. Increase the publisher, this title’s credit and shared membership together. Never include those existing publisher followers in the conversion base.
+2. **Arc completion.** Apply the final arc quality’s bonus to actual new series fans across the completed arc who remain eligible to join the publisher. Include the closing chapter. Exclude existing followers and already credited conversions. Award this separately after the chapter conversion, then reset arc counters. Unfinished arcs and one-shots earn no arc bonus. A one-shot at 85 with 1,000 eligible gains earns 100 publisher fans.
 3. **Attribution.** Credit both gains to the [originating series](#tracking-publisher-fans-by-title).
 
 | Quality | Chapter conversion, using chapter quality | Completion bonus, using arc quality |
@@ -209,13 +239,17 @@ The last chapter of every completed arc earns **both** conversions, even when it
 | 90 to below 100 | 12.5% | 12.5% |
 | 100 | 15% | 15% |
 
-**Example.** A final chapter scores 85 and attracts 1,000 new series fans. It earns 100 publisher fans. If the arc scores 75 and attracted 8,000 new fans including the last chapter, its bonus is 600. The closing release earns 700 publisher fans in total. Earlier chapters keep their original conversions.
+**Example.** A final chapter scores 85 and attracts 1,000 new series fans who do not yet follow the publisher. It earns 100 publisher fans. If the arc scores 75 and 8,000 new fans across the arc remain eligible after chapter conversions, its bonus is 600. The closing release earns 700 publisher fans in total. Earlier chapters keep their original conversions.
 
-**Arc tracking.** Fans owns the active arc’s actual new followers by demographic group and topic. Add each eligible gain once and derive the total by summing those counters. Exclude the launch draw and reversed projections. Include the last chapter before allocating the bonus from the arc breakdown, then clear the counters. Earlier losses do not erase actual gains earned during the arc. Manga retains arc progress and scores without a second fan total.
+**Arc tracking.** Fans keeps actual gains by group and topic and the number still eligible for publisher conversion. Remove prior publisher members and chapter conversions from eligibility. Keep gross gains for annual and lifetime reporting. Skip reversed projections. Include the closing release before calculating the bonus and preserve totals during allocation.
 
 ## Tracking publisher fans by title
 
-Track groups from the first release. Use aggregate counts without individual profiles.
+Track groups from the first release with aggregate counts. For each title and demographic, keep the **current series following** and the **number also following the publisher**. The publisher’s separate source record, keyed by title ID, holds the remaining **publisher fans gained through this title**. A publisher fan who discovers the series increases overlap without increasing that source. A reader who drops the series can still count in its publisher credit.
+
+**Overlap update.** Subtract the proportional share of series losses from overlap. Add publisher-only buyers who joined the series and outside buyers who also converted to the publisher. Apply the same membership rule to arc conversions. On a publisher loss, reduce its source and the applicable overlap without automatically dropping series fans. Keep overlap between zero and the smaller following. Reconcile the publisher-eligible arc count with remaining members before awarding a completion bonus. When forming the [buyer pools](Sales.md#base-purchases-per-release), enforce the minimum overlap implied by the market. These are aggregate estimates, not individual readership histories.
+
+For example, if 100 people follow both and 60 originally joined the publisher through this title, subtract **100** from the matching publisher count when calculating publisher-only demand. Use **60** as the contribution at risk on cancellation. Never add either number to sales.
 
 - **Series fans.** Assign each new follower once using the [demographic rules](#audience-distribution-by-genre). Existing publisher fans can follow a series without counting as new publisher fans.
 - **Publisher conversions.** Allocate each [chapter and arc conversion](#publisher-fan-conversion) proportionally across eligible groups. Distribute rounding remainders to preserve each total.
@@ -247,7 +281,9 @@ Archived titles show lifetime fan gains only. Detailed audience filters remain a
 
 Use completed age to group readers as children (0–12), teens (13–20), adults (21–64) or elderly (65+). Split each by gender for eight [event groups](Events.md#dynamic-research-and-readership-events). A 20-year-old male Seinen reader belongs to the male teen group. At 21 he belongs to the male adult group.
 
-**Reader shares for prototype testing.** Apply the decade column once to the total reader market. Preserve the total when rounding to whole readers. Pass population counts and [demographic weights](#audience-distribution-by-genre) to [Trends](Trends.md#starting-market-shares) for allocation and trend adjustments. Store baseline and current counts separately so yearly boosts never compound. Series and publisher fan counts use their own distribution.
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **New-game market.** Standard starts at **10 million in 1980** and adds **10 million per decade** through 2020 (10 / 20 / 30 / 40 / 50 million). Historical starts retain the decade estimates below. Market size and demographic split are separate settings. Use the existing historical weights by default. A Historical world starts with Historical market size unless overridden. Even gives each group one eighth. Randomized uses eight positive weights from the world seed, normalized and stored for repeatable loads. Allocate whole readers by largest remainder with ties in table order.
+
+Apply the selected split once to the total. [Trends](Trends.md#starting-market-shares) normalizes the six genre weights across each row and stores baseline and adjusted counts separately. Do not use the demographic split again on followers. The following table supplies the historical split.
 
 | Demographic | 1980 | 1990 | 2000 | 2010 | 2020 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -261,9 +297,9 @@ Use completed age to group readers as children (0–12), teens (13–20), adults
 | Female elderly | 1% | 2% | 3% | 4% | 6% |
 | Total | 100% | 100% | 100% | 100% | 100% |
 
-Use the Total column below for market size. The older youth and adult estimates use different age boundaries and serve only as background.
+For **Historical** market size, use the Total column below. Earlier youth and adult estimates use different age boundaries and serve only as background.
 
-The historical setting follows the decade estimates. In Dynamic games, vary the growth rate by roughly 20–30 percentage points on either side. For example, a baseline of +150% could become +120% to +170%.
+Retain the older Dynamic growth variation for comparison only. A baseline of +150% could vary by roughly 20–30 percentage points either way, for example +120% to +170%. Standard growth is independent of annual sales. See [Ideas for Development](Ideas%20for%20Development.md#new-game-settings-and-market-growth) for a market driven by last year’s purchases.
 
 | Year | Youth readers (age 6-18) | Adult readers | Total | Change from last decade |
 | --- | --- | --- | --- | --- |

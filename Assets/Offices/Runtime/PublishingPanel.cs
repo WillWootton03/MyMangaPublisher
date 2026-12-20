@@ -176,7 +176,7 @@ namespace MyMangaPublisher.Offices
         }
 
         string EditorCaption(Employee e) =>
-            $"{e.name}     {desk.Assigned(e)}/{e.PenaltyFreeSlots} slots";
+            $"{e.name}    {e.WeeklyTicks} ticks    {desk.Assigned(e)}/{e.PenaltyFreeSlots} slots";
 
         void DrawDraft()
         {
@@ -207,9 +207,9 @@ namespace MyMangaPublisher.Offices
                 }
             DrawLength(407,ArcKind.Beginning,schedule);
             int fit = StoryRules.Fit(draftGenre,primary,secondary,ArcKind.Beginning);
-            double points = ChapterProduction.LockedBase(artist,draftGenre,schedule,fit/100d);
+            double points = ChapterProduction.LockedBase(artist,draftGenre,fit/100d);
             int delay = office.Clock.WorkStep>0 ? 1 : 0;
-            Line(348,468,402,$"Fit {fit}%     /     Base {points:0.00} points",16,true);
+            Line(348,468,402,$"Fit {fit}%     /     Base {points:0.00} per tick",16,true);
             Line(348,493,404,delay==0 ? "Starts this week" : "Starts next week after the current ticks",14);
             bool start = !desk.Busy(artist) && !office.Clock.Finished;
             if (DirButton(Dir(767,465,245,48),"Start production",start,start))
@@ -257,31 +257,51 @@ namespace MyMangaPublisher.Offices
             skin.Text(Dir(x+4,80,152,40),value,24*S,skin.Ink);
         }
 
+        static readonly string[] Presets = { "Full Production", "Encouragement", "Ideation", "Balanced",
+            "Take It Easy", "Creative Recovery", "Relaxed Production", "Break" };
+
+        string TickStatus(MangaTitle t)
+        {
+            string pace = Presets[(int)t.activePace];
+            if (t.burnout || t.interruptedWeeks>0) return $"{pace}   •   Paused";
+            int tick = Math.Min(desk.CurrentTick,t.budget);
+            string status = tick==t.budget ? "   •   Done" :
+                t.lastAction==TickAction.Production ? "" : $"   •   {t.lastAction}";
+            return $"{pace}   •   Tick {tick}/{t.budget}{status}";
+        }
+
         void DrawProduction(MangaTitle t)
         {
             var e = desk.Editor(t);
-            PickField(199,PublishPick.Editor,"Editor",EditorCaption(e),488,!t.completed);
-            Line(348,256,165,"Pace",16,true);
-            for (int i=0; i<3; i++)
-                if (DirButton(Dir(524+164*i,252,160,36),i==0 ? "Normal" : i==1 ? "Take it easy" : "Break",
-                    i==(int)t.pace,!t.completed && !t.burnout)) t.pace = (WorkPace)i;
+            bool started = desk.CurrentTick>0 && t.startWeek<=desk.TickWeek && !t.completed;
+            var next = string.IsNullOrEmpty(t.nextEditorId) ? e : office.World.Employees[Guid.Parse(t.nextEditorId)];
+            PickField(199,PublishPick.Editor,started ? "Next editor" : "Editor",EditorCaption(next),488,!t.completed);
+            int delta = Choice(245,started ? "Next week" : "Weekly plan",Presets[(int)t.pace],!t.completed);
+            if (delta!=0) t.pace=(WorkPace)(((int)t.pace+delta+Presets.Length)%Presets.Length);
+            var plan = ProductionPlan.For(t.pace,next.WeeklyTicks);
+            Line(348,280,664,$"{plan.Total} ticks     •     Work {plan.Work}     Motivation {plan.Motivation}     Inspiration {plan.Inspiration}     Stress relief {plan.Stress}",15,true);
             string state = t.completed ? "Completed" : t.burnout ? "Burnout hiatus" :
-                t.startWeek>office.Clock.AbsoluteWeek ? "Starts next week" : t.pace==WorkPace.Break ? "On break" :
+                t.interruptedWeeks>0 ? $"{t.lastEvent}   /   {t.interruptedWeeks} weeks" :
+                t.startWeek>office.Clock.AbsoluteWeek ? "Starts next week" :
+                (started ? t.activePace : t.pace)==WorkPace.Break ? "On break" :
                 $"Chapter {t.scores.Count+1}     /     Weeks {t.workWeeks} of {t.Weeks}";
-            const int left = 348, width = 334;
-            Line(left,303,width,state,17,true);
-            Box(Dir(left,337,width,7),skin.Edge);
-            Box(Dir(left,337,width*(t.completed ? 1 : (float)t.workWeeks/t.Weeks),7),skin.Accent);
-            Line(left,350,width,$"{t.Arc.kind}   {t.ChaptersInArc} / {t.Arc.length}    •    Editor {e.EffectiveEditing(t.genre):0.0}    •    Extra titles {ChapterProduction.Overload(e,desk.Assigned(e))}",15);
-            Line(left,376,width,$"Locked base {t.Arc.lockedBase:0.00}    /    Last week {t.lastContribution:0.00}",15);
-            Line(left,400,width,$"Accumulated {t.progress:0.00}",15);
+            const int left=348, width=342;
+            Line(left,310,width,state,16,true);
+            Box(Dir(left,340,width,5),skin.Edge);
+            Box(Dir(left,340,width*(t.completed ? 1 : (float)t.workWeeks/t.Weeks),5),skin.Accent);
+            string live = started ? TickStatus(t) :
+                $"{t.Arc.kind}   {t.ChaptersInArc}/{t.Arc.length}   •   Extra titles {ChapterProduction.Overload(e,desk.Assigned(e))}";
+            Line(left,349,width,live,14);
+            Line(left,372,width,$"Base {t.Arc.lockedBase:0.00}/tick    •    Week +{t.lastContribution:0.00}",15);
+            Line(left,395,width,$"Progress {t.progress:0.00} / {ChapterProduction.Maximum(t.cycle)}    •    Editor {ChapterProduction.EditorModifier(e.expertise[(int)t.genre]):+0.0%;-0.0%;0%}",14);
             if (t.lastCalculation is ChapterScore result)
             {
-                Line(left,436,width,$"Chapter {t.scores.Count}    /    Release week {t.lastReleaseWeek}",16,true);
-                Line(left,462,width,$"Raw {result.Raw:0.00}    /    Capped {result.Capped:0.00}",15);
-                Line(left,486,width,$"Credited {result.Credited:0.00} of {ChapterProduction.Maximum(t.cycle)}",15);
+                Line(left,423,width,$"Ch. {t.scores.Count}    •    {result.Raw:0.00} points    •    {result.Quality}%",15,true);
+                Line(left,447,width,$"Target {result.TargetPercent:0.0}%    /    Curve {result.ExactQuality:0.00}%",14);
             }
-            else Line(left,455,width,"Scoring details appear after release.",15);
+            else Line(left,430,width,"Scoring details appear after release.",14);
+            if (t.lastEvent!=ProductionEvent.None)
+                Line(left,479,width,$"Week {t.lastEventWeek}    •    {t.lastEvent}    {(t.lastEventTick==0 ? "at close" : "tick "+t.lastEventTick)}",14,true);
 
             var card = Dir(704,309,308,202);
             Box(card,skin.Edge,skin.Radius*S);
@@ -309,15 +329,21 @@ namespace MyMangaPublisher.Offices
         void DrawTuning(MangaTitle t)
         {
             var a = desk.Artist(t);
-            int delta = Choice(194,"All titles • swing",$"±{desk.SwingPercent}% per week");
-            desk.SwingPercent = Mathf.Clamp(desk.SwingPercent+delta,0,10);
-            if (t.completed) { Line(348,263,665,"This title is complete. Only the global swing can change here."); return; }
-            a.stress = Tweak(243,"Stress",a.stress,!t.burnout,99);
-            a.motivation = Tweak(292,"Motivation",a.motivation);
-            a.inspiration = Tweak(341,"Inspiration",a.inspiration);
-            a.creativity = Tweak(390,"Creativity",a.creativity);
-            Line(348,444,664,$"{t.genre} expertise {a.expertise[(int)t.genre]}     /     Base XP per release {ChapterProduction.SkillPool(t.cycle)}     /     Genre XP {ChapterProduction.GenreAward(t.cycle)}",15,true);
-            Line(348,486,664,"Edits affect future work. The current arc keeps its original base.",15);
+            desk.SwingPercent += Choice(190,"All titles • swing",$"±{desk.SwingPercent}% per work tick");
+            desk.EventPercent += Choice(231,"Series events",$"{desk.EventPercent}% per usable tick");
+            if (DirButton(Dir(348,273,664,32),desk.StaffEvents ? "Weekly editor events   •   On" : "Weekly editor events   •   Off",desk.StaffEvents))
+                desk.StaffEvents=!desk.StaffEvents;
+            if (t.completed) return;
+            a.stress = Tweak(315,"Stress",a.stress,!t.burnout,99);
+            a.motivation = Tweak(357,"Motivation",a.motivation);
+            a.inspiration = Tweak(399,"Inspiration",a.inspiration);
+            var e = desk.Editor(t);
+            bool locked = desk.CurrentTick>0 && t.startWeek<=desk.TickWeek;
+            string ticks = locked && t.budget!=e.WeeklyTicks ?
+                $"{t.budget} this week   •   {e.WeeklyTicks} at new level" : $"{e.WeeklyTicks} usable ticks";
+            int levelChange = Choice(441,"Editor level",$"{e.level}    /    {ticks}");
+            if (levelChange!=0) desk.SetTestLevel(e,Mathf.Clamp(e.level+levelChange,1,30));
+            Line(348,485,664,$"Ideation {e.Rating(Skill.Ideation)}     Encouragement {e.Rating(Skill.Encouragement)}     Scheduling {e.Rating(Skill.Scheduling)}     •     Events {desk.EventsThisWeek}/3",14);
         }
 
         float Tweak(int y, string label, float value, bool enabled = true, float max = 100)
@@ -364,7 +390,13 @@ namespace MyMangaPublisher.Offices
             foreach (var t in desk.Active) if (t.pace!=WorkPace.Break) { running=true; break; }
             string info = office.Clock.Finished ? "Calendar complete" :
                 $"Active {desk.Active.Count}     /     Published {desk.Releases}     /     Seed {office.World.Settings.seed}";
-            Line(20,559,548,info,16,true);
+            Line(20,559,396,info,14,true);
+            if (DirButton(Dir(420,549,147,48),"+ 1 tick",false,ready))
+            {
+                int before=desk.Releases;
+                office.FinishPublishingTick();
+                if (desk.Pending!=null || desk.Releases!=before) SelectTitle(desk.Pending ?? selectedTitle ?? desk.LastPublished);
+            }
             if (DirButton(Dir(575,549,178,48),"+ 1 week",false,ready)) AdvancePublishing(false);
             if (DirButton(Dir(768,549,244,48),"Next release",ready && running,ready && running)) AdvancePublishing(true);
         }
@@ -372,11 +404,13 @@ namespace MyMangaPublisher.Offices
         void AdvancePublishing(bool untilRelease)
         {
             int before = desk.Releases;
+            // Very high debug rates can interrupt every week.
+            int remaining=52;
             do
             {
                 office.FinishPublishingWeek();
             }
-            while (untilRelease && before==desk.Releases && !office.Clock.Finished && desk.Pending==null);
+            while (untilRelease && --remaining>0 && before==desk.Releases && !office.Clock.Finished && desk.Pending==null);
             if (desk.Releases!=before)
             {
                 var current = selectedTitle?.lastReleaseWeek==desk.LastPublished.lastReleaseWeek ? selectedTitle : desk.LastPublished;

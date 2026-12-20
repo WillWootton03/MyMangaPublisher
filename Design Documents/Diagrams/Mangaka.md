@@ -14,7 +14,7 @@ Each mangaka has:
 - **A passion tag on each skill** (Burning Passion, Passion, Neutral ×2, Dislike, Hate). The tag changes how fast that skill grows and how high its cap can be.
 - **A level in each of the six genres**, raised only by publishing in that genre.
 - **One preferred and one disliked genre**, plus 1–3 traits.
-- **Three moods** (Inspiration, Motivation, Creativity) and stress. These affect weekly production for player titles. [Rival titles](../Publishers.md#rival-series-simulation) use a simplified arc simulation.
+- **Inspiration, Motivation and stress.** Update each allocated action on player titles. [Rivals](../Publishers.md#rival-series-simulation) set all three from the assigned editor’s skills once per working week.
 - **Personal fans** that follow them from series to series and help determine the asking tier. Average skill sets base pay.
 
 A mangaka goes through these stages over a career:
@@ -37,7 +37,8 @@ Pay is set only when a contract is signed or renewed. A mangaka never asks for a
 
 ```mermaid
 flowchart TB
-  A["Weekly state and recovery"] --> B["MangakaRoster.WeeklyUpdate"]
+  T["Production or recovery tick"] --> S["StressModel and mood changes"] --> C
+  A["Downtime and burnout at close"] --> B["MangakaRoster.WeeklyUpdate"]
   B -.-> C["Performance · batch time and counts"]
   D["Due birthday from 55"] --> E{"Retirement confirmed?"}
   E -->|no| F["Check next birthday"]
@@ -48,7 +49,7 @@ flowchart TB
   I -.-> C
 ```
 
-**[Work selection](../Calendar%20and%20Simulation.md#selecting-work).** Pass only affected mangaka to StressModel.ResolveWeek. Apply one rate across ten steps. Include between-series recovery and forced breaks. Skip ordinary detailed rival stress and idle people with no changes due.
+**[Work selection](../Calendar%20and%20Simulation.md#selecting-work).** Skip idle people. Resolve only scheduled actions, then use the weekly batch for downtime and pending burnout. Track actions and ensure no repeated costs. Rivals skip player work and recovery actions. [Publishers](Publishers.md#rival-production) processes their weekly contribution and any remaining break from an older save.
 
 **[Performance check](../Performance.md#failure-rules).** Count unique people and recovery weeks. A 100-stress burnout takes ten weeks at −7. Two weeks of writer’s block or illness use −10 per week, once. Count birthday checks, deferred retirements, actual retirements and replacements separately. Reload during a deferred retirement and after closure. Expect zero replacements before closure and exactly one afterward.
 
@@ -79,7 +80,7 @@ classDiagram
     +List~MangakaTrait~ Traits
     +float Inspiration
     +float Motivation
-    +float Creativity
+
     +float Stress
     +WorkActivity Activity
     +int PersonalFans
@@ -87,14 +88,17 @@ classDiagram
     +Age(int year, int weekOfYear) int
     +AddPersonalFans(int actualGain) void
     +ResetAnnualFanGains() void
-    +UpdateMoods() void
+    +ApplyActivity(WorkActivity action, Editor editor) void
+    +ApplyReleaseFeedback(Manga manga) void
   }
 
   class WorkActivity {
     <<enumeration>>
-    Normal
-    TakeItEasy
-    TakeABreak
+    Production
+    Inspiration
+    Motivation
+    StressRecovery
+    Break
     BetweenSeries
     BurnoutHiatus
   }
@@ -171,9 +175,9 @@ classDiagram
   direction TB
   class StressModel {
     <<static>>
-    +ResolveWeek(Mangaka mangaka, Manga? title, float researchReduction)$ void
-    +ProductionRate(WorkActivity activity)$ float
-    -StressGain(float weeklyBase, int genreLevel, float modifier)$ float
+    +ApplyTick(Mangaka artist, Editor editor, WorkActivity action, int budget) void
+    +ResolveDowntime(Mangaka artist, WorkActivity activity) void
+    -StressGain(float weeklyBase, int budget, int genreLevel, float modifier) float
   }
 
   class TraitRules {
@@ -267,7 +271,7 @@ Related classes · [Mangaka](#mangaka)
 | [Contracts](../Contracts.md#player-initiated-recruitment) | Read the active agreement and publisher from Contracts. Before opening and submitting a direct player offer, require availability, a prior signing and a positive relation with that publisher. Incoming pitches and counters by the current publisher use their own rules. |
 | [Manga catalog](Manga.md#data-ownership) | Find the current and previous titles by mangaka ID. Read the previous title’s mean from its chapter history for the asking tier. A continuing salary keeps the mangaka under contract between titles. |
 | [Relationships](../Relationships.md#editormangaka-relation-and-xp) | Read the editor–mangaka XP multiplier and the separate mangaka–publisher relation. Apply the burnout penalty once on entry. Read Mentoring from the assigned editor. |
-| [Chapter Quality](../Chapter%20Quality.md#chapter-modifier-values) | Apply stress, moods, traits and genre modifiers once to player production. [Rivals](../Publishers.md#rival-series-simulation) normally use an arc baseline with a saved score per release and skip weekly stress and pacing. Preserve relegation overload. |
+| [Chapter Quality](../Chapter%20Quality.md#chapter-modifier-values) | Apply stress, moods, traits and genre modifiers once to player production. [Rivals](../Publishers.md#rival-series-simulation) combine a locked arc rate with weekly editor conditions and save one score per release. Preserve relegation overload. |
 
 ### Implementation rules
 
@@ -278,9 +282,11 @@ Related classes · [Mangaka](#mangaka)
 | `GrowthCalculator` | On publication use the six base shares from [Chapter Quality](Chapter%20Quality.md#class-diagram) in the [skill XP formula](../Mangaka.md#growth). Add passion, preference and Mentoring to the base rate, multiply by relation, then apply the learning trait once. Track [genre XP](../Mangaka.md#genres) separately on player and rival releases. |
 | `SkillTrack / GenreTrack` | Keep fractional progress. Skill cost is max(10, value × 10) up to the hidden cap. Use the [tier and preference table](../Mangaka.md#starting-genre-expertise) for initial levels. Roll each neutral genre separately. Start each track with 0 XP. Spend the current level in XP repeatedly up to 100. Use the pre-release level for production. |
 | `TraitRules.DurationRange()` | Return the [duration range](../Mangaka.md#contract-duration-ranges) as a pair. Average matching minima and maxima separately. Use 70–130% only when no trait matches. |
-| `StressModel.ResolveWeek()` | Use [one rate per week](../Mangaka.md#pace-stress-and-moods). Take it easy gives −3 and 50% production. Between series gives −5. Take a break, illness and writer’s block each give −10. Mandatory burnout takes priority at −7. Clamp to 0–100. |
+| `StressModel.ApplyTick()` | Apply work multipliers including Scheduling to +1 stress per production tick. Stress recovery removes 2 per dedicated tick. No second charge at close. |
+| `ResolveDowntime()` | Between series −5 weekly, voluntary Break −2 per usable tick, illness and writer’s block −10 weekly, forced hiatus −7 with priority. Apply exactly one recovery path. |
 | `WorkActivity` | At 100 stress finish the week and resolve any completed chapter. Preserve unfinished work. Begin the forced hiatus next week and continue until stress is at most 30. Save the hiatus state across weeks. |
-| `UpdateMoods()` | Inspiration, Motivation and Creativity drift toward 50. [Creative support](../Research.md#research-nodes) adds 2 Inspiration per tier. Mangaka of the Year adds 10 Motivation. General drift speed and other event amounts remain unset in [Settings](../Settings.md). |
+| `ApplyActivity()` | After earning points spend 1 of both moods. A dedicated tick restores 2 + 0.05 × Ideation for Inspiration or 2 + 0.05 × Encouragement for Motivation. Bound each to 0–100. |
+| `ApplyReleaseFeedback()` | Apply once after scoring. Keep [Creative support](../Research.md#research-nodes) +2 Inspiration per tier and Mangaka of the Year +10 Motivation on their own triggers. |
 | `MangakaRoster` | After an unsigned bidding contest, block offers for four full weeks. Recheck availability afterward. A salaried mangaka between titles with stress below 20 has priority on the next successful pitch. |
 | `ApplyAging()` | From 55, roll [decline](../Mangaka.md#age-related-skill-decline) separately for each positive skill, with a floor of 1. Zero stays zero until XP raises it. |
 | `RetirementCheck()` | For due birthdays only, read [`AgingRules.RetirementChance(age)`](Employees.md#aging-and-retirement) from 55 through 70. On success, retire immediately if free. Otherwise save `RetirementPending`, block new contracts and renewals, and skip future rolls. |
@@ -314,11 +320,10 @@ flowchart LR
     AWI["<b>Awards</b><br/>Mangaka of the Year motivation"]
     SAL["<b>Sales</b><br/>decade copies for Legends"]
     EMP["<b>Employees</b><br/>aging table"]
-    CAL["<b>Calendar</b><br/>weekly stress, yearly aging, decade end"]
+    CAL["<b>Calendar</b><br/>tick costs, weekly downtime, annual aging, decade end"]
   end
 
   M(["<b>Mangaka</b>"])
-
 
   ED --> M
   CON --> M
@@ -362,7 +367,7 @@ flowchart LR
 
   subgraph OUT["Reads from Mangaka"]
     direction TB
-    ARCO["<b>Story Arcs</b><br/>Creativity for proposal weights"]
+    ARCO["<b>Story Arcs</b><br/>matching expertise for proposals"]
     CQO["<b>Chapter Quality</b><br/>skills, genre level and traits,<br/>moods and stress on player titles"]
     CONO["<b>Contracts</b><br/>mean skill, asking tier inputs, prestige,<br/>duration traits, Legend pay, eligibility"]
     SALO["<b>Sales</b><br/>Legend sales multiplier"]
@@ -410,7 +415,7 @@ flowchart LR
 | Contracts → Mangaka | Signing sets the publisher and contract. A continuing salary covers rest between titles. At contract end, settle a pending retirement before checking availability. Start the four-week break on a contest with no winner or a declined or failed first serialization invitation. A winning advance offer that fails its final checks leaves the eligible mangaka immediately available. |
 | Manga → Mangaka | Each release gives genre XP in the title's genre. Read prior quality from the latest closed title in the catalog. |
 | Chapter Quality → Mangaka | Each release's XP pool, split 70% by genre weights and 30% evenly across the six skills |
-| Story Arcs ↔ Mangaka | Current Creativity weights [proposal draws](../Story%20Arcs.md#choosing-the-next-arc). Good fit raises Inspiration. Repeating an arc type lowers Creativity. |
+| Story Arcs ↔ Mangaka | Mean matching expertise of both collaborators weights the three proposals. Arc fit can affect later Inspiration. |
 | Relationships → Mangaka | Editor–mangaka relation multiplies skill XP. Direct approaches also check prior signing and a positive mangaka–publisher relation. |
 | Fans → Mangaka | A share of new series fans also follow the mangaka, based on series quality |
 | Events → Mangaka | [Monthly break requests](../Events.md#monthly-break-requests) read settled stress once. Approved breaks, illness and writer’s block use −10 stress per paused week. Mandatory burnout takes priority at −7. Never stack recovery. |
@@ -418,7 +423,7 @@ flowchart LR
 | Trends → Mangaka | Trend Chaser and Contrarian change inspiration in the trending genre |
 | Awards → Mangaka | Mangaka of the Year adds 10 motivation |
 | Sales → Mangaka | Decade sales rank the top three titles. Their distinct mangaka earn Legend status. |
-| Mangaka → Chapter Quality | Skills set the arc baseline. Moods, stress, genre level and traits affect player production. Rival scores use the simplified simulation. |
+| Mangaka → Chapter Quality | Skills set the arc baseline. Moods, stress, genre level and traits affect player production. Rivals apply editor-derived moods and stress to one weekly contribution. |
 | Mangaka → Contracts | The six-skill mean sets base pay. Personal fans and last quality set the asking tier. Best skill sets preferred prestige. Traits affect duration. Legends cost 10×. Check direct approaches before negotiating. |
 | Mangaka → Sales | [Legend multiplier](../Sales.md#sales-modifiers-and-pricing) is ×5 at chapter quality 70 or above and ×0.5 below 70. |
 | Mangaka → Fans | Below 70, apply the [Legend reversal](../Fans.md#legend-fan-penalty) to projected series and publisher chapter gains. No personal fans accrue from reversed gains. Apply each publisher’s combined [decade fan bonus](../Mangaka.md#publisher-decade-rewards) once. |

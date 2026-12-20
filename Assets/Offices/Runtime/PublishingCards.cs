@@ -9,18 +9,18 @@ namespace MyMangaPublisher.Offices
     {
         enum CardOrder
         {
-            Roster, Tier, GenreSkills, Specialty, Expertise, Stress, Story, Art, Characters, Dialogue, Paneling, Worldbuilding, Creativity,
-            Editing, ArtDirection, Scouting, Mentoring, Morale, Scheduling, Load, Level
+            Roster, Tier, GenreSkills, Specialty, Expertise, Stress, Story, Art, Characters, Dialogue, Paneling, Worldbuilding, Motivation, Inspiration,
+            Ticks, Ideation, Encouragement, Scouting, Mentoring, Morale, Scheduling, Load, Level
         }
 
         static readonly CardOrder[] ArtistFields = {
             CardOrder.Roster, CardOrder.Tier, CardOrder.GenreSkills, CardOrder.Expertise,
             CardOrder.Story, CardOrder.Art, CardOrder.Characters, CardOrder.Dialogue,
-            CardOrder.Paneling, CardOrder.Worldbuilding, CardOrder.Stress, CardOrder.Creativity
+            CardOrder.Paneling, CardOrder.Worldbuilding, CardOrder.Stress, CardOrder.Motivation, CardOrder.Inspiration
         };
         static readonly CardOrder[] EditorFields = {
             CardOrder.Roster, CardOrder.Tier, CardOrder.Specialty, CardOrder.Expertise,
-            CardOrder.Editing, CardOrder.Story, CardOrder.ArtDirection, CardOrder.Scouting,
+            CardOrder.Ticks, CardOrder.Ideation, CardOrder.Encouragement, CardOrder.Scouting,
             CardOrder.Mentoring, CardOrder.Morale, CardOrder.Scheduling, CardOrder.Load,
             CardOrder.Level, CardOrder.Stress
         };
@@ -46,8 +46,8 @@ namespace MyMangaPublisher.Offices
             CardOrder.GenreSkills => "Genre skills",
             CardOrder.Specialty => "Genre specialty",
             CardOrder.Expertise => StaffGenre+" expertise",
-            CardOrder.Editing => "Effective editing",
-            CardOrder.ArtDirection => "Art direction",
+            CardOrder.Ticks => "Weekly ticks",
+            CardOrder.Encouragement => "Encouragement",
             CardOrder.Load => "Assigned titles",
             _ => field.ToString()
         };
@@ -73,7 +73,8 @@ namespace MyMangaPublisher.Offices
             if (person is Mangaka artist)
             {
                 if (field==CardOrder.GenreSkills) return GenreSkillScore(artist);
-                if (field==CardOrder.Creativity) return artist.creativity;
+                if (field==CardOrder.Motivation) return artist.motivation;
+            if (field==CardOrder.Inspiration) return artist.inspiration;
                 var skill = field switch
                 {
                     CardOrder.Story => ProductionSkill.Story,
@@ -89,11 +90,11 @@ namespace MyMangaPublisher.Offices
             var e = (Employee)person;
             return field switch
             {
-                CardOrder.Editing => e.EffectiveEditing(StaffGenre),
+                CardOrder.Ticks => e.WeeklyTicks,
                 CardOrder.Load => desk.Assigned(e),
                 CardOrder.Level => e.level,
-                CardOrder.Story => e.Rating(Skill.Story),
-                CardOrder.ArtDirection => e.Rating(Skill.ArtDirection),
+                CardOrder.Ideation => e.Rating(Skill.Ideation),
+                CardOrder.Encouragement => e.Rating(Skill.Encouragement),
                 CardOrder.Scouting => e.Rating(Skill.Scouting),
                 CardOrder.Mentoring => e.Rating(Skill.Mentoring),
                 CardOrder.Morale => e.Rating(Skill.Morale),
@@ -274,17 +275,18 @@ namespace MyMangaPublisher.Offices
             Line(x+13,y+166,132,$"Stress {artist.stress:0.#}",14);
             if (picking==PublishPick.Mangaka && artistOrder.field==CardOrder.GenreSkills)
                 skin.Text(Dir(x+88,y+166,w-192,28),$"{GenreSkillScore(artist):0.#} / 200",14*S,skin.Ink);
-            Line(x+128,y+166,w-142,$"Creativity {artist.creativity:0.#}",14,false,true);
+            if (picking!=PublishPick.Mangaka || artistOrder.field!=CardOrder.GenreSkills)
+                Line(x+76,y+166,w-88,$"Motivation {artist.motivation:0.#}   Inspiration {artist.inspiration:0.#}",13,false,true);
         }
 
         void EditorCard(int x, int y, int w, Employee editor, bool selected)
         {
             CardHeader(x,y,w,editor,selected);
             Line(x+13,y+36,238,$"Level {editor.level}     /     Specialty {editor.mainGenre}",15);
-            Line(x+245,y+36,w-259,$"Editing {editor.EffectiveEditing(StaffGenre):0.0}",16,true,true);
+            Line(x+245,y+36,w-259,$"{editor.WeeklyTicks} ticks",16,true,true);
             int half = (w-26)/2, left = x+10, right = x+16+half;
-            CardStat(left,y+69,half,"Story",editor.Rating(Skill.Story),Emphasis.Main);
-            CardStat(right,y+69,half,"Art direction",editor.Rating(Skill.ArtDirection),Emphasis.Main);
+            CardStat(left,y+69,half,"Ideation",editor.Rating(Skill.Ideation),Emphasis.Main);
+            CardStat(right,y+69,half,"Encouragement",editor.Rating(Skill.Encouragement),Emphasis.Main);
             CardStat(left,y+102,half,StaffGenre+" expertise",editor.expertise[(int)StaffGenre],Emphasis.Secondary);
             CardStat(right,y+102,half,"Scouting",editor.Rating(Skill.Scouting),Emphasis.Other);
             CardStat(left,y+135,half,"Mentoring",editor.Rating(Skill.Mentoring),Emphasis.Other);

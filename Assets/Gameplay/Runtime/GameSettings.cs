@@ -6,7 +6,7 @@ namespace MyMangaPublisher.Gameplay
     public enum Difficulty { Easy, Normal, Hard }
     public enum Genre { Kodomo, Shonen, Shojo, Seinen, Josei, Gekiga }
     public enum Role { Editor, Marketer, Researcher }
-    public enum Skill { Scouting, Story, ArtDirection, Scheduling, Mentoring, Morale, Negotiation, Management,
+    public enum Skill { Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale, Negotiation, Management,
         Creativity, Budgeting, Targeting, Research }
     public enum ProductionSkill { Story, Art, Characters, Dialogue, Paneling, Worldbuilding }
     public enum Passion { BurningPassion, Passion, Neutral, Dislike, Hate }
@@ -41,12 +41,59 @@ namespace MyMangaPublisher.Gameplay
     }
 
     [Serializable]
+    public struct RivalProductionRates
+    {
+        public const float Minimum = .50f, Maximum = 1.25f;
+        public const int DefaultOutput = 150, DefaultInfluence = 40;
+        // Keep campaign difficulty separate from the two experimental editor controls.
+        public float points;
+        public int outputPercent, influencePercent;
+        public double Output => points * (outputPercent / 100d);
+        public double Influence => influencePercent / 100d;
+
+        public static RivalProductionRates For(Difficulty difficulty) => new()
+        {
+            points = difficulty switch
+            {
+                Difficulty.Easy => .75f,
+                Difficulty.Normal => 1f,
+                Difficulty.Hard => 1.25f,
+                _ => throw new ArgumentOutOfRangeException(nameof(difficulty))
+            },
+            outputPercent = DefaultOutput,
+            influencePercent = DefaultInfluence
+        };
+
+        public void Validate()
+        {
+            if (!(points>=Minimum && points<=Maximum) || outputPercent<50 || outputPercent>200 ||
+                influencePercent<0 || influencePercent>100)
+                throw new ArgumentOutOfRangeException(nameof(RivalProductionRates),
+                    "Expected 0.50–1.25 difficulty, 50–200% points per tick and 0–100% skill influence.");
+        }
+    }
+
+    [Serializable]
     public sealed class GameSettings
     {
         public const int TestSeed = 19800101;
         public int seed = TestSeed;
         public RosterMode mode;
         public Difficulty difficulty = Difficulty.Normal;
+        public bool overrideRivalProduction;
+        public RivalProductionRates customRivalProduction = RivalProductionRates.For(Difficulty.Normal);
+
+        // The base difficulty still owns player costs, loans and progression.
+        public RivalProductionRates RivalProduction => overrideRivalProduction
+            ? customRivalProduction : RivalProductionRates.For(difficulty);
+
+        public void SetRivalProduction(RivalProductionRates? custom)
+        {
+            custom?.Validate();
+            customRivalProduction = custom ?? RivalProductionRates.For(Difficulty.Normal);
+            overrideRivalProduction = custom.HasValue;
+        }
+
         public string company = "First Issue";
         public int testMangaka = 12;
         public bool sampleHistory = true;
@@ -60,6 +107,7 @@ namespace MyMangaPublisher.Gameplay
         public void Validate()
         {
             mangakaTierPercentages.Validate();
+            if (overrideRivalProduction) customRivalProduction.Validate();
             if (!Enum.IsDefined(typeof(RosterMode),mode) || !Enum.IsDefined(typeof(Difficulty),difficulty)
                 || string.IsNullOrWhiteSpace(company)) throw new ArgumentException("Invalid company or preset.");
             if (testMangaka < 1 || testMangaka > 10000 || rivals < 4 || rivals > 10 ||

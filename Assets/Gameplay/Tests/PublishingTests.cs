@@ -17,6 +17,8 @@ namespace MyMangaPublisher.Gameplay.Tests
         {
             game = WorldGenerator.Generate(new GameSettings { sampleHistory=false });
             desk = game.Publishing;
+            desk.EventPercent=0;
+            desk.StaffEvents=false;
             editor = game.Employees.Values.First();
             artist = game.Mangaka.Values.First();
         }
@@ -28,8 +30,8 @@ namespace MyMangaPublisher.Gameplay.Tests
         static GameState RoundTrip(GameState original) =>
             GameState.Restore(JsonUtility.FromJson<RosterSnapshot>(JsonUtility.ToJson(original.Capture())));
 
-        [TestCase(ReleaseCycle.Weekly,9.46)]
-        [TestCase(ReleaseCycle.Monthly,37.84)]
+        [TestCase(ReleaseCycle.Weekly,.946)]
+        [TestCase(ReleaseCycle.Monthly,.946)]
         public void FractionalArcBaseSurvivesSnapshot(ReleaseCycle cycle, double expected)
         {
             artist.skills = new[] {10,15,20,0,10,5};
@@ -40,21 +42,19 @@ namespace MyMangaPublisher.Gameplay.Tests
         }
 
         [Test]
-        public void DefaultSwingAppliesToEachWeeklyShareAndKeepsSavedOverrides()
+        public void DefaultSwingAppliesPerTickAndKeepsSavedOverrides()
         {
             var title = Start(ReleaseCycle.Monthly);
             Assert.AreEqual(10,desk.SwingPercent);
             var rolls = new GameRandom(game.Random.State);
-            double weeklyBase = title.Arc.lockedBase/title.Weeks;
-            for (int week=1; week<=title.Weeks; week++)
+            for (int step=1;step<=12;step++)
             {
-                double steady = ChapterProduction.WeeklyPoints(title.Arc.lockedBase,title.cycle,
-                    title.pace,artist,editor,title.genre,0,0);
-                double swing = rolls.Range(-1000,1000)/10000d;
-                desk.CloseWeek(week);
-                Assert.AreEqual(steady + weeklyBase*swing,title.lastContribution,1e-8);
+                double before = title.progress;
+                double earned = ProductionPlan.For(title.pace,editor.WeeklyTicks).At(step)==TickAction.Production
+                    ? ChapterProduction.TickPoints(title.Arc.lockedBase,artist,editor,title.genre,0,rolls.Range(-1000,1000)/10000d) : 0;
+                desk.AdvanceTick(1,step);
+                Assert.AreEqual(before+earned,title.progress,1e-8);
             }
-            Assert.AreEqual(1,title.scores.Count);
             desk.SwingPercent = 5;
             Assert.AreEqual(5,RoundTrip(game).Publishing.SwingPercent);
         }
@@ -63,21 +63,13 @@ namespace MyMangaPublisher.Gameplay.Tests
         public void ChapterQualityDesignExampleAndZeroFloor()
         {
             artist.traits = Array.Empty<string>();
-            Array.Fill(artist.skills,75);
-            artist.creativity = artist.inspiration = artist.motivation = 75;
-            artist.expertise[1] = 1;
-            editor.skills[(int)Skill.ArtDirection] = 60;
-            editor.skills[(int)Skill.Story] = 80;
-            editor.expertise[1] = 70;
-            const ReleaseCycle cycle = ReleaseCycle.Weekly;
-            double locked = ChapterProduction.LockedBase(artist,Genre.Shonen,cycle,.8);
-            Assert.AreEqual(60,locked,1e-6);
-            double earned = ChapterProduction.WeeklyPoints(locked,cycle,WorkPace.Normal,artist,editor,Genre.Shonen,0,0);
-            Assert.AreEqual(72.69,earned,1e-5);
-            Assert.AreEqual(66,ChapterProduction.Score(earned,locked,cycle).Quality);
-            Assert.Zero(ChapterProduction.WeeklyPoints(locked,cycle,WorkPace.Normal,artist,editor,Genre.Shonen,0,-2));
+            artist.inspiration = artist.motivation = artist.stress = 50;
+            artist.expertise[1]=20;
+            editor.expertise[1]=75;
+            Assert.AreEqual(3.21875,ChapterProduction.TickPoints(8,artist,editor,Genre.Shonen,0,0),1e-6);
+            Assert.Zero(ChapterProduction.TickPoints(8,artist,editor,Genre.Shonen,0,-2));
             artist.skills = new[]{80,40,50,70,30,20};
-            Assert.AreEqual(68,ChapterProduction.LockedBase(artist,Genre.Seinen,cycle,1),1e-6);
+            Assert.AreEqual(6.8,ChapterProduction.LockedBase(artist,Genre.Seinen,1),1e-6);
         }
 
         [TestCase(ReleaseCycle.Weekly,1,96,100,5)]
@@ -87,7 +79,7 @@ namespace MyMangaPublisher.Gameplay.Tests
         public void ScheduleCountsActiveWeeksAndCreditsOnlyOnce(ReleaseCycle cycle,int weeks,int ceiling,int pool,int genre)
         {
             var t = Start(cycle);
-            Assert.AreEqual(ceiling,ChapterProduction.Score(1000,100*weeks,cycle).Quality);
+            Assert.AreEqual(ceiling,ChapterProduction.Score(120*weeks,cycle).Quality);
             Assert.AreEqual(pool,ChapterProduction.SkillPool(cycle));
             Assert.AreEqual(genre,ChapterProduction.GenreAward(cycle));
             artist.traits = Array.Empty<string>();
@@ -144,7 +136,7 @@ namespace MyMangaPublisher.Gameplay.Tests
             t.pace = WorkPace.Break;
             for (int week=1;week<=12;week++) desk.CloseWeek(week);
             Assert.AreEqual(before-2,game.Relations.Score(editor,artist));
-            t.pace = WorkPace.Normal;
+            t.pace = WorkPace.FullProduction;
             for (int week=13;week<=16;week++) desk.CloseWeek(week);
             Assert.True(t.completed);
             Assert.False(desk.Busy(artist));
@@ -180,8 +172,11 @@ namespace MyMangaPublisher.Gameplay.Tests
             desk.SwingPercent = 0;
             for (int week=1;week<=3;week++) desk.CloseWeek(week);
             Assert.AreEqual(1,ChapterProduction.Overload(editor,desk.Assigned(editor)));
-            double expected = ChapterProduction.WeeklyPoints(weekly.Arc.lockedBase,weekly.cycle,
-                weekly.pace,other,editor,weekly.genre,1,0);
+            double first=ChapterProduction.TickPoints(weekly.Arc.lockedBase,other,editor,weekly.genre,1,0);
+            desk.AdvanceTick(4,1);
+            Assert.AreEqual(first,weekly.progress,1e-5);
+            desk.AdvanceTick(4,12);
+            double expected=weekly.progress;
             desk.CloseWeek(4);
             Assert.True(t.completed);
             Assert.AreEqual(expected,weekly.lastCalculation.Value.Raw,1e-5);

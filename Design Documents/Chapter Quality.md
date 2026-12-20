@@ -1,14 +1,14 @@
 # Chapter Quality
 
-Score player chapters at release. [Rival publishers](Publishers.md#rival-series-simulation) use a simplified production model.
+Score chapters at release. Player titles use the tick formula below. [Rival publishers](Publishers.md#rival-series-simulation) add one weekly contribution using the assigned specialist’s full tick budget. The [default AI settings](Settings.md#rival-production-difficulty) apply 40% of the mood and stress penalties and 150% output before difficulty. Both paths use the same scoring curve.
 
 ## From skills to points
 
 1. Weight the six skills using the genre table. For Seinen, Story 80, Dialogue 70, Art 40, Characters 50, Paneling 30 and Worldbuilding 20 give an effective skill of 68.
 2. Convert effective skill to points per step. Count each main skill below 15 and each secondary skill below 10. Deduct 10% of base points per shortfall in one combined penalty.
-3. Multiply the adjusted points per step by scheduled steps and [arc fit](Story%20Arcs.md#calculating-fit). Lock this base for the arc. Gains in the mangaka’s six production skills affect the next arc.
-4. Accumulate [weekly production points](#modifiers-and-diminishing-returns). At release, cap the chapter total at 130% of the locked arc base, then apply diminishing returns once.
-5. Divide credited points by the cycle maximum, multiply by 100, clamp to 0–100 and round once to a whole score. Give each published chapter equal weight in arc and series averages.
+3. Multiply the adjusted rate by final [arc fit](Story%20Arcs.md#calculating-fit) once. Store that **per-production-tick base** on the arc. Changes to the six skills affect the next arc.
+4. The [calendar](Calendar%20and%20Simulation.md#period-processors) advances 12 ticks per week. Only [allocated production ticks](Mangaka.md#pace-stress-and-moods) add points. Other activities can affect later ticks.
+5. At publication score the accumulated total once using [curve B](#modifiers-and-diminishing-returns). Give every released chapter equal weight in arc and series averages.
 
 | Genre | Main (40% each) | Secondary (7.5% each) | Minor (2.5% each) |
 | --- | --- | --- | --- |
@@ -34,94 +34,66 @@ Both formulas give 1 at skill 10. The 0.5 minimum applies before skill penalties
 
 ## Production schedules
 
-Read the publication schedule from the current contract. Derive the production weeks from that schedule and multiply by the calendar’s work steps per week. Use the monthly schedule for a one-shot and its separate [XP award](#mangaka-skill-xp). Keep the cycle maximum in [Settings](Settings.md#chapter-quality-and-xp).
+**2C · Option B.** The signed schedule determines active production weeks. Use the [calendar](Calendar%20and%20Simulation.md#release-schedules) and the assigned editor’s [weekly budget](Editors.md#skills). Breaks defer production. Split schedules spend some usable ticks on recovery. No minimum point gate or production size applies.
 
-Each uninterrupted [release schedule](Calendar%20and%20Simulation.md#release-schedules) uses 480 steps per year. Scoring targets differ by cycle.
+| Release schedule | Active weeks | Clock ticks | Usable ticks at full production | Target for 100% |
+| --- | ---: | ---: | ---: | ---: |
+| Weekly | 1 | 12 | 8–12 | 150 |
+| Every two weeks | 2 | 24 | 16–24 | 270 |
+| Monthly | 4 | 48 | 32–48 | 480 |
+| One-shot | 4 | 48 | 32–48 | 480 |
 
-| Cycle | Work steps per chapter | Max points |
-| --- | --- | --- |
-| Weekly | 10 | 110 |
-| Every two weeks | 20 | 210 |
-| Monthly | 40 | 350 |
-
-**Sample quality at 80% fit.** Each schedule shows the unmodified score and the score at the 130% production cap.
-
-| Effective skill | Points per work step | Weekly | Every two weeks | Monthly |
-| --- | --- | --- | --- | --- |
-| 30 | 3 | 22 / 28 | 23 / 30 | 27 / 36 |
-| 50 | 5 | 36 / 47 | 38 / 50 | 46 / 59 |
-| 75 | 7.5 | 55 / 71 | 57 / 74 | 69 / 85 |
-| 90 | 9 | 65 / 83 | 69 / 85 | 81 / 92 |
-| 100 | 10 | 73 / 87 | 76 / 90 | 86 / 96 |
+At 10 points per tick and 12 production ticks per week, a monthly title earns 480 points. Weekly and biweekly titles earn 120 and 240. These reference totals are before situational bonuses. With curve B the three scores are 100%, 96% and 98% respectively. A one-shot follows monthly scoring and keeps its [separate XP](#mangaka-skill-xp).
 
 ## Modifiers and diminishing returns
 
-**87 · Weekly accumulation (A, testing).** Divide the locked chapter base by the scheduled production weeks (1, 2 or 4). Each active week, apply that week’s pace and modifiers to its share only.
+**Each production tick.** Read current values before charging that tick’s costs. Use decimal rates. Multiply the locked rate by the two mood factors and one additive factor.
 
-**Weekly points = max(0, (locked chapter base ÷ scheduled weeks) × pace × (1 + sum of modifiers))**
+`earned = max(0, lockedRate × inspirationFactor × motivationFactor × (1 + sumOfSignedModifiers))`
 
-**3A · Minimum weekly production.** Apply the floor to each active week before adding its contribution to chapter progress. With 100 base points, normal pace and −106% in modifiers, the week contributes zero. If the chapter already had 60 points, it keeps all 60. The active week still counts toward the schedule.
+For example, at rate 8, both moods 50, stress 50, editor expertise 75, mangaka expertise 20 and no other effects, earn `8 × 0.625 × 0.625 × (1 − 0.10 + 0.10 + 0.03) = 3.21875`. Add to the unrounded title total. Then apply [tick costs](Mangaka.md#pace-stress-and-moods). Recovery never subtracts prior points. A zero-point work tick still counts.
 
-Add [genre expertise](Mangaka.md#genre-expertise-and-production), traits, research, editor skill, [editor overload](Editors.md#editor-overload), moods, stress and random variation once. Use decimal rates. Calculate XP separately.
+**2D · Option B.** At release set `x = clamp(100 × accumulatedPoints ÷ target, 0, 100)`. Find the band containing x. Quality equals its lower quality endpoint plus the weight times the amount of x above its lower input endpoint. Keep the exact fraction 1/3. If accumulated points reach the full target, return 100. Otherwise round once to the nearest whole percent, halves up, and limit the display and saved score to 99. For example, a calculated 99.6% below target scores 99%. Do not apply another raw cap, mood multiplier or swing.
 
-Save the unrounded running total and progress. A paused week adds no points and consumes no production week. Changes in stress, mood, pace or assigned editor never alter completed work. At release, use the accumulated total without reapplying modifiers.
+| Share of target reached | Chapter quality | Weight within this band |
+| --- | --- | ---: |
+| 0–20% | 0–60% | 3 |
+| 20–40% | 60–80% | 1 |
+| 40–60% | 80–90% | 1/2 |
+| 60–75% | 90–95% | 1/3 |
+| 75–100% | 95–100% | 1/5 |
 
-**Saved progress and debugging.** [Manga](Manga.md#player-interface-and-saves) keeps the locked base, completed production weeks and unrounded accumulated points needed to resume an unfinished chapter. On release, use that total as the raw input. Calculate capped and credited points once, then store the final score in chapter history and the specialist results in [annual totals](Awards.md#specialist-scores). Clear the completed chapter’s working total. The [debug view](Performance.md#debug-view) can capture all three intermediate values during scoring. Keep those details out of player screens and permanent chapter history.
+At 50% of the target, quality is 80 + (50 − 40) × 1/2 = 85%. The joins give exactly 60, 80, 90 and 95%. A score of zero stays zero.
 
-**Monthly example.** With a locked base of 240, each week starts at 60 points. An editor giving +10% for two weeks contributes 66 points each week. A replacement giving −10% contributes 54 each week. With full pace and all other modifiers at zero, 66 + 66 + 54 + 54 = 240. This is below both the cap and the first diminishing-returns threshold. Quality rounds to **69** (240 ÷ 350 × 100).
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Point targets and scoring curve.** Compare the 150, 270 and 480 targets across all five tiers, editor budgets and schedules. Watch for excessive scores above 95, particularly on monthly titles. Verify that early weekly chapters earn useful quality without flattening the difference between veterans and elites.
+
+**Save and debug.** [Manga](Manga.md#player-interface-and-saves) owns the locked rate, running points, completed weeks, current allocation and cursor. Save pending decisions and deterministic random state with the clock. Never replay work after reload, a pace change or an editor replacement. Record accrued totals before resetting chapter progress. Only debugging exposes point calculations. Show the player quality percentages.
 
 ### Cap alternatives for later testing
 
-For a base of 100, assume ordinary modifiers total +40%, traits add +10% and research adds +10%. Each bonus uses the original base. The table shows raw points before diminishing returns.
-
-| Rule | Apply before the 130% limit | Add after the limit | Raw points |
-| --- | --- | --- | ---: |
-| A — prototype | All modifiers | None | 130 |
-| B — alternative | Ordinary modifiers | Trait and research bonuses | 150 |
-| C — alternative | Ordinary modifiers and traits | Research bonuses | 140 |
-
-All three retain diminishing returns and the final 100 ceiling.
+For comparison only, the retired 130% cap test used base 100, ordinary bonuses +40%, traits +10% and research +10%. Capping everything gave 130, exempting traits and research gave 150, and exempting research alone gave 140. Keep these inactive together with the [editor ceiling experiments](Ideas%20for%20Development.md#editor-quality-ceilings).
 
 ### Chapter modifier values
 
-| Modifier | Effect on points |
+| Input | Test value |
 | --- | --- |
-| Stress | A (testing) subtracts 0.2 percentage points per stress point from chapter production, up to 20% at 100 stress. |
-| Inspiration | -10% at 0, no change at 50, +10% at 100 |
-| Motivation | -10% at 0, no change at 50, +10% at 100 |
-| Creativity | -10% at 0, no change at 50, +10% at 100 |
-| Effective editor skill | -15% at 0, no change at 50, +15% at 100 |
-| Random swing | Default ±10%, adjustable from 0% to ±10%. Each active player title rolls once per working week. Add the result to that week’s production modifiers. |
+| Inspiration | Multiply by `0.25 + 0.0075 × Inspiration` for available potential. |
+| Motivation | Multiply available potential by `0.25 + 0.0075 × Motivation` for realized output. |
+| Stress | Subtract 0.002 per point from the additive factor. Stress 50 gives −10%. |
+| Editor genre expertise E | Add `0.004 × (E − 50)`, bounded to ±20%. Use the manga’s genre. |
+| Mangaka genre expertise | Add 0.0015 per level in the published genre. |
+| Swing | One seeded draw per production tick within ±10%, adjustable from 0 to 10%. No draw on recovery or release. |
+| Other effects | Add applicable trait, research and event rates once. Subtract the [editor overload penalty](Editors.md#editor-overload) once. |
 
-🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> **Weekly production swing.** Compare ±10% with the previous ±5% and a 0% control. Replay the same titles and starting conditions across multiple seeds. Check whether weekly releases feel too erratic or obscure the impact of mood and stress. Compare with two- and four-week schedules, which combine several rolls. At normal pace a 60-point weekly base can gain or lose up to 6 points from the roll. Apply the usual chapter cap and scoring rules at release.
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Editor genre expertise.** Each level adds 0.4 percentage points to the production modifier. Compare 0, 25, 50, 75 and 100 (−20%, −10%, 0%, +10%, +20%) against the ±10% alternative. Hold level, title and moods fixed. Check whether a mismatched editor still lets an elite mangaka reach 100 too easily.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Compounding moods.** Both moods at 50 yield 39.0625% of potential before other modifiers. Test sustained publishing and recovery from low values over a full arc, including an eight-tick editor. Track any spiral of low scores and falling moods.
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Production swing.** Replay identical seeds at 0%, ±5% and ±10%. Compare score variance across week lengths and verify that saves never reroll completed ticks.
 
 **80 · Stress (A, testing).** Apply the penalty once using fractional stress. Stress of 50 gives −10% and 80 gives −16%. Reaching 100 during production still allows a scheduled release that week. The [mandatory hiatus](Mangaka.md#pace-stress-and-moods) begins the following week.
 
 **Alternative C (inactive).** If low stress hurts production too much, test no penalty through 50 stress. Above 50, subtract 0.4 percentage points per excess point, reaching 20% at 100. Replace A with C for that test.
-
-For each of the three moods, every 5 points above or below 50 adds or subtracts 1 percentage point from the production modifier.
-
-**Editor influence (prototype).** Read the assigned [editor’s effective skill](Editors.md#skills) for the series genre without rounding. Add (effective editor skill − 50) × 0.3 percentage points to the chapter point modifiers, limited to ±15%. For example, Story 80, Art Direction 60 and genre expertise 70 give an effective 70 and a +6% modifier.
-
-Test low- and high-skill editors with the same strong mangaka before trying the [optional editor ceilings](Ideas%20for%20Development.md#editor-quality-ceilings).
-
-At effective skill 75, production is 7.5 points per step. With no skill penalties, ten steps at 80% fit give a base of 60. Three moods at 75 add 15% together. Editor skill 70 adds 6%. Level 1 genre expertise adds 0.15%. With no stress or random swing, 60 × 1.2115 = 72.69. This stays below the first weekly diminishing-returns threshold of 88. The final weekly quality is 72.69 ÷ 110 × 100 = **66**.
-
-**Diminishing returns.** The following costs apply to successive bands of credited points. Scoring 100 requires raw points equal to 130% of the cycle maximum. The production cap uses the locked arc base instead.
-
-| Credited share of the maximum | Raw points per 1 point |
-| --- | --- |
-| Up to 80% | 1 |
-| 80% to 90% | 2 |
-| 90% to 100% | 3 |
-
-**Prototype A.** At 10 points per step and 100% fit, the current formulas produce these limits without a separate score cap.
-
-| Schedule | Locked base | Raw cap | Raw points needed for 100 | Best rounded score |
-| --- | ---: | ---: | ---: | ---: |
-| Weekly | 100 | 130 | 143 | 96 |
-| Every two weeks | 200 | 260 | 273 | 98 |
-| Monthly | 400 | 520 | 455 | 100 |
 
 **Score guide.** Low scores are expected for new publishers. Interpret results in light of prestige.
 
@@ -173,28 +145,18 @@ The six shares total 100% before modifiers. Apply the [growth formula](Mangaka.m
 
 ## Balancing reference
 
-**Seinen examples.** Compare typical and maximum-modifier quality at 80% fit. Use the midpoint of each [starting range](Mangaka.md#skills-and-passions) in table order, using the neutral midpoint twice. The fully developed cap examples use 100, 90, 80, 80, 70, 60. Assign them in the following order.
+**Calculator regression test.** Compare the same preferred-genre title across editor levels at full production. Use the highest starting rolls with both positive tags on main skills. Hold both moods and stress at 50 for this control, with editor expertise 100, full fit and no other modifiers or swing. In an ordinary game the moods and stress change each tick. Maximum Potential uses the highest possible skill caps and genre level 100. It is an endgame benchmark.
 
-- Seinen-shaped build — Story, Dialogue, Art, Characters, Paneling, Worldbuilding.
-- Kodomo-shaped build — Art, Characters, Story, Paneling, Dialogue, Worldbuilding.
+| Mangaka | Effective skill | Genre expertise | Weekly, 8 ticks | Weekly, 10 ticks | Weekly, 12 ticks | Monthly or one-shot, 12 ticks per week |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Amateur | 15.625 | 1 | 11% | 13% | 16% | 20% |
+| Semi-pro | 31.125 | 10 | 22% | 27% | 33% | 41% |
+| Professional | 50.75 | 25 | 36% | 45% | 54% | 63% |
+| Veteran | 69.25 | 45 | 51% | 61% | 65% | 72% |
+| Super Elite | 81.25 | 70 | 60% | 65% | 71% | 78% |
+| Maximum Potential | 91.25 | 100 | 64% | 70% | 76% | 82% |
 
-Rates are shown before the combined minimum-skill penalty. Apply that penalty once when calculating the base. The weekly gap compares the two rounded typical weekly scores.
-
-| Mangaka | Effective skill | Points per step | Penalty | Weekly | Every two weeks | Monthly | Weekly gap |
-| --- | ---: | ---: | ---: | --- | --- | --- | ---: |
-| Seinen-shaped, prestige 2 | 26.375 | 2.6375 | 0% | 19 / 25 | 20 / 26 | 24 / 31 |  |
-| Kodomo-shaped, prestige 2 | 12.875 | 1.2875 | 10% | 8 / 11 | 9 / 11 | 11 / 14 | 11 |
-| Seinen-shaped, prestige 3 | 45.75 | 4.575 | 0% | 33 / 43 | 35 / 45 | 42 / 54 |  |
-| Kodomo-shaped, prestige 3 | 28.5 | 2.85 | 0% | 21 / 27 | 22 / 28 | 26 / 34 | 12 |
-| Seinen-shaped, prestige 4 | 64.25 | 6.425 | 0% | 47 / 61 | 49 / 64 | 59 / 76 |  |
-| Kodomo-shaped, prestige 4 | 44.25 | 4.425 | 0% | 32 / 42 | 34 / 44 | 40 / 53 | 15 |
-| Seinen-shaped, prestige 5 | 76.25 | 7.625 | 0% | 55 / 72 | 58 / 76 | 70 / 85 |  |
-| Kodomo-shaped, prestige 5 | 62.75 | 6.275 | 0% | 46 / 59 | 48 / 62 | 57 / 75 | 9 |
-| Seinen-shaped, max skills | 91.25 | 9.125 | 0% | 66 / 83 | 70 / 85 | 82 / 93 |  |
-| Kodomo-shaped, max skills | 77.75 | 7.775 | 0% | 57 / 74 | 59 / 77 | 71 / 86 | 9 |
-| Perfect (all 100) | 100 | 10 | 0% | 73 / 87 | 76 / 90 | 86 / 96 | |
-
-The typical weekly gap ranges from 9 to 15 points at prestige levels 2–5 and is 9 points at the example caps.
+Also replay the [starting skill ranges](Mangaka.md#skills-and-passions) at their midpoints on Seinen with 80% fit. Compare Story, Dialogue, Art, Characters, Paneling, Worldbuilding against Art, Characters, Story, Paneling, Dialogue, Worldbuilding in descending passion order. Apply each shortfall once. Compare ordinary and maximum rolls using the current curve.
 
 ## Related documents
 

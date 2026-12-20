@@ -11,12 +11,12 @@ Fans tracks readers in three separate ways:
 - **Publisher fans:** your company's followers, counted by group, genre and topic, with a record of which title brought each one in. Rivals have the same.
 
 **How fans grow.**
-- **First release only.** Before sales, draw initial followers from the publisher’s existing fans. This includes one-shots.
-- **Every release.** After sales, calculate [new fans](../Fans.md#market-saturation) for chapter one, chapter two, every later chapter and one-shots. The base gain is `remaining audience × (popularity ÷ 100) × 0.02`. One ceiling covers the whole series. Split the base gain across all eight groups, including crossover readers.
-- **Trends, readership events, marketing and awards** modify the gain. Apply the audience limit and any [Legend penalty](../Fans.md#legend-fan-penalty).
-- **A share of the new fans** also follows the mangaka, and another share becomes publisher fans. Finished arcs add a bonus.
+- **Every release.** Start new titles at zero. [Sales](Sales.md#release-calculation) counts series followers, publisher-only buyers and outside buyers separately. Only the latter two groups can join.
+- **Conversion.** Use [2% × chapter quality ÷ 80](../Fans.md#market-saturation) and +15% in magazines. Keep the buyer’s demographic. Apply eligible modifiers, buyer caps and the [Legend exception](../Fans.md#legend-fan-penalty). Never repeat schedule or late adjustments.
+- **Other followings.** Apply the personal rate to actual gains. Exclude publisher members from chapter and completed arc publisher conversions.
 
 **How fans are lost.**
+- [Tier and prior arc shortfalls](../Fans.md#series-fan-losses) can cost up to 9% and 6% of opening followers. Resolve both independently of gains.
 - When a series ends, some of the publisher fans it brought in leave: none if Completed, 30% if Discontinued, 70% if Canceled.
 - Each month, publisher fans in [unprotected genre and age groups](../Fans.md#monthly-inactivity) decline by 1%. Protection covers both genders.
 
@@ -36,7 +36,7 @@ flowchart TB
 
 **[Work selection](../Calendar%20and%20Simulation.md#selecting-work).** Use aggregate demographics and topics. Process affected title and publisher groups only. Update active counts by genre when a title starts or ends. At month end, use those counts and target ages to build the protected pairs. Skip empty groups. Apply losses to the affected counts and their sources together. Retain annual data separately after archival.
 
-**[Monthly fan benchmark](../Performance.md#monthly-fan-decline) · [Failure rules](../Performance.md#failure-rules).** Time coverage separately inside the full loss pass. Verify 8 counters per one-topic title and 16 per two-topic title under Option A. Compare group totals with the reference case. A two-chapter series runs the initial draw once and the fan calculation twice. A one-shot runs both once. Count a closing chapter once in the arc and apply both conversions. Test a near-full series with crossover gains, a reversed Legend chapter and two Shonen series where only one ends. Run identical fan inputs for the player and a rival. Verify equal results and independent coverage. Record active title counts by topic count, source cells updated and elapsed time. Check each publisher cell against the sum of its active, archived and independent contributions after losses and archiving.
+**[Monthly fan benchmark](../Performance.md#monthly-fan-decline) · [Failure rules](../Performance.md#failure-rules).** Time coverage separately inside the full loss pass. Verify 8 counters per one-topic title and 16 per two-topic title under Option A. Compare group totals with the reference case. Run one settlement per chapter or one-shot. Check zero initial fans and disjoint buyers. Count a closing chapter once in the arc and apply both conversions. Test a near-full series with crossover gains, a reversed Legend chapter and two Shonen series where only one ends. Run identical fan inputs for the player and a rival. Verify equal results and independent coverage. Record active title counts by topic count, source cells updated and elapsed time. Check each publisher cell against the sum of its active, archived and independent contributions after losses and archiving.
 
 ## Class diagram
 
@@ -92,7 +92,9 @@ classDiagram
   class SeriesFanBase {
     +Guid MangaId
     -int[,] counts
-    +int InitialFollowers
+    -int[] sharedByGroup
+    +Shared(DemographicGroup group) int
+    -int[,] eligibleArcGains
     +int LifetimeGains
     -int[,] arcGainsByGroupAndTopic
     +ArcGains() int
@@ -101,6 +103,7 @@ classDiagram
     +Query(AudienceFilter filter) int
     +AddGains(TopicSplit gains) void
     +RemovePercent(float percent) void
+    +ApplyReleaseLoss(float rate) void
     +ResetArcGains() void
   }
 
@@ -197,7 +200,7 @@ classDiagram
     +BaselineReaders(DemographicGroup group, Genre genre) int
     +StoreBaseline(Genre genre, DemographicGroup group, int readers) void
     +StoreCurrent(Genre genre, DemographicGroup group, int readers) void
-    +SetDecade(int year, float growthVariance) void
+    +SetDecade(int year, MarketSize size, DemographicSplit split) void
     +GenreAudience(Genre genre, AudienceOption option) GroupGains
   }
 
@@ -208,6 +211,19 @@ classDiagram
     AllGroups
   }
 
+  class MarketSize {
+    <<enumeration>>
+    Standard
+    Historical
+  }
+  class DemographicSplit {
+    <<enumeration>>
+    Historical
+    Even
+    Randomized
+  }
+  ReaderMarket ..> MarketSize
+  ReaderMarket ..> DemographicSplit
   MarketAllocator ..> ReaderMarket : writes reader counts
   ReaderMarket ..> AudienceOption
   ReaderMarket ..> DemographicWeights : reads
@@ -227,7 +243,7 @@ classDiagram
   }
 
   MarketAllocator ..> DemographicWeights : reads row
-  FanGainCalculator ..> DemographicWeights : reads column
+  StartingFanGenerator ..> DemographicWeights : allocates nonzero starts
 ```
 
 `TargetGroups()` returns one bit per [target demographic](../Fans.md#audience-by-target-group) in the enum order above. Cache the six masks and invalidate them when configuration changes. [Marketing](../Marketing.md#demographic-targeting) reuses them for both sales and new fans. Monthly inactivity uses the separate age-only rule.
@@ -238,19 +254,15 @@ classDiagram
 classDiagram
   direction TB
   class FanGainCalculator {
-    +InitialFollowers(PublisherFanBase publisher, Genre genre) GroupGains
-    +FanCeiling(GroupGains audience)$ float
-    +RoomLeft(float ceiling, SeriesFanBase series) float
-    +BaseNewFans(float room, float popularity) float
-    +Distribute(float total, Genre genre) GroupGains
+    +BaseNewFans(GroupPurchases buyers, int quality, PublicationFormat format) decimal
+    +SeriesLossRate(int tier, int quality, float? priorMean) float
     +ApplyModifiers(GroupGains gains, GainModifiers modifiers) GroupGains
-    +LimitToRoom(GroupGains gains, float room)$ GroupGains
+    +LimitToBuyers(GroupGains gains, GroupPurchases[] buyers) GroupGains
     +SplitByTopic(GroupGains gains, Topic primary, Topic? secondary)$ TopicSplit
     +LegendReversalRate(int chapterQuality)$ float
   }
 
   class GainModifiers {
-    +float ScheduleMultiplier
     +float TrendBonus
     +float[] ReadershipEventByGroup
     +float[] CampaignByGroup
@@ -259,7 +271,7 @@ classDiagram
     +float DifficultyMultiplier
   }
 
-  FanGainCalculator ..> ReaderMarket : reads
+  FanGainCalculator ..> GroupPurchases : reads settled sources
   FanGainCalculator ..> GainModifiers : applies
   FanGainCalculator ..> TopicSplit : returns
 ```
@@ -270,7 +282,7 @@ classDiagram
 classDiagram
   direction TB
   class PublisherFanConverter {
-    +ConvertChapter(TopicSplit gains, int quality, float publisherBonus) int
+    +ConvertChapter(TopicSplit eligibleGains, int quality, float publisherBonus) int
     +ConvertArc(SeriesFanBase series, float arcQuality, float publisherBonus) int
     +ConvertToMangaka(GroupGains newFans, float seriesQuality) int
     +ApplyLegendPenalty(title, seriesGain, publisherGain, rate) void
@@ -320,7 +332,8 @@ classDiagram
 
 | Type | Owning system | Used for |
 | --- | --- | --- |
-| `Manga`, `Genre`, `Topic`, `MangaStatus` | [Manga](Manga.md) | Look up genre and locked topics by MangaId. Final status sets the ending loss. |
+| `Manga`, `PublicationFormat`, `Genre`, `Topic`, `MangaStatus` | [Manga](Manga.md) | Look up genre and locked topics by MangaId. Final status sets the ending loss. |
+| `GroupPurchases` | [Sales](Sales.md#sales-history) | Settled buyer counts by source, kept only through conversion |
 | `MarketAllocator` | [Trends](Trends.md) | Allocate baseline readers and apply trends once to produce current counts. |
 | `GenreAgeKey` | Fans (helper) | A genre and age group pair with an active series |
 
@@ -333,26 +346,26 @@ All IDs are `Guid` (`System.Guid`). The full publisher grid indexes eight demogr
 
 | Member | Rule |
 | --- | --- |
-| `StartingFanGenerator.Generate()` | Player default 830. For rivals use the [14B tier total](../Publishers.md#starting-rival-fans). Scale the 500 / 250 / 20 / 20 / 20 / 20 weights to that total. In each genre allocate 20% to each starting topic and distribute 40% among the other 21. Apply the demographic column and preserve whole totals. |
+| `StartingFanGenerator.Generate()` | Player default zero. Skip distribution at zero. For rivals use the [14B tier total](../Publishers.md#starting-rival-fans). Scale the 500 / 250 / 20 / 20 / 20 / 20 weights to that total. In each genre allocate 20% to each starting topic and distribute 40% among the other 21. Apply the demographic column and preserve whole totals. |
 | `SpecialtyBonus()` | +15% to sales and new fans in the main specialty genre, +5% in the secondary |
 | `MonthlyDrift()` | [8A · B](../Fans.md#monthly-inactivity). For each publisher, including rivals, apply −1% once at month end to each unprotected genre and age group. Active Shonen protects Shonen children and teens of both genders across every topic. |
-| `InitialFollowers()` | Chapter 1 only, before first sales: 10% of publisher fans in the matching genre and age group plus 2% from other genres. They are excluded from publisher conversion |
-| `ReaderMarket.GenreAudience()` | Sum the current counts for [whole target groups](../Fans.md#audience-by-target-group). Shonen targets male children and male teens. Proportional overlap and all groups remain alternatives. |
-| `FanCeiling()` | One ceiling of 130% of the target readership covers every current follower of the series. [Balance risk](../Fans.md#market-saturation) near saturation. |
-| `RoomLeft()` | `max(0, ceiling − total series fans)`, including launch followers. |
-| `BaseNewFans()` | `room left × popularity ÷ 100 × 0.02` for the whole release. |
-| `Distribute()` | Use the genre column for all eight groups. Keep known demographic assignments. |
-| `LimitToRoom()` | After group modifiers and schedule, scale all gains proportionally if their sum exceeds the room left. Round once and preserve the allowed total. |
-| `ApplyModifiers()` | Trend +10% to every group; readership event % added to it; campaign targeting per group, series award bonus and specialty bonus. Apply [the schedule factor](../Fans.md#market-saturation) once before the audience limit. Use ×1 weekly, ×1.5 every two weeks, ×3 monthly or ×3 for a one-shot. Do not repeat it on conversions |
+| `ReaderMarket.SetDecade()` | [Standard or historical population](../Fans.md#reader-market), independent of historical, even or seeded randomized weights. |
+| `ReaderMarket.GenreAudience()` | Keep separate genre counts for [whole target groups](../Fans.md#audience-by-target-group). Shonen targets male children and male teens. Proportional overlap and all groups remain alternatives. |
+| `Shared()` | Current followers of both, counted under series purchases. Track publisher credit separately by title. |
+| `BaseNewFans()` | (Publisher-only + outside buyers) × 2% × quality ÷ 80. Multiply by 1.15 for magazines. |
+| `LimitToBuyers()` | Cap by eligible purchases and room per demographic. Retain publisher origin for [conversion](../Fans.md#market-saturation). |
+| `SeriesLossRate()` | [Reversed piecewise](../Fans.md#series-fan-losses). Tier floors 10 / 20 / 35 / 50 / 65. Arc starts at 10 below prior mean, skipped without a prior chapter. Both cap at 30 points below. |
+| `ApplyReleaseLoss()` | Deduct once from opening series fans, reduce overlap proportionally and preserve publisher membership. Record gains separately. |
+| `ApplyModifiers()` | Combine the +10% trend rate with eligible readership effects. Apply campaign targeting, series award and specialty once. Apply fan difficulty before the [audience limit](../Fans.md#market-saturation). Sales already accounted for schedule and delay. |
 | `SplitByTopic()` | One topic gets everything; two topics split 70% primary, 30% secondary |
 | `LegendReversalRate()` | Below 70 for a Legend, use `min(100%, (70 − quality) × 5%)`. |
 | `ApplyLegendPenalty()` | Project both chapter gains without crediting them. [Replace them with losses](../Fans.md#legend-fan-penalty), rounded half up and limited to available series fans and this title’s publisher contributions. Skip personal, lifetime and arc gains for that chapter. A closing arc can still earn its bonus on earlier actual gains. |
-| `ArcGains()` | Sum actual gains in the [arc breakdown](../Fans.md#publisher-fan-conversion), including the last chapter. Exclude the initial draw. Reset after the arc bonus. |
+| `ArcGains()` | Sum actual gains in the [arc breakdown](../Fans.md#publisher-fan-conversion), including the last chapter. Keep the publisher-eligible subset separately. Reset after the arc bonus. |
 | `SeriesAwardBonus`, `publisherBonus` | Read [separate four-week windows](../Fans.md#award-bonuses). Apply the title bonus to new followers and the catalog bonus to publisher conversions. Each starts at +10%, adds 5 points per extra win and caps at +30%. |
 | `MangakaShare()` | Series quality <40: 5%, 40s: 10%, 50s: 15%, 60s: 20%, 70s: 25%, 80s: 30%, 90+: 35% of new series fans |
-| `ChapterConversion()` | Chapter quality <40: 1%, 40s: 2%, 50s: 3%, 60s: 5%, 70s: 7.5%, 80s: 10%, 90s: 12.5%, 100: 15% |
-| `ArcCompletionBonus()` | Arc quality below 60: 0%, then 5 / 7.5 / 10 / 12.5 / 15%, on all new fans across the arc. A one-shot gets no arc bonus |
-| `Allocate()` | Use the title ID to find its publisher. Allocate conversions proportionally by group and topic. Update both the publisher total and the source record. |
+| `ChapterConversion()` | For gains new to the publisher. Chapter quality <40: 1%, 40s: 2%, 50s: 3%, 60s: 5%, 70s: 7.5%, 80s: 10%, 90s: 12.5%, 100: 15% |
+| `ArcCompletionBonus()` | Arc quality below 60: 0%, then 5 / 7.5 / 10 / 12.5 / 15%, on gains still eligible after chapter conversions. A one-shot gets no arc bonus |
+| `Allocate()` | Use the title ID to find its publisher. Allocate conversions proportionally by group and topic. Update both the publisher total, shared count and source record. |
 | `EndingLoss()` | Completed 0%, Discontinued 30%, Canceled 70% of that title's credited publisher fans |
 | `FanArchiver.Archive()` | Settle final conversions, apply the ending loss once, merge the title's contributions into the archived balance, keep one lifetime fan count, release all counters |
 | `ApplyEventLoss()` | Break −2%, illness −2 / 4 / 8% of the title's fans |
@@ -367,13 +380,14 @@ How Fans connects to the other systems. On the left are the systems that send it
 flowchart LR
   subgraph IN["Feeds into Fans"]
     direction TB
-    MAN["<b>Manga</b><br/>popularity, quality, genre, topics, final status"]
+    MAN["<b>Manga</b><br/>score, prior mean, genre and topics"]
+    SOLD["<b>Sales</b><br/>format and buyers by source"]
     TR["<b>Trends</b><br/>audience boosts, +10% new fans"]
     EVT["<b>Events</b><br/>readership events, illness and break losses"]
     MKT["<b>Marketing</b><br/>campaign demographic targeting"]
     AW["<b>Awards</b><br/>4-week bonus, Publisher of the Year +5%"]
     PRE["<b>Prestige</b><br/>promotion and relegation ±2.5%"]
-    MK["<b>Mangaka</b><br/>Legend status, decade rewards"]
+    MK["<b>Mangaka</b><br/>tier, Legend and decade rewards"]
     GM["<b>Game Modes</b><br/>specialty genres, difficulty"]
     RES["<b>Research</b><br/>three starting topics"]
     CAL["<b>Calendar</b><br/>monthly drift, decade population"]
@@ -383,17 +397,18 @@ flowchart LR
 
   subgraph OUT["Reads from Fans"]
     direction TB
-    SAL["<b>Sales</b><br/>existing series fans, genre audience"]
+    SAL["<b>Sales</b><br/>genre audience, followers and overlap"]
     MKO["<b>Mangaka</b><br/>personal fans"]
     PREO["<b>Prestige</b><br/>net annual fan change"]
     AWO["<b>Awards</b><br/>fans gained this year"]
-    MANO["<b>Manga</b><br/>initial followers, lifetime fans"]
+    MANO["<b>Manga</b><br/>current and lifetime fans"]
     PUB["<b>Publishers</b><br/>rival fan bases, Top 50 lifetime fans"]
     CALO["<b>Calendar</b><br/>reports"]
     TRO["<b>Trends</b><br/>population, baseline and weights"]
   end
 
   MAN --> F
+  SOLD --> F
   TR --> F
   EVT --> F
   MKT --> F
@@ -422,7 +437,7 @@ flowchart LR
   class GM,CAL,CALO setup
   class MK,MKO people
   class MAN,MANO pub
-  class TR,TRO,MKT,SAL aud
+  class TR,TRO,MKT,SAL,SOLD aud
   class RES co
   class EVT,AW,PRE,PREO,AWO,PUB comp
   class F core
@@ -432,17 +447,18 @@ flowchart LR
 
 | Connection | What passes between them |
 | --- | --- |
-| Manga → Fans | Popularity and schedule drive new fans. Chapter, arc and series quality set conversions; genre and topics decide which groups they join; the final status sets the archive loss |
+| Sales → Fans | Format and settled buyers by demographic and source. Skip repeat series buyers. |
+| Manga → Fans | Chapter score, prior arc mean for loss, final arc and series quality for conversions, genre, topics and ending status |
 | Trends → Fans | [Trends](../Trends.md#starting-market-shares) allocates readers and applies trend adjustments. Fans stores the results. Trending genres also get +10% new fans in every group. |
 | Fans → Trends | Population, weights and baseline counts for allocation. Manga supplies [annual series gains](../Trends.md#annual-selection-and-tiebreakers) for ties. |
 | Events → Fans | Readership effects change new fans for all groups matching an age, gender or age and gender pair for six months; breaks and illness remove 2–8% of a title's fans |
 | Marketing → Fans | Running campaigns give full boosts to target groups and a smaller crossover share to the rest |
 | Awards → Fans | For four weeks, cap the series award bonus at +30% separately for each title’s new fans and each publisher’s new fans. Publisher of the Year separately adds 5% publisher fans. |
 | Prestige → Fans | Promotion adds 2.5% publisher fans, relegation removes 2.5% |
-| Mangaka → Fans | A Legend's chapter below 70 reverses part of its fan gains; decade rewards add publisher fans |
-| Game Modes / Research → Fans | Your two specialty genres and three starting topics shape the 830 starting fans |
+| Mangaka → Fans | Tier sets the quality floor. A Legend's chapter below 70 reverses part of its fan gains; decade rewards add publisher fans |
+| Game Modes / Research → Fans | Default zero. Two specialties and three known topics distribute any nonzero start. |
 | Calendar → Fans | Monthly drift; decade population changes the reader market |
-| Fans → Sales | Existing series fans buy at 70%; the genre audience sets how many casual buyers remain |
+| Fans → Sales | Distinct counts by genre and group. Shared followers count once as series buyers. |
 | Fans → Mangaka | Personal fans set the starting popularity band and contract fan tier |
 | Fans → Prestige / Awards | Net annual fan change becomes prestige points; yearly gains feed award scoring |
 | Fans → Publishers | Rivals keep their own fan bases with the same rules; Top 50 shows lifetime fans |

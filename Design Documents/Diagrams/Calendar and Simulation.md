@@ -54,7 +54,7 @@ classDiagram
   SimulationManager --> SimulationScheduler : requests due work
 ```
 
-`Tick` converts elapsed time into steps. One week takes 30 seconds at 1× and contains ten work steps at every speed. `GameSpeed` supports Normal (1×), Double (2×) and Triple (3×). Pausing preserves the selected speed. `ClockPauseReason` distinguishes Player, Decision, Ceremony, Report and Warning from a title’s production pause. [Teams](../Teams.md#delegation) routes delegated decisions without stopping the clock. Tutorial prompts and other required choices hold the current phase until resolved.
+`Tick` converts elapsed time into steps. One week takes 30 seconds at 1× and contains twelve work ticks at every speed. `GameSpeed` supports Normal (1×), Double (2×) and Triple (3×). Pausing preserves the selected speed. `ClockPauseReason` distinguishes Player, Decision, Ceremony, Report and Warning from a title’s production pause. [Teams](../Teams.md#delegation) routes delegated decisions without stopping the clock. Tutorial prompts and other required choices hold the current phase until resolved.
 
 On save, preserve the week, step, elapsed fraction of the step, phase, pending decisions, committed work, random state and due dates that cannot be derived. On restore, rebuild active groups, dated jobs and caches. Resume at the unfinished action without replaying earlier steps or draws.
 
@@ -104,7 +104,7 @@ classDiagram
     +WeeksPerChapter(PublicationSchedule schedule)$ int
     +StepsPerChapter(PublicationSchedule schedule)$ int
     +ReleasesPerYear(PublicationSchedule schedule)$ int
-    +NextReleaseWeek(int last, PublicationSchedule schedule, int delay)$ int
+    +NextReleaseWeek(int actualReleaseWeek, PublicationSchedule schedule)$ int
   }
   SimulationManager ..> CalendarDate
   ReleaseSchedule ..> PublicationSchedule : derives weeks and steps
@@ -112,7 +112,7 @@ classDiagram
 
 All date helpers take an absolute game week. Four weeks make a month, 12 a quarter, 48 a year and 480 a decade. January spans weeks 1–4 and December spans 45–48. An agreement or production cycle continues across a month or year boundary.
 
-Derive [release timing](../Calendar%20and%20Simulation.md#release-schedules) from [Manga’s publication schedule](Manga.md#production-and-pauses). [Chapter Quality](Chapter%20Quality.md#class-diagram) reads these weeks and steps. Weekly, every two weeks and monthly use 10, 20 and 40 steps per chapter, giving 48, 24 and 12 uninterrupted releases per year. A one-shot uses the monthly cycle. Replace a delayed release’s due date and cancel the old job. There are no automatic rest weeks.
+Derive [release timing](../Calendar%20and%20Simulation.md#release-schedules) from [Manga’s publication schedule](Manga.md#production-and-pauses). [Chapter Quality](Chapter%20Quality.md#class-diagram) reads these weeks and steps. Weekly, every two weeks and monthly use 12, 24 and 48 clock ticks per chapter, giving 48, 24 and 12 uninterrupted releases per year. A one-shot uses the monthly cycle. Reschedule a delayed publication job and cancel the old job. Preserve [Manga’s original due week](../Manga.md#from-pitch-to-ending) for Sales. After publication, add one signed interval to the actual release week if another chapter follows. There are no automatic rest weeks.
 
 ### Recurring work
 
@@ -132,12 +132,13 @@ classDiagram
 
 ```mermaid
 flowchart TB
-  W["Ten steps · production and staffed research"] --> RP["Finish research within each step before tied deadlines"]
-  RP --> R["Resolve due releases, then check missed slots"]
+  W["12 clock ticks · research and active player titles<br/>Series rolls and actions only through each title’s limit"] --> RP["Finish research within each step before tied deadlines"]
+  RP --> AI["Close player production<br/>RivalSeriesSimulator.CloseWeek once"]
+  AI --> R["Use saved scores for due releases<br/>then check missed slots"]
   R --> EXP["Close due running campaigns, even without releases"]
   EXP --> NEED["Check shortages once per player office"]
   NEED --> H["Settle staff and mangaka state, support XP and recovery"]
-  H --> E["Resolve eligible weekly events"]
+  H --> E["Weekly triggers use remaining event slots"]
   E --> BIDS["Resolve due advance bids once before expiry"]
   BIDS --> K["ContractBook.AdvanceWeek once per publisher"]
   K --> F["Finances posts the batch and remaining entries, then checks cash"]
@@ -154,9 +155,9 @@ flowchart TB
 
 The weekly processor calls [ResearchService.AdvanceResearch()](Research.md#active-projects) with elapsed game time, including fractions of a step. At 95/100 RP and 100 RP per week, notify the waiting system at 5% of the week. If a decision pauses play, resume the unconsumed fraction only. No second research pass at weekly close.
 
-The weekly processor dispatches deadline checks, bids and active contracts in their required phases under the manager. Resolve all eligible weekly rolls before selecting up to three random events. [Break requests](../Events.md#monthly-break-requests) run separately at month end. Use one mandatory notice for burnout at 100 stress. Register burnout during production and finish the current week before the hiatus starts. Keep each completed week’s production points when work resumes. Reuse saved step progress after a midweek pause.
+The weekly processor dispatches deadline checks, bids and active contracts in their required phases under the manager. Process successful series events immediately on their ticks. Weekly triggers use the remaining shared allowance of three. [Break requests](../Events.md#monthly-break-requests) run separately at month end. Use one mandatory notice for burnout at 100 stress. Register burnout during production and finish the current week before the hiatus starts. Keep each completed week’s production points when work resumes. Reuse saved step progress after a midweek pause.
 
-Each due [release](Manga.md#release-and-popularity) resolves quality and popularity first. Draw initial followers only on the first release. Credit [full revenue](../Sales.md#release-timing) and then [new fans](../Fans.md#market-saturation) once in the release week. Resolve progression and any arc completion before closing that week. The next week reads the saved results. Rival titles enter this same sequence after simplified scoring.
+Each due [release](Manga.md#release-and-popularity) preserves the prior arc mean, then resolves quality and popularity. Read each buyer group once. Credit [full revenue](../Sales.md#release-timing) and then [fan gains and losses](../Fans.md#launches-gains-and-losses) once in the release week. Resolve progression and any arc completion before closing that week. The next week reads the saved results. For [rival titles](Publishers.md#rival-production), use the weekly pass even between releases. On release, consume the saved chapter score once.
 
 ## Combined close
 
@@ -258,9 +259,9 @@ See [work by system](../Calendar%20and%20Simulation.md#work-by-system) for actio
 
 | Trigger | Eligible work | Verify |
 | --- | --- | --- |
-| Work step | Active player titles and staffed projects | No inactive jobs or historical chapter scans. Ten steps produce one week of work. |
+| Work step | Active player titles and staffed projects | No inactive jobs or historical chapter scans. Each player title runs on ticks 1 through its budget (8–12). Skip later actions and series rolls. Save action, event count and title cursor. |
 | Weekly dispatch | Recurring groups and jobs due in this phase | Compare eligible and visited counts. Record replaced and discarded jobs. Test a postponed release spanning December. |
-| [Weekly office check](../Employees.md#office-needs) | Final headcount and capacity per office, then eligible staff | Ten work steps and repeated edits produce one check at weekly close. A repaired shortage costs nothing. A persistent shortage applies once, even in December week 4 or after reload. |
+| [Weekly office check](../Employees.md#office-needs) | Final headcount and capacity per office, then eligible staff | Twelve work ticks and repeated edits produce one check at weekly close. A repaired shortage costs nothing. A persistent shortage applies once, even in December week 4 or after reload. |
 | Player decision or reload | Unfinished phase and pending decision only | No duplicate payment, award, random roll or recovery tick. Delegated choices proceed without a manual pause. |
 | December week 4 | Monthly title completing an arc | Verify one release, one monthly close and one Best Arc entry before annual reset. Reload at the ceremony and confirm identical results. Repeat with a January delay and check the new year only. |
 | Closing week | Applicable monthly, annual and decade work | Time the combined close and each phase. Use the [largest boundary’s limit](../Performance.md#timing-targets) once. Verify the [reports](../Calendar%20and%20Simulation.md#reports). |

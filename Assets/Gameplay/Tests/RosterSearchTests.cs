@@ -20,15 +20,15 @@ namespace MyMangaPublisher.Gameplay.Tests
             var game = Preview();
             var search = new RosterSearch { Department = Role.Editor, Minimum = "0", Maximum = "10" };
             search.FilterIndex = Field(search,"Scouting");
-            search.SortIndex = Field(search,"Story");
+            search.SortIndex = Field(search,"Ideation");
             var editors = game.Employees.Values.Where(e => e.role == Role.Editor && e.Rating(Skill.Scouting) <= 10);
             search.Run(game);
             Assert.AreEqual(5,search.Results.Count);
-            CollectionAssert.AreEqual(editors.OrderByDescending(e=>e.Rating(Skill.Story)).ThenBy(e=>e.RosterOrder),
+            CollectionAssert.AreEqual(editors.OrderByDescending(e=>e.Rating(Skill.Ideation)).ThenBy(e=>e.RosterOrder),
                 search.Results.Select(x=>x.Party));
             search.HighestFirst = false;
             search.Run(game);
-            CollectionAssert.AreEqual(editors.OrderBy(e=>e.Rating(Skill.Story)).ThenBy(e=>e.RosterOrder),
+            CollectionAssert.AreEqual(editors.OrderBy(e=>e.Rating(Skill.Ideation)).ThenBy(e=>e.RosterOrder),
                 search.Results.Select(x=>x.Party));
             search.Minimum = "11";
             search.Run(game);
@@ -121,7 +121,7 @@ namespace MyMangaPublisher.Gameplay.Tests
         public void WarnOnEverySearchStrictlyAboveLimit()
         {
             var search = new RosterSearch { Maximum="10", Department=Role.Editor };
-            search.SortIndex = Field(search,"Story");
+            search.SortIndex = Field(search,"Ideation");
             var warnings = new List<string>();
             search.WarnIfSlow(.999999,warnings.Add);
             search.WarnIfSlow(1.0,warnings.Add);
@@ -131,7 +131,7 @@ namespace MyMangaPublisher.Gameplay.Tests
             Assert.AreEqual(2,warnings.Count);
             StringAssert.Contains("1 ms",warnings[0]);
             StringAssert.Contains("Scouting",warnings[0]);
-            StringAssert.Contains("Story descending",warnings[0]);
+            StringAssert.Contains("Ideation descending",warnings[0]);
             StringAssert.Contains("Employees",warnings[0]);
             LogAssert.Expect(LogType.Warning,warnings[0]);
             search.WarnIfSlow(1.000001,message => Debug.LogWarning(message));
@@ -159,7 +159,7 @@ namespace MyMangaPublisher.Gameplay.Tests
                     }
             }
             var employees = new RosterSearch { Minimum="0", Maximum="10", Department=Role.Editor };
-            employees.SortIndex = Field(employees,"Story");
+            employees.SortIndex = Field(employees,"Ideation");
             cases.Add(employees);
             var artists = new RosterSearch();
             artists.Reset(RosterPool.Mangaka);

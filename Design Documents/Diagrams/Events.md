@@ -4,11 +4,11 @@
 
 ## What this system does
 
-The simulation checks weekly events, monthly break requests and year-end world effects. Other systems share the same notification window.
+The simulation checks series events each tick, staff and research weekly, monthly break requests and year-end world effects. Other systems share the same notification window.
 
-- **Individual events (player only).** Each week:
-  - Every active series rolls 2% and every active research project 2%.
-  - Every editor rolls 0.5% and every marketer 0.5%.
+- **Individual events (player only).**
+  - Each running player manga rolls 2% per usable tick until its editor limit or the shared weekly cap. Draw its type only on success and apply immediately. Each active research project rolls 2% weekly if capacity remains.
+  - Editors and marketers each roll 0.5% weekly until the same cap.
   - At most three random events happen per week. Each character has one active staff effect. Each research project has its own limit of one. A new effect always replaces the old one for four fresh weeks.
 
   A series event is one of these:
@@ -31,7 +31,7 @@ Choices pause the game and show the consequences of two or three options. Automa
 
 ```mermaid
 flowchart TB
-  W["End of week"] --> E["Weekly rolls · select up to three"]
+  T["12 clock ticks"] --> S["Ticks 1 through title limit · apply on success"] --> W["End of week"] --> E["Staff and projects · remaining slots only"]
   E --> M{"Fourth week?"}
   M -->|Yes| R["Break check per eligible mangaka"]
   R --> C["Finish monthly close"]
@@ -42,7 +42,7 @@ flowchart TB
   P -->|No| S["End Campaign"]
 ```
 
-**[Work selection](../Calendar%20and%20Simulation.md#selecting-work).** Keep independent rolls for active series, projects, editors and marketers. Finish all weekly rolls before selecting at most three random events. Mandatory notices, scripted events, monthly break checks and year-end effects remain separate. Use the active player group for monthly checks and the calendar’s saved phase to prevent repeats.
+**[Work selection](../Calendar%20and%20Simulation.md#selecting-work).** Keep independent rolls for active series, projects, editors and marketers. Count successful events immediately. Save order, trigger and cursor at a decision. Stop at three until the next week. Mandatory notices, scripted events, monthly break checks and year-end effects remain separate. Use the active player group for monthly checks and the calendar’s saved phase to prevent repeats.
 
 **[Performance check](../Performance.md#failure-rules).** Count eligible rolls, triggers and selected events. Track the positive and negative split by source. Check the [marketing balance risk and alternative odds](../Events.md#independent-staff-and-project-outcomes). Force four triggers and a required notice. Verify three random events and the notice. Separately count eligible mangaka, random draws, guaranteed outcomes and prompts. Reload during a December decision and verify no repeat roll. Test [recovery priority](../Events.md#individual-events) and illness frequency when balancing.
 
@@ -54,12 +54,14 @@ flowchart TB
 classDiagram
   direction TB
   class EventScheduler {
+    +RollSeriesTick(Manga title, Random rng) GameEvent?
     +RollWeekly(Guid publisherId, int week, Random rng) List~GameEvent~
     +TriggerChance(EventSource source)$ float
     +RollPositive(float positiveChance, Random rng)$ bool
     +MonthlyBreakCheck(Mangaka mangaka, int week, Random rng) GameEvent?
     +BreakChance(float stress)$ float
-    +LimitToThree(List~GameEvent~ triggered, Random rng)$ List~GameEvent~
+    +int EventsUsedThisWeek
+    +HasRoom() bool
   }
 
   class EventSource {
@@ -75,7 +77,7 @@ classDiagram
 
   EventScheduler ..> EventSource : checks
   EventScheduler ..> GameEvent : creates
-  EventScheduler ..> SeriesEventSelector : weekly series
+  EventScheduler ..> SeriesEventSelector : series tick
 ```
 
 **Monthly storage.** Use the existing stress value on [Mangaka](Mangaka.md) and the [configured thresholds](../Settings.md#monthly-break-requests). Read the highest matching band. A new per-person chance, threshold flag or weekly timer is unnecessary. The [calendar](Calendar%20and%20Simulation.md#combined-close) already records completed work, random state and pending decisions. Keep the chosen title and decision ID when waiting for the player.
@@ -255,14 +257,14 @@ All IDs are `Guid` (`System.Guid`).
 
 | Member | Rule |
 | --- | --- |
-| `TriggerChance()` | Per week: active series 2%, research project 2%, editor 0.5%, marketer 0.5% (player only) |
-| `RollPositive()` | After weekly selection, roll once per independent editor, research project or marketer event. [7B](../Events.md#independent-staff-and-project-outcomes) uses 1–50 positive and 51–100 negative. Skip this draw for series outcomes, including eureka and slump. Preserve the result across reloads. |
-| `LimitToThree()` | Up to three random events per week; extras dropped uniformly. Scripted events, mandatory notices and year-end world events don't count |
+| `TriggerChance()` | Running player title 2% per usable tick. Weekly research project 2%, editor and marketer 0.5% each. |
+| `RollPositive()` | After a successful weekly roll, roll once per independent editor, research project or marketer event. [7B](../Events.md#independent-staff-and-project-outcomes) uses 1–50 positive and 51–100 negative. Skip this draw for series outcomes, including eureka and slump. Preserve the result across reloads. |
+| `HasRoom()` | Stop at three successes shared across tick and weekly calls. Commit immediately, save the counter and skip duplicate prompts. Exclude scripted, mandatory, monthly and year-end triggers. |
 | `MonthlyBreakCheck()` | One check per eligible player mangaka at month end. A request targets their active series. Never include it in the weekly limit. |
 | `BreakChance()` | Below 70 → 0%, 70 to below 80 → 15%, 80 to below 90 → 30%, 90 to below 100 → 50%, 100 → 100%. Use one band and skip random draws for 0% and 100%. |
-| `Weight()` | Weekly weights total 75. Writer’s block 20, illness for 1, 2 or 4 weeks 15 / 7 / 3, editor eureka 15 and slump 15. |
+| `Weight()` | Series outcome weights total 75. Writer’s block 20, illness for 1, 2 or 4 weeks 15 / 7 / 3, editor eureka 15 and slump 15. |
 | `EligibleOutcomes()` | Remove ineligible outcomes and renormalize the rest |
-| `ApplyIllnessRisk()` | Double only the eligible illness share up to 100%. Preserve the relative weights within each group. All six weekly outcomes give ⅓ normally and ⅔ when increased. The 2% trigger stays fixed. |
+| `ApplyIllnessRisk()` | Double only the eligible illness share up to 100%. Preserve the relative weights within each group. All six series outcomes give ⅓ normally and ⅔ when increased. The 2% trigger stays fixed. |
 | `HasIncreasedRisk()` | True if a targeted refusal or the global pandemic effect is active. Overlaps count once at 2×. |
 | `EventEffect.Matches()` | Apply every specified filter. Age alone matches two groups, gender alone four, both together one. Fans adds the effect once to the matching groups’ new fans. |
 | `ActiveEventBook.AddOrReplace()` | A new staff or project event replaces the current entry for that owner, regardless of sign or target. Restart the full duration. Never restore the discarded effect. Other timers remain independent. |
@@ -292,7 +294,7 @@ flowchart LR
     EMP["<b>Employees</b><br/>editors and marketers"]
     RES["<b>Research</b><br/>active projects"]
     GM["<b>Game Modes</b><br/>economy setting"]
-    CAL["<b>Calendar</b><br/>weekly rolls, monthly checks,<br/>year-end effects"]
+    CAL["<b>Calendar</b><br/>tick and weekly rolls, monthly checks,<br/>year-end effects"]
     NOTE["<b>Contracts</b>, <b>Finances</b>, <b>Trends</b><br/>notifications to show"]
   end
 
@@ -349,10 +351,10 @@ flowchart LR
 
 | Connection | What passes between them |
 | --- | --- |
-| Manga / Employees / Research → Events | Each active series, editor, marketer and research project rolls weekly |
+| Manga / Employees / Research → Events | Series roll each tick. Staff and research roll at week end while slots remain. |
 | Mangaka → Events | At month end use the current stress of each eligible mangaka and respect mandatory burnout |
 | Game Modes → Events | Historical or Dynamic economy for the whole Campaign |
-| Calendar → Events | Weekly rolls, monthly break checks and annual scheduling for the next playable year |
+| Calendar → Events | Series ticks, weekly staff and project rolls, monthly break checks and annual scheduling for the next playable year |
 | Contracts / Finances / Trends → Events | Bids, bankruptcy warnings and trend reminders use the event window |
 | Events → Manga | Writer's block, illness and approved breaks pause production; the title stays Ongoing |
 | Events → Mangaka | One weekly rate. Mandatory burnout −7 takes priority over −10 from an approved break, illness or writer’s block. A refused break adds 5 stress once. |

@@ -12,7 +12,7 @@ Employees covers every office worker in the game, in three roles: **editors**, *
   - Research has one: Research.
   - Staff grow the skills they use, and can switch roles without losing anything.
 - **Overall level, 1 to 30.** Every 10 departmental skill XP gives 1 overall XP. Exclude genre expertise XP. Level unlocks work slots (1, 2, 3, 4 at levels 1, 5, 15, 25).
-- **Hiring.** Publishers share a candidate pool for each role. Rivals hire editors only in the prototype.
+- **Hiring.** Publishers share a candidate pool for each role. The [Phase 3 staffing plan](../Prototype.md#roadmap) covers editors only for rivals.
   - You post a job with a role, a number of candidates and a tier range. Your highest tier can't be above your prestige.
   - You pay a fee, and matches arrive after 1–2 weeks.
   - Anyone unemployed for 12 months is replaced in the pool.
@@ -40,9 +40,9 @@ flowchart TB
 
 **[Work selection](../Calendar%20and%20Simulation.md#selecting-work).** Changes to rooms and staffing refresh counts. At weekly close, read [shortages](../Employees.md#office-needs) once per office. Process working player staff and paid leave in separate groups. Dispatch due notices and posting results by date. Keep the intentional monthly unemployment scan separate.
 
-**[Rival editors](../Publishers.md#ai-publishers).** Track skills, levels and pay. Normally assume 100% productivity and skip facilities, mood, stress and burnout. During [temporary overload after relegation](../Publishers.md#temporary-overload-after-relegation), apply overload quality and stress penalties only to affected editors. Stop when the excess assignments clear.
+**[Rival editors](../Publishers.md#ai-publishers).** Track skills, levels and pay. Assume 100% employee productivity and skip ordinary workplace facilities, mood, stress and burnout checks. Editor skills still set the [mangaka’s working conditions](Publishers.md#rival-production). During [temporary overload after relegation](../Publishers.md#temporary-overload-after-relegation), apply overload quality and stress penalties only to affected editors. Stop when the excess assignments clear.
 
-**[Performance check](../Performance.md#failure-rules).** Count staff visited, postings returned and replacements. Time the pool scan apart from generation at 500 staff. Rehiring must invalidate the old expiry. Count office checks and penalties by facility. Test ten work steps, repeated room edits and a reload at December week 4. Expect zero penalties for a resolved shortage and one per unprotected employee for a shortage still present at close.
+**[Performance check](../Performance.md#failure-rules).** Count staff visited, postings returned and replacements. Time the pool scan apart from generation at 500 staff. Rehiring must invalidate the old expiry. Count office checks and penalties by facility. Test twelve clock ticks, repeated room edits and a reload at December week 4. Expect zero penalties for a resolved shortage and one per unprotected employee for a shortage still present at close.
 
 ## Class diagram
 
@@ -138,8 +138,8 @@ classDiagram
   class DepartmentSkill {
     <<enumeration>>
     Scouting
-    Story
-    ArtDirection
+    Ideation
+    Encouragement
     Scheduling
     Mentoring
     Morale
@@ -385,7 +385,7 @@ All IDs are `Guid` (`System.Guid`). Role data (`Editor`, marketer and researcher
 | `LevelingRules.OverallXpFrom()` | 1 overall XP per 10 departmental XP; remainders carry, also across roles |
 | `NextLevelCost()` | `current level × 10` overall XP, levels 1–30 |
 | `SlotsForLevel()` | Level 1: 1 slot, 5: 2, 15: 3, 25: 4 |
-| `XpFor()` | Pitch presented: 10 Scouting. Negotiation: 10 Negotiation. Chapter as editor: 5 each Story, Art Direction, Scheduling. Active production week: 5 each Mentoring and Morale per mangaka. Managing: 2 Management per employee per week. Research earns 1 base XP per 10 [credited RP](../Research.md#final-contribution-and-xp), including fractions. Apply the rate to the individual share after the project cap. Promotion: 5 each Creativity, Budgeting, Targeting × campaign size |
+| `XpFor()` | Pitch presented: 10 Scouting. Negotiation: 10 Negotiation. Chapter as editor: 5 each Ideation, Encouragement, Scheduling. Active production week: 5 each Mentoring and Morale per mangaka. Managing: 2 Management per employee per week. Research earns 1 base XP per 10 [credited RP](../Research.md#final-contribution-and-xp), including fractions. Apply the rate to the individual share after the project cap. Promotion: 5 each Creativity, Budgeting, Targeting × campaign size |
 | `RelationLookup.XpMultiplier()` | Use `1 + 0.002 × editor–mangaka relation` once for each partner’s work with the other. Preserve fractions. Genre XP stays separate from overall XP. |
 | `JobPosting.FeeFor()` | `$250 + $50 × candidates + tier surcharge` ($100 / $300 / $500 / $1,000 / $5,000 for max tier 1–5). Paid at submission, no refund for a shortage |
 | `MaxCandidates()` | 10, or 20 / 30 / 50 after Recruitment I / II / III |

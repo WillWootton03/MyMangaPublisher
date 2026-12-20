@@ -24,7 +24,7 @@ The total maps to a fit from 60% to 100%. For regular arcs, multiply fit by the 
 - **A length far from the arc's ideal:** multiply by 1 − 0.01 × chapters outside the band.
 - **Repeating a recent arc:** −30% back to back for base arcs (−50% for genre arcs), and −15% (−25%) with one different arc in between.
 
-When a continuing series needs a regular arc, the editor brings **three distinct proposals** weighted by the mangaka’s Creativity. The player picks one using the editor's fit estimates and locks its length. One-shots, the Beginning and the Conclusion use the simpler genre-and-topic fit and skip both penalties.
+When a continuing series needs a regular arc, the editor brings **three distinct proposals** weighted by mean editor and mangaka genre expertise. The player picks one using the editor's fit estimates and locks its length. One-shots, the Beginning and the Conclusion use the simpler genre-and-topic fit and skip both penalties.
 
 ---
 
@@ -139,7 +139,7 @@ classDiagram
 | `Ideal() / NoPenaltyBand()` | Round the midpoint. Extend each side by the rounded 20% of the scaled spread. Calculate once for the decision. |
 | `LengthMultiplier()` | Regular arcs only. A weekly Tournament at 69 is six beyond 63, giving ×0.94. Every legal Beginning length, one-shot and Conclusion uses ×1. |
 | `Hint()` | Read [Analysis](../Research.md#story-arc-research) for this arc. No hint before I, approximate at I, narrower at II and exact band at III. Use the level to determine precision. No Analysis on Beginning or Conclusion. |
-| Rival length | [Publishers](Publishers.md#class-diagram) owns `RivalSeriesSimulator.GenerateArcLength()`. Supply the range and band. Use effective editor skill and preserve the result on reassignment or reload. |
+| Rival length | [Publishers](Publishers.md#class-diagram) owns `RivalSeriesSimulator.GenerateArcLength()`. Supply the range and band. Use editor genre expertise and preserve the result on reassignment or reload. |
 
 ### Compatibility calculations
 
@@ -186,7 +186,7 @@ classDiagram
   direction TB
   class ArcProposalGenerator {
     +GenerateProposals(Manga title, Random rng) List~ArcProposal~
-    -Weight(int baseFit, float creativity) float
+    -Weight(int baseFit, float jointExpertise) float
     -DrawWithoutReplacement(int count, Random rng) List~ArcType~
   }
   class ArcProposal {
@@ -197,11 +197,13 @@ classDiagram
   ArcProposalGenerator ..> ArcCatalog : eligible types
   ArcProposalGenerator ..> FitCalculator : base fit
   ArcProposalGenerator ..> ScoutingForecast : estimate
+  ArcProposalGenerator ..> Editor : matching expertise
+  ArcProposalGenerator ..> Mangaka : matching expertise
   ArcProposalGenerator ..> ArcProposal : creates
   PendingArcDecision o-- ArcProposal : preserves
 ```
 
-1. Read the [mangaka’s Creativity](../Mangaka.md#pace-stress-and-moods) once. Score eligible arcs before penalties, look up [19A weights](../Settings.md#arc-proposal-weights) and interpolate between columns. Draw three distinct types, normalizing the remaining weights each time. Previously played types remain eligible.
+1. Read both matching expertise levels and take their unrounded mean once. Score eligible arcs before penalties, look up [19A weights](../Settings.md#arc-proposal-weights) and interpolate between columns. Draw three distinct types, normalizing the remaining weights each time. Previously played types remain eligible.
 2. Use `Editor.EffectiveScouting(genre)` and [ScoutingForecast.Estimate()](Editors.md#scouting-forecasts) once per offered type. Only the estimate is visible. Scouting 90+ returns the exact unmodified fit. Save the ordered choices under [Manga’s pending decision](Manga.md#active-title). Store a length hint only if its generation uses randomness. Reuse the set on reload or reopening.
 3. The player or [delegated team](../Teams.md#delegation) picks a proposal and a legal length. Do not shorten it for remaining coverage or the hidden target. Preserve the selection if negotiations are pending. A new per-arc contract covers one locked arc.
 4. [Manga](../Manga.md#hidden-story-length-and-ending-notice) alone issues an ending notice at the first completed eligible boundary. Use `ceil(0.90 × target)` as the threshold and `max(1, floor(0.10 × target))` for the Conclusion. Keep the target hidden. [Contracts](../Contracts.md#conclusion-arc-coverage) checks active coverage. At simultaneous expiry wait for Continue or Discontinue. Only a Conclusion already underway gets automatic extension.
@@ -233,7 +235,7 @@ flowchart LR
     MAN["<b>Manga</b><br/>genre, topics, schedule, recent arcs,<br/>arc end and ending notice"]
     RES["<b>Research</b><br/>genre arc unlocks, Analysis I–III"]
     ED["<b>Editors</b><br/>fit estimates from scouting"]
-    MK["<b>Mangaka</b><br/>Creativity at selection"]
+    MK["<b>Mangaka</b><br/>genre expertise at selection"]
     TEAM["<b>Teams</b><br/>delegated choice when enabled"]
     PUBI["<b>Publishers</b><br/>chosen rival length"]
     CON["<b>Contracts</b><br/>coverage for the locked length"]
@@ -246,7 +248,7 @@ flowchart LR
     direction TB
     CQ["<b>Chapter Quality</b><br/>arc fit for the locked arc base"]
     MANO["<b>Manga</b><br/>arc type and locked length"]
-    MKO["<b>Mangaka</b><br/>inspiration from good fit,<br/>creativity loss from repeats"]
+    MKO["<b>Mangaka</b><br/>inspiration from good fit"]
     PUB["<b>Publishers</b><br/>rival arc lengths and fit"]
     CONO["<b>Contracts</b><br/>renewal for arcs longer than coverage"]
   end
@@ -286,12 +288,12 @@ flowchart LR
 | Manga → Story Arcs | The title's genre, topics and schedule set fit and lengths. Its recent arcs drive repetition penalties. An arc ending with no ending notice asks for proposals |
 | Research → Story Arcs | Genre arcs unlock in order; Analysis I–III reveal each arc's best length |
 | Editors → Story Arcs | Effective Scouting sets how precise the shown fit range is; 90 or higher shows exact fit |
-| Mangaka → Story Arcs | Creativity weights the three draws. The fit calculation itself stays unchanged. |
+| Mangaka → Story Arcs | Mean matching expertise of the editor and mangaka weights the three draws. The fit calculation itself stays unchanged. |
 | Teams → Story Arcs | Delegate arc selection only when enabled. The tutorial and demo remain manual. |
 | Contracts → Story Arcs | Partial coverage never shortens an arc |
-| Settings → Story Arcs | Effective fit tables, schedule rules, penalty rates and Creativity weights. Preserve excluded combinations |
+| Settings → Story Arcs | Effective fit tables, schedule rules, penalty rates and joint expertise weights. Preserve excluded combinations |
 | Story Arcs → Chapter Quality | The final fit is multiplied into the arc's locked base points |
 | Story Arcs → Manga | Provide proposals, type and length. Manga commits the covered arc with its calculated base |
-| Story Arcs → Mangaka | Good-fit arcs raise inspiration; repeated arc types lower creativity |
+| Story Arcs → Mangaka | Good-fit arcs can raise Inspiration. Repetition affects fit |
 | Story Arcs ↔ Publishers | Provide the schedule range. Publishers returns the chosen rival length for final fit, then locks the rival baseline. |
 | Story Arcs → Contracts | Supply the chosen length. Beginning and regular arcs need renewal at mid-arc expiry. Use Conclusion coverage rules only for the announced ending. |

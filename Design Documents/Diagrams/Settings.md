@@ -16,15 +16,16 @@ The [design documents](../Settings.md#how-to-use-these-settings) define the rule
   Changing these needs a new game.
 - **Advanced settings** cover each system's inputs. You can reset one system at a time, save custom presets, and override single values. Changes apply from now on, never to signed terms, earned progress or published results.
 
-**Difficulty presets.** Keep Easy, Normal or Hard as the base. The player sees **Custom** while any difficulty override is active. Rivals use Normal. Difficulty covers the following fields.
+**Difficulty presets.** Keep Easy, Normal or Hard as the base. The player sees **Custom** while any difficulty override is active. The three [rival production rates](../Settings.md#rival-production-difficulty) follow the base difficulty or an AI override. Rivals use Normal elsewhere. Difficulty covers the following fields.
 - the starting loan, payoff gift and loan slots
 - the loan base and interest
 - contract costs and rent
 - copies sold and new fans
 - bailout terms
 - research output, work stress and skill XP
+- rival difficulty multiplier, points per tick and support skill influence
 
-Custom multipliers range from ×0.50 to ×2.00. Normal is the prototype baseline.
+Custom difficulty multipliers range from ×0.50 to ×2.00 for players and ×0.50 to ×1.25 for rivals. The separate rival output slider is 50–200% and support influence is 0–100%. Normal starts at ×1, 150% and 40%.
 
 **Labels and rules for values.**
 - **Labels:** each value is marked active, *proposed* (no approved default), *unset* (no number yet), *alternative* or *deferred*. The last two start off.
@@ -37,7 +38,7 @@ Custom multipliers range from ×0.50 to ×2.00. Normal is the prototype baseline
 
 [Calendar and Simulation](../Calendar%20and%20Simulation.md#work-by-system) supplies the current absolute week when settings change. [Settings](../Settings.md#settings-lookup-and-validation) validates the proposed inputs before committing them. Build the caches on creation and load. On edits and resets, refresh only affected entries and dependent previews. Weekly, monthly and annual processing reads the resolved values.
 
-🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Performance</strong></span> **Settings access.** [Debug counters and tests](../Performance.md#settings-access) cover reads by scope, misses, validations, keys refreshed, previews, timings and allocations. Check unchanged weeks and a Hard save with a Custom player override. Rival difficulty must remain Normal after loading.
+🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Performance</strong></span> **Settings access.** [Debug counters and tests](../Performance.md#settings-access) cover reads by scope, misses, validations, keys refreshed, previews, timings and allocations. Check unchanged weeks and a Hard save with a Custom player override. Verify saved rival rates after loading and check that unrelated fields stay at Normal.
 
 ## Class diagram
 
@@ -60,6 +61,9 @@ classDiagram
     +EconomySetting Economy
     +int StartYear
     +int EndYear
+    +int StartingPublisherFans
+    +MarketSize ReaderMarketSize
+    +DemographicSplit ReaderSplit
     +int RivalCount
     +List~PublisherStyle~ EnabledRivalStyles
     +int MangakaPool
@@ -169,6 +173,16 @@ classDiagram
     +SetGroupMultiplier(GroupId group, float value) void
     +ResetTable() void
   }
+  GameSettings ..> DifficultyPreset : resolves
+  GameSettings *-- SettingOverride
+  GameSettings *-- TableEdits
+```
+
+#### Saved presets
+
+```mermaid
+classDiagram
+  direction TB
   class SavedPreset {
     +Guid Id
     +string Name
@@ -183,9 +197,6 @@ classDiagram
     +Load(Guid presetId) SavedPreset
     +Delete(Guid presetId) void
   }
-  GameSettings ..> DifficultyPreset : resolves
-  GameSettings *-- SettingOverride
-  GameSettings *-- TableEdits
   CustomPresetStore o-- SavedPreset
   SavedPreset ..> TableEdits : saved copy
 ```
@@ -193,6 +204,31 @@ classDiagram
 `Scope` selects Player or Rival. `CellKey` identifies a row and column within its table. `GroupId` identifies an eligible cost group. Keep the original table immutable.
 
 [Reusable presets](../Settings.md#values-and-saved-presets) copy the setup choices, base, explicit values and all table edits, including enabled personalities, cell edits and column or group multipliers. Load into validation first. Preserve the current campaign’s locked choices and apply live edits from its current week. Only a campaign save restores application dates. Rebuild caches on load.
+
+#### Rival production
+
+```mermaid
+classDiagram
+  direction TB
+  class GameSettings {
+    +RivalProductionRates RivalProduction
+    +SetRivalProduction(RivalProductionRates overrideOrNull) void
+  }
+  class RivalProductionRates {
+    <<struct>>
+    +float points
+    +int outputPercent
+    +int influencePercent
+    +double Output «derived»
+    +double Influence «derived»
+    +For(Difficulty preset)$ RivalProductionRates
+    +Validate() void
+  }
+  GameSettings *-- RivalProductionRates : AI override
+  RivalSeriesSimulator ..> GameSettings : weekly close
+```
+
+Pass null to clear the override. Resolve the [production rates](../Settings.md#rival-production-difficulty) once at weekly close. [Rival production](Publishers.md#rival-production) multiplies only new points by `Output = points × outputPercent / 100`. Apply `Influence = influencePercent / 100` only to mood and stress penalties. At Normal the defaults give ×1.50 output and 0.40 influence.
 
 ### Validation and previews
 
@@ -233,7 +269,7 @@ Reject invalid candidates before replacing any live values. Normalize nonzero we
 | --- | --- | --- |
 | `Difficulty`, `WorldSetting`, `EconomySetting` | Game Modes and Tutorial | Preset choice, world and economy setup |
 | `PublisherStyle` | [Publishers](Publishers.md#publisher-records) | Personalities available at setup |
-| `Vector2` | Unity | The ×0.50 to ×2.00 Custom range |
+| `Vector2` | Unity | Custom ranges for player and rival fields |
 
 Saved presets use GUIDs. Use stable setting keys for configuration values. Each consumer supplies the player or rival scope for difficulty fields. Shared rules use the same input for both.
 
@@ -245,12 +281,14 @@ Saved presets use GUIDs. Use stable setting keys for configuration values. Each 
 | `CampaignSetup.EnabledRivalStyles` | [14C · A](../Publishers.md#rival-personality-selection). Validate at least one distinct supported style. Keep a stable ordering. Save the list when the campaign starts. The equal percentages are calculated for display. |
 | `CampaignSetup.RivalCount` | 4–10 (demo fixes 4); at least five companies including the player for the five ranking bands |
 | Talent pools | Proposed 500 mangaka and 200 editors / 50 researchers / 50 marketers, shared across the world; employed people counted once; opening hires reserved first |
-| `Effective()` | Read the cached value for the requested scope. Player precedence is override, base preset, definition default. Rival difficulty resolves to Normal. Apply the result once. |
+| `Effective()` | Read the cached value for the requested scope. Player precedence is override, base preset, definition default. Rival production uses the AI override or base preset. Other rival fields use Normal. Apply the result once. |
 | `SettingTable.Effective()` | Use an explicit cell edit first. Otherwise apply the eligible column or cost-group multiplier to the original. Display original and effective values together. Use direct edits for probabilities, names and grades. |
 | `Override()` | Apply from the current week. Preserve signed terms, earned progress, published results and completed research. Only difficulty overrides change the displayed preset to Custom. |
 | `ResetSystem()` | Clear that section’s overrides and table edits. Restore the base preset and shared defaults without changing other sections or locked setup. |
-| `DifficultyPreset.For()` | Easy / Normal / Hard: research output ×1.10 / ×1 / ×0.90; work stress ×0.90 / ×1 / ×1.10; skill XP ×1.10 / ×1 / ×0.90; plus the loan, cost, sales, fan and bailout [preset values](../Settings.md#difficulty-presets). Game Modes and Finances read these through GameSettings. Rivals stay at Normal. |
-| `MultiplierRange()` | Custom multipliers ×0.50 to ×2.00, ×1.00 = Normal. Counts, fixed loan terms and world generation are separate |
+| `DifficultyPreset.For()` | Easy / Normal / Hard: research output ×1.10 / ×1 / ×0.90; work stress ×0.90 / ×1 / ×1.10; skill XP ×1.10 / ×1 / ×0.90; plus the loan, cost, sales, fan and bailout [preset values](../Settings.md#difficulty-presets). Game Modes and Finances read these through GameSettings. Use [rival rates](../Settings.md#rival-production-difficulty) separately at week-end. |
+| `MultiplierRange()` | Allow player difficulty ×0.50–2.00 and rival difficulty ×0.50–1.25. Validate rival output and support influence [separately](../Settings.md#rival-production-difficulty). |
+| `CampaignSetup` | [Fans](Fans.md#reader-market) reads starting fans (default zero), population mode and demographic split. Save the seeded weights with the game. |
+| `SettingTable.Effective()` for Sales and Fans | [Purchase rates](../Settings.md#sales-and-rankings), outside schedule factors, format terms, conversion and [separate loss controls](../Settings.md#sales-and-fan-balancing) apply to future releases only. |
 | `SettingStatus` | Alternative and deferred values start off. Unset values have no number until one is chosen |
 | `IsCalculatedPreview` | Derived from inputs and shown read-only; never a second slider for the same effect |
 | `SettingsValidator.Validate()` | Whole counts for people, slots and titles; minimum ≤ maximum; probabilities 0–100%; costs not negative; weight tables need a nonzero total; warn when starting titles exceed available people |

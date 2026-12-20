@@ -356,7 +356,7 @@ flowchart LR
 
 | Connection | What passes between them |
 | --- | --- |
-| Sales → Finances | Each release's revenue, the only operating income |
+| Sales → Finances | Whole copies × [format price](../Sales.md#publication-format) at publication, credited once as operating income |
 | Employees → Finances | Weekly wages (1/48 of salary) and job posting fees |
 | Contracts → Finances | Weekly installments join the cached expense total; early termination fees |
 | Offices → Finances | Weekly rent, lease fees on a move, construction and furniture; resale value raises borrowing limits and adjusted assets |

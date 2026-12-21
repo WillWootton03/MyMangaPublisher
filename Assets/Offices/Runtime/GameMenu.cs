@@ -10,6 +10,7 @@ namespace MyMangaPublisher.Offices
         enum MenuPage { Closed, Game, Settings }
         MenuPage menuPage;
         bool rivalTab;
+        RivalProductionPreview rivalPreview;
         int? sliding;
 
         public bool GameMenuOpen => menuPage != MenuPage.Closed;
@@ -22,7 +23,11 @@ namespace MyMangaPublisher.Offices
                 Typing = false;
             }
             sliding = null;
-            if (page==MenuPage.Settings) rivalTab=false;
+            if (page==MenuPage.Settings)
+            {
+                rivalTab=false;
+                rivalPreview=null;
+            }
             menuPage = page;
             office.Sound?.PlayEffect("ui_key");
         }
@@ -39,7 +44,7 @@ namespace MyMangaPublisher.Offices
             bool settings = menuPage == MenuPage.Settings;
             float s = Mathf.Min(Mathf.Max(.84f, S), Mathf.Min(layout.Width/680f, layout.Height/440f));
             float w = settings ? 640 : 306;
-            float h = settings ? 316 : 400;
+            float h = settings ? (rivalTab && office.DebugMode ? 412 : 316) : 400;
             float left = (layout.Width - w*s)/2, top = (layout.Height - h*s)/2;
             Rect Part(float x, float y, float width, float height) =>
                 new Rect(left + x*s, top + y*s, width*s, height*s);
@@ -139,9 +144,9 @@ namespace MyMangaPublisher.Offices
             var settings=office.World.Settings;
             var rates=settings.RivalProduction;
             Rect Part(float x, float y, float w, float h) => new(body.x+x*s,body.y+y*s,w*s,h*s);
-            bool Button(float x, float width, string label, bool selected)
+            bool Button(float x, float width, string label, bool selected, float y=36)
             {
-                var r=Part(x,36,width,31);
+                var r=Part(x,y,width,31);
                 if (selected) skin.Primary(r,Hot(r));
                 else skin.CardFace(r,Hot(r),false,true);
                 skin.Text(r,label,15*s,selected ? skin.AccentText : skin.Ink);
@@ -181,11 +186,38 @@ namespace MyMangaPublisher.Offices
                 rates.influencePercent=influence;
                 settings.SetRivalProduction(rates);
             }
-            // 40 base points, neutral modifiers, 50 in all three support skills.
-            double mood=1-.375*rates.Influence;
-            var preview=ChapterProduction.Score(40d*mood*mood*(1-.1*rates.Influence)*rates.Output,ReleaseCycle.Weekly);
-            skin.Text(Part(24,223,460,25),$"40 base · skills 50    /    {preview.Raw:0.0} points    /    {preview.Quality}% quality",
-                14*s,skin.Ink,false,TextAnchor.MiddleLeft);
+            rivalPreview ??= new RivalProductionPreview();
+            if (office.DebugMode)
+            {
+                if (Button(24,61,"Lv 1",rivalPreview.Level==1,309)) rivalPreview=new RivalProductionPreview();
+                if (Button(91,65,"Lv 12",rivalPreview.Level==12,309)) rivalPreview=new RivalProductionPreview(12);
+                if (Button(162,65,"Lv 30",rivalPreview.Level==30,309)) rivalPreview=new RivalProductionPreview(30);
+                if (Button(233,114,"Depleted",false,309)) rivalPreview=new RivalProductionPreview(rivalPreview.Level,true);
+                if (Button(353,131,rivalPreview.Complete ? "Restart" : "+ 1 week",true,309))
+                {
+                    if (rivalPreview.Complete) rivalPreview=new RivalProductionPreview(rivalPreview.Level);
+                    else rivalPreview.Advance(rates);
+                }
+                var artist=rivalPreview.Artist;
+                skin.Text(Part(24,247,460,25),
+                    $"Motivation {artist.motivation:0.##}    ·    Inspiration {artist.inspiration:0.##}    ·    Stress {artist.stress:0.##}",
+                    14*s,skin.Ink,false,TextAnchor.MiddleLeft);
+                string result="Test series    ·    Advance one week to roll chapter quality";
+                if (rivalPreview.LastChapter is ChapterScore last)
+                {
+                    int before=ChapterProduction.Score(last.Raw,ReleaseCycle.Weekly).Quality;
+                    double swing=(last.QualityFactor-1)*100;
+                    result=$"Test week {rivalPreview.Week}    ·    Base {before}%    ·    Roll {swing:+0.00;-0.00;0.00}%    ·    Published {last.Quality}%";
+                }
+                skin.Text(Part(24,273,460,25),result,14*s,skin.Ink,false,TextAnchor.MiddleLeft);
+            }
+            string forecast="Test series complete";
+            if (!rivalPreview.Complete)
+            {
+                var (plan,score)=rivalPreview.Forecast(rates);
+                forecast=$"Preview · {plan.Mode} · {plan.Production*100:0.00}% work · {score.Raw:0.00} pts · {score.Quality}% base";
+            }
+            skin.Text(Part(24,221,460,25),forecast,14*s,skin.Ink,false,TextAnchor.MiddleLeft);
         }
 
         void DrawLevel(Rect row, float s, OfficeAudio audio, AudioChannel channel, string label)

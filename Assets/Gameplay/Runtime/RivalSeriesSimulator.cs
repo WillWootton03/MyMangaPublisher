@@ -32,7 +32,7 @@ namespace MyMangaPublisher.Gameplay
                 !Guid.TryParse(editor.employer,out var id) || !game.Publishers.TryGetValue(id,out var company) ||
                 company.IsPlayer || !game.Employees.TryGetValue(editor.Id,out var employee) || employee!=editor ||
                 artist==null || !game.Mangaka.TryGetValue(artist.Id,out var person) || person!=artist ||
-                game.Publishing.Busy(artist)) throw new ArgumentException("Invalid rival assignment.");
+                game.Publishing.AssignedOrResting(artist)) throw new ArgumentException("Invalid rival assignment.");
             StoryRules.Fit(genre,topic,secondTopic,ArcKind.Beginning);
             var t=new MangaTitle { name=name, editorId=editor.id, artistId=artist.id, publisherId=company.id,
                 genre=genre, topic=topic, secondTopic=secondTopic, cycle=cycle, startWeek=week,
@@ -48,7 +48,9 @@ namespace MyMangaPublisher.Gameplay
             catalog.Add(t);
             if (t.completed) return;
             var e=game.Publishing.Editor(t);
-            busy.Add(game.Publishing.Artist(t));
+            var artist=game.Publishing.Artist(t);
+            game.Publishing.StopResting(artist);
+            busy.Add(artist);
             loads.TryGetValue(e,out int count);
             loads[e]=count+1;
             active.Add(t);
@@ -73,19 +75,28 @@ namespace MyMangaPublisher.Gameplay
             return index<min-low ? low+index : max+1+index-(min-low);
         }
 
-        // One calculation for the entire week. These conditions do not drain or need recovery ticks.
-        void ProduceWeek(MangaTitle t, Mangaka artist, Employee editor, RivalProductionRates rates)
+        // The settings preview can quote the next week without spending it or drawing a random number.
+        internal (RivalWeekPlan plan, double points) Forecast(MangaTitle t, Mangaka artist, Employee editor,
+            RivalProductionRates rates)
         {
-            artist.motivation = Math.Max(20,editor.Rating(Skill.Encouragement));
-            artist.inspiration = Math.Max(20,editor.Rating(Skill.Ideation));
-            artist.stress = Math.Min(80,100-editor.Rating(Skill.Scheduling));
-            t.activePace = t.pace = WorkPace.FullProduction;
-            t.budget = editor.WeeklyTicks;
+            var plan = new RivalWeekPlan(editor,artist,t.genre,t.hasIntervened);
             int overload = ChapterProduction.Overload(editor,loads[editor]);
             double perTick = ChapterProduction.ProductionPoints(t.Arc.lockedBase,artist,editor,
                 t.genre,overload,0,0,rates.Influence);
-            t.lastContribution = t.budget * perTick * rates.Output;
+            return (plan, editor.WeeklyTicks * plan.Production * perTick * rates.Output);
+        }
+
+        void ProduceWeek(MangaTitle t, Mangaka artist, Employee editor, RivalProductionRates rates)
+        {
+            var (plan, points) = Forecast(t,artist,editor,rates);
+            t.hasIntervened |= plan.Mode == RivalWeekMode.Recovery;
+            t.activePace = t.pace = WorkPace.Balanced;
+            t.budget = editor.WeeklyTicks;
+            t.lastContribution = points;
             t.progress += t.lastContribution;
+            artist.motivation = plan.ClosingMotivation;
+            artist.inspiration = plan.ClosingInspiration;
+            artist.stress = plan.ClosingStress;
             t.workWeeks++;
         }
 
@@ -107,6 +118,13 @@ namespace MyMangaPublisher.Gameplay
                     continue;
                 }
                 var artist=game.Publishing.Artist(t);
+                if (t.interruptedWeeks>0)
+                {
+                    t.interruptedWeeks--;
+                    t.dueWeek++;
+                    t.lastContribution=0;
+                    continue;
+                }
                 if (t.burnout)
                 {
                     artist.stress=Math.Max(0,artist.stress-7);
@@ -117,8 +135,8 @@ namespace MyMangaPublisher.Gameplay
                 }
                 ProduceWeek(t,artist,assigned,rates);
                 if (t.workWeeks<t.Weeks) continue;
-                double points=t.progress*(random.Range(9000,11000)/10000d);
-                t.Record(week,ChapterProduction.Score(points,t.cycle),artist);
+                double qualityFactor=random.Range(9500,10500)/10000d;
+                t.Record(week,ChapterProduction.Score(t.progress,t.cycle,qualityFactor),artist);
                 ChapterProduction.AwardGenre(artist,t.genre,t.cycle,game.RivalRules.SkillXp);
                 published++;
                 if (t.ChaptersInArc<t.Arc.length) continue;

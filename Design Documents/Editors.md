@@ -118,7 +118,7 @@ A declined pitch leaves the inbox. Apply the [rejection penalty](Relationships.m
 
 ## Skills
 
-Skills use the [employee progression rules](Employees.md#skills-and-levels). The recovery and work stress rules below apply to player titles. On [rival titles](Publishers.md#rival-series-simulation), Ideation sets Inspiration, Encouragement sets Motivation and Scheduling sets stress once per working week.
+Skills use the [employee progression rules](Employees.md#skills-and-levels). The recovery and work stress rules below apply to player titles. For [rival titles](Publishers.md#ai-editor-targets), overall level sets both weekly capacity and the thresholds for intervention. Encouragement improves Motivation recovery, Ideation improves Inspiration recovery and Scheduling reduces stress from work. Allocate exact percentages of capacity once per working week.
 
 | Skill | What it does |
 | --- | --- |

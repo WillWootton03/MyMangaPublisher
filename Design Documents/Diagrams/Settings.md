@@ -228,7 +228,7 @@ classDiagram
   RivalSeriesSimulator ..> GameSettings : weekly close
 ```
 
-Pass null to clear the override. Resolve the [production rates](../Settings.md#rival-production-difficulty) once at weekly close. [Rival production](Publishers.md#rival-production) multiplies only new points by `Output = points × outputPercent / 100`. Apply `Influence = influencePercent / 100` only to mood and stress penalties. At Normal the defaults give ×1.50 output and 0.40 influence.
+Pass null to clear the override. Resolve the [production rates](../Settings.md#rival-production-difficulty) once at weekly close. [Rival production](Publishers.md#rival-production) multiplies only new points by `Output = points × outputPercent / 100`. Apply `Influence = influencePercent / 100` only to mood and stress penalties. At Normal the defaults give ×1.50 output and 0.40 influence. [Editor targets](../Settings.md#ai-editor-targets) govern the weekly split independently of these sliders. The ±10% arc factor and ±5% final-quality roll occur at arc start and release respectively.
 
 ### Validation and previews
 

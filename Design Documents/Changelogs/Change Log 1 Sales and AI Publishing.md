@@ -24,9 +24,9 @@ Earlier experiments included automatic purchases by all publisher fans, 30% outs
 
 ## AI publishing
 
-**Implemented in Unity.** Rival production now checks the assigned editor’s specialty and calculates one contribution per active title at week end. The player keeps the existing tick and recovery system. See [Publishers](../Publishers.md#rival-series-simulation) for the formula and worked example.
+**Unity baseline at 3456609.** This entry records the fixed conditions, full production budget and ±10% chapter points roll used in that revision. [Change Log 2 AI](Change%20Log%202%20AI.md) describes the approved replacement. The specialist requirement and player tick system carry forward.
 
-| Area | Previous behavior | Current behavior |
+| Area | Previous behavior | Behavior in this revision |
 | --- | --- | --- |
 | [Starting expertise](../Editors.md#starting-genre-expertise) | Ordinary editors started at 10 / 25 / 40 / 55 / 70 in their main genre by tier. | Roll the main rating once from 10–15 / 15–30 / 30–50 / 50–70 / 70–90. Each of the other five starts at 5 / 10 / 15 / 20 / 25 by tier. The three World Preview starters keep 10 in their main genre and 5 elsewhere. |
 | [Eligible editors](../Publishers.md#rival-series-simulation) | A rival could start a title outside the assigned editor’s specialty. | Require the editor’s saved main genre to match the manga. Reject a new mismatch. Keep old mismatched titles and their history without adding points. Players can assign any genre. |

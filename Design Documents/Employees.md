@@ -247,7 +247,7 @@ On hire, add the publisher ID to a short list of employers only if it is new. Al
 
 For editors, this score is the editor–publisher relation. Each month employed grants a base +1 through Relationships. Loyal increases gains. Unmet office needs and refused raises reduce the score. See [relation changes](Relationships.md#employeepublisher-relation).
 
-The [rival staffing plan](Publishers.md#ai-publishers) covers editors only. Track skills, levels and agreed salaries. Assume 100% employee productivity and skip ordinary workplace checks for facilities, mood, stress and burnout. The editor’s skills still set the [rival mangaka’s working conditions](Publishers.md#rival-series-simulation). Apply quality and stress penalties only to affected editors during [temporary overload after relegation](Publishers.md#temporary-overload-after-relegation).
+The [rival staffing plan](Publishers.md#ai-publishers) covers editors only. Track skills, levels and agreed salaries. Assume 100% employee productivity and skip ordinary workplace checks for facilities, mood, stress and burnout. The editor’s level sets [recovery targets](Publishers.md#ai-editor-targets). Support skills affect how much of the week the mangaka needs for recovery. Apply quality and stress penalties only to affected editors during [temporary overload after relegation](Publishers.md#temporary-overload-after-relegation).
 
 ## Shared traits
 

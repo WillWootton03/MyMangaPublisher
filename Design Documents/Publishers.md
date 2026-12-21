@@ -188,20 +188,53 @@ At weekly close, use [Finances](Finances%20and%20Economy.md#bankruptcy) to check
 
 **Implemented in Unity.** The simulator checks the assigned editor’s [saved main genre](Editors.md#starting-genre-expertise) against the manga’s genre at startup and weekly close. A Kodomo specialist cannot start a Shonen title for a rival, even with an open slot. A mismatched title from an older save keeps its history and progress but earns no new points and cannot release until the assignment matches. Players can assign across genres.
 
-Resolve each active rival title once at weekly close. Read the [AI production controls](Settings.md#rival-production-difficulty) once for the batch. See the [change log](Changelogs/Change%20Log%201%20Sales%20and%20AI%20Publishing.md#ai-publishing) for the previous Balanced model.
+**Implemented in the Unity prototype.** [Change Log 2 AI](Changelogs/Change%20Log%202%20AI.md) describes the change from fixed conditions and a chapter points roll. Resolve each eligible rival title once at weekly close. Read [AI production controls](Settings.md#rival-production-difficulty) once per batch.
 
 1. **Arc length.** [Choose and save the chapter count](#rival-arc-length) once at arc start. Apply the usual length penalty to fit before calculating the baseline.
 2. **Arc baseline.** At arc start, save **adjusted points per tick × arc fit × arc factor**. Enter fit as a fraction and draw the arc factor once from 0.90 to 1.10 for arc variation. Keep the per-tick result unrounded.
-3. **Weekly production.** All 8–12 actions from the assigned editor’s overall level produce points. Recompute the following values once from the current editor. Do not simulate individual actions, roll work events, drain moods, reserve recovery ticks or start new burnout breaks. Complete any already active legacy hiatus under its previous recovery rule.
-   - Motivation = max(20, Encouragement). Inspiration = max(20, Ideation). Stress = min(80, 100 − Scheduling).
-   - With skill influence k = 0.40, each mood factor is `1 − 0.0075 × k × (100 − mood)`. Stress subtracts `0.002 × k × stress` from the additive modifier. At these settings, motivation and inspiration each retain at least 70% and stress deducts at most 6.4 percentage points.
-   - Apply [genre expertise, traits and overload](Chapter%20Quality.md#chapter-modifier-values) at full strength. Multiply the locked arc rate by both mood factors and the combined modifier, with a minimum of zero. Multiply by the usable tick count, **1.50** points per tick and the rival difficulty multiplier once. Add only this week’s points to chapter progress.
-   - **Publication.** Only when due, multiply accumulated points by one chapter factor from 0.90 to 1.10 and score with curve B. Save the result. No tick processing, extra weekly rolls or player prompts. Use a separate saved rival random stream.
+3. **Weekly production.** Skip inactive or paused titles. Finish any existing legacy hiatus under its original rule. Use the [editor’s weekly allocation](#ai-editor-targets) to split capacity between production and recovery. The AI makes no per-tick calls, rolls no work events and starts no new burnout breaks.
+   - Score the work against **opening** Motivation, Inspiration and Stress. With influence `k = 0.40`, each mood factor is `1 − 0.0075 × k × (100 − mood)`. Stress subtracts `0.002 × k × stress` from the additive modifier. At the extremes each mood retains 70% and Stress deducts 8 percentage points.
+   - Keep [genre expertise, traits and overload](Chapter%20Quality.md#chapter-modifier-values) at full strength. Use `rate = max(0, lockedRate × motivationFactor × inspirationFactor × (1 + sumOfSignedModifiers))`. Include the stress deduction once. Add `B × p × rate × 1.50 × difficulty` to progress, using the configured output in place of 1.50 on Custom. Apply the week’s condition changes once. Keep fractional progress and conditions.
+   - **Publication.** Bank progress until due. Apply [curve B and one ±5% final-quality roll](Chapter%20Quality.md#rival-chapter-quality). Use a separate saved rival random stream. Save the result before updating history or rewards.
 4. **Quality averages.** Update the arc and series totals and counts at publication. Use the unrounded mean of published chapter scores for each arc or series, including the closing chapter. The baseline serves only to generate scores.
 5. **Genre XP.** Each simulated publication grants the mangaka [genre XP](Mangaka.md#genres) once in the published genre. Generating the arc baseline grants none.
 6. **Everything else.** Popularity, fans, sales, awards and legends follow the same rules as your manga, so the two can be compared directly.
 
-**Normal difficulty check.** Ten ticks, a locked rate of 4, neutral traits and genre modifiers, and all three support skills at 50 give 50 Motivation, 50 Inspiration and 50 stress. Weekly points = 10 × 4 × 0.85 × 0.85 × 0.96 × 1.50 = 41.616. With a release factor of 1, a weekly chapter scores **68%**. Player production and the existing fan thresholds are unchanged.
+### AI editor targets
+
+The assigned editor’s **overall level** sets weekly capacity `B` and target `T`. Levels 1, 6, 12, 18 and 24 unlock 8, 9, 10, 11 and 12 units of capacity respectively. Use `T = 30 + 70 × (level − 1) / 29` from level 1 to 30. Keep the full precision. Motivation and Inspiration should each reach at least T. Stress should stay at or below 100 − T. A title can start on either side of these limits.
+
+| Level | Capacity | Minimum Motivation and Inspiration | Maximum Stress | Balanced production |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 8 | 30 | 70 | 62.5% |
+| 12 | 10 | 56.55 | 43.45 | 70% |
+| 30 | 12 | 100 | 0 | 75% |
+
+**Weekly decision.** Use four continuous shares of one week. Production `p`, Motivation `m`, Inspiration `i` and stress relief `s` sum to 1. Round only for display.
+
+1. **Balanced.** Start with `p = (B − 3) / B` and `m = i = s = 1 / B`. Stay on Balanced until the week opens with either mood below target or stress above its ceiling. Equality alone never triggers the first intervention.
+2. **Recovery.** On a breach set `HasIntervened` on the active series. Fund the deficits and this week’s work costs using the calculation below.
+3. **Maintain.** After intervention, if the week opens within bounds but Balanced would cross a limit, fund just enough recovery to stay within bounds. Otherwise use Balanced. Carry actual conditions and the intervention flag across weeks, chapters, arcs and saves. An editor replacement changes future targets and rates while preserving prior work and conditions.
+
+**Weekly allocation.** Let `M, I, S` be the opening values and `e = B − 8`. Each row gives the signed gap, cost of production and benefit of recovery per unit of capacity. A negative gap represents spare room.
+
+| Condition | Gap d | Work cost c | Recovery R |
+| --- | --- | --- | --- |
+| Motivation | T − M | 1 | 2 + 0.05 × Encouragement + e |
+| Inspiration | T − I | 1 | 2 + 0.05 × Ideation + e |
+| Stress | S − (100 − T) | (1 − scheduling reduction) × (1 − 0.0015 × mangaka genre level) | 4.5 + e |
+
+Scheduling reduction equals `(Scheduling − 50) × 0.002` below 50 and `(Scheduling − 50) × 0.004` at or above 50. For each row the required share is `need(p) = max(0, d + B × p × c) / (B × R)`.
+
+- Choose the largest production share for which `p + sum(need(p)) ≤ 1`. Assign each recovery share its need. A stronger editor can free time for production even when both moods finish exactly at target.
+- If 25% production leaves too little time, set `p = 0.25` and divide the remaining 75% in proportion to the three needs at that share. Carry any shortfall into next week. Never grant points just to hit a target.
+- Close once with `M + B × (m × R_M − p)`, `I + B × (i × R_I − p)` and `S + B × (p × c_S − s × R_S)`. Clamp each to 0–100. This calculation uses fractions of capacity throughout.
+
+**Normal example.** A level 1 editor with Encouragement 50, Ideation 46 and Scheduling 50 starts at 28 Motivation, 31 Inspiration and 75 Stress. With mangaka genre level 0, allocate about 49.769% to production, 16.615% to Motivation, 8.667% to Inspiration and 24.949% to stress relief. Using unrounded shares gives exactly 30, 30 and 70. With a locked rate of 6 and all other modifiers neutral, the title earns 20.9415 points. On a 150-point weekly chapter, a neutral final roll gives **42%**.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **AI recovery and maintenance.** Test the level 1–30 targets, Balanced split, recovery scaling and 25% production minimum over long arcs. Watch for prolonged low output and a permanent advantage at level 30.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **AI final quality.** Test ±5% against ±2%, ±10% and ±15% on the same chapters and seeds. Compare tier pass rates and fan losses near the cutoffs.
 
 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Performance</strong></span> **Rival production trial.** Check specialist assignment, weekly processing, allocation and release spikes against the [performance baseline](Performance.md#rival-production-comparison). Keep the active list and participant references. No per-tick scan or per-week lookup across the whole candidate pool.
 

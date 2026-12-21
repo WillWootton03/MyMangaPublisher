@@ -14,7 +14,7 @@ Each mangaka has:
 - **A passion tag on each skill** (Burning Passion, Passion, Neutral ×2, Dislike, Hate). The tag changes how fast that skill grows and how high its cap can be.
 - **A level in each of the six genres**, raised only by publishing in that genre.
 - **One preferred and one disliked genre**, plus 1–3 traits.
-- **Inspiration, Motivation and stress.** Update each allocated action on player titles. [Rivals](../Publishers.md#rival-series-simulation) set all three from the assigned editor’s skills once per working week.
+- **Inspiration, Motivation and stress.** Update each allocated action on player titles. [Rivals](../Publishers.md#ai-editor-targets) carry all three values forward. Score with opening values, then apply the week’s net changes once.
 - **Personal fans** that follow them from series to series and help determine the asking tier. Average skill sets base pay.
 
 A mangaka goes through these stages over a career:
@@ -49,7 +49,7 @@ flowchart TB
   I -.-> C
 ```
 
-**[Work selection](../Calendar%20and%20Simulation.md#selecting-work).** Skip idle people. Resolve only scheduled actions, then use the weekly batch for downtime and pending burnout. Track actions and ensure no repeated costs. Rivals skip player work and recovery actions. [Publishers](Publishers.md#rival-production) processes their weekly contribution and any remaining break from an older save.
+**[Work selection](../Calendar%20and%20Simulation.md#selecting-work).** Skip idle people. Resolve only scheduled actions, then use the weekly batch for downtime and pending burnout. Track actions and ensure no repeated costs. Rivals skip player work and recovery actions. [Publishers](Publishers.md#rival-production) processes their weekly production and recovery shares and any remaining break from an older save.
 
 **[Performance check](../Performance.md#failure-rules).** Count unique people and recovery weeks. A 100-stress burnout takes ten weeks at −7. Two weeks of writer’s block or illness use −10 per week, once. Count birthday checks, deferred retirements, actual retirements and replacements separately. Reload during a deferred retirement and after closure. Expect zero replacements before closure and exactly one afterward.
 
@@ -271,7 +271,7 @@ Related classes · [Mangaka](#mangaka)
 | [Contracts](../Contracts.md#player-initiated-recruitment) | Read the active agreement and publisher from Contracts. Before opening and submitting a direct player offer, require availability, a prior signing and a positive relation with that publisher. Incoming pitches and counters by the current publisher use their own rules. |
 | [Manga catalog](Manga.md#data-ownership) | Find the current and previous titles by mangaka ID. Read the previous title’s mean from its chapter history for the asking tier. A continuing salary keeps the mangaka under contract between titles. |
 | [Relationships](../Relationships.md#editormangaka-relation-and-xp) | Read the editor–mangaka XP multiplier and the separate mangaka–publisher relation. Apply the burnout penalty once on entry. Read Mentoring from the assigned editor. |
-| [Chapter Quality](../Chapter%20Quality.md#chapter-modifier-values) | Apply stress, moods, traits and genre modifiers once to player production. [Rivals](../Publishers.md#rival-series-simulation) combine a locked arc rate with weekly editor conditions and save one score per release. Preserve relegation overload. |
+| [Chapter Quality](../Chapter%20Quality.md#chapter-modifier-values) | Apply stress, moods, traits and genre modifiers once to player production. [Rivals](../Publishers.md#rival-series-simulation) combine a locked arc rate with opening conditions and the production share and save one score per release. Preserve relegation overload. |
 
 ### Implementation rules
 
@@ -423,7 +423,7 @@ flowchart LR
 | Trends → Mangaka | Trend Chaser and Contrarian change inspiration in the trending genre |
 | Awards → Mangaka | Mangaka of the Year adds 10 motivation |
 | Sales → Mangaka | Decade sales rank the top three titles. Their distinct mangaka earn Legend status. |
-| Mangaka → Chapter Quality | Skills set the arc baseline. Moods, stress, genre level and traits affect player production. Rivals apply editor-derived moods and stress to one weekly contribution. |
+| Mangaka → Chapter Quality | Skills set the arc baseline. Moods, stress, genre level and traits affect player production. Rivals apply opening moods and stress to one weekly contribution. |
 | Mangaka → Contracts | The six-skill mean sets base pay. Personal fans and last quality set the asking tier. Best skill sets preferred prestige. Traits affect duration. Legends cost 10×. Check direct approaches before negotiating. |
 | Mangaka → Sales | [Legend multiplier](../Sales.md#sales-modifiers-and-pricing) is ×5 at chapter quality 70 or above and ×0.5 below 70. |
 | Mangaka → Fans | Below 70, apply the [Legend reversal](../Fans.md#legend-fan-penalty) to projected series and publisher chapter gains. No personal fans accrue from reversed gains. Apply each publisher’s combined [decade fan bonus](../Mangaka.md#publisher-decade-rewards) once. |

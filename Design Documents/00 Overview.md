@@ -42,7 +42,7 @@ Choose a generated or historical world and a separate economic setting. Pitches,
 | Publishing a series | [Manga](Manga.md) · [Story Arcs](Story%20Arcs.md) · [Chapter Quality](Chapter%20Quality.md) · [Contracts](Contracts.md) |
 | Audience and revenue | [Fans](Fans.md) · [Trends](Trends.md) · [Sales](Sales.md) · [Marketing](Marketing.md) · [Change Log 1 Sales and AI Publishing](Changelogs/Change%20Log%201%20Sales%20and%20AI%20Publishing.md) |
 | Company operations | [Offices](Offices.md) · [Research](Research.md) · [Finances and Economy](Finances%20and%20Economy.md) |
-| Competition and events | [Publishers](Publishers.md) · [Events](Events.md) · [Awards](Awards.md) · [Prestige and Progression](Prestige%20and%20Progression.md) |
+| Competition and events | [Publishers](Publishers.md) · [Change Log 2 AI](Changelogs/Change%20Log%202%20AI.md) · [Events](Events.md) · [Awards](Awards.md) · [Prestige and Progression](Prestige%20and%20Progression.md) |
 | Simulation performance | [Performance budgets, debugging and retests](Performance.md) · [Simulation architecture](Diagrams/Calendar%20and%20Simulation.md) |
 | Deferred features and alternatives | [Ideas for Development](Ideas%20for%20Development.md) |
 

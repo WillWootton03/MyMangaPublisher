@@ -275,8 +275,8 @@ flowchart TD
   I3["<b>Story Arcs</b><br/>arc fit, length, repetition"] --> P
   I4["<b>Research</b> and <b>Events</b><br/>bonuses, illness, writer's block"] --> P
   P["<b>Chapter Quality</b> · player production tick<br/>rate × two mood factors × adjusted modifier, minimum zero"]
-  P --> R1["1 · <b>Chapter Quality</b><br/>150 / 270 / 480 target, curve B, 100 only at target"]
-  AI["<b>Rivals</b> · one weekly contribution<br/>apply chapter factor when due"] --> R1
+  P --> R1["1 · <b>Chapter Quality</b><br/>150 / 270 / 480 target · curve B<br/>rivals only · ±5% before rounding<br/>100 only at target"]
+  AI["<b>Rivals</b> · weekly production share<br/>bank points until due"] --> R1
   R1 --> R2["2 · <b>Manga</b><br/>retain prior arc mean · update popularity<br/>include launch bonus once"]
   R2 --> R3["3 · <b>Fans</b><br/>series, publisher only and outside<br/>new titles start with zero followers"]
   R3 --> R4["4 · <b>Sales</b><br/>schedule on outside demand only<br/>cap, apply delay, round · copies × format price"]
@@ -308,7 +308,7 @@ flowchart TD
 
 **Notes**
 - Sales uses specialty, campaign, award, economy, difficulty, Legend and schedule modifiers. One-shots earn chapter rewards and the manga completion relation gain. They skip the arc bonus and arc relation gain.
-- Rivals accumulate [weekly points](../Publishers.md#rival-series-simulation). At release they apply one chapter factor, use the same scoring curve and continue through steps 2–6.
+- Rivals accumulate [weekly points](../Publishers.md#rival-series-simulation). At release they apply curve B, vary the unrounded quality by ±5%, round once and reuse that score in steps 2–6.
 
 ## Series lifecycle: arcs and endings
 
@@ -579,7 +579,7 @@ flowchart TD
   subgraph SIM["Simplified rules"]
     A2["<b>Employees</b><br/>editors only · match the main genre"]
     A3["<b>Research</b><br/>unlocks arrive automatically"]
-    A4["<b>Weekly production</b><br/>arc rate, editor conditions and full budget<br/>apply overload and output once<br/>score only at release"]
+    A4["<b>Weekly production</b><br/>arc rate, opening conditions and work share<br/>settle work and recovery once<br/>score only at release"]
   end
   A1 --> GET
   subgraph GET["How rivals get new titles"]

@@ -3,7 +3,7 @@
 ## Roadmap
 
 1. Seeded rosters and relationships
-2. First publishing test with [mangaka moods and stress](#mangaka-moods-and-stress) and [weekly AI production](#rival-difficulty-test)
+2. First publishing test with [mangaka moods and stress](#mangaka-moods-and-stress) and [weekly AI production](#rival-difficulty-test), including [AI recovery, maintenance and final quality](Changelogs/Change%20Log%202%20AI.md).
 3. First playable year with hiring, contracts and finances
    - **AI editor staffing.** Decide whether to assign an [available specialist](Publishers.md#editor-slot-reservations), hire one or defer the title. Test the standard pool when all matching editors are busy or a new hire exceeds the budget.
 4. Company growth and competition
@@ -102,11 +102,19 @@ In the office scene, use **F2** to select **Publishing test** with debug mode en
 
 ### Rival difficulty test
 
-Open **Esc → Settings → Rival AI**. Game follows the campaign preset. Normal uses 100% difficulty, 150% points per tick and 40% skill influence. Check the [reference calculation](Publishers.md#rival-series-simulation) for 41.616 weekly points and 68% quality. The preview consumes no random draws. Existing chapter progress remains intact. Roster snapshots keep overrides. Earlier versions keep the difficulty multiplier and use the new output and influence defaults.
+**Unity preview.** Open **Esc → Settings → Rival AI**. Game follows the campaign preset. Normal uses 100% difficulty, 150% points per tick and 40% skill influence. The preview starts with the [level 1 example](Publishers.md#ai-editor-targets). Expect 49.77% work, 20.94 points and 42% base quality. Forecasts consume no random draws. The three settings still affect future work in the live game. Roster snapshots keep overrides.
+
+Enable **Debug Mode** with **F3** to test an isolated weekly title. **+ 1 week** runs the same rival week close as the game, leaving the office clock, live roster and live random streams untouched. The preview shows the upcoming week. The result below shows the last chapter’s base quality, actual roll and saved score. The roll uses unrounded quality. Select **Lv 1**, **Lv 12** or **Lv 30** to restart at that level. **Depleted** starts the selected level at 0 / 0 / 100 with the support skills below and holds genre expertise at zero to match the calculator. Normal rival titles keep earning genre XP.
 
 Use Unity Edit Mode `RivalProductionTests` for staffed titles. A rival editor’s main genre must match the series. Check that a Kodomo specialist cannot start a Shonen title even with an open slot. Player assignments can use any genre. See [what changed](Changelogs/Change%20Log%201%20Sales%20and%20AI%20Publishing.md#ai-publishing). For repeatable balance checks, open `AI Editor Comparison.html` beside `Chapter Quality Comparison.html` and `Sales and Fan Comparison.html`. Select Mangaka to see pass rates by tier.
 
-The calculator uses seed 19800101 and a test-only expanded pool of 800 editors for 500 unique specialist assignments across six genre scenarios. The default game has 200 editors. The three starters are excluded from the test. At 150% / 40%, 96.2% of 23,169 weekly chapters reached their tier floor. This fixture excludes real hiring scarcity. Repeat over many seeds, with normal pool sizes, longer campaigns and outside playtesters before accepting the balance. See [High · Performance](Performance.md#rival-production-comparison).
+The fixed-condition calculator uses seed 19800101 and a test-only expanded pool of 800 editors for 500 unique specialist assignments across six genre scenarios. The default game has 200 editors. The three starters are excluded from the test. At 150% / 40%, 96.2% of 23,169 weekly chapters reached their tier floor. This fixture excludes real hiring scarcity. Repeat over many seeds, with normal pool sizes, longer campaigns and outside playtesters before accepting the balance. See [High · Performance](Performance.md#rival-production-comparison).
+
+**AI recovery checks.** Use `Balanced Week Comparison.html` to inspect [AI editor targets](Publishers.md#ai-editor-targets) without random variation. Treat earlier pass rates as baseline data.
+
+- At level 1, start with 0 Motivation, 0 Inspiration and 100 Stress. Set Encouragement 52, Ideation 55, Scheduling 57 and mangaka genre level 0. Expect four weeks at the 25% production minimum, then 55.85% production and closing conditions of 30 / 30 / 70 in week five. Verify that maintenance preserves the targets with 60.83% production in week six.
+- At level 30, verify both moods can reach 100 and stress can reach 0. Reload during recovery and after maintenance. Check that progress, conditions, intervention status and random outcomes survive.
+- Across weekly, biweekly and monthly schedules, confirm one [±5% quality roll](Chapter%20Quality.md#rival-chapter-quality) per AI publication. Check 70% base quality with factors 0.95, 1 and 1.05 for saved scores 67%, 70% and 74%. Player production still draws ±10% per work tick by default.
 
 ## Test boundaries
 

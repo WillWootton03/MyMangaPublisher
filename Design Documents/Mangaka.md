@@ -242,7 +242,7 @@ Loyal and Fickle remain opposites. Ambitious affects contract duration only for 
 
 ## Pace, stress and moods
 
-**Player titles** use the presets and ongoing mood changes below. For [rival titles](Publishers.md#rival-series-simulation), the assigned specialist’s skills set the mangaka’s working conditions once each working week. Use the full tick budget without work costs, recovery ticks or new burnout breaks. Complete an existing break from an older save first.
+**Player titles** use the presets and ongoing mood changes below. [Rivals](Publishers.md#ai-editor-targets) carry Motivation, Inspiration and Stress forward. At weekly close use their opening values to score production, then apply the net costs and recovery once. The editor allocates fractional shares of the week to reach and maintain level-based targets. Complete any existing break from an older save first. Rivals start no new burnout breaks.
 
 **Signing.** Set Inspiration and Motivation from current stress and recent successes and failures. The weights remain open. Use 50 each for controlled tests only. Keep live values across chapters, arcs, new titles under the same agreement and saves. Clamp each to 0–100. Creativity stays fixed at 50 and contributes nothing to production or arc selection.
 

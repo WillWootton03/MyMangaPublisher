@@ -4,12 +4,13 @@ namespace MyMangaPublisher.Gameplay
 {
     public readonly struct ChapterScore
     {
-        public readonly double Raw, TargetPercent, ExactQuality;
+        public readonly double Raw, TargetPercent, ExactQuality, QualityFactor;
         public readonly int Quality;
 
-        internal ChapterScore(double raw, double share, double exact, int quality)
+        internal ChapterScore(double raw, double share, double exact, int quality, double qualityFactor)
         {
             Raw = raw; TargetPercent = share; ExactQuality = exact; Quality = quality;
+            QualityFactor = qualityFactor;
         }
     }
 
@@ -89,7 +90,7 @@ namespace MyMangaPublisher.Gameplay
             return Math.Max(0,rate*inspiration*motivation*(1+modifier));
         }
 
-        public static ChapterScore Score(double raw, ReleaseCycle cycle)
+        public static ChapterScore Score(double raw, ReleaseCycle cycle, double qualityFactor = 1d)
         {
             int target = Maximum(cycle);
             double x = Math.Clamp(raw*100/target,0,100);
@@ -98,8 +99,11 @@ namespace MyMangaPublisher.Gameplay
                 <20 => 3*x, <40 => 60+x-20, <60 => 80+(x-40)/2,
                 <75 => 90+(x-60)/3, _ => 95+(x-75)/5
             };
-            int whole = raw>=target ? 100 : Math.Min(99,(int)Math.Round(quality,MidpointRounding.AwayFromZero));
-            return new ChapterScore(raw,x,quality,whole);
+            // A rival's release roll adjusts curve B before rounding. Raw points stay intact.
+            quality = Math.Clamp(quality * qualityFactor, 0, 100);
+            int whole = (int)Math.Round(quality, MidpointRounding.AwayFromZero);
+            if (raw < target) whole = Math.Min(99, whole);
+            return new ChapterScore(raw,x,quality,whole,qualityFactor);
         }
 
         public static float StressGain(Mangaka artist, Employee editor, Genre genre)

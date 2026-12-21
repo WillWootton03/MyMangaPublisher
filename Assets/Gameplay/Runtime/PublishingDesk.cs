@@ -30,6 +30,7 @@ namespace MyMangaPublisher.Gameplay
         [NonSerialized] internal Mangaka artistCache;
         public int startWeek, dueWeek, lastReleaseWeek, workWeeks, pausedWeeks;
         public bool completed, burnout;
+        public bool hasIntervened;
         public int target, totalQuality;
         public double progress, popularity;
         public List<byte> scores = new();
@@ -130,13 +131,18 @@ namespace MyMangaPublisher.Gameplay
         public Mangaka Artist(MangaTitle t) => t.artistCache ??= game.Mangaka[Guid.Parse(t.artistId)];
         public Employee Editor(MangaTitle t) => t.editorCache ??= game.Employees[Guid.Parse(t.editorId)];
         public int Assigned(Employee e) => assignments.TryGetValue(e,out int count) ? count : 0;
-        public bool Busy(Mangaka artist)
+        public bool Busy(Mangaka artist) => artist.stress >= 100 || AssignedOrResting(artist);
+
+        // Rivals can recover from 100 stress while working. A real assignment or hiatus still blocks them.
+        internal bool AssignedOrResting(Mangaka artist)
         {
-            if (artist.stress>=100 || game.Rivals.Busy(artist)) return true;
+            if (game.Rivals.Busy(artist)) return true;
             foreach (var t in active) if (t.artistId==artist.id) return true;
             foreach (var t in resting) if (t.artistId==artist.id && t.burnout) return true;
             return false;
         }
+
+        internal void StopResting(Mangaka artist) => resting.RemoveAll(old=>old.artistId==artist.id);
 
         void CheckEditor(Employee editor, string publisher)
         {
@@ -166,7 +172,7 @@ namespace MyMangaPublisher.Gameplay
             title.id = game.Random.NextId().ToString("N");
             title.target = StoryRules.StoryTarget(game.Random);
             game.Relations.SignedTitle(artist,publisher);
-            resting.RemoveAll(old=>old.artistId==artist.id);
+            StopResting(artist);
             catalog.Add(title);
             active.Add(title);
             ChangeLoad(editor,1);
@@ -371,7 +377,7 @@ namespace MyMangaPublisher.Gameplay
                 if (t.NeedsArc) Pending ??= t;
                 if (active.Exists(a=>a.artistId==artist.id)) throw new ArgumentException("Multiple active titles for the same mangaka.");
                 CheckEditor(editor,t.publisherId);
-                resting.RemoveAll(old=>old.artistId==artist.id);
+                StopResting(artist);
                 active.Add(t);
                 // The saved mood already includes any overload penalty.
                 assignments[editor] = Assigned(editor)+1;

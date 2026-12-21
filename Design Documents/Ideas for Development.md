@@ -96,7 +96,7 @@ At 300 RP a genre with a true 20% share might appear as 27%. Show the sampled es
 
 ## Additional balance experiments
 
-**Optional rival work schedules.** Test whether an editor’s personality, the mangaka’s moods and stress, and recent chapter quality should influence a weekly choice between production, recovery and a break. Compare quality and burnout against the [current weekly calculation](Publishers.md#rival-series-simulation) using the same seed and assignments. Keep the decision at weekly close and use the separate rival random stream.
+**Optional rival work schedules.** The [approved allocation](Publishers.md#ai-editor-targets) already responds to moods, stress and editor level. Later, test whether personality and recent chapter quality should also affect the split or trigger a break. Compare quality and burnout with the same seed and assignments. Keep the decision at weekly close and use the separate rival random stream.
 
 **Rival pitch selection.** If rivals regularly publish weak titles from pitches the player declined, try [Option C in Editors](Editors.md#declined-pitches). Keep the scouting rules unchanged when comparing it with Option A.
 

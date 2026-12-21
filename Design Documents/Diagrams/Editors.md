@@ -279,7 +279,7 @@ All IDs are `Guid` (`System.Guid`). An `Editor` is the editor role of an `Employ
 | `IsSeniorEditor` | Read-only Boolean. Resolve the team by `TeamId` and compare `team?.SeniorEditorId == EmployeeId`. No team or no appointment returns false. [Teams](../Teams.md#team-leadership) stores the single lead ID. Never save a second flag. |
 | `PitchChance()` | Divide `EditorSlotBook.FreeSlots(editor)` by `Employee.WorkSlots()`. The slot book subtracts assignments and pending reservations once. Follow the [reservation lifecycle](../Publishers.md#editor-slot-reservations) across offers and weeks. Skip the monthly roll at zero free slots. Workaholic only affects overload. |
 | `EffectiveScouting()` | `0.70 × Scouting + 0.30 × expertise in the genre` |
-| `UsableTicks()` | Editor levels 1, 6, 12, 18 and 24 start budgets of 8, 9, 10, 11 and 12 per title. Slots remain separate. |
+| `UsableTicks()` | Editor levels 1, 6, 12, 18 and 24 start budgets of 8, 9, 10, 11 and 12 per title. Players use whole actions. [Rivals](../Publishers.md#ai-editor-targets) split the same capacity by percentage and derive targets from level. Slots remain separate. |
 | `MainGenre` | Saved specialty for rival assignments and pitches. It stays the same as expertise ratings grow. |
 | `GenreExpertise()` | The actual series genre supplies ±20% in Chapter Quality, half of joint arc expertise, 30% of Effective Scouting and the skill for rival length selection. |
 | `WorkStressMultiplier()` | Scheduling at 0, 50, 100 gives ×1.10, ×1 and ×0.80. Interpolate each side separately. |

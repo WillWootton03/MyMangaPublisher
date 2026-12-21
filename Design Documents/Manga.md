@@ -239,6 +239,8 @@ Dynamic worlds generate all titles. Historical worlds introduce about 100–200 
 
 Show pitches in the inbox and series in the catalog with 2D ink covers. Display [estimated arc fit](Editors.md#scouting-forecasts), such as “Tournament 54–68%.” After [fan archival](Fans.md#archiving-a-title), retain identity, status and award records. Store title components in spreadsheets or JSON.
 
+**Active rival titles.** Save `HasIntervened` on the active title, initially false. Keep it after the first [editor intervention](Publishers.md#ai-editor-targets) so a reload or new arc preserves maintenance. Keep conditions on the mangaka. Retain the locked arc rate, banked chapter points, saved rival random state and each published [final quality](Chapter%20Quality.md#rival-chapter-quality). Reuse that score for all release consequences.
+
 ### Paused manga indicator
 
 For every player title, track uninterrupted time with production paused, whatever the cause or delegation setting. As soon as any title has been paused for **more than one game week**, show a blinking red dot beside **Paused manga** with the number of overdue titles. The indicator never pauses the game.

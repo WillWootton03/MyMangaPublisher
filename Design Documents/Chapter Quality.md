@@ -1,13 +1,13 @@
 # Chapter Quality
 
-Score chapters at release. Player titles use the tick formula below. [Rival publishers](Publishers.md#rival-series-simulation) add one weekly contribution using the assigned specialist’s full tick budget. The [default AI settings](Settings.md#rival-production-difficulty) apply 40% of the mood and stress penalties and 150% output before difficulty. Both paths use the same scoring curve.
+Player titles earn points per production tick. [Rivals](Publishers.md#rival-series-simulation) earn one contribution from the production share of each week. The [AI defaults](Settings.md#rival-production-difficulty) apply 40% of the mood and stress penalties and 150% output before difficulty. Both paths score accumulated points with curve B at release.
 
 ## From skills to points
 
 1. Weight the six skills using the genre table. For Seinen, Story 80, Dialogue 70, Art 40, Characters 50, Paneling 30 and Worldbuilding 20 give an effective skill of 68.
 2. Convert effective skill to points per step. Count each main skill below 15 and each secondary skill below 10. Deduct 10% of base points per shortfall in one combined penalty.
 3. Multiply the adjusted rate by final [arc fit](Story%20Arcs.md#calculating-fit) once. Store that **per-production-tick base** on the arc. Changes to the six skills affect the next arc.
-4. The [calendar](Calendar%20and%20Simulation.md#period-processors) advances 12 ticks per week. Only [allocated production ticks](Mangaka.md#pace-stress-and-moods) add points. Other activities can affect later ticks.
+4. The [calendar](Calendar%20and%20Simulation.md#period-processors) advances 12 ticks per week. For the player, only [allocated production ticks](Mangaka.md#pace-stress-and-moods) add points. Other activities can affect later ticks.
 5. At publication score the accumulated total once using [curve B](#modifiers-and-diminishing-returns). Give every released chapter equal weight in arc and series averages.
 
 | Genre | Main (40% each) | Secondary (7.5% each) | Minor (2.5% each) |
@@ -53,7 +53,7 @@ At 10 points per tick and 12 production ticks per week, a monthly title earns 48
 
 For example, at rate 8, both moods 50, stress 50, editor expertise 75, mangaka expertise 20 and no other effects, earn `8 × 0.625 × 0.625 × (1 − 0.10 + 0.10 + 0.03) = 3.21875`. Add to the unrounded title total. Then apply [tick costs](Mangaka.md#pace-stress-and-moods). Recovery never subtracts prior points. A zero-point work tick still counts.
 
-**2D · Option B.** At release set `x = clamp(100 × accumulatedPoints ÷ target, 0, 100)`. Find the band containing x. Quality equals its lower quality endpoint plus the weight times the amount of x above its lower input endpoint. Keep the exact fraction 1/3. If accumulated points reach the full target, return 100. Otherwise round once to the nearest whole percent, halves up, and limit the display and saved score to 99. For example, a calculated 99.6% below target scores 99%. Do not apply another raw cap, mood multiplier or swing.
+**2D · Option B.** At release set `x = clamp(100 × accumulatedPoints ÷ target, 0, 100)`. Find the band containing x. Quality equals its lower quality endpoint plus the weight times the amount of x above its lower input endpoint. Keep the exact fraction 1/3. This gives the unrounded base quality. For player titles, use that value directly. For rivals, apply the final-quality roll below. Clamp to 0–100 and round once to the nearest whole percent, halves up. If accumulated points fall short of the full target, cap the saved and displayed score at 99. For example, a calculated 99.6% below target scores 99%.
 
 | Share of target reached | Chapter quality | Weight within this band |
 | --- | --- | ---: |
@@ -69,6 +69,20 @@ At 50% of the target, quality is 80 + (50 − 40) × 1/2 = 85%. The joins give e
 
 **Save and debug.** [Manga](Manga.md#player-interface-and-saves) owns the locked rate, running points, completed weeks, current allocation and cursor. Save pending decisions and deterministic random state with the clock. Never replay work after reload, a pace change or an editor replacement. Record accrued totals before resetting chapter progress. Only debugging exposes point calculations. Show the player quality percentages.
 
+### Rival chapter quality
+
+At publication, draw one seeded multiplier from **0.95 to 1.05** on the rival stream. Multiply the **unrounded quality from curve B** by that factor before applying the shared rounding and 100% rule. This replaces the former chapter points roll. Keep the separate ±10% arc-start factor locked in the rate. Never reroll on reload or on the intervening weeks of a longer schedule.
+
+| Example | Base quality | Final result |
+| --- | ---: | --- |
+| 45 of 150 points | 70% | 66.5–73.5% before rounding, 67–74% saved at the endpoints |
+| Less than the target | 99.6% | Even a positive roll can save at most 99% |
+| Full target | 100% | 95–100% after the roll and cap |
+
+Use the same saved score for chapter history, arc averages, popularity, sales, fan changes and awards. The modifier is relative to base quality. A 70% chapter can move by 3.5 percentage points.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **AI final quality.** Test ±5% against ±2%, ±10% and ±15% on the same chapters and seeds. Compare tier pass rates and fan losses near the cutoffs.
+
 ### Cap alternatives for later testing
 
 For comparison only, the retired 130% cap test used base 100, ordinary bonuses +40%, traits +10% and research +10%. Capping everything gave 130, exempting traits and research gave 150, and exempting research alone gave 140. Keep these inactive together with the [editor ceiling experiments](Ideas%20for%20Development.md#editor-quality-ceilings).
@@ -82,7 +96,7 @@ For comparison only, the retired 130% cap test used base 100, ordinary bonuses +
 | Stress | Subtract 0.002 per point from the additive factor. Stress 50 gives −10%. |
 | Editor genre expertise E | Add `0.004 × (E − 50)`, bounded to ±20%. Use the manga’s genre. |
 | Mangaka genre expertise | Add 0.0015 per level in the published genre. |
-| Swing | One seeded draw per production tick within ±10%, adjustable from 0 to 10%. No draw on recovery or release. |
+| Player swing | Unity already draws one seeded modifier per production tick, default ±10% and adjustable from 0 to 10%. Recovery and publication draw nothing for the player. |
 | Other effects | Add applicable trait, research and event rates once. Subtract the [editor overload penalty](Editors.md#editor-overload) once. |
 
 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Editor genre expertise.** Each level adds 0.4 percentage points to the production modifier. Compare 0, 25, 50, 75 and 100 (−20%, −10%, 0%, +10%, +20%) against the ±10% alternative. Hold level, title and moods fixed. Check whether a mismatched editor still lets an elite mangaka reach 100 too easily.

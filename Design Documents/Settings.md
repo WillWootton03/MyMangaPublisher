@@ -11,7 +11,7 @@ This document describes configurable game rules. The linked design documents ret
 - **Proposed** marks additions without an approved default. **Unset** means the source supplies no number. **Alternative** and **deferred** choices start inactive. Keep tutorial scripts, hidden information and data integrity rules separate from balance controls.
 - **Calculated values** such as total capacity, annual release counts, monthly payments, example outcomes and cumulative XP are previews. Derive them from their inputs. Do not offer a second independent slider for the same effect.
 
-**New-game customization goal.** Expose every independent design setting at game creation, including starting publisher fans, reader markets, format prices, purchase weights and fan loss controls. Save the resolved configuration with the campaign. Keep mutually dependent percentages valid and show derived values as previews. See [Ideas](Ideas%20for%20Development.md#new-game-settings-and-market-growth) for the future interface. This is a design target, not a claim about the current Unity menu.
+- **[New Game customization](#new-game-customization)** brings all independent settings into the planned starting menu. See [Ideas](Ideas%20for%20Development.md#new-game-settings-and-market-growth) for future market growth options.
 - Apply each preset modifier once. A custom override replaces that field. Display a percentage-point adjustment separately from a multiplier. Store precision until the owning system calls for rounding.
 
 ### Custom game controls
@@ -60,12 +60,60 @@ A campaign save also preserves its locked setup and the effective week of each l
 
 ## Find a system
 
-- **Setup**  [World size and publisher capacity](#world-size-and-publisher-capacity) · [Campaign and calendar](#campaign-and-calendar) · [Tutorial and goals](#tutorial-and-goals)
+- **Setup**  [New Game customization](#new-game-customization) · [World size and publisher capacity](#world-size-and-publisher-capacity) · [Campaign and calendar](#campaign-and-calendar) · [Tutorial and goals](#tutorial-and-goals)
 - **People**  [Employees and recruitment](#employees-and-recruitment) · [Editors and pitches](#editors-and-pitches) · [Teams and delegation](#teams-and-delegation) · [Mangaka](#mangaka) · [Relationships](#relationships)
 - **Publishing**  [Contracts and bidding](#contracts-and-bidding) · [Manga and popularity](#manga-and-popularity) · [Story arcs](#story-arcs) · [Chapter quality and XP](#chapter-quality-and-xp)
 - **Market**  [Fans and reader markets](#fans-and-reader-markets) · [Trends and events](#trends-and-events) · [Sales and rankings](#sales-and-rankings) · [Marketing](#marketing)
 - **Company**  [Research](#research) · [Offices and furniture](#offices-and-furniture) · [Finance and loans](#finance-and-loans) · [Awards and prestige](#awards-and-prestige)
 - **Presets and alternatives**  [Deferred options](#deferred-options) · [Difficulty presets](#difficulty-presets)
+
+## New Game customization
+
+**Planned for the starting menu.** Open **New Game → Customize** before generating the world. Group all independent player-adjustable settings by system. Include the full set of balance sliders, percentage splits, switches and editable tables, even when the player starts from a preset. Keep the [tutorial and demo restrictions](#tutorial-and-goals) visible with a reason for each locked control.
+
+### Editing splits and sliders
+
+- Pair each slider with a numeric field. Show the unit, allowed range, preset value and current value. Support resets for a field, table, system or the entire setup. Allow the player to save and reuse a [custom preset](#values-and-saved-presets).
+- Give each independent split its own controls. For two complementary shares, editing either one updates the other to total 100%. For multi-way percentages, show the running total and explain what needs fixing before starting. Normalize relative weights separately and reject an all-zero set.
+- Include [market size and demographics](#fans-and-reader-markets), starting fans, [roster sizes](#world-size-and-publisher-capacity), tier distributions, [work and recovery](#recovery-and-working-pace), [sales, pricing and fan changes](#sales-and-rankings) and the other systems listed [above](#find-a-system). For example, changing the staffing split below leaves the topic split and the two purchase formulas at their own settings.
+
+### Genre demographics and roster generation
+
+Show the eight reader groups in a table with editable weights and calculated reader counts. Offer historical, even, seeded random and custom distributions. **Even demographics** divides readers among eight groups. **Even genres** gives each of six genres a one-sixth share of each roster.
+
+For audience-based generation, show the table below with an age group and gender selector for each target. Allow the player to edit each row’s primary and secondary percentages, reset a row or randomize the target groups. Keep two distinct groups per row. Randomizing the groups preserves the chosen percentages.
+
+| Genre | Primary group | Primary share | Secondary group | Secondary share |
+| --- | --- | ---: | --- | ---: |
+| Kodomo | Male children | 70% | Female children | 30% |
+| Shonen | Male teens | 70% | Male adults | 30% |
+| Shojo | Female teens | 70% | Female children | 30% |
+| Seinen | Male adults | 70% | Male teens | 30% |
+| Josei | Female adults | 70% | Female teens | 30% |
+| Gekiga | Male elderly | 70% | Female elderly | 30% |
+
+These are the **staffing calculator trial values** for rival publisher focus, editor specialty and mangaka preference. The [release audience](#genre-target-audiences) and [sales rules](#sales-and-rankings) have their own settings. Keep the player’s chosen publisher specialties.
+
+1. Multiply each target group’s starting reader count by its share and add the two results. Divide by the sum of the six weighted audiences. Show the generation shares and projected counts for all three rosters. A group may contribute to several genres.
+2. For example, with the standard 1980 pool, Shonen receives 70% of 2.9 million male teens plus 30% of 1.9 million male adults. Its 2.6 million weighted readers give it 2.6 ÷ 8.81 = **29.51%** of each roster.
+3. Allocate whole counts separately for each roster by largest fractional remainder, breaking ties in table order. Shuffle the assignments with the world seed. Keep every roster’s requested size. Show previews only when the underlying tables are visible.
+
+### Compatibility tables
+
+Let the player edit any eligible cell directly or randomize each table independently. Offer **Good**, **Neutral** and **Bad**. Bad uses the existing Poor rating (−1), Neutral uses the dash (0) and Good gives +1. Keep N/A cells unavailable and preserve genre-exclusive arcs, their automatic Good genre fit and research order.
+
+| Editable table | Example change |
+| --- | --- |
+| [Genre by topic](#genre-by-topic) | Set Fantasy × Shojo from Neutral to Good without changing any other genre. |
+| [Genre by base arc](#genre-by-base-arc) | Change the fit between Tournament and Josei. |
+| [Base arc by topic](#base-arc-by-topic) | Edit the topic ratings for Training independently of its genre ratings. |
+| [Genre arcs for Kodomo, Shonen and Shojo](#genre-arcs-by-topic-for-kodomo-shonen-and-shojo) and [for Seinen, Josei and Gekiga](#genre-arcs-by-topic-for-seinen-josei-and-gekiga) | Change eligible topic ratings for an exclusive arc while keeping its owning genre. |
+
+### Hidden random results
+
+**Randomize** draws a new result for the selected table and immediately hides it. Apply this to demographic groups, genre targets and compatibility tables. Show **Randomized · Hidden** with **Reveal**, **Randomize again** and **Reset**. The player can start the game without revealing anything. Suppress previews, summaries and tooltips that would give away hidden values.
+
+**Reveal** shows the existing result for that table alone so the player can inspect or edit it. Let them hide it again. Opening a tab, changing an unrelated slider or loading a save must never reroll a result. Use the world seed and a separate reroll count per table. Save the resolved tables, overrides and visibility state with the campaign. Preserve the [existing validation and save rules](#settings-lookup-and-validation).
 
 ## World size and publisher capacity
 
@@ -135,7 +183,7 @@ The proposed pool sizes are independent test inputs. Ten tier 5 rivals could the
 | [Rival relocation](Publishers.md#rival-office-moves) | 14D · C. Random delay of 1–3 months, equally likely | Set minimum and maximum whole months. Change editor limits immediately. Apply lease and rent changes at the move. |
 | Rival closure | Prestige 1 only after 4 consecutive negative weeks. Replacement starts at 1 | Return staff and mangaka to pools, discontinue titles, archive records and clear debts. No inherited fans. |
 | [Rival personalities](Publishers.md#rival-personality-selection) | 14C · A. Safe, Niche, Trend Chaser and Talent Hunter enabled at 25% each | One checkbox per supported style. Require at least one. Preview 100% ÷ enabled count. Save the selection for replacement rivals. Independent of difficulty. |
-| [Rival production](Publishers.md#rival-series-simulation) | 150% points, 40% support skill influence, separate arc and chapter factors of 0.90–1.10 | Require matching editor specialty. Resolve all 8–12 actions once per week with fixed working conditions. Score only at publication. |
+| [Rival production](Publishers.md#rival-series-simulation) | 150% points, 40% influence, ±10% locked arc rate, ±5% final quality | Require matching editor specialty. Split weekly capacity by percentage at close. Score once at publication. |
 | [Rival arc length](Publishers.md#rival-arc-length) | 14E · B, testing. 20% at skill 0, 90% at skill 100 | Interpolate linearly using editor genre expertise. Roll once at arc start. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> Balance flag — compare fit penalties by skill, arc type and schedule. |
 | Rival pitch minimums | See editor threshold table | Only applies to pitches declined by the player. Regular rival pitches use the shared monthly roll. |
 
@@ -871,6 +919,8 @@ Rules in [Manga](Manga.md) · [Contracts](Contracts.md) · [Awards](Awards.md) �
 
 ### Genre target audiences
 
+These are the targets for published titles. See [roster generation](#genre-demographics-and-roster-generation) for the separate staffing trial.
+
 | Genre | Target audience |
 | --- | --- |
 | Kodomo | Male and female children |
@@ -1013,7 +1063,7 @@ Rules in [Story Arcs](Story%20Arcs.md) · [Manga](Manga.md) · [Research](Resear
 | -2 | 66% |
 | -3 | 60% |
 
-The five compatibility tables are advanced data settings. A dash means neutral. Keep N/A combinations unavailable. Changing a rating affects future fit calculations. Preserve the fit already locked for a running arc.
+The five compatibility tables are advanced data settings. The planned [New Game controls](#compatibility-tables) support manual edits and [hidden random results](#hidden-random-results). A dash means neutral. Keep N/A combinations unavailable. Changing a rating affects future fit calculations. Preserve the fit already locked for a running arc.
 
 ### Genre by topic
 
@@ -1152,7 +1202,7 @@ Rules in [Chapter Quality](Chapter%20Quality.md) · [Mangaka](Mangaka.md) · [Ed
 | Points per step | At skill S ≤10 use 0.5 + 0.05 × S. Above 10 use S ÷ 10. | Apply before threshold penalties. A break produces zero. |
 | Low skill penalty | −10% per main skill below 15 or secondary below 10 | Apply once with arc fit to lock a per-tick rate. |
 | [Player chapter production](Chapter%20Quality.md#modifiers-and-diminishing-returns) | Full precision, minimum zero per production tick | Rate × both mood factors × (1 + signed modifiers). Add once, retain progress on pause. |
-| Scoring | 2C and 2D, B for both | No production sizes or raw cap. Map the share of the schedule target through the quality bands once at publication. Reserve 100 for reaching the full raw target. Below it round halves up and cap at 99. |
+| Scoring | 2C and 2D, B for both | No production sizes or raw cap. Apply curve B once at publication. For rivals multiply unrounded quality by 0.95–1.05. Clamp to 0–100, round halves up and cap at 99 below target. |
 | Specialist scores | 70% current Art or Characters skill + 30% overall score | Use pre-XP ratings. Save annual fractional sums and chapter count for awards. |
 | Base production skill XP | 100 per scheduled week at publication, 600 per one-shot | Delays add no XP. Split 70% using genre weights, 30% equally among all six skills. |
 | Growth order | A · Base skill share × (1 + passion + genre preference + Mentoring) × relation multiplier × learning trait multiplier | Use signed decimal bonuses. Apply each factor once, preserve fractions and respect [skill caps](Mangaka.md#growth). |
@@ -1186,7 +1236,7 @@ Rules in [Chapter Quality](Chapter%20Quality.md) · [Mangaka](Mangaka.md) · [Ed
 | Stress | Subtract 0.002 per point from the additive factor. Stress 50 gives −10%. |
 | Editor genre expertise E | Add `0.004 × (E − 50)`, bounded to ±20%. Use the manga’s genre. |
 | Mangaka genre expertise | Add 0.0015 per level in the published genre. |
-| Swing | One seeded draw per production tick within ±10%, adjustable from 0 to 10%. No draw on recovery or release. |
+| Player swing | Unity already draws one seeded modifier per production tick, default ±10% and adjustable from 0 to 10%. Recovery and publication draw nothing for the player. |
 | Other effects | Add applicable trait, research and event rates once. Subtract the [editor overload penalty](Editors.md#editor-overload) once. |
 
 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Editor genre expertise.** Each level adds 0.4 percentage points to the production modifier. Compare 0, 25, 50, 75 and 100 (−20%, −10%, 0%, +10%, +20%) against the ±10% alternative. Hold level, title and moods fixed. Check whether a mismatched editor still lets an elite mangaka reach 100 too easily.
@@ -1928,13 +1978,33 @@ Read the following three controls once for all [active rival titles](Publishers.
 | Points per tick | 50–200% | 150% | 150% | 150% |
 | Skill influence | 0–100% | 40% | 40% | 40% |
 
-Skill influence scales only the two mood penalties and the stress deduction. A value of 0 removes these penalties. At 100% they have the same strength as the player formula. Genre expertise, work capacity, player actions and scores already published stay unchanged. The old rival cost and recovery controls retire with the weekly drain model. Earlier snapshots retain their difficulty multiplier and adopt the trial defaults.
+Skill influence scales only the two mood penalties and the stress deduction. A value of 0 removes these penalties. At 100% they have the same strength as the player formula. Genre expertise, work capacity, player actions and scores already published stay unchanged. The weekly allocation uses its own recovery rates below. These three sliders only affect the points calculation. Earlier snapshots retain their difficulty multiplier and adopt the trial defaults.
 
-Multiply only the new contribution by both points controls. The default effective rates are ×1.125, ×1.50 and ×1.875 respectively. The preview uses 40 base points and three support ratings of 50. See the [worked example](Publishers.md#rival-series-simulation).
+Multiply only the new contribution by both points controls. The default effective rates are ×1.125, ×1.50 and ×1.875 respectively. The [Unity preview](Prototype.md#rival-difficulty-test) uses the [level 1 recovery example](Publishers.md#ai-editor-targets). In Debug Mode, step the sample forward to compare the next week's allocation with the previous chapter's final quality.
 
 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Performance</strong></span> **Rival AI controls.** Profile both ordinary and release weeks with all presets, resets and saved overrides. See [Performance](Performance.md#rival-production-comparison).
 
 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Rival difficulty trial.** Keep these defaults provisional. Track pass rates by mangaka tier, fan losses, rival market share, specialist scarcity and the difference from player outcomes across long campaigns and external playtests.
+
+### AI editor targets
+
+Approved prototype values for the [weekly calculation](Publishers.md#ai-editor-targets). Keep these separate from the existing three sliders and player work presets.
+
+| Setting | Test value |
+| --- | --- |
+| Capacity B | 8 / 9 / 10 / 11 / 12 at editor levels 1 / 6 / 12 / 18 / 24 |
+| Motivation and Inspiration minimum T | 30 + 70 × (level − 1) / 29, from 30 to 100 |
+| Stress maximum | 100 − T, from 70 to 0 |
+| Balanced shares | Production (B − 3) / B, each recovery 1 / B |
+| Recovery and maintenance | Use exact shares. Preserve at least 25% production. |
+| Work costs per capacity unit | 1 Motivation, 1 Inspiration and 1 Stress adjusted for Scheduling and mangaka genre level |
+| Recovery per capacity unit | 2 + 0.05 × relevant skill + (B − 8) for each mood, 4.5 + (B − 8) for stress relief |
+| Rival arc rate | ±10% once at arc start |
+| [Rival chapter quality](Chapter%20Quality.md#rival-chapter-quality) | ±5% once after curve B and before rounding |
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **AI recovery and maintenance.** Check time to target, output while recovering and sustainable quality across editor levels. Vary starting conditions, recovery scaling and the 25% minimum.
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **AI final quality.** Test ±5% against ±2%, ±10% and ±15% on the same chapters and seeds. Compare tier pass rates and fan losses near the cutoffs.
 
 ## Difficulty presets
 

@@ -10,49 +10,27 @@ namespace MyMangaPublisher.Offices
         enum DirectoryMenu { None, Role, Range, Sort }
         const int SortX = 85, RangeX = 526, RoleX = 391;
         DirectoryMenu directoryMenu;
-        static readonly string[] Departments = { "All roles", "Editors", "Marketers", "Researchers" };
-        static readonly string[] Sections = { "Employees", "Mangaka", "Publishers" };
-
-        void DrawSeedControls()
+        static readonly string[] Departments = { "Editors", "Marketers", "Researchers" };
+        static readonly (string label, RosterPool pool)[] Sections =
         {
-            var settings = office.World.Settings;
-            bool test = settings.mode == RosterMode.PublishingTest;
-            Line(20,-27,78,"Seed",16,true);
-            seedText = DirInput(Dir(75,-31,161,36),seedText,11,"Enter an integer");
-            bool valid = int.TryParse(seedText,out int seed);
-            if (DirButton(Dir(244,-31,102,36),"Replay",false,valid)) LoadRoster(seed,settings.mode);
-            if (DirButton(Dir(354,-31,120,36),"Test seed"))
-                LoadRoster(GameSettings.TestSeed,RosterMode.PublishingTest,true);
-            if (DirButton(Dir(482,-31,117,36),"New seed"))
-                LoadRoster(Guid.NewGuid().GetHashCode(),settings.mode);
-            if (DirButton(Dir(610,-31,120,36),"New start",choosingStart,valid))
-            {
-                choosingStart = !choosingStart;
-                startMain = settings.IsStart ? settings.mainGenre : Genre.Shonen;
-                startSecondary = settings.IsStart ? settings.secondaryGenre : Genre.Kodomo;
-            }
-            if (DirButton(Dir(738,-31,138,36),"Publishing test",test,valid) && !test)
-                LoadRoster(seed,RosterMode.PublishingTest);
-            bool preview = settings.mode == RosterMode.WorldPreview;
-            if (DirButton(Dir(884,-31,136,36),"World preview",preview,valid) && !preview)
-                LoadRoster(seed,RosterMode.WorldPreview);
-            Box(Dir(20,18,1000,1),skin.Edge);
-        }
+            ("My staff", RosterPool.MyStaff), ("Available", RosterPool.Employees),
+            ("Mangaka", RosterPool.Mangaka), ("Publishers", RosterPool.Publishers)
+        };
 
         void DrawFilters()
         {
-            bool staff = search.Pool == RosterPool.Employees;
+            bool staff = search.Pool is RosterPool.Employees or RosterPool.MyStaff;
             string query = DirInput(Dir(20,30,staff ? 362 : 526,38),search.Query,48,"Search by name or role");
             bool changed = query != search.Query;
             search.Query = query;
             if (staff) DropdownButton(DirectoryMenu.Role,Dir(RoleX,30,155,38),Departments[RoleIndex]);
             for (int i = 0; i < Sections.Length; i++)
             {
-                var pool = (RosterPool)i;
-                if (DirButton(Dir(574+i*151,30,144,38),Sections[i],pool == search.Pool) && pool != search.Pool)
+                var (label,pool) = Sections[i];
+                if (DirButton(Dir(556+i*117,30,112,38),label,pool == search.Pool) && pool != search.Pool)
                 {
-                    search.Reset(pool);
-                    changed = true;
+                    ResetDirectory(pool);
+                    return;
                 }
             }
 
@@ -73,15 +51,78 @@ namespace MyMangaPublisher.Offices
             changed |= min != search.Minimum || max != search.Maximum;
             search.Minimum = min;
             search.Maximum = max;
-            if (DirButton(Dir(902,79,118,36),"Reset filters"))
+            int count=search.Ranges.Count;
+            if (DirButton(AddFilterButton,count==0 ? "Add filters" : $"Add filters ({count})"))
             {
-                search.Reset(search.Pool);
-                changed = true;
+                if (search.AddFilter()) changed=true;
+                showingFilters=true;
             }
             if (changed) FilterRoster();
         }
 
-        int RoleIndex => search.Department.HasValue ? 1+(int)search.Department.Value : 0;
+        bool showingFilters;
+        Rect AddFilterButton => Dir(895,79,125,36);
+        int RangeRows => Math.Max(1,Math.Min(11,search.Ranges.Count));
+        int RangeColumns => Math.Max(1,(search.Ranges.Count+10)/11);
+        Rect SummaryBounds => Dir(1020-292*RangeColumns,115,292*RangeColumns,81+RangeRows*32);
+        Rect RangeRow(int index) => Dir(1028-292*RangeColumns+292*(index/11),157+32*(index%11),276,30);
+
+        bool HandleFilterSummary()
+        {
+            var e=Event.current;
+            if (directoryMenu!=DirectoryMenu.None) { showingFilters=false; return false; }
+            if (e.type!=EventType.Repaint && !e.isMouse) return false;
+            if (Hot(AddFilterButton)) showingFilters=true;
+            else if (!Hot(SummaryBounds)) showingFilters=false;
+            if (!showingFilters || !Hot(SummaryBounds) || e.type!=EventType.MouseDown) return false;
+            if (e.button==0)
+            {
+                GUI.FocusControl(null);
+                int remove=-1;
+                for(int i=0;i<search.Ranges.Count;i++)
+                    if (Hot(RangeRow(i))) { remove=i; break; }
+                if (remove>=0 || Hot(Dir(906,122,103,29)) && (search.Ranges.Count>0 || search.HasBounds))
+                {
+                    if (remove>=0) search.RemoveFilter(remove);
+                    else search.ClearFilters();
+                    office.Sound?.PlayEffect("ui_key");
+                    FilterRoster();
+                }
+            }
+            e.Use();
+            return true;
+        }
+
+        void DrawFilterSummary()
+        {
+            if (!showingFilters || Event.current.type!=EventType.Repaint) return;
+            var panel=SummaryBounds;
+            FramedBox(panel,skin.Edge,skin.Paper,S,4*S);
+            int left=1032-RangeColumns*292;
+            Line(left,122,159,"Active filters",16,true);
+            if (search.Ranges.Count>0 || search.HasBounds)
+            {
+                var clear=Dir(906,122,103,29);
+                Box(clear,Hot(clear) ? skin.Hover : skin.Card,3*S);
+                skin.Text(clear,"Clear all",14*S,skin.Ink);
+            }
+            for (int i=0;i<search.Ranges.Count;i++)
+            {
+                var row=RangeRow(i);
+                var range=search.Ranges[i];
+                Box(row,Hot(row) ? skin.Hover : skin.Card,3*S);
+                skin.Symbol(new Rect(row.xMax-24*S,row.y+7*S,16*S,16*S),Icon.Close,skin.Ink);
+                row.xMin+=7*S; row.xMax-=29*S;
+                skin.Text(row,range.Summary,15*S,skin.Ink,false,TextAnchor.MiddleLeft);
+            }
+            if (search.Ranges.Count==0) Line(left,157,260,"No saved ranges",15);
+            string help=search.Error ?? (search.HasBounds ?
+                $"Preview   {search.Filter.Label}   {(search.Minimum.Length==0 ? "0" : search.Minimum)} to {(search.Maximum.Length==0 ? "any" : search.Maximum)}" :
+                search.Ranges.Count==0 ? "Enter a minimum or maximum first." : "Select a range to remove it.");
+            Line(left,160+RangeRows*32,292*RangeColumns-24,help,14);
+        }
+
+        int RoleIndex => search.Department.HasValue ? (int)search.Department.Value : 0;
         int MenuCount => directoryMenu == DirectoryMenu.Role ? Departments.Length :
             search.Fields.Count + (directoryMenu == DirectoryMenu.Sort ? 1 : 0);
         int MenuRows => MenuCount <= 12 ? MenuCount : (MenuCount+1)/2;
@@ -103,8 +144,7 @@ namespace MyMangaPublisher.Offices
 
         void DropdownButton(DirectoryMenu which, Rect r, string label)
         {
-            Box(r,directoryMenu == which ? skin.Accent : skin.Edge,skin.Radius*S);
-            Box(Inset(r,1),Hot(r) ? skin.Hover : skin.Card,skin.Radius*S);
+            FramedBox(r,directoryMenu == which ? skin.Accent : skin.Edge,Hot(r) ? skin.Hover : skin.Card,S,skin.Radius*S);
             var text = r;
             text.xMin += 10*S;
             text.xMax -= 27*S;
@@ -119,6 +159,7 @@ namespace MyMangaPublisher.Offices
 
         public bool DismissRosterDropdown()
         {
+            showingFilters=false;
             if (directoryMenu == DirectoryMenu.None) return false;
             directoryMenu = DirectoryMenu.None;
             return true;
@@ -137,9 +178,10 @@ namespace MyMangaPublisher.Offices
                     switch (directoryMenu)
                     {
                         case DirectoryMenu.Role:
-                            search.Department = i == 0 ? (Role?)null : (Role)(i-1);
+                            search.Department = (Role)i;
                             break;
                         case DirectoryMenu.Range:
+                            if (i!=search.FilterIndex) search.Minimum=search.Maximum="";
                             search.FilterIndex = i;
                             break;
                         case DirectoryMenu.Sort:

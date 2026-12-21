@@ -15,7 +15,8 @@ namespace MyMangaPublisher.Gameplay
         static bool InHiringRange(Publisher company, Employee editor) =>
             editor.tier == company.tier || editor.tier == company.tier-1;
 
-        bool HasSlot(Employee editor) => !loads.TryGetValue(editor,out int count) || count < editor.Slots;
+        public int Assigned(Employee editor) => loads.TryGetValue(editor,out int count) ? count : 0;
+        bool HasSlot(Employee editor) => Assigned(editor) + (game.Year?.Reserved(editor) ?? 0) < editor.Slots;
 
         internal void RecruitOpeningStaff()
         {
@@ -72,12 +73,12 @@ namespace MyMangaPublisher.Gameplay
             {
                 if (e.openingCandidate || !string.IsNullOrEmpty(e.employer) || e.tier!=tier ||
                     e.mainGenre!=specialty || !Qualified(company,e,genre) || !HasSlot(e)) continue;
-                long pay = e.BenchmarkCents(game.Settings);
+                long pay = e.WeeklyBenchmarkCents(game.Settings);
                 if (pay<=remaining) best.Consider(e,rank,e.expertise[(int)genre],pay,false);
             }
         }
 
-        Employee Staff(Publisher company, Genre genre)
+        internal Employee Staff(Publisher company, Genre genre, bool hire = true)
         {
             var market = game.Market;
             int count = 0;
@@ -90,13 +91,15 @@ namespace MyMangaPublisher.Gameplay
                 if (assigned>e.Slots) return null;
                 count++;
                 payroll += e.salaryCents;
-                if (assigned==e.Slots || !InHiringRange(company,e) || !Qualified(company,e,genre)) continue;
+                if (!HasSlot(e) || !InHiringRange(company,e) || !Qualified(company,e,genre)) continue;
                 int rank = e.mainGenre==genre ? company.tier-e.tier : 4;
                 best.Consider(e,rank,e.expertise[(int)genre],e.salaryCents,true);
             }
             // Existing specialists outrank hires. An existing substitute can still compete at the staff cap.
             if (best.Specialist || count>=company.tier*10) return best.editor;
-            long remaining = Math.Min(company.cashCents,company.openingSalaryBudgetCents-payroll);
+            // Both limits cover a full year. Compare all offers and commitments in weekly cents.
+            long remaining = Math.Min(company.cashCents / Employee.PayWeeks,
+                company.openingSalaryBudgetCents / Employee.PayWeeks - payroll);
             SearchMarket(company,genre,company.tier,genre,2,remaining,ref best);
             if (!best.Specialist && company.tier>1)
                 SearchMarket(company,genre,company.tier-1,genre,3,remaining,ref best);
@@ -106,7 +109,7 @@ namespace MyMangaPublisher.Gameplay
                 for (int i=0; i<RosterMarket.GenreCount; i++)
                     if (i!=(int)genre) SearchMarket(company,genre,company.tier,(Genre)i,4,remaining,ref best);
 
-            if (best.editor!=null && !best.employed) game.Employ(best.editor,company);
+            if (hire && best.editor!=null && !best.employed) game.Employ(best.editor,company);
             return best.editor;
         }
     }

@@ -137,9 +137,12 @@ namespace MyMangaPublisher.Gameplay
                     continue;
                 }
                 ProduceWeek(t,artist,assigned,rates);
+                t.workedWeek=week;
                 if (t.workWeeks<t.Weeks) continue;
                 double qualityFactor=random.Range(9500,10500)/10000d;
+                double prior = t.ArcQuality;
                 t.Record(week,ChapterProduction.Score(t.progress,t.cycle,qualityFactor),artist);
+                game.Year?.Sell(t,prior);
                 ChapterProduction.AwardGenre(artist,t.genre,t.cycle,game.RivalRules.SkillXp);
                 published++;
                 if (t.ChaptersInArc<t.Arc.length) continue;
@@ -166,6 +169,17 @@ namespace MyMangaPublisher.Gameplay
                 finished.Clear();
             }
             return published;
+        }
+
+        internal void Stop(MangaTitle t)
+        {
+            if (!active.Remove(t)) return;
+            t.completed=true;
+            t.progress=0;
+            t.workWeeks=0;
+            game.Market.SetAvailable(game.Publishing.Artist(t),true);
+            var editor=game.Publishing.Editor(t);
+            if (--loads[editor]==0) loads.Remove(editor);
         }
 
         internal MangaTitle[] Export() => catalog.ToArray();

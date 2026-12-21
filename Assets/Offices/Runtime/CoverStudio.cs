@@ -186,7 +186,7 @@ namespace MyMangaPublisher.Offices
             Box(Dir(20,533,1000,1),skin.Edge);
             string topics = StoryRules.Topics[CoverTopic];
             if (OtherTopic>=0) topics += " + "+StoryRules.Topics[OtherTopic];
-            Line(20,557,457,$"{CoverGenre}    /    {topics}",15,true);
+            Line(20,557,457,$"{CoverGenre}     {topics}",15,true);
             if (DirButton(Dir(496,548,171,49),"Randomize"))
             {
                 editingCover = covers.Generate(coverRoll,CoverGenre,CoverTopic,OtherTopic);
@@ -247,7 +247,7 @@ namespace MyMangaPublisher.Offices
                 if (DirButton(Dir(788+i*79,150,74,34),i==0 ? "Top" : i==1 ? "Base" : "Hide",art.titleBand==i))
                     art.titleBand=i;
             Line(722,206,178,"Layers",18,true);
-            Line(900,206,120,$"{layer+1} / {layers.Count}",15,false,true);
+            Line(900,206,120,$"{layer+1} of {layers.Count}",15,false,true);
             if (layers.Count==0) { Line(722,249,299,"Choose an element to add it."); return; }
             if (DirButton(Dir(722,245,40,36),"<")) SetLayer(layer<=0 ? layers.Count-1 : layer-1);
             if (DirButton(Dir(980,245,40,36),">")) SetLayer((layer+1)%layers.Count);
@@ -261,7 +261,7 @@ namespace MyMangaPublisher.Offices
             if (DirButton(Dir(722,343,96,36),"Back",false,layer>0)) Reorder(-1);
             if (DirButton(Dir(823,343,96,36),"Forward",false,layer+1<layers.Count)) Reorder(1);
             if (DirButton(Dir(924,343,96,36),"Flip")) item.flip = !item.flip;
-            if (DirButton(Dir(722,396,105,35),$"Part {colorPart+1}/{item.slots.Length}",false,item.slots.Length>1))
+            if (DirButton(Dir(722,396,105,35),$"Part {colorPart+1} of {item.slots.Length}",false,item.slots.Length>1))
                 colorPart = (colorPart+1)%item.slots.Length;
             item.slots[colorPart] = Swatches(399,item.slots[colorPart]);
             if (DirButton(Dir(722,464,143,40),"Remove"))

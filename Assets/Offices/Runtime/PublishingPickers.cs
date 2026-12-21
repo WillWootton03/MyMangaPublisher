@@ -21,7 +21,9 @@ namespace MyMangaPublisher.Offices
         // Opening knowledge until the publisher's research ledger is live.
         bool Known(int index)
         {
-            if (allChoices || index<0) return true;
+            if ((allChoices && office.DebugMode) || index<0) return true;
+            if (office.World.Year is FirstYear year)
+                return picking==PublishPick.Genre ? year.Known((Genre)index) : year.Known(index);
             if (picking==PublishPick.Genre) return OpeningKnowledge((Genre)index);
             return DemoTopic(index);
         }
@@ -33,7 +35,9 @@ namespace MyMangaPublisher.Offices
 
         public bool DismissPublishingLayer()
         {
-            if (filterDraft!=null) filterDraft = null;
+            if (researchChoice!=null) researchChoice=null;
+            else if(agreementMenu || scheduleMenu) agreementMenu=scheduleMenu=false;
+            else if (filterDraft!=null) filterDraft = null;
             else if (choosingOrder) choosingOrder = false;
             else if (picking!=PublishPick.Closed) picking = PublishPick.Closed;
             else if (editingCover!=null) CloseStudio(false);
@@ -42,8 +46,11 @@ namespace MyMangaPublisher.Offices
             return true;
         }
 
+        bool SecondaryAvailable => office.World.Year?.Data.secondTopics==true || office.DebugMode && allChoices;
+
         void ShowChoices(PublishPick field)
         {
+            if (field==PublishPick.Secondary && !SecondaryAvailable) return;
             picking = field;
             pickPage = 0;
             pickRows.Clear();
@@ -66,8 +73,14 @@ namespace MyMangaPublisher.Offices
             var rect = Dir(524,y,width,38);
             Box(rect,skin.Edge,skin.Radius*S);
             Box(Inset(rect,1),enabled && Hot(rect) ? skin.Hover : skin.Card,skin.Radius*S);
+            if (!enabled)
+            {
+                Box(Inset(rect,1),Color.Lerp(skin.Paper,skin.Edge,.2f),skin.Radius*S);
+                skin.Text(Dir(536,y+5,width-50,28),value,14*S,Color.Lerp(skin.Ink,skin.Card,.32f),false,TextAnchor.MiddleLeft);
+                skin.Symbol(Dir(524+width-25,y+11,14,15),Icon.Lock,skin.Ink);
+                return;
+            }
             Line(536,y+5,width-50,value,15);
-            if (!enabled) return;
             var arrow = Dir(524+width-25,y+12,12,13);
             var transform = GUI.matrix;
             GUIUtility.RotateAroundPivot(90,arrow.center);
@@ -112,17 +125,16 @@ namespace MyMangaPublisher.Offices
             string label = secondaryTopic ? "Second topic" : picking.ToString();
             int selected = picking switch
             {
-                PublishPick.Editor => selectedTitle==null ? editorIndex : editors.IndexOf(desk.Editor(selectedTitle)),
+                PublishPick.Editor => selectedTitle==null ? editorIndex : selectedTitle.vacant ? -1 : editors.IndexOf(desk.Editor(selectedTitle)),
                 PublishPick.Mangaka => artistIndex,
                 PublishPick.Genre => (int)draftGenre,
                 PublishPick.Topic => primary,
                 _ => secondary
             };
             var area = Dir(30,-25,980,610);
-            if (Event.current.type==EventType.MouseDown && !Hot(area))
+            if (ClickedOutside(area))
             {
                 DismissPublishingLayer();
-                Event.current.Use();
                 return;
             }
             Box(area,skin.Edge,skin.Radius*S);
@@ -149,14 +161,14 @@ namespace MyMangaPublisher.Offices
                 var rect = Dir(54+slot%columns*width,91+slot/columns*59,width-10,49);
                 if (DirButton(rect,name,valid && selected==i,valid)) { SelectChoice(i); return; }
             }
-            if (DirButton(Dir(55,523,250,38),allChoices ? "Use demo research" : "Test all research"))
+            if (office.DebugMode && DirButton(Dir(55,523,250,38),allChoices ? "Use demo research" : "Test all research"))
             {
                 allChoices = !allChoices;
                 if (!allChoices)
                 {
                     if (!OpeningKnowledge(draftGenre)) draftGenre = OpeningGenre;
                     if (!DemoTopic(primary)) primary = fantasy;
-                    if (!DemoTopic(secondary) || secondary==primary) secondary = -1;
+                    if (!SecondaryAvailable || !DemoTopic(secondary) || secondary==primary) secondary=-1;
                     RefreshArtwork();
                 }
                 ShowChoices(picking);

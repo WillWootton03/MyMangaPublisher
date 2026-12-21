@@ -9,7 +9,7 @@ This system sets up a new game and guides the player through it.
 - **New-game setup.**
   - **World:** Dynamic (all generated) or Historical (fictional counterparts at their real times).
   - **Economy:** Dynamic (random booms and recessions) or Historical (scheduled events). It is chosen separately from the world.
-  - **Rivals:** 4–10.
+  - **Rivals:** 10–200.
   - **Company:** a name, a logo and two specialty genres, then three starting topics.
   - **Difficulty:** Easy, Normal, Hard or Custom.
 
@@ -26,7 +26,7 @@ This system sets up a new game and guides the player through it.
   - It includes guided one-shot negotiations, an $11,000 gift after the first one-shot and a scripted Superhero pitch that teaches research.
   - The [qualifying Mission 10 one-shot](../Contracts.md#tutorial-serialization-hold) reserves its mangaka. Show the invitation the week after both Superhero research and qualification. For sales alone, wait for month close.
   - It ends when every mission is done, the player fails the research setup, or the 1990s begin.
-- **Demo.** The tutorial is mandatory, on Normal with a Dynamic world and five rivals. Genres are locked to Shonen and Kodomo, and marketing is off.
+- **Demo.** The tutorial is mandatory, on Normal with a Dynamic world and 10–200 rivals. Genres are locked to Shonen and Kodomo, and marketing is off.
 - **Achievements.** Seven, tracked automatically. None blocks progress.
 
 ---
@@ -81,7 +81,7 @@ classDiagram
 | World and difficulty | [Settings](../Settings.md#difficulty-presets) owns the saved setup, presets, overrides and validation. Read world, economy, rivals and dates through `GameSettings.Setup`. Read costs, rent, sales, fans, loan terms, research output, work stress and skill XP independently. |
 | Starting knowledge | Enforce distinct specialties. [Research](../Research.md#starting-knowledge) defines the three topic choices and the neutral fallback. Reserve Superhero during the tutorial. Set knowledge before [starting fans](../Fans.md#starting-topic-distribution). |
 | Starting staff | Call `EditorFactory.CreateStartingTrio()` once, using the [starting editor rules](../Editors.md#campaign-start). Protect all three while the rivals hire immediately. Employ the player’s choice and return the other two to the pool. Start with [one manual team](../Teams.md#tutorial-and-demo). |
-| Demo | [Apply the demo locks](../Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) before generation. Normal, Dynamic world, five rivals, Shonen and Kodomo, Fantasy, Mecha and Monster / Kaiju. Superhero is the only researchable topic. Per-chapter contracts require Business research. Marketing is disabled. |
+| Demo | [Apply the demo locks](../Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) before generation. Normal, Dynamic world, 10–200 rivals, Shonen and Kodomo, Fantasy, Mecha and Monster / Kaiju. Superhero is the only researchable topic. Per-chapter contracts require Business research. Marketing is disabled. |
 
 ### Campaign and setup choices
 

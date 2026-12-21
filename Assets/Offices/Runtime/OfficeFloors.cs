@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using static MyMangaPublisher.Offices.BuildMenuSkin;
 using UnityEngine;
 
 namespace MyMangaPublisher.Offices
@@ -11,7 +10,6 @@ namespace MyMangaPublisher.Offices
         sealed class Level
         {
             public TileGrid Grid;
-            public string Label;
             public GameObject Root;
             public WallView Walls;
             public WallTool Tool;
@@ -25,7 +23,6 @@ namespace MyMangaPublisher.Offices
         Level current;
         FloorView sharedPatterns;
         public OfficeBuilding Building { get; private set; }
-        internal string FloorLabel => current.Label;
         public int FloorNumber => Grid.FloorIndex + 1;
         public void FloorUp() => ChangeFloor(1);
         public void FloorDown() => ChangeFloor(-1);
@@ -41,7 +38,6 @@ namespace MyMangaPublisher.Offices
                 var level = levels[i] = new Level
                 {
                     Grid = grid,
-                    Label = $"{i+1}/{Building.Count}",
                     Root = new GameObject($"Office floor {i+1}"),
                     Walls = walls,
                     Tool = new WallTool(grid, walls)
@@ -311,47 +307,6 @@ namespace MyMangaPublisher.Offices
             Refresh();
             Sound?.PlayFloorSlide(step);
             return true;
-        }
-    }
-
-    internal sealed partial class BuildMenu
-    {
-        static Rect FloorPanel(BuildMenuLayout bounds)
-        {
-            float s = bounds.Scale;
-            return new Rect(bounds.Width - 100*s, bounds.Height*.43f - 60*s, 88*s, 120*s);
-        }
-
-        void DrawFloorPanel()
-        {
-            var r = FloorPanel(layout);
-            Rect Part(float x, float y, float width, float height) =>
-                new Rect(r.x+x*S, r.y+y*S, width*S, height*S);
-            float radius = skin.Radius*S;
-            Box(Part(0,4,88,120), Shade, radius);
-            Box(r, skin.Trim, radius);
-            Box(Inset(r, 2*S), skin.Tab, radius);
-
-            bool Arrow(bool up, bool enabled)
-            {
-                var button = Part(4, up ? 4 : 82, 80, 34);
-                if (enabled && Hot(button)) Box(button, Color.Lerp(skin.Tab,skin.Trim,.24f), radius);
-                var icon = Inset(button, 7*S);
-                icon.x = button.center.x - 10*S;
-                icon.width = 20*S;
-                var matrix = GUI.matrix;
-                if (!up) GUIUtility.RotateAroundPivot(180, icon.center);
-                skin.Symbol(icon, Icon.Up, enabled ? skin.Head : Color.Lerp(skin.Head,skin.Tab,.68f));
-                GUI.matrix = matrix;
-                return enabled && Click(button);
-            }
-
-            Box(Part(2,39,84,42), skin.Paper);
-            for (int i = 0; i < 3; i++)
-                Box(Part(10+i*5,64-i*5,5,5+i*5), skin.Ink);
-            skin.Text(Part(28,39,54,42), office.FloorLabel, 20*S, skin.Ink, true);
-            if (Arrow(true, office.FloorNumber < office.Building.Count)) office.FloorUp();
-            if (Arrow(false, office.FloorNumber > 1)) office.FloorDown();
         }
     }
 }

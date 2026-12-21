@@ -54,6 +54,42 @@ namespace MyMangaPublisher.Offices
                 GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, color, 0, radius);
         }
 
+        // Round the outside once. At fractional scales separately rounded fills can erase one edge.
+        public static void FramedBox(Rect rect, Color edge, Color fill, float thickness, float radius)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var outer = Rect.MinMaxRect(Mathf.Round(rect.xMin), Mathf.Round(rect.yMin),
+                Mathf.Round(rect.xMax), Mathf.Round(rect.yMax));
+            float inset = Mathf.Max(1,Mathf.Round(thickness));
+            Box(outer,edge,radius);
+            Box(Inset(outer,inset),fill,Mathf.Max(0,radius-inset));
+        }
+
+        public void Monogram(Rect area, string first, string second)
+        {
+            if (second == null) { Text(area,first,area.height*.5f,Trim); return; }
+            // Measure both glyphs in the current decade's typeface and align their baselines.
+            label ??= new GUIStyle(GUIStyle.none) { clipping = TextClipping.Clip };
+            label.font = face;
+            label.fontStyle = FontStyle.Bold;
+            int size = Mathf.Max(8,Mathf.RoundToInt(area.height*.5f));
+            int small = Mathf.RoundToInt(size*.75f);
+            label.fontSize = size;
+            content.text = first;
+            float left = label.CalcSize(content).x;
+            label.fontSize = small;
+            content.text = second;
+            float right = label.CalcSize(content).x;
+            float split = Mathf.Round(area.center.x+(left-right)*.5f);
+            var a = area;
+            a.xMax = split;
+            var b = area;
+            b.xMin = split;
+            b.y += Mathf.Round((size-small)*.4f);
+            Text(a,first,size,Trim,false,TextAnchor.MiddleRight);
+            Text(b,second,small,Trim,false,TextAnchor.MiddleLeft);
+        }
+
         public static Rect Inset(Rect r, float n) => new Rect(r.x+n, r.y+n, r.width-2*n, r.height-2*n);
 
         public static void Texture(Rect r, Texture texture, Color color)

@@ -7,6 +7,7 @@ namespace MyMangaPublisher.Gameplay
     public sealed class RosterSnapshot
     {
         public int version, randomState;
+        public YearSnapshot year;
         public GameSettings settings;
         public Publisher[] publishers;
         public Employee[] employees;
@@ -29,6 +30,7 @@ namespace MyMangaPublisher.Gameplay
         public IReadOnlyDictionary<Guid,Mangaka> Mangaka => mangaka;
         public PublishingDesk Publishing { get; }
         public RivalSeriesSimulator Rivals { get; }
+        public FirstYear Year { get; }
         public RosterMarket Market { get; }
         public Publisher Player { get; private set; }
         public bool AwaitingEditor { get; private set; }
@@ -50,6 +52,15 @@ namespace MyMangaPublisher.Gameplay
             AwaitingEditor = settings.IsStart;
             PlayerRules = new DifficultyRules(settings.difficulty);
             Random = new GameRandom(randomState);
+            if (settings.playableYear) Year = new FirstYear(this);
+        }
+
+        internal void RetireCandidate(Employee candidate)
+        {
+            candidate.retired = true;
+            if (candidate.role == Role.Editor) Market.RefreshEditor(candidate);
+            employees.Remove(candidate.Id);
+            Relations.Forget(candidate.Id);
         }
 
         internal void Add(Party record)
@@ -99,8 +110,12 @@ namespace MyMangaPublisher.Gameplay
 
         internal void Employ(Employee employee, Publisher company)
         {
+            employee.unemployedMonths = 0;
+            employee.salaryLevel = employee.level;
+            employee.raiseRequest = 0;
             employee.employer = company.id;
-            employee.salaryCents = employee.BenchmarkCents(Settings);
+            if (company.IsPlayer && employee.role == Role.Editor) employee.team = "Editorial";
+            employee.salaryCents = employee.WeeklyBenchmarkCents(Settings);
             if (employee.role==Role.Editor) Market.RefreshEditor(employee);
             Relations.FirstHire(employee,company);
         }
@@ -110,11 +125,13 @@ namespace MyMangaPublisher.Gameplay
         {
             if (editor==null || editor.role!=Role.Editor || string.IsNullOrEmpty(editor.employer) ||
                 !employees.TryGetValue(editor.Id,out var record) || record!=editor ||
-                Publishing.Assigned(editor)>0 || Rivals.HasAssignments(editor)) return false;
+                (Year?.Reserved(editor) ?? 0)>0 || Publishing.Assigned(editor)>0 || Rivals.HasAssignments(editor)) return false;
             foreach (var title in Publishing.Active)
                 if (title.nextEditorId==editor.id) return false;
+            editor.team = editor.station = null;
             editor.employer = null;
             editor.salaryCents = 0;
+            editor.raiseRequest = 0;
             Market.RefreshEditor(editor);
             return true;
         }
@@ -122,7 +139,7 @@ namespace MyMangaPublisher.Gameplay
         // Serialize this transfer object immediately. Restore builds fresh indexes without rerolling.
         public RosterSnapshot Capture() => new()
         {
-            version = 3, currentTick = Publishing.CurrentTick, tickWeek = Publishing.TickWeek,
+            year = Year?.Capture(), version = 4, currentTick = Publishing.CurrentTick, tickWeek = Publishing.TickWeek,
             eventsThisWeek = Publishing.EventsThisWeek, eventPercent = Publishing.EventPercent,
             staffEvents = Publishing.StaffEvents, settings = Settings.Copy(), randomState = Random.State,
             publishers = SnapshotRows(publishers), employees = SnapshotRows(employees), mangaka = SnapshotRows(mangaka),
@@ -133,7 +150,7 @@ namespace MyMangaPublisher.Gameplay
 
         public static GameState Restore(RosterSnapshot data)
         {
-            if (data.version < 1 || data.version > 3) throw new ArgumentException("Unsupported roster version.");
+            if (data.version < 1 || data.version > 4) throw new ArgumentException("Unsupported roster version.");
             var settings = data.settings;
             if (data.version < 3)
             {
@@ -146,8 +163,9 @@ namespace MyMangaPublisher.Gameplay
             var game = new GameState(settings,data.randomState);
             foreach (var p in data.publishers) game.Add(p);
             game.AwaitingEditor = false;
-            foreach (var employee in data.employees)
+            foreach (var record in data.employees)
             {
+                var employee = data.version < 4 ? record.WithWeeklyPay() : record;
                 if (!string.IsNullOrEmpty(employee.employer) && !game.Publishers.ContainsKey(Guid.Parse(employee.employer)))
                     throw new ArgumentException("Invalid employer.");
                 game.Add(employee);
@@ -171,6 +189,7 @@ namespace MyMangaPublisher.Gameplay
                 game.Publishing.Restore(data.titles,data.closedWeek);
             }
             if (data.rivalTitles!=null) game.Rivals.Restore(data);
+            game.Year?.Restore(data.year);
             return game;
         }
     }

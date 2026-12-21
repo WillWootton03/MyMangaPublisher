@@ -15,6 +15,72 @@ namespace MyMangaPublisher.Gameplay.Tests
             Enumerable.Range(0,search.Fields.Count).Single(i => search.Fields[i].Label == label);
 
         [Test]
+        public void RecruitingFiltersApplyTogetherAndKeepSortWhenRemoved()
+        {
+            var game = Preview();
+            var search = new RosterSearch();
+            search.Reset(RosterPool.Employees, 1);
+            search.Department = Role.Editor;
+            search.FilterIndex = Field(search,"Scouting");
+            search.Minimum = "10";
+            Assert.True(search.AddFilter());
+            search.FilterIndex = Field(search,"Ideation");
+            search.Maximum = "30";
+            Assert.True(search.AddFilter());
+            Assert.False(search.HasBounds);
+            Assert.AreEqual(3,search.Ranges.Count);
+            search.SortIndex = Field(search,"Age");
+            search.Run(game);
+            var expected = game.Employees.Values.Where(e=>e.role==Role.Editor && e.tier==1 &&
+                e.Rating(Skill.Scouting)>=10 && e.Rating(Skill.Ideation)<=30);
+            Assert.IsNotEmpty(search.Results);
+            CollectionAssert.AreEqual(expected.OrderByDescending(e=>e.age).ThenBy(e=>e.RosterOrder),
+                search.Results.Select(row=>row.Party));
+            search.RemoveFilter(2);
+            search.Run(game);
+            Assert.AreEqual(game.Employees.Values.Count(e=>e.role==Role.Editor && e.tier==1 &&
+                e.Rating(Skill.Scouting)>=10),search.Results.Count);
+            search.ClearFilters();
+            search.Run(game);
+            Assert.AreEqual(game.Employees.Values.Count(e=>e.role==Role.Editor),search.Results.Count);
+            Assert.AreEqual("Age",search.Sort.Label);
+        }
+
+        [Test]
+        public void RecruitingTierCanBeReplacedWithoutLosingOtherRangesOrHidingPublishers()
+        {
+            var game = Preview();
+            var search = new RosterSearch();
+            search.Reset(RosterPool.Mangaka, 2);
+            search.Run(game);
+            Assert.IsNotEmpty(search.Results);
+            Assert.AreEqual(game.Mangaka.Values.Count(m=>m.tier==2),search.Results.Count);
+            Assert.IsTrue(search.Results.All(row=>((Mangaka)row.Party).tier==2));
+            search.FilterIndex = Field(search,"Story");
+            search.Minimum = "5";
+            Assert.True(search.AddFilter());
+            search.FilterIndex = Field(search,"Tier");
+            search.Minimum = "3";
+            search.Maximum = "1";
+            Assert.False(search.AddFilter());
+            Assert.AreEqual(2,search.Ranges.Count);
+            search.Minimum = "1";
+            search.Run(game);
+            Assert.IsTrue(search.Results.All(row=>((Mangaka)row.Party).tier==1));
+            Assert.True(search.AddFilter());
+            Assert.AreEqual(2,search.Ranges.Count);
+            search.Run(game);
+            Assert.AreEqual(game.Mangaka.Values.Count(m=>m.tier==1 && m.skills[(int)ProductionSkill.Story]>=5),
+                search.Results.Count);
+            search.Reset(RosterPool.Publishers, 2);
+            search.Run(game);
+            Assert.IsEmpty(search.Ranges);
+            Assert.AreEqual(game.Publishers.Count,search.Results.Count);
+            search.Reset(RosterPool.MyStaff, 2);
+            Assert.IsEmpty(search.Ranges);
+        }
+
+        [Test]
         public void EmployeeRoleAndInclusiveBoundsAreIndependentOfSort()
         {
             var game = Preview();

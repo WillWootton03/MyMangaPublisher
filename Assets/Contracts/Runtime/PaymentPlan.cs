@@ -54,8 +54,9 @@ namespace MyMangaPublisher.Contracts
 
         // Difference between two rounded cumulative amounts. The remainder calculation
         // limits rounding to half a cent, even for a partial year or an uneven arc total.
-        internal long CentsFor(int paidWeeks, int count)
+        public long CentsFor(int paidWeeks, int count)
         {
+            if (paidWeeks < 0 || count < 0) throw new ArgumentOutOfRangeException();
             if (count == 0) return 0;
             long remainder = PriceCents % CycleWeeks;
             long carry = ((long)(paidWeeks % CycleWeeks) * remainder + CycleWeeks / 2) % CycleWeeks;

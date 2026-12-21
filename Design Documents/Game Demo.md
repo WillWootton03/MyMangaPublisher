@@ -14,7 +14,7 @@ Apply the [demo locks](Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) befor
 | --- | --- |
 | Platform and setting | Offline, single-player PC. The founder is 25, manages the company off-map and uses no workstation. Use the 1980s office, interface and equipment. |
 | Mode and difficulty | Tutorial always on. [Normal](Settings.md#difficulty-presets) with standard player multipliers. |
-| World | Dynamic roster. Six publishers compete in Japan. The player has Shonen. The five rivals take Kodomo, Shojo, Seinen, Josei and Gekiga once each. The [economy](Events.md) is a separate setting. Apply only one economy at a time. |
+| World | Dynamic roster. Set 10–200 rivals in Japan. The player has Shonen. Assign at least one rival each to Kodomo, Shojo, Seinen, Josei and Gekiga. Divide the rest by their normalized staffing weights. The [economy](Events.md) is a separate setting. Apply only one economy at a time. |
 | Time | [Four weeks per month](Calendar%20and%20Simulation.md#the-simulation-clock), 48 per year, 480 maximum. Pause, 1×, 2× and 3×. Pause for required player decisions. |
 | Specialties | Shonen main, Kodomo secondary. Both are known. Apply the [player bonuses](Fans.md#publisher-fans). |
 | Topics | Fantasy, Mecha and Monster / Kaiju. Mark these known before audience setup. Reserve Superhero for Mission 11. |
@@ -47,7 +47,7 @@ The demo uses the rules in the linked design documents. The table distinguishes 
 
 | Restriction | What stays unavailable |
 | --- | --- |
-| Mode and world | Turning off or skipping the tutorial, continuing into 1990, the full Campaign, Sandbox, play outside Japan, Historical rosters and changing the rival count. |
+| Mode and world | Turning off or skipping the tutorial, continuing into 1990, the full Campaign, Sandbox, play outside Japan, Historical rosters and changing the rival count after world generation. |
 | Difficulty | Easy, Hard, Custom and any imported override that bypasses a demo lock. |
 | Genres and topics | Changing the two specialties or starting topics. Of the 24 topics, three start known and only Superhero can be researched. Gray out the other 20. Do not offer ordinary pitches with an unknown genre or any unknown topic. The scripted Superhero pitch is the only exception. |
 | [Marketing](Marketing.md) | No launch or running campaigns, promotions, campaign charges or bonuses. |

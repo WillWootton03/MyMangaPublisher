@@ -137,7 +137,7 @@ namespace MyMangaPublisher.Offices
                 pickRows.Sort(CompareStaff);
             }
             if (!opening) return;
-            int selected = ForEditors ? (selectedTitle==null ? editorIndex : editors.IndexOf(desk.Editor(selectedTitle))) : artistIndex;
+            int selected = ForEditors ? (selectedTitle==null ? editorIndex : selectedTitle.vacant ? -1 : editors.IndexOf(desk.Editor(selectedTitle))) : artistIndex;
             pickPage = Math.Max(0,pickRows.IndexOf(selected))/StaffPageSize;
         }
 
@@ -162,7 +162,7 @@ namespace MyMangaPublisher.Offices
             int count = order.filters.Count;
             if (DirButton(Dir(497,40,151,37),count==0 ? "Skill filters" : $"Skill filters   ({count})",count>0))
                 BeginSkillFilters();
-            Line(659,45,321,$"{StaffGenre}    /    {(ForEditors ? "Editing skills" : "Production skills")}",15,true,true);
+            Line(659,45,321,$"{StaffGenre}     {(ForEditors ? "Editing skills" : "Production skills")}",15,true,true);
         }
 
         void DrawStaff(int selected)
@@ -204,7 +204,7 @@ namespace MyMangaPublisher.Offices
                 if (RosterClick(rect)) { SelectChoice(id); return; }
             }
             Line(55,531,608,ForEditors ? "Slots include the Workaholic allowance. Extra assignments incur overload." :
-                $"{pickRows.Count} available     /     Green for main skills     /     Yellow for secondary skills",14);
+                $"{pickRows.Count} available     Green for main skills     Yellow for secondary skills",14);
             if (pickRows.Count>size) Pager(690,524,290,ref pickPage,pickRows.Count,size);
         }
 
@@ -262,8 +262,8 @@ namespace MyMangaPublisher.Offices
         {
             OrderSkills(genre);
             CardHeader(x,y,w,artist,selected);
-            Line(x+13,y+36,150,$"Prefers {artist.preferred}",14);
-            Line(x+154,y+36,w-167,$"{genre} Lv {artist.expertise[(int)genre]}",14,true,true);
+            Chip(Dir(x+12,y+37,134,27),"Prefers "+artist.preferred);
+            Chip(Dir(x+152,y+37,w-164,27),$"{genre} Lv {artist.expertise[(int)genre]}");
             int half = (w-26)/2;
             for (int index=0;index<orderedSkills.Length;index++)
             {
@@ -274,7 +274,7 @@ namespace MyMangaPublisher.Offices
             }
             Line(x+13,y+166,132,$"Stress {artist.stress:0.#}",14);
             if (picking==PublishPick.Mangaka && artistOrder.field==CardOrder.GenreSkills)
-                skin.Text(Dir(x+88,y+166,w-192,28),$"{GenreSkillScore(artist):0.#} / 200",14*S,skin.Ink);
+                skin.Text(Dir(x+88,y+166,w-192,28),$"{GenreSkillScore(artist):0.#} of 200",14*S,skin.Ink);
             if (picking!=PublishPick.Mangaka || artistOrder.field!=CardOrder.GenreSkills)
                 Line(x+76,y+166,w-88,$"Motivation {artist.motivation:0.#}   Inspiration {artist.inspiration:0.#}",13,false,true);
         }
@@ -282,8 +282,9 @@ namespace MyMangaPublisher.Offices
         void EditorCard(int x, int y, int w, Employee editor, bool selected)
         {
             CardHeader(x,y,w,editor,selected);
-            Line(x+13,y+36,238,$"Level {editor.level}     /     Specialty {editor.mainGenre}",15);
-            Line(x+245,y+36,w-259,$"{editor.WeeklyTicks} ticks",16,true,true);
+            Chip(Dir(x+12,y+37,99,27),"Level "+editor.level);
+            Chip(Dir(x+117,y+37,w-241,27),"Specialty   "+editor.mainGenre);
+            Chip(Dir(x+w-118,y+37,106,27),editor.WeeklyTicks+" ticks");
             int half = (w-26)/2, left = x+10, right = x+16+half;
             CardStat(left,y+69,half,"Ideation",editor.Rating(Skill.Ideation),Emphasis.Main);
             CardStat(right,y+69,half,"Encouragement",editor.Rating(Skill.Encouragement),Emphasis.Main);
@@ -291,8 +292,8 @@ namespace MyMangaPublisher.Offices
             CardStat(right,y+102,half,"Scouting",editor.Rating(Skill.Scouting),Emphasis.Other);
             CardStat(left,y+135,half,"Mentoring",editor.Rating(Skill.Mentoring),Emphasis.Other);
             CardStat(right,y+135,half,"Morale",editor.Rating(Skill.Morale),Emphasis.Other);
-            Line(x+13,y+166,w-26,$"Scheduling {editor.Rating(Skill.Scheduling)}     /     Stress {editor.stress:0.#}",14);
-            Line(x+w-144,y+166,130,$"Slots {desk.Assigned(editor)} / {editor.PenaltyFreeSlots}",14,true,true);
+            Line(x+13,y+166,w-26,$"Scheduling {editor.Rating(Skill.Scheduling)}     Stress {editor.stress:0.#}",14);
+            Line(x+w-144,y+166,130,$"Slots {desk.Assigned(editor)} of {editor.PenaltyFreeSlots}",14,true,true);
         }
     }
 }

@@ -5,7 +5,7 @@
 1. Seeded rosters and relationships
 2. First publishing test with [mangaka moods and stress](#mangaka-moods-and-stress) and [weekly AI production](#rival-difficulty-test), including [AI recovery, maintenance and final quality](Changelogs/Change%20Log%202%20AI.md).
 3. First playable year with hiring, contracts and finances
-   - **Opening staffing implemented.** [Rival staffing](Publishers.md#editor-slot-reservations) protects player choices, fills eligible posts and supports direct pitch starts. Connect monthly pitches, reservations, contracts, payroll and the release ledger next.
+   - Playable in the office scene. Use the [first-year test](#phase-3-opening-test) below for recruitment, production, sales and the financial close.
 4. Company growth and competition
 5. Complete the 22-mission demo through December 1989
 6. Full Campaign through December 2029
@@ -14,11 +14,32 @@ See the [system overview](00%20Overview.md) for dependencies.
 
 ## Phase 3 opening test
 
-In debug mode open **F2 → New start**. Choose **Tutorial** for Shonen / Kodomo or choose two distinct genres and start a campaign roster. Roster changes replace current publishing history but retain the office and clock. The three editor choices stay protected while [rivals recruit](Publishers.md#editor-slot-reservations). Pick one, inspect Publishers and open **F4** for the publishing test.
+Open **OfficeGrid** and enter Play mode. Choose **New Game → Tutorial**, name the company and set 10–200 rival publishers. Tutorial uses Normal difficulty, a dynamic roster, Shonen as the main genre and Kodomo as the secondary. Continue, Load, Campaign and Sandbox are unavailable in this build.
 
-The two new starts default to 200 editors, 50 marketers, no opening researchers, 500 mangaka and zero player fans. [Staffing weights](Settings.md#genre-demographics-and-roster-generation) apply to both people pools. The tutorial assigns five unique non-Shonen rivals. The original Publishing test and World preview remain fixed comparison fixtures. In the tutorial, seed `19800101` fills all five posts, including a tier 2 Gekiga specialist for the tier 3 rival. Across seeds 1–100 the opening test filled 468 of 500 posts (93.6%). A vacancy means no eligible hire was available in that search.
+Choose **Start Tutorial** and hire one of the three starting editors. The office opens paused in January 1980, week 1. Press **Space** or click Play to start time.
 
-On release, the player’s main genre adds 10% to both contributors’ genre expertise XP. Ordinary skill XP stays unchanged. The **launch estimate** uses the chapter’s actual quality, updated Hype, schedule, difficulty and the 1980 baseline [target audience](Fans.md#audience-by-target-group), with zero existing followers and no trends or delays. [Specialty sales](Sales.md#sales-modifiers-and-pricing) stop at the audience cap. The fan estimate shows gross magazine conversions from these buyers at 2% × quality / 80, with magazine and genre bonuses. It posts no income or fans. The recurring sales ledger and fan conversion are pending.
+| Office control | Opens |
+| --- | --- |
+| Roster (F2) | My staff, including the opening editor. Employees shows the entire market. |
+| Hiring (F5) | Vacancy postings and applicants with weekly pay |
+| Publish (F4) | Publishing inbox, or the current arc decision |
+| Build (B) | Construction and furnishings |
+| Walls (H) | Wall visibility at the lower right |
+
+| Rivals | Editors | Marketers | Researchers | Mangaka |
+| ---: | ---: | ---: | ---: | ---: |
+| 10 | 50 | 25 | 100 | 150 |
+| 11 | 55 | 28 | 100 | 165 |
+| 100 | 500 | 250 | 100 | 1,500 |
+| 200 | 1,000 | 500 | 100 | 3,000 |
+
+🔴 **High · Balancing** The [starting pools](Settings.md#world-size-and-publisher-capacity) include hired employees. Round half a marketer up. Tutorial guarantees one rival per non-Shonen focus and divides the remaining posts across those five according to the audience. Campaign uses all six. Three editors stay protected for the player while rivals hire and fill their opening title targets.
+
+1. Pick a starting editor. Green highlights every tied highest editing skill. Yellow marks the remaining editing skills. Hiring, profiles, raise offers and payroll all use [weekly pay](Employees.md#salary-and-raises). Open **F4 → Inbox** and advance four weeks. A working editor with every slot free has a guaranteed monthly roll. A full editor has none. Eligible artists and topics still have to exist.
+2. Accept a pitch, choose terms and submit up to three offers. Use **Titles** for production pace, editor changes, covers and arc choices. **Company** returns to management. **Contracts** shows the next installment and cancellation cost.
+3. Use **Hiring** to post an opening and advance one or two weeks. Check **Staff** for assignments, pay requests and vacancies. Each working employee needs a desk with a chair and a computer in a room with a door. Add a workstation before relying on another employee. Use **Research** for publishing unlocks.
+4. Compare **Sales** with **Finance** and **Reports** at each four-week close. Check the first year after week 48. A session checkpoint restores the clock, offers, contracts and ledgers. Keep the layout unchanged for a like-for-like comparison. The checkpoint ends when Play mode stops.
+5. For the regression pass, run the Unity EditMode fixtures `FirstYearTests` and `FirstYearOfficeTests`. They cover the slider, fixed researcher pool, reservations, interrupted releases, payroll, rivals, loan decisions and restore.
 
 ## Phase 1 reference run
 
@@ -36,10 +57,10 @@ On release, the player’s main genre adds 10% to both contributors’ genre exp
 
 ## Replaying a roster
 
-1. Enter Play mode in the office scene. Click **Roster** at the top left or press **F2**. The directory pauses the game clock while open. Close with **Esc**, **F2** or the close button.
-2. In the Editor and development builds, **F3** toggles **Debug Mode**. With it enabled, choose **Test seed** to restore the reference run. For a different run, enter a signed 32-bit integer and choose **Replay**. **New seed** generates a seed and displays it in the header. The seed shown in the header belongs to the loaded roster. Typing alone leaves that roster intact.
-3. Choose **Employees**, **Mangaka** or **Publishers**. Search by name or role and select a row to open **Profile**. Choose **Relationships** to see the scores. Selecting a linked name opens that person’s or publisher’s profile.
-4. To customize the initial roster, select **Main Camera** before Play mode and expand **Office Grid Preview → Prototype → Roster Settings**. Keep the chosen settings with the seed. Replaying replaces the current roster, including relationships, active titles, saved covers and chapter history. It leaves the office, date and clock speed intact.
+1. After the opening hire, click **Roster** at the top left or press **F2**. The directory pauses the game clock while open. Close with **Esc**, **F2** or the close button.
+2. Close the directory. Open **Esc → Settings → Debug** and check **Enable debug tools**. Debug starts off. In the Editor and development builds, **F3** also toggles it. The Debug tab holds the current seed, **Test seed** for the reference run, **Randomize** for a draft seed and **Replay** for a signed 32-bit seed. Typing or randomizing leaves the current roster intact until a run starts. Tutorial setup and the directory always omit the seed. Debug also enables tick timings, period summaries, search warnings, manual tick stepping and publishing test controls.
+3. Choose **My staff**, **Employees**, **Mangaka** or **Publishers**. Search by name or role and select a row to open **Profile**. Choose **Relationships** to see the scores. Selecting a linked name opens that person’s or publisher’s profile.
+4. To customize the initial roster, select **Main Camera** before Play mode and expand **Office Grid Preview → Prototype → Roster Settings**. Keep the chosen settings with the seed. Replaying replaces the current roster, including relationships, active titles, saved covers and chapter history. The debug **Tutorial** button reopens setup. Restarting a tutorial keeps the office layout and resets the clock to week 1, paused. **Publishing test** and **World preview** keep the current date and speed.
 
 ## Directory filters
 
@@ -85,7 +106,7 @@ The directory and version 3 snapshots preserve creation order independently of d
 
 ## Phase 2 publishing test
 
-In the office scene, use **F2** to select **Publishing test** with debug mode enabled (**F3**). Close the directory and build menu, then press **F4** or click **Publish**. The panel holds real time while open. **Esc** backs out of a picker or cover edit before closing the panel.
+After hiring the first editor, open **Esc → Settings → Debug**, enable the tools and select **Publishing test**. Close the directory and build menu, then press **F4** or click **Publish**. The panel holds real time while open. **Esc** backs out of a picker or cover edit before closing the panel.
 
 1. Choose an employed editor and an available mangaka. Until live contracts are integrated, the test roster supplies the eligible mangaka. One mangaka works on one title. Editor slots and [overload](Editors.md#editor-overload) apply across all active titles.
 2. Select a genre and one or two distinct topics. The pickers start with [demo knowledge](Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) and gray out unknown or incompatible choices. **Test all research** temporarily opens the full compatible set for this roster. **Use demo research** restores the initial choices. Both toggles affect drafts only. The second topic is available for testing before research is integrated.
@@ -112,7 +133,7 @@ In the office scene, use **F2** to select **Publishing test** with debug mode en
 
 **Unity preview.** Open **Esc → Settings → Rival AI**. Game follows the campaign preset. Normal uses 100% difficulty, 150% points per tick and 40% skill influence. The preview starts with the [level 1 example](Publishers.md#ai-editor-targets). Expect 49.77% work, 20.94 points and 42% base quality. Forecasts consume no random draws. The three settings still affect future work in the live game. Roster snapshots keep overrides.
 
-Enable **Debug Mode** with **F3** to test an isolated weekly title. **+ 1 week** runs the same rival week close as the game, leaving the office clock, live roster and live random streams untouched. The preview shows the upcoming week. The result below shows the last chapter’s base quality, actual roll and saved score. The roll uses unrounded quality. Select **Lv 1**, **Lv 12** or **Lv 30** to restart at that level. **Depleted** starts the selected level at 0 / 0 / 100 with the support skills below and holds genre expertise at zero to match the calculator. Normal rival titles keep earning genre XP.
+Enable **Settings → Debug** and open **Rival AI** to test an isolated weekly title. **+ 1 week** runs the same rival week close as the game, leaving the office clock, live roster and live random streams untouched. The preview shows the upcoming week. The result below shows the last chapter’s base quality, actual roll and saved score. The roll uses unrounded quality. Select **Lv 1**, **Lv 12** or **Lv 30** to restart at that level. **Depleted** starts the selected level at 0 / 0 / 100 with the support skills below and holds genre expertise at zero to match the calculator. Normal rival titles keep earning genre XP.
 
 Use Unity Edit Mode `RivalProductionTests` for staffed titles. Use `StartupTests` for opening hires and same-tier experienced substitutes. A new Kodomo editor lacks the Shonen expertise for a fallback assignment. Player assignments can use any genre. See [what changed](Changelogs/Change%20Log%201%20Sales%20and%20AI%20Publishing.md#ai-publishing). For repeatable balance checks, open `AI Editor Comparison.html` beside `Chapter Quality Comparison.html` and `Sales and Fan Comparison.html`. Select Mangaka to see pass rates by tier.
 

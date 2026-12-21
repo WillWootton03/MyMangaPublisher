@@ -11,13 +11,12 @@ namespace MyMangaPublisher.Gameplay
             if (settings.IsStart)
             {
                 settings = settings.Copy();
-                settings.researchers = 0;
+                if (settings.playableYear) settings.SetWorldSize(settings.rivals);
+                else settings.researchers = 0;
                 if (settings.mode == RosterMode.TutorialDemo)
                 {
-                    settings.difficulty = Difficulty.Normal;
-                    settings.mainGenre = Genre.Shonen;
-                    settings.secondaryGenre = Genre.Kodomo;
-                    settings.rivals = Genres.Length-1;
+                    settings.ApplyTutorialRules();
+                    if (!settings.playableYear) settings.rivals = Genres.Length-1;
                 }
             }
             var game = new GameState(settings,settings.seed);
@@ -72,6 +71,7 @@ namespace MyMangaPublisher.Gameplay
                 }
             }
             if (settings.IsStart) game.Rivals.RecruitOpeningStaff();
+            game.Year?.Open();
             return game;
         }
 
@@ -90,8 +90,12 @@ namespace MyMangaPublisher.Gameplay
             {
                 int roll = rng.Range(1,100);
                 int tier = roll <= 20 ? 1 : roll <= 45 ? 2 : roll <= 75 ? 3 : roll <= 90 ? 4 : 5;
-                string name = names[index++]+" Press";
-                if (name == game.Settings.company) name = names[index++]+" Press";
+                string name;
+                do
+                {
+                    name = names[index%names.Length]+" Press"+(index>=names.Length ? " "+(1+index/names.Length) : "");
+                    index++;
+                } while (name==game.Settings.company);
                 game.Add(new Publisher
                 {
                     id = rng.NextId().ToString("N"), name = name, tier = tier, officeTier = tier,
@@ -120,7 +124,7 @@ namespace MyMangaPublisher.Gameplay
             (60,80,10,25,55,20,50,70), (80,100,15,30,70,25,70,90)
         };
 
-        static Employee Worker(GameSettings settings, GameRandom rng, NameGenerator names, Role role,
+        internal static Employee Worker(GameSettings settings, GameRandom rng, NameGenerator names, Role role,
             GameRandom editorExpertise = null, Genre? specialty = null)
         {
             int roll = rng.Range(1,100);

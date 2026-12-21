@@ -5,7 +5,7 @@ using System.Globalization;
 
 namespace MyMangaPublisher.Gameplay
 {
-    public enum RosterPool { Employees, Mangaka, Publishers }
+    public enum RosterPool { Employees, Mangaka, Publishers, MyStaff }
 
     // One reusable result buffer for the open directory. Only rebuild on input changes.
     public sealed class RosterSearch
@@ -18,6 +18,21 @@ namespace MyMangaPublisher.Gameplay
             public Field(string label, Func<Party,double> read) { Label = label; Read = read; }
         }
 
+        public readonly struct RangeFilter
+        {
+            public readonly int Index;
+            public readonly double Min, Max;
+            public readonly string Summary;
+            public RangeFilter(int index, string label, double min, double max)
+            {
+                Index = index;
+                Min = min;
+                Max = max;
+                Summary = min==max ? $"{label}   {min}" : double.IsPositiveInfinity(max)
+                    ? $"{label}   {min}+" : $"{label}   {min} to {max}";
+            }
+        }
+
         public readonly struct Row
         {
             public readonly Party Party;
@@ -26,6 +41,7 @@ namespace MyMangaPublisher.Gameplay
         }
 
         public static readonly Field Original = new("Roster order",p => p.RosterOrder);
+        static readonly Field Tier = new("Tier",p => ((Person)p).tier);
         static readonly Field[] Staff = PersonFields(true);
         static readonly Field[] Artists = PersonFields(false);
         static readonly Field[] Companies =
@@ -53,7 +69,7 @@ namespace MyMangaPublisher.Gameplay
                 fields.Add(new Field("Fans",p => ((Mangaka)p).fans));
             }
             fields.Add(new Field("Age",p => ((Person)p).age));
-            fields.Add(new Field("Tier",p => ((Person)p).tier));
+            fields.Add(Tier);
             foreach (Genre genre in Enum.GetValues(typeof(Genre)))
                 fields.Add(new Field(genre + " expertise",p => ((Person)p).expertise[(int)genre]));
             return fields.ToArray();
@@ -75,7 +91,7 @@ namespace MyMangaPublisher.Gameplay
         public string Minimum = "", Maximum = "";
         public IReadOnlyList<Field> Fields => Pool switch
         {
-            RosterPool.Employees => Staff,
+            RosterPool.Employees or RosterPool.MyStaff => Staff,
             RosterPool.Mangaka => Artists,
             _ => Companies
         };
@@ -83,11 +99,14 @@ namespace MyMangaPublisher.Gameplay
         public Field Sort => SortIndex < 0 ? Original : Fields[SortIndex];
         public string Error { get; private set; }
         public double LastMs { get; private set; }
+        readonly List<RangeFilter> ranges = new();
+        public IReadOnlyList<RangeFilter> Ranges => ranges;
+        public bool HasBounds => Minimum.Length != 0 || Maximum.Length != 0;
         readonly List<Row> results = new(500);
         public IReadOnlyList<Row> Results => results;
         public void ClearResults() => results.Clear();
 
-        public void Reset(RosterPool pool)
+        public void Reset(RosterPool pool, int? recruitingTier = null)
         {
             Pool = pool;
             Department = null;
@@ -97,6 +116,44 @@ namespace MyMangaPublisher.Gameplay
             HighestFirst = true;
             Error = null;
             ClearResults();
+            ranges.Clear();
+            if (recruitingTier.HasValue && pool is RosterPool.Employees or RosterPool.Mangaka)
+            {
+                int tier = recruitingTier.Value;
+                int index = Array.IndexOf(pool==RosterPool.Employees ? Staff : Artists,Tier);
+                ranges.Add(new RangeFilter(index,Tier.Label,tier,tier));
+            }
+        }
+
+        public bool AddFilter()
+        {
+            Error = null;
+            if (!HasBounds || !TryBounds(out double low,out double high)) return false;
+            var range = new RangeFilter(FilterIndex,Filter.Label,low,high);
+            int index = ranges.FindIndex(r=>r.Index==FilterIndex);
+            if (index<0) ranges.Add(range);
+            else ranges[index] = range;
+            Minimum = Maximum = "";
+            return true;
+        }
+
+        public void RemoveFilter(int index) => ranges.RemoveAt(index);
+        public void ClearFilters()
+        {
+            ranges.Clear();
+            Minimum = Maximum = "";
+        }
+
+        // While a new range is being typed, preview it in place of the saved range for that field.
+        bool MatchesRanges(Party party, bool preview)
+        {
+            foreach (var range in ranges)
+            {
+                if (preview && range.Index==FilterIndex) continue;
+                double value = Fields[range.Index].Read(party);
+                if (value < range.Min || value > range.Max) return false;
+            }
+            return true;
         }
 
         static bool TryLimit(string input, out double value)
@@ -160,7 +217,7 @@ namespace MyMangaPublisher.Gameplay
             Array.Clear(buffer,0,results.Count);
         }
 
-        public void Run(GameState game, Action<string> warning = null)
+        public void Run(GameState game, Action<string> warning = null, Predicate<Party> include = null)
         {
             long start = warning == null ? 0 : Stopwatch.GetTimestamp();
             results.Clear();
@@ -169,13 +226,13 @@ namespace MyMangaPublisher.Gameplay
             {
                 IEnumerable<Party> source = Pool switch
                 {
-                    RosterPool.Employees => game.Employees.Values,
+                    RosterPool.Employees or RosterPool.MyStaff => game.Employees.Values,
                     RosterPool.Mangaka => game.Mangaka.Values,
                     _ => game.Publishers.Values
                 };
                 var filter = Filter.Read;
                 var sort = Sort.Read;
-                bool bounded = Minimum.Length != 0 || Maximum.Length != 0;
+                bool bounded = HasBounds;
                 bool inRosterOrder = true, scores = SortIndex >= 0;
                 if (scores) Array.Clear(offsets,0,offsets.Length);
                 int previous = -1;
@@ -183,8 +240,12 @@ namespace MyMangaPublisher.Gameplay
                 bool roleMatches = false;
                 foreach (var party in source)
                 {
+                    if (include != null && !include(party)) continue;
+                    if (Pool == RosterPool.MyStaff && ((Employee)party).employer != game.Player.id)
+                        continue;
                     if (Department.HasValue && party is Employee employee && employee.role != Department.Value)
                         continue;
+                    if (ranges.Count!=0 && !MatchesRanges(party,bounded)) continue;
                     double value = bounded ? filter(party) : 0;
                     if (bounded && (value < min || value > max)) continue;
                     if (Query.Length > 0)
@@ -224,6 +285,7 @@ namespace MyMangaPublisher.Gameplay
             string role = Department.HasValue ? $" / {Department}" : "";
             string text = Query.Length > 0 ? " / name or role search" : "";
             string range = Minimum.Length + Maximum.Length > 0 ? $" / {Filter.Label} [{Minimum}..{Maximum}]" : "";
+            foreach (var active in ranges) range += " / " + active.Summary;
             string direction = SortIndex < 0 ? "" : HighestFirst ? " descending" : " ascending";
             warning(FormattableString.Invariant($"Roster search exceeded {LimitMs} ms: {Pool}{role}{text}{range} / {Sort.Label}{direction}, {results.Count} matches in {elapsedMs:F6} ms."));
         }

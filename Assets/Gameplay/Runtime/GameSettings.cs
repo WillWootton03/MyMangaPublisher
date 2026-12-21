@@ -80,6 +80,34 @@ namespace MyMangaPublisher.Gameplay
         public int seed = TestSeed;
         public RosterMode mode;
         public Genre mainGenre = Genre.Shonen, secondaryGenre = Genre.Kodomo;
+        public bool playableYear;
+        public void SetWorldSize(int count)
+        {
+            if (count < 10 || count > 200) throw new ArgumentOutOfRangeException(nameof(count));
+            playableYear = true;
+            rivals = count;
+            editors = count*5;
+            marketers = (count*5+1)/2;
+            researchers = 100;
+            mangaka = count*15;
+        }
+        // Configure a separate draft so backing out of setup cannot alter a running world.
+        public GameSettings Tutorial(int count)
+        {
+            var draft = Copy();
+            draft.mode = RosterMode.TutorialDemo;
+            draft.SetWorldSize(count);
+            draft.ApplyTutorialRules();
+            return draft;
+        }
+
+        internal void ApplyTutorialRules()
+        {
+            difficulty = Difficulty.Normal;
+            mainGenre = Genre.Shonen;
+            secondaryGenre = Genre.Kodomo;
+        }
+
         public bool IsStart => mode is RosterMode.TutorialDemo or RosterMode.CampaignStart;
         public Difficulty difficulty = Difficulty.Normal;
         public bool overrideRivalProduction;
@@ -115,10 +143,10 @@ namespace MyMangaPublisher.Gameplay
             if (overrideRivalProduction) customRivalProduction.Validate();
             if (!Enum.IsDefined(typeof(RosterMode),mode) || !Enum.IsDefined(typeof(Difficulty),difficulty)
                 || string.IsNullOrWhiteSpace(company)) throw new ArgumentException("Invalid company or preset.");
-            if (testMangaka < 1 || testMangaka > 10000 || rivals < 4 || rivals > 10 ||
+            if (testMangaka < 1 || testMangaka > 10000 || rivals < 4 || rivals > (playableYear ? 200 : 10) || playableYear && (!IsStart || rivals<10) ||
                 editors < 3 || marketers < 0 || researchers < 0 || mangaka < 1 ||
                 (long)editors + marketers + researchers + mangaka > 100000)
-                throw new ArgumentException("Check pool sizes. World preview needs 4–10 rivals and at least three editors.");
+                throw new ArgumentException("Check pool sizes. Use 10–200 rivals in a playable year or 4–10 in a preview.");
             if (employeeMinAge < 18 || employeeMaxAge > 69 || employeeMaxAge < employeeMinAge ||
                 salaryFactor < 1 || editorGenreXpCost < 1) throw new ArgumentException("Invalid employee settings.");
         }

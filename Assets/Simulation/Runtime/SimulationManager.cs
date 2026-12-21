@@ -96,6 +96,18 @@ namespace MyMangaPublisher.Simulation
             finalWeek = (endYear - CalendarDate.FirstYear + 1) * CalendarDate.WeeksPerYear;
         }
 
+        public void RestorePosition(int week,int step,double fraction)
+        {
+            if (week<1 || week>finalWeek || step<0 || step>=StepsPerWeek || !(fraction>=0 && fraction<1))
+                throw new ArgumentOutOfRangeException(nameof(week));
+            AbsoluteWeek=week;
+            WorkStep=step;
+            ElapsedStepFraction=fraction;
+            stepsTotalMs=0;
+            Finished=false;
+            Pause();
+        }
+
         public void SetSpeed(GameSpeed speed)
         {
             if (speed < GameSpeed.Normal || speed > GameSpeed.Triple)

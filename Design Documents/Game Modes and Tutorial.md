@@ -8,7 +8,7 @@ Use [Settings](Settings.md#world-size-and-publisher-capacity) for the saved worl
 
 - **World setting.** Dynamic generates manga, mangaka and publishers. Historical introduces fictional counterparts of real titles, mangaka and publishers at their historical times.
 - **Economy.** Choose Historical for scheduled economic events or Dynamic for random market booms and recessions. Either economy works with either world setting in Campaign. The two systems never run together ([Events](Events.md#world-events)).
-- **AI publishers.** 4 to 10 rivals, for 5 to 11 publishers including the player ([Publishers](Publishers.md)).
+- **AI publishers.** 10 to 200 rivals, for 11 to 201 publishers including the player ([Publishers](Publishers.md)).
 - **Company.** Choose a name, logo and two distinct genres for the [specialty bonuses](Fans.md#publisher-fans). Set [starting topics](Research.md#starting-knowledge) before [audience setup](Fans.md#starting-fans-and-classification). The default player starts with zero fans. Choose opening fans, market size and demographic weights in [Settings](Settings.md#fans-and-reader-markets).
 - **Start.** Begin at prestige 1 in the uncle’s [Tier 1 building](Offices.md#starting-layout) with one manually managed [team](Teams.md#tutorial-and-demo), no employees and no signed mangaka. Choose one of [three editors](Editors.md#campaign-start) for the first hire.
 - **Prestige bands.** Use the default split for the ranking test. An alternative setup control is under consideration ([Prestige](Prestige%20and%20Progression.md)).
@@ -47,7 +47,7 @@ Repaying the starting loan triggers the one-time [payoff gift](Finances%20and%20
 
 The tutorial ends when all missions are complete, the player fails the mandatory research setup or the 1990s begin, whichever comes first. Complete all 22 for an achievement.
 
-**[Game Demo](Game%20Demo.md).** The tutorial is mandatory and is the only playable mode. Use Normal difficulty, a Dynamic world and five AI publishers, one per non-Shonen genre. Lock the main genre to Shonen and the secondary to Kodomo. Start with Fantasy, Mecha and Monster / Kaiju. Superhero is the only researchable topic. The demo also includes per-chapter contracts in the Business branch. Disable marketing.
+**[Game Demo](Game%20Demo.md).** The tutorial is mandatory and is the only playable mode. Use Normal difficulty, a Dynamic world and 10–200 AI publishers covering all five non-Shonen genres. Lock the main genre to Shonen and the secondary to Kodomo. Start with Fantasy, Mecha and Monster / Kaiju. Superhero is the only researchable topic. The demo also includes per-chapter contracts in the Business branch. Disable marketing.
 
 ### Stage progression
 

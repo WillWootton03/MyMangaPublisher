@@ -28,7 +28,9 @@ namespace MyMangaPublisher.Offices
 
         // Keep the closed controls anchored to the bottom as the expanded menu changes size.
         public Rect Footer(float x, float y, float w, float h) => R(x, DockHeight - 57 + y, w, h);
-        public Rect Closed => Footer(324, 0, 440, 56);
+        public Rect Walls => new(Width-153*Scale,Height-68*Scale,137*Scale,40*Scale);
+        public Rect Clock => new(Width-458*Scale,12*Scale,444*Scale,60*Scale);
+        public Rect History(int index) => new(14*Scale,(12+34*index)*Scale,135*Scale,30*Scale);
         public static float RowHeight(bool room) => room ? 32 : 27;
         public Rect Popup(bool room, int count)
         {
@@ -60,7 +62,8 @@ namespace MyMangaPublisher.Offices
         BuildCatalogue.Entry preview;
         string pageText;
         int lastPage = -1, lastTotal;
-        float S => layout.Scale;
+        float menuScale=1;
+        float S => layout.Scale*menuScale;
         Rect R(float x, float y, float w, float h)
         {
             var rect = layout.R(x, y, w, h);
@@ -68,6 +71,16 @@ namespace MyMangaPublisher.Offices
             return rect;
         }
         static bool Hot(Rect r) => r.Contains(Event.current.mousePosition);
+        // Consume the press before any control on the underlying page can act on it.
+        static bool ClickedOutside(Rect bounds)
+        {
+            var ev = Event.current;
+            if (ev.type != EventType.MouseDown || ev.button != 0 || Hot(bounds)) return false;
+            GUI.FocusControl(null);
+            ev.Use();
+            return true;
+        }
+
         bool Click(Rect r)
         {
             // The last option sits above the tabs and view buttons. It must win the click.
@@ -87,9 +100,10 @@ namespace MyMangaPublisher.Offices
             // Share each card and its selected row across Structure and Furnish search.
             structure.AddRange(catalogue.structure);
             var searchable = new List<BuildCatalogue.Entry>(catalogue.items);
-            foreach (var item in catalogue.items)
+            if (office.Building.Count == 1) searchable.RemoveAll(item => item.propKind == FurnitureKind.Stairs);
+            foreach (var item in searchable)
                 if (item.category == BuildCategory.Architecture) structure.Add(item);
-            foreach (var item in catalogue.items)
+            foreach (var item in searchable)
                 if (item.alsoArchitecture) structure.Add(item);
             foreach (var item in catalogue.structure)
                 if (item.IsOpening) searchable.Add(item);
@@ -182,13 +196,20 @@ namespace MyMangaPublisher.Offices
 
         public bool Covers(Vector3 mouse)
         {
-            if (GameMenuOpen || RosterOpen || PublishingOpen) return true;
+            if (StartMenuOpen || GameMenuOpen || RosterOpen || PublishingOpen) return true;
             var bounds = new BuildMenuLayout(Screen.width, Screen.height);
             var point = new Vector2(mouse.x, Screen.height - mouse.y);
-            if (FloorPanel(bounds).Contains(point)) return true;
-            if (point.y < Screen.height * OfficeGridPreview.ReadoutHeight) return true;
+            if (bounds.Clock.Contains(point)) return true;
+            if (!office.BuildMenuOpen)
+            {
+                if (CoversDashboard(bounds,point)) return true;
+            }
+            else if (bounds.History(0).Contains(point) || bounds.History(1).Contains(point)) return true;
             if (office.Sound?.HasMusic == true && PlayerBounds(bounds).Contains(point)) return true;
-            if (!office.BuildMenuOpen || office.Picker?.Open == false) return bounds.Closed.Contains(point);
+            if (!office.BuildMenuOpen) return false;
+            if (office.Picker?.Open == false)
+                return bounds.Footer(421,7,196,43).Contains(point) || bounds.Footer(628,7,138,43).Contains(point)
+                    || bounds.Walls.Contains(point);
             // The first outside click dismisses the menu without also placing the current brush.
             if (popup != Popup.None) return true;
             return bounds.Dock.Contains(point) || (preview != null && bounds.R(673,-45,415,43).Contains(point));
@@ -218,6 +239,11 @@ namespace MyMangaPublisher.Offices
                 era = decade;
                 skin = new BuildMenuSkin(catalogue, era);
             }
+            if (StartMenuOpen)
+            {
+                DrawStartMenu();
+                return;
+            }
             if (PublishingOpen)
             {
                 DrawPublishing();
@@ -233,16 +259,17 @@ namespace MyMangaPublisher.Offices
                 DrawGameMenu();
                 return;
             }
-            DrawStatus(readout, hint);
+            DrawStatus();
             DrawPlayer();
-            DrawFloorPanel();
             if (!office.BuildMenuOpen)
             {
                 DrawClosed();
                 return;
             }
+            if (popup == Popup.None) DrawToolHint(readout, hint);
             if (office.Picker?.Open == false)
             {
+                DrawWalls(layout.Walls);
                 if (Utility(layout.Footer(421,7,196,43),Icon.Roller,"Show finishes")) office.Picker.Open = true;
                 if (Utility(layout.Footer(628,7,138,43),Icon.Close,"B  Close")) office.ToggleBuildMenu();
                 return;
@@ -276,26 +303,26 @@ namespace MyMangaPublisher.Offices
             else if (popup != Popup.None) Options();
         }
 
-        void DrawStatus(string readout, string hint)
+        void DrawStatus()
         {
-            float line = layout.Height * OfficeGridPreview.ReadoutHeight / 2;
-            skin.Banner(new Rect(0,0,layout.Width,2*line));
-            bool rosterButton = office.World != null && !office.BuildMenuOpen;
-            if (rosterButton && Utility(new Rect(10*S,line*.42f,135*S,line*1.16f),Icon.View,"Roster  F2"))
-                ToggleRoster();
-            bool publish = rosterButton && CanPublish;
-            bool waiting = office.World?.Publishing.Pending != null;
-            if (publish && Utility(new Rect(152*S,line*.42f,145*S,line*1.16f),Icon.View,waiting ? "Pick arc  F4" : "Publish  F4"))
-                TogglePublishing();
-            if (waiting) hint = publish ? "Choose the next arc in Publish to continue" : "Arc choice pending. Enable debug (F3) and open Publish (F4).";
-            float left = (publish ? 310 : office.BuildMenuOpen || rosterButton ? 158 : 14)*S;
-            float width = layout.Width - ClockWidth*S - left - 14*S;
-            skin.Text(new Rect(left,0,width,line), readout, Mathf.Min(17*S,line*.65f), skin.Head, true);
-            skin.Text(new Rect(left,line,width,line), hint, Mathf.Min(15*S,line*.63f), skin.Trim, true);
-            DrawClock(line);
-            if (!office.BuildMenuOpen) return;
-            if (Utility(new Rect(10*S,3*S,135*S,line-4*S), Icon.Undo,"Undo  Ctrl Z",office.CanUndo)) office.UndoBuild();
-            if (Utility(new Rect(10*S,line+S,135*S,line-4*S), Icon.Redo,"Redo  Ctrl Y",office.CanRedo)) office.RedoBuild();
+            DrawClock(layout.Clock);
+            if (office.BuildMenuOpen)
+            {
+                if (Utility(layout.History(0),Icon.Undo,"Undo  Ctrl Z",office.CanUndo)) office.UndoBuild();
+                if (Utility(layout.History(1),Icon.Redo,"Redo  Ctrl Y",office.CanRedo)) office.RedoBuild();
+                return;
+            }
+
+        }
+
+        void DrawToolHint(string readout, string hint)
+        {
+            // Keep placement costs and instructions beside the active tool, off the office HUD.
+            if (string.IsNullOrEmpty(hint)) return;
+            var panel = office.Picker?.Open == false ? layout.Footer(208,-54,672,52) : R(0,-57,662,52);
+            Box(panel,skin.Tab,skin.Radius*S);
+            skin.Text(new Rect(panel.x+10*S,panel.y+3*S,panel.width-20*S,22*S),readout,15*S,skin.Head,true);
+            skin.Text(new Rect(panel.x+10*S,panel.y+25*S,panel.width-20*S,23*S),hint,14*S,skin.Trim,true);
         }
 
         bool Utility(Rect r, Icon icon, string text, bool enabled = true)
@@ -310,21 +337,9 @@ namespace MyMangaPublisher.Offices
             return enabled && Click(r);
         }
 
-        void DrawClosed()
+        void DrawWalls(Rect rect)
         {
-            if (Utility(layout.Footer(324,8,123,39),Icon.View,office.ViewLabel)) office.ChangeView();
-            if (Utility(layout.Footer(641,8,123,39),Icon.Walls,office.WallLabel)) office.ToggleWallHeight();
-            var r = layout.Footer(456,0,176,53);
-            bool hot = Hot(r);
-            Box(layout.Footer(456,5,176,53), Shade, 6*S);
-            Box(r, skin.PaperStyle ? skin.Trim : skin.Accent, (skin.Radius+2)*S);
-            skin.CardFace(Inset(r,4*S),hot,false,true);
-            var ink = skin.PaperStyle ? skin.Accent : skin.Ink;
-            skin.Symbol(layout.Footer(476,14,25,25),Icon.Hammer,ink);
-            skin.Text(layout.Footer(504,0,73,52),"Build",23*S,ink);
-            skin.Primary(layout.Footer(589,13,27,27),hot);
-            skin.Text(layout.Footer(589,13,27,27),"B",18*S,skin.AccentText,true);
-            if (Click(r)) office.ToggleBuildMenu();
+            if (Utility(rect,Icon.Walls,office.WallLabel)) office.ToggleWallHeight();
         }
 
         void Frame()
@@ -363,8 +378,7 @@ namespace MyMangaPublisher.Offices
             }
             if (Utility(R(601,0,98,31),Icon.Move,"Move")) { Dismiss(); office.Activate(BuildTool.Move); }
             if (Utility(R(704,0,119,31),Icon.Rotate,"R  Rotate",office.CanRotate)) office.Rotate();
-            if (Utility(R(828,0,122,31),Icon.View,office.ViewLabel)) office.ChangeView();
-            if (Utility(R(955,0,133,31),Icon.Walls,office.WallLabel)) office.ToggleWallHeight();
+            DrawWalls(R(955,0,133,31));
         }
 
         const string SearchName = "OfficeBuildSearch";

@@ -105,6 +105,14 @@ namespace MyMangaPublisher.Gameplay
             else scores[key] = score;
         }
 
+        internal void Forget(Guid id)
+        {
+            var expired = new List<RelationKey>();
+            foreach (var key in scores.Keys)
+                if (key.First==id || key.Second==id) expired.Add(key);
+            foreach (var key in expired) scores.Remove(key);
+        }
+
         internal SavedRelation[] Export()
         {
             var rows = new SavedRelation[scores.Count];

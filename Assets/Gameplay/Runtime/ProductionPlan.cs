@@ -17,6 +17,12 @@ namespace MyMangaPublisher.Gameplay
             {10,0,0,0}, {8,2,0,0}, {8,0,2,0}, {7,1,1,1},
             {8,0,0,2}, {6,2,2,0}, {6,0,0,4}, {0,0,0,10}
         };
+        public static string Split(WorkPace pace)
+        {
+            int i=(int)pace;
+            return $"{10*Tenths[i,0]}%   {10*Tenths[i,1]}%   {10*Tenths[i,2]}%   {10*Tenths[i,3]}%";
+        }
+
         static readonly ProductionPlan[,] Plans = Build();
         static ProductionPlan[,] Build()
         {

@@ -45,11 +45,15 @@ namespace MyMangaPublisher.Gameplay
         public Role role;
         public string employer;
         public System.Collections.Generic.List<string> previousEmployers;
-        public bool openingCandidate;
+        public bool openingCandidate, retired;
+        public int unemployedMonths, salaryLevel, moodRestores;
+        public long raiseRequest;
+        public string team, station;
         public int level, mood = 50, targetMood = 50;
         public float overallXp;
         public int[] skills = new int[12];
         public float[] xp = new float[12];
+        // Snapshot v4 and later store both salaryCents and raiseRequest as weekly amounts.
         public long salaryCents;
         public Genre mainGenre;
 
@@ -66,10 +70,25 @@ namespace MyMangaPublisher.Gameplay
             return sum/count;
         }
 
-        public decimal Benchmark(GameSettings settings) => settings.salaryFactor *
-            (level + Math.Max(Average(Role.Editor),Math.Max(Average(Role.Marketer),Average(Role.Researcher))));
+        public const int PayWeeks = 48;
 
-        internal long BenchmarkCents(GameSettings settings) => (long)Math.Round(Benchmark(settings)*100m);
+        public long WeeklyBenchmarkCents(GameSettings settings)
+        {
+            decimal best = Math.Max(Average(Role.Editor),Math.Max(Average(Role.Marketer),Average(Role.Researcher)));
+            return WeeklyCents(settings.salaryFactor * (level + best) * 100m);
+        }
+
+        internal static long WeeklyCents(decimal annualCents) =>
+            (long)Math.Round(annualCents / PayWeeks, MidpointRounding.AwayFromZero);
+
+        internal Employee WithWeeklyPay()
+        {
+            // A checkpoint can be loaded more than once. Leave the legacy values intact.
+            var migrated = (Employee)MemberwiseClone();
+            migrated.salaryCents = WeeklyCents(salaryCents);
+            migrated.raiseRequest = WeeklyCents(raiseRequest);
+            return migrated;
+        }
 
         public int WeeklyTicks => level >= 24 ? 12 : level >= 18 ? 11 : level >= 12 ? 10 : level >= 6 ? 9 : 8;
         // One live editor effect. A second event supersedes both the target and expiration.
@@ -112,7 +131,9 @@ namespace MyMangaPublisher.Gameplay
         public float[] xp = new float[6];
         public Passion[] passions = new Passion[6];
         public Genre preferred, disliked;
-        public int fans;
+        public int fans, freeAfter;
+        public bool published;
+        public double lastQuality;
         public float inspiration = 50, motivation = 50;
         public const int Creativity = 50;
         public int PreferredPrestige

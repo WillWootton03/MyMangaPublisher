@@ -4,7 +4,7 @@
 
 ## What this system does
 
-Publishers covers every company in the game: the player and **4–10 AI rivals**. All of them share the reader market, the staff and mangaka pools, the yearly awards and the prestige ladder. Each publisher tracks:
+Publishers covers every company in the game: the player and **10–200 AI rivals**. All of them share the reader market, the staff and mangaka pools, the yearly awards and the prestige ladder. Each publisher tracks:
 
 - its office tier
 - its staff and signed mangaka
@@ -39,7 +39,7 @@ The **Top 50** menu lets the player browse the best-selling titles and open mang
 | MonthlyProcessor | Editors checks pitch odds for eligible rival editors. Process only scheduled office relocations. | Full or overloaded editors and offices with no move due. |
 | YearEndProcessor | After final prestige changes, update editor limits and unlocks. Schedule any office moves. | Provisional ranks and unchanged tiers. |
 
-[Performance checks](../Performance.md#workloads) cover 4 and 10 campaign rivals and 5 tutorial rivals. Count one length choice per variable-length arc and zero rerolls on release or reload. Trace each phase, staffed slots, actual starting titles, releases, reservation changes, overloaded editors and closures. Recheck a drop with pending bids and a save after three negative weeks. Count one replacement only after a fourth negative close. A recovery to zero clears the streak. Use the [shared failure rules](../Performance.md#failure-rules).
+[Performance checks](../Performance.md#workloads) cover 10 and 200 rivals in both starts. Count one length choice per variable-length arc and zero rerolls on release or reload. Trace each phase, staffed slots, actual starting titles, releases, reservation changes, overloaded editors and closures. Recheck a drop with pending bids and a save after three negative weeks. Count one replacement only after a fourth negative close. A recovery to zero clears the streak. Use the [shared failure rules](../Performance.md#failure-rules).
 
 ## Class diagram
 
@@ -426,7 +426,7 @@ flowchart LR
 
 | Connection | What passes between them |
 | --- | --- |
-| Game Modes → Publishers | Campaign setup supplies 4–10 rivals, world mode and allowed styles |
+| Game Modes → Publishers | Campaign setup supplies 10–200 rivals, world mode and allowed styles |
 | Prestige → Publishers | Apply new editor caps immediately. Dismiss excess staff only. Use overload only if titles still exceed capacity. Schedule relocation separately. |
 | Calendar and Simulation → Publishers | Dispatch due work through weekly, monthly and year-end processors. |
 | Finances → Publishers | Read ledger cash, cached expenses and the weekly bankruptcy result. |

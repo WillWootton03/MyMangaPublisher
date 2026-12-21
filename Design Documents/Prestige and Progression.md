@@ -84,7 +84,7 @@ If a tier 1 publisher ranks first, its target is tier 5. These alternatives appl
 
 #### Allocating target positions
 
-Count the player and four to ten rivals. Multiply each band percentage by the total publisher count. Round down, giving any empty band one position first. Assign remaining positions in descending order of fractional remainder, skipping bands already rounded up to one. For testing, break equal remainders in favor of higher prestige. Apply movement limits only after assigning target positions. Actual levels may differ from these targets.
+Count the player and 10 to 200 rivals. Multiply each band percentage by the total publisher count. Round down, giving any empty band one position first. Assign remaining positions in descending order of fractional remainder, skipping bands already rounded up to one. For testing, break equal remainders in favor of higher prestige. Apply movement limits only after assigning target positions. Actual levels may differ from these targets.
 
 | Publishers | Prestige 5 | Prestige 4 | Prestige 3 | Prestige 2 | Prestige 1 |
 | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -100,7 +100,7 @@ namespace MyMangaPublisher.Gameplay
         {
             if (!string.IsNullOrEmpty(editor.employer))
                 return Team(game.Publishers[Guid.Parse(editor.employer)]);
-            return editor.openingCandidate ? 0 : Key(editor.tier,editor.mainGenre);
+            return editor.retired || editor.openingCandidate ? 0 : Key(editor.tier,editor.mainGenre);
         }
 
         internal void Register(Party party)

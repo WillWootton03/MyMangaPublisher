@@ -2,7 +2,9 @@
 
 Use **Normal** to reproduce the current prototype. Choose a [difficulty preset](#difficulty-presets) and adjust individual values to create a **Custom** game. For a larger publishing market, start with [world size](#world-size-and-publisher-capacity). For individual tests, edit a single system and keep the others at Normal.
 
-This document describes configurable game rules. The linked design documents retain their original values and examples. The Unity settings menu and runtime overrides still need implementation.
+This document describes configurable game rules. The linked design documents retain their original values and examples. The prototype settings menu includes Sound, Rival AI and Debug. The full set of configurable rules remains planned.
+
+**Debug tools** start off for each session. After hiring the opening editor, use **Esc → Settings → Debug → Enable debug tools**. Only this settings tab exposes the seed and [roster replay controls](Prototype.md#replaying-a-roster). Switching debug on or off keeps the current world. Disabling it clears timing overlays and stops collecting tick and period timings. In the Unity Editor and development builds, F3 toggles the same setting during play.
 
 ## How to use these settings
 
@@ -19,8 +21,8 @@ This document describes configurable game rules. The linked design documents ret
 | What the player wants to change | Control | Default |
 | --- | --- | --- |
 | Which rival personalities can appear | [Rival personalities](Publishers.md#rival-personality-selection) at campaign setup | All four enabled, 25% each |
-| Number of companies | [Rival count](#world-size-and-publisher-capacity) plus the player | 4–10 rivals |
-| Size of the available talent pool | [Starting rosters](#world-size-and-publisher-capacity) by role, including people already hired | Proposed 500 mangaka and 300 employees |
+| Number of companies | [Rival count](#world-size-and-publisher-capacity) plus the player | 10–200 rivals |
+| Size of the available talent pool | [Starting rosters](#world-size-and-publisher-capacity) by role, including people already hired | 15 mangaka, 5 editors and 2.5 marketers per rival, plus 100 researchers overall |
 | Number of manga rival publishers can run | [Headcount, staffed slots and optional ceiling](#how-to-limit-rival-manga) | 10 editors per tier at most, 1–4 slots each, ceiling off |
 | How quickly people improve | [Employee XP](#employees-and-recruitment), [editor genre XP](#editor-genre-expertise) and [mangaka XP](#mangaka) | Independent costs and rewards |
 | Which combinations perform well | [Genre, topic and arc tables](#story-arcs) | Edit individual cells or reset a whole table |
@@ -92,7 +94,7 @@ For audience-based generation, show the table below with an age group and gender
 | Josei | Female adults | 70% | Female teens | 30% |
 | Gekiga | Male elderly | 70% | Female elderly | 30% |
 
-Use these **70/30 staffing weights** for campaign rival focus, editor specialty and mangaka preference. In the demo only the rival assignments change. Give each non-Shonen genre exactly one rival. Keep these weights for both people pools. The [release audience](#genre-target-audiences) and [sales rules](#sales-and-rankings) have their own settings. Keep the player’s chosen publisher specialties.
+Use these **70/30 staffing weights** for campaign rival focus, editor specialty and mangaka preference. In the demo only the rival assignments change. Give each non-Shonen genre one rival first. Allocate remaining rivals across those five genres by their normalized staffing weights. Keep these weights for both people pools. The [release audience](#genre-target-audiences) and [sales rules](#sales-and-rankings) have their own settings. Keep the player’s chosen publisher specialties.
 
 1. Multiply each target group’s starting reader count by its share and add the two results. Divide by the sum of the six weighted audiences. Show the generation shares and projected counts for all three rosters. A group may contribute to several genres.
 2. For example, with the standard 1980 pool, Shonen receives 70% of 2.9 million male teens plus 30% of 1.9 million male adults. Its 2.6 million weighted readers give it 2.6 ÷ 8.81 = **29.51%** of each roster.
@@ -126,9 +128,9 @@ Rules in [00 Overview](00%20Overview.md) · [Game Modes and Tutorial](Game%20Mod
 | World roster | Dynamic or Historical | Generate original rosters or include scheduled fictional counterparts. Choose independently of economy. |
 | Economy | Dynamic or Historical | Choose one. Historical and random economic effects are mutually exclusive. |
 | Country and campaign | Japan, January 1980 through December 2029 | Keep Japan fixed for this build. Date changes require matching decade tables. |
-| Rival publishers | 4–10, plus the player | Integer setup control. Demo fixes 5, one for each genre other than Shonen. Minimum 5 companies including the player for five ranking bands. |
-| Initial mangaka pool | 500 in the prototype | Count contracted and available mangaka once. Offer a number field and a warning if starting titles exceed available people. |
-| Initial employee pools | 200 editors including three protected choices and 50 marketers in the playable prototype | No opening researchers in this build. World preview retains its 50 researchers. The full demo still schedules the Mission 13 hire. Count employed staff once. |
+| Rival publishers | 10–200, plus the player | One integer slider applies to Tutorial and Campaign. Difficulty does not change the population. |
+| Initial mangaka pool | 15 × rival count | Count contracted and available mangaka once. Offer a number field and a warning if starting titles exceed available people. |
+| Initial employee pools | 5 editors and 2.5 marketers per rival, plus **100 researchers total** | Round half a marketer up. Protect three player choices within the editor count. Rivals hire only editors. World preview retains the older fixed test pool. |
 | Staff pool replacement | 12 months continuously unemployed | Check monthly. |
 | [Mangaka replacement](Mangaka.md#retirement-and-replacement) | 1 new mangaka aged 18–35 per retirement | Generate immediately when retirement takes effect. Keep historical debuts separate. |
 | [Starting rival manga](Publishers.md#starting-rival-manga) | 14A · C. Tiers 1–5 target 40% / 50% / 60% / 70% / 80% of staffed slots | At generation only. Round to nearest title, halves up for testing. Limit by available mangaka, affordability, editor slots and any enabled ceiling. |
@@ -153,7 +155,7 @@ Set editor headcount by prestige and [slots per editor](#work-slot-unlocks) by l
 
 **Capacity check.** A tier 3 rival may hire up to 30 editors. If it hires 12 with two slots each, it can run 24 titles. With 19 titles and two reservations it has three free slots. A custom ceiling of 20 would leave no room for new bids. Keep all 19 series and one reservation. Withdraw the unsupported bid. The next bid must wait for a vacancy.
 
-The proposed pool sizes are independent test inputs. Ten tier 5 rivals could theoretically employ 500 editors and cover 2,000 titles. A smaller shared pool intentionally creates competition for staff and mangaka. Show available and assigned counts at setup.
+🔴 **High · Balancing** Test both slider limits and competition for specialists. The researcher pool stays at 100 across the entire slider. Ten tier 5 rivals could theoretically employ 500 editors and cover 2,000 titles. A smaller shared pool intentionally creates competition for staff and mangaka. Show available and assigned counts at setup.
 
 ### Rival prestige distribution and starting budgets
 
@@ -218,7 +220,7 @@ Rules in [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Researc
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
 | Tutorial switch | On until first completion, then off by default | Player may override in Campaign. Demo always on and locked to Normal. |
-| Demo roster | Dynamic world, 5 rivals, Shonen primary and Kodomo secondary | Fantasy, Mecha and Monster / Kaiju. Only Superhero is researchable as a topic. Per-chapter research enabled. Marketing disabled. |
+| Demo roster | Dynamic world, 10–200 rivals, Shonen primary and Kodomo secondary | Fantasy, Mecha and Monster / Kaiju. Only Superhero is researchable as a topic. Per-chapter research enabled. Marketing disabled. |
 | Starting building | Tier 1 with two 20 × 20 floors | Tutorial and demo add a furnished office. Ordinary start has no rooms. No starting meeting room. |
 | Stage gates | 1–15 linear, 16–18 checklist, 19–22 checklist | Require all mandatory objectives in a stage. Bind objectives by mission number. Optional furniture never blocks progression. |
 | End conditions | Finish 22 missions, fail mandatory setup or reach 1990 | Unlock achievement only for completion. Bankruptcy is separate. |
@@ -257,7 +259,7 @@ Rules in [Employees](Employees.md) · [Editors](Editors.md) · [Marketing](Marke
 | Search range | 1 through current publisher prestige, inclusive | Allow exact tier. Recheck after relegation. Minimum skill and trait filters each require research. |
 | Search delay | 1–2 game weeks | No delay for the guaranteed tutorial hire. |
 | Candidate expiry | 12 consecutive months out of work | Start at creation for never-employed staff. Refresh that month, reset on rehire. Review performance at 500 employees. |
-| Employee salary benchmark | $500 × (highest departmental average + overall level) | Compare all three departments. Only an overall level increase triggers a raise check. Request the calculated amount only if higher than agreed pay. Pay [agreed salary](Employees.md#salary-and-raises) ÷ 48 weekly, including paid leave. |
+| Employee salary benchmark | $500 × (highest departmental average + overall level) ÷ 48 | Compare all three departments. Only an overall level increase triggers a raise check. Request the calculated amount only if higher than agreed pay. Round to cents once and pay the [agreed weekly salary](Employees.md#salary-and-raises), including paid leave. |
 | [Refused raise](Employees.md#refused-raises) | 0.5% resignation chance per point below 100 relation, ×1.5 for Ambitious | Apply −10 relation first. Roll once per refusal. Employees who stay keep their pay and lose 10 target mood for eight weeks. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> Flag both high and low resignation rates for balancing. |
 | Dismissal and counteroffer | Free dismissal. Counteroffers require employee relation above 50. | Poaching can trigger departure. Preserve employment dates. |
 | Level limits | Overall level 1–30, skills 1–100 | Next skill and overall level each cost 10 × current value in their own XP. |

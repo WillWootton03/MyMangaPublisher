@@ -16,7 +16,7 @@ Employees covers every office worker in the game, in three roles: **editors**, *
   - You post a job with a role, a number of candidates and a tier range. Your highest tier can't be above your prestige.
   - You pay a fee, and matches arrive after 1–2 weeks.
   - Anyone unemployed for 12 months is replaced in the pool.
-- **Pay.** The calculated annual salary is `$500 × (highest department average + level)`. Pay the agreed annual salary over 48 weeks. Only an overall level increase triggers a raise check. If calculated pay exceeds agreed pay, the employee requests the calculated amount and may quit if refused.
+- **Pay.** The weekly rate is `$500 × (highest department average + level) ÷ 48`. Store and pay the agreed weekly amount in cents. Only an overall level increase triggers a raise check. If calculated pay exceeds agreed pay, the employee requests the calculated amount and may quit if refused.
 - **Mood and stress.**
   - Mood moves up to 5 points a week toward a target set by windows, the staff room, unmet office needs, overload and refused raises.
   - At weekly close, every employee counts toward facility demand. A matching trait prevents the shortage penalties for its holder. A functional staff room grants +5 target mood and −2 stress once per office.
@@ -64,7 +64,7 @@ classDiagram
     +float OverallXp
     +float DepartmentXpRemainder
     +List~EmployeeTrait~ Traits
-    +decimal AgreedAnnualSalary
+    +decimal AgreedWeeklySalary
     +float Mood
     +float Stress
     +bool OnBurnoutLeave
@@ -87,7 +87,7 @@ classDiagram
     +ApplyAging(Random rng) void
     +CheckRetirement(int currentWeek, Random rng) bool
     +ChangeRole(EmployeeRole role) void
-    +Hire(Guid publisherId, Guid? stationId, decimal annualPay) void
+    +Hire(Guid publisherId, Guid? stationId, decimal weeklyPay) void
     +Leave(LeaveReason reason, int currentMonth) void
   }
 
@@ -273,7 +273,7 @@ classDiagram
     <<static>>
     +DepartmentAverage(Employee employee, Department department)$ decimal
     +HighestDepartmentAverage(Employee employee)$ decimal
-    +CalculatedAnnualSalary(Employee employee)$ decimal
+    +CalculatedWeeklySalary(Employee employee)$ decimal
     +WeeklyPay(Employee employee)$ decimal
   }
 
@@ -401,8 +401,8 @@ All IDs are `Guid` (`System.Guid`). Role data (`Editor`, marketer and researcher
 
 | Member | Rule |
 | --- | --- |
-| `SalaryCalculator.CalculatedAnnualSalary()` | `$500 × (highest of the three department averages + overall level)`. Exclude genre expertise. Use full precision for the hiring and raise benchmark. |
-| `WeeklyPay()` | Pay `AgreedAnnualSalary ÷ 48`, including leave. Apply the change in weekly wages once to the [expense cache](../Finances%20and%20Economy.md#weekly-operating-expenses) on hire, an agreed pay change or departure. |
+| `SalaryCalculator.CalculatedWeeklySalary()` | `$500 × (highest of the three department averages + overall level) ÷ 48`. Exclude genre expertise. Round only the weekly result, with half cents rounded up. |
+| `WeeklyPay()` | Pay `AgreedWeeklySalary`, including leave. Apply the change in weekly wages once to the [expense cache](../Finances%20and%20Economy.md#weekly-operating-expenses) on hire, an agreed pay change or departure. |
 | `RaiseService.OnOverallLevelUp()` | Call only after an employed worker gains an overall level. Skill gains alone never call this method. Use the [updated salary benchmark](../Employees.md#salary-and-raises). Return no request if it is at or below agreed salary. Otherwise set RequestedSalary to the benchmark. Keep agreed salary unchanged pending a decision or after refusal if the employee stays. |
 | `RaiseService.Refuse()` | Apply the −10 relation change through Relationships once. Use the updated score for one immediate [resignation roll](../Employees.md#refused-raises). On resignation, follow the departure path. Otherwise record LastRaiseRefusedWeek and reduce target mood by 10 for eight weeks. Never reroll during weekly updates or on reload. |
 | `ResignationChance()` | Return `(100 − relationAfterRefusal) × 0.005` as a probability. Multiply by 1.5 for Ambitious. Track refusals and resignations by relation band and trait during balance tests. |

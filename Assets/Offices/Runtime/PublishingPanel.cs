@@ -20,12 +20,14 @@ namespace MyMangaPublisher.Offices
         ReleaseCycle schedule;
         Genre draftGenre;
         public bool PublishingOpen { get; private set; }
-        public bool CanPublish => office.DebugMode && office.World != null && !office.World.AwaitingEditor &&
+        public bool HiringOpen => PublishingOpen && yearTab == HiringTab;
+        public bool CanPublish => office.World != null && (office.DebugMode || office.World.Year!=null) && !office.World.AwaitingEditor &&
             office.World.Settings.mode != RosterMode.WorldPreview;
 
         public void ForgetPublishingRoster()
         {
             desk = null;
+            ResetYearPanel();
             editors.Clear();
             artists.Clear();
             selectedTitle = null;
@@ -34,9 +36,11 @@ namespace MyMangaPublisher.Offices
             PublishingOpen = false;
         }
 
-        public void TogglePublishing()
+        public void TogglePublishing(bool hiringPage = false)
         {
             Typing = false;
+            researchChoice=null;
+            agreementMenu=scheduleMenu=false;
             picking = PublishPick.Closed;
             choosingOrder = false;
             filterDraft = null;
@@ -63,7 +67,16 @@ namespace MyMangaPublisher.Offices
                 artists.Sort((a,b)=>a.RosterOrder.CompareTo(b.RosterOrder));
                 seenReleases = 0;
                 catalogPage = 0;
-                NewTitle();
+                if (office.World.Year==null) NewTitle();
+            }
+            if (office.World.Year!=null)
+            {
+                office.SyncStations();
+                RefreshStaff();
+                companyPage=0;
+                offerId=confirmation=companyFeedback=null;
+                if (hiringPage) OpenHiring();
+                else yearTab=desk.Pending!=null ? 0 : 1;
             }
             if (desk.Pending != null || seenReleases != desk.Releases)
                 SelectTitle(desk.Pending ?? desk.LastPublished);
@@ -85,8 +98,17 @@ namespace MyMangaPublisher.Offices
             arcLength = StoryRules.Range(ArcKind.Beginning,schedule).min;
         }
 
+        void PrepareCover(MangaTitle title)
+        {
+            if (title.ledger==null || title.ledger.artworkReady) return;
+            var random=new GameRandom(Guid.Parse(title.id).GetHashCode());
+            title.cover=covers.Generate(random,title.genre,title.topic,title.secondTopic);
+            title.ledger.artworkReady=true;
+        }
+
         void SelectTitle(MangaTitle title)
         {
+            PrepareCover(title);
             selectedTitle = title;
             seenReleases = desk.Releases;
             scorePage = Math.Max(0,(title.scores.Count-1)/ScoresPerPage);
@@ -100,27 +122,70 @@ namespace MyMangaPublisher.Offices
         void DrawPublishing()
         {
             const int top = -102;
+            if (ClickedOutside(Dir(0,top,1040,716)))
+            {
+                if (!DismissPublishingLayer()) TogglePublishing();
+                return;
+            }
             Box(new Rect(0,0,layout.Width,layout.Height),new Color(0,0,0,.55f));
             Box(Dir(0,top+6,1040,716),Shade,skin.Radius*S);
             Box(Dir(0,top,1040,716),skin.Edge,skin.Radius*S);
             Box(Dir(2,top+2,1036,712),skin.Paper,skin.Radius*S);
             skin.Banner(Dir(1,top+1,1038,58));
-            skin.Text(Dir(22,top,450,58),editingCover==null ? "Publishing desk" : "Backdrop Studio",26*S,skin.Head,false,TextAnchor.MiddleLeft);
+            skin.Text(Dir(22,top,253,58),editingCover!=null ? "Backdrop Studio" : yearTab==HiringTab ? "Hiring" : "Publishing menu",26*S,skin.Head,false,TextAnchor.MiddleLeft);
             var clock = office.Clock;
-            skin.Text(Dir(475,top,490,58),$"TEST   /   {clock.Year}   MONTH {clock.Month:00}   WEEK {clock.Week}",16*S,
+            skin.Text(Dir(475,top,490,58),$"{(office.World.Year==null ? "TEST" : Cash(office.World.Player.cashCents))}     {clock.Year}   MONTH {clock.Month:00}   WEEK {clock.Week}",16*S,
                 skin.Trim,true,TextAnchor.MiddleRight);
+            if (yearTab==0 && picking==PublishPick.Closed && editingCover==null && CanPublish &&
+                DirButton(Dir(291,top+10,162,37),"My mangaka"))
+            {
+                OpenDirectory(RosterPool.Mangaka);
+                return;
+            }
             if (Utility(Dir(981,top+11,41,36),Icon.Close,""))
             {
                 GUI.FocusControl(null);
                 if (!DismissPublishingLayer()) TogglePublishing();
                 return;
             }
-            if (editingCover!=null) { DrawStudio(); return; }
-            if (picking!=PublishPick.Closed) { DrawChoices(); return; }
+            bool overlay=editingCover!=null || picking!=PublishPick.Closed;
+            if (!overlay) { DrawPublishingBody(); return; }
+            // A read-only copy of the current page stays underneath the picker.
+            if (Event.current.type==EventType.Repaint)
+            {
+                bool enabled=GUI.enabled;
+                GUI.enabled=false;
+                try { DrawPublishingBody(); }
+                finally { GUI.enabled=enabled; }
+                Box(Dir(1,-43,1038,656),new Color(.025f,.04f,.06f,.58f));
+            }
+            if (editingCover!=null)
+            {
+                menuScale=.92f;
+                try
+                {
+                    if (ClickedOutside(Dir(6,-33,1028,642))) { DismissPublishingLayer(); return; }
+                    PanelCard(6,-33,1028,642);
+                    DrawStudio();
+                }
+                finally { menuScale=1; }
+            }
+            else DrawChoices();
+        }
 
+        void DrawPublishingBody()
+        {
+            if (office.World.Year!=null && DrawYearPanel()) return;
             Box(Dir(322,-24,1,542),skin.Edge);
             DrawCatalog();
-            if (selectedTitle==null) DrawDraft();
+            if (selectedTitle==null && office.World.Year!=null)
+            {
+                Line(348,78,660,"Your first pitch can arrive at the end of the month.",19,true);
+                Line(348,120,660,"Assign an editor to a workstation with a computer and chair.");
+                if (YearButton(348,182,246,"Open inbox",true,true)) yearTab=1;
+                if (YearButton(607,182,246,"Hire staff")) OpenHiring();
+            }
+            else if (selectedTitle==null) DrawDraft();
             else DrawRelease();
             Box(Dir(20,533,1000,1),skin.Edge);
             DrawAdvance();
@@ -129,11 +194,15 @@ namespace MyMangaPublisher.Offices
         void DrawCatalog()
         {
             Line(20,-21,130,$"Titles   {desk.Catalog.Count}",19,true);
-            if (DirButton(Dir(158,-25,144,38),"+  New title",selectedTitle==null)) NewTitle();
+            if (office.World.Year!=null)
+            {
+                if (DirButton(Dir(158,-25,144,38),"Company")) yearTab=1;
+            }
+            else if (DirButton(Dir(158,-25,144,38),"+  New title",selectedTitle==null)) NewTitle();
             if (desk.Catalog.Count==0)
             {
                 Line(22,53,270,"No titles in production",17,true);
-                Line(22,88,270,"Choose an editor and mangaka");
+                Line(22,88,270,office.World.Year==null ? "Choose an editor and mangaka" : "Review your monthly pitches");
                 Line(22,114,270,"to start your first title.");
                 return;
             }
@@ -147,11 +216,13 @@ namespace MyMangaPublisher.Offices
                 bool active = title==selectedTitle;
                 Box(row,active ? skin.Accent : skin.Edge,skin.Radius*S);
                 Box(Inset(row,(active ? 3 : 1)*S),Hot(row) ? skin.Hover : skin.Card,skin.Radius*S);
+                PrepareCover(title);
                 DrawCover(Dir(28,y+6,35,53),title.cover,title.name,false);
                 Line(72,y+4,217,title.name,17,true);
                 string state = title.completed ? "Complete" : title.NeedsArc ? "Choose arc" :
                     title.burnout ? "Hiatus" : title.pace==WorkPace.Break ? "On break" : Cycles[(int)title.cycle];
-                Line(72,y+31,217,$"{state}     /     {title.scores.Count} published",14);
+                Chip(Dir(72,y+34,108,24),state);
+                Chip(Dir(185,y+34,105,24),title.scores.Count+" published");
                 if (RosterClick(row)) SelectTitle(title);
             }
             Pager(20,476,282,ref catalogPage,desk.Catalog.Count,TitlesPerPage);
@@ -162,7 +233,7 @@ namespace MyMangaPublisher.Offices
             int pages = Math.Max(1,(count+size-1)/size);
             if (DirButton(Dir(x,y,44,36),"<",false,pageIndex>0)) pageIndex--;
             if (DirButton(Dir(x+width-44,y,44,36),">",false,pageIndex+1<pages)) pageIndex++;
-            skin.Text(Dir(x+44,y,width-88,36),$"{pageIndex+1}  /  {pages}",15*S,skin.Ink);
+            skin.Text(Dir(x+44,y,width-88,36),$"{pageIndex+1}     {pages}",15*S,skin.Ink);
         }
 
         int Choice(int y, string label, string value, bool enabled = true)
@@ -175,7 +246,7 @@ namespace MyMangaPublisher.Offices
         }
 
         string EditorCaption(Employee e) =>
-            $"{e.name}    {e.WeeklyTicks} ticks    {desk.Assigned(e)}/{e.PenaltyFreeSlots} slots";
+            $"{e.name}    {e.WeeklyTicks} ticks    {desk.Assigned(e)} of {e.PenaltyFreeSlots} slots";
 
         void DrawDraft()
         {
@@ -193,7 +264,9 @@ namespace MyMangaPublisher.Offices
             PickField(137,PublishPick.Mangaka,"Mangaka",desk.Busy(artist) ? "No available mangaka" : $"{artist.name}    T{artist.tier}");
             PickField(191,PublishPick.Genre,"Genre",draftGenre.ToString());
             PickField(245,PublishPick.Topic,"Topic",StoryRules.Topics[primary]);
-            PickField(299,PublishPick.Secondary,"Second topic",secondary<0 ? "None" : StoryRules.Topics[secondary]);
+            if (!SecondaryAvailable) secondary=-1;
+            PickField(299,PublishPick.Secondary,"Second topic",!SecondaryAvailable ? "Tier 2    Secondary topic research" :
+                secondary<0 ? "None" : StoryRules.Topics[secondary],285,SecondaryAvailable);
             var thumb = Dir(849,83,136,204);
             DrawCover(thumb,draftCover,DraftTitle,true);
             if (RosterClick(thumb) || DirButton(Dir(824,299,188,38),"Edit cover")) OpenStudio();
@@ -208,7 +281,7 @@ namespace MyMangaPublisher.Offices
             int fit = StoryRules.Fit(draftGenre,primary,secondary,ArcKind.Beginning);
             double points = ChapterProduction.LockedBase(artist,draftGenre,fit/100d);
             int delay = office.Clock.WorkStep>0 ? 1 : 0;
-            Line(348,468,402,$"Fit {fit}%     /     Base {points:0.00} per tick",16,true);
+            Line(348,468,402,$"Fit {fit}%     Base {points:0.00} per tick",16,true);
             Line(348,493,404,delay==0 ? "Starts this week" : "Starts next week after the current ticks",14);
             bool start = !desk.Busy(artist) && !office.Clock.Finished;
             if (DirButton(Dir(767,465,245,48),"Start production",start,start))
@@ -234,15 +307,18 @@ namespace MyMangaPublisher.Offices
             Line(348,-23,511,t.name,22,true);
             if (DirButton(Dir(869,-27,143,36),"Edit cover")) OpenStudio();
             string topics = StoryRules.Topics[t.topic] + (t.secondTopic<0 ? "" : " + "+StoryRules.Topics[t.secondTopic]);
-            Line(348,10,665,$"{t.genre}    /    {topics}    /    {Cycles[(int)t.cycle]}    /    {desk.Artist(t).name}",15);
-            string latest = t.scores.Count==0 ? "—" : t.scores[^1].ToString();
-            Stat(348,"LAST CHAPTER",latest);
-            Stat(516,"ARC AVERAGE",t.ChaptersInArc>0 ? t.ArcQuality.ToString("0.0") : "—");
-            Stat(684,"TITLE AVERAGE",t.scores.Count>0 ? t.Overall.ToString("0.0") : "—");
+            Chip(Dir(348,12,96,30),t.genre.ToString());
+            Chip(Dir(451,12,228,30),topics);
+            Chip(Dir(686,12,111,30),Cycles[(int)t.cycle]);
+            Chip(Dir(804,12,208,30),desk.Artist(t).name);
+            Stat(348,"CURRENT ARC QUALITY",t.ChaptersInArc>0 ? t.ArcQuality.ToString("0.0")+"%" : "—");
+            Stat(516,"LAST CHAPTER",t.scores.Count==0 ? "—" : t.scores[^1]+"%");
+            Stat(684,"TITLE AVERAGE",t.scores.Count>0 ? t.Overall.ToString("0.0")+"%" : "—");
             Stat(852,"POPULARITY",t.popularity.ToString("0.00"));
             if (DirButton(Dir(348,139,216,38),t.NeedsArc ? "Choose arc" : "Production",releaseTab==0)) releaseTab = 0;
             if (DirButton(Dir(572,139,216,38),"Chapter history",releaseTab==1)) releaseTab = 1;
-            if (DirButton(Dir(796,139,216,38),"Test values",releaseTab==2)) releaseTab = 2;
+            if (!office.DebugMode && releaseTab==2) releaseTab=0;
+            if (office.DebugMode && DirButton(Dir(796,139,216,38),"Test values",releaseTab==2)) releaseTab = 2;
             if (releaseTab==1) DrawScores(t);
             else if (releaseTab==2) DrawTuning(t);
             else if (t.NeedsArc) DrawArcOffers(t);
@@ -263,44 +339,54 @@ namespace MyMangaPublisher.Offices
         {
             string pace = Presets[(int)t.activePace];
             if (t.burnout || t.interruptedWeeks>0) return $"{pace}   •   Paused";
-            int tick = Math.Min(desk.CurrentTick,t.budget);
+            int tick = Math.Min(t.ticksUsed,t.budget);
             string status = tick==t.budget ? "   •   Done" :
                 t.lastAction==TickAction.Production ? "" : $"   •   {t.lastAction}";
-            return $"{pace}   •   Tick {tick}/{t.budget}{status}";
+            return $"{pace}   •   Tick {tick} of {t.budget}{status}";
         }
 
         void DrawProduction(MangaTitle t)
         {
+            if (t.vacant || !office.World.Employees.ContainsKey(Guid.Parse(t.editorId)))
+            {
+                if (!t.completed) PickField(199,PublishPick.Editor,"Vacancy","Assign an editor",488,editors.Count>0);
+                Line(348,260,660,t.completed ? "Archived title" : "Paused until an editor is assigned. Hire through Company.");
+                return;
+            }
             var e = desk.Editor(t);
             bool started = desk.CurrentTick>0 && t.startWeek<=desk.TickWeek && !t.completed;
             var next = string.IsNullOrEmpty(t.nextEditorId) ? e : office.World.Employees[Guid.Parse(t.nextEditorId)];
             PickField(199,PublishPick.Editor,started ? "Next editor" : "Editor",EditorCaption(next),488,!t.completed);
-            int delta = Choice(245,started ? "Next week" : "Weekly plan",Presets[(int)t.pace],!t.completed);
+            Line(348,236,664,"Work                 Motivation                 Inspiration                 Stress relief",14,true);
+            int delta = Choice(265,started ? "Next week" : "Weekly plan",
+                Presets[(int)t.pace]+"   ("+ProductionPlan.Split(t.pace)+")",!t.completed);
             if (delta!=0) t.pace=(WorkPace)(((int)t.pace+delta+Presets.Length)%Presets.Length);
-            var plan = ProductionPlan.For(t.pace,next.WeeklyTicks);
-            Line(348,280,664,$"{plan.Total} ticks     •     Work {plan.Work}     Motivation {plan.Motivation}     Inspiration {plan.Inspiration}     Stress relief {plan.Stress}",15,true);
-            string state = t.completed ? "Completed" : t.burnout ? "Burnout hiatus" :
-                t.interruptedWeeks>0 ? $"{t.lastEvent}   /   {t.interruptedWeeks} weeks" :
+            string state = t.completed ? (t.ledger?.ending ?? "Completed") :
+                office.World.Year!=null && !office.World.Year.CanWork(e) ? "Needs a workstation" : t.burnout ? "Burnout hiatus" :
+                t.interruptedWeeks>0 ? $"{t.lastEvent}     {t.interruptedWeeks} weeks" :
                 t.startWeek>office.Clock.AbsoluteWeek ? "Starts next week" :
                 (started ? t.activePace : t.pace)==WorkPace.Break ? "On break" :
-                $"Chapter {t.scores.Count+1}     /     Weeks {t.workWeeks} of {t.Weeks}";
+                $"Chapter {t.scores.Count+1}     Weeks {t.workWeeks} of {t.Weeks}";
             const int left=348, width=342;
             Line(left,310,width,state,16,true);
             Box(Dir(left,340,width,5),skin.Edge);
-            Box(Dir(left,340,width*(t.completed ? 1 : (float)t.workWeeks/t.Weeks),5),skin.Accent);
+            if (started && t.budget>0 && t.ticksUsed>0)
+                Box(Dir(left,340,width*(float)t.ticksUsed/t.budget,5),new Color32(43,152,78,255));
             string live = started ? TickStatus(t) :
-                $"{t.Arc.kind}   {t.ChaptersInArc}/{t.Arc.length}   •   Extra titles {ChapterProduction.Overload(e,desk.Assigned(e))}";
+                $"{t.Arc.kind}   {t.ChaptersInArc} of {t.Arc.length}   •   Extra titles {ChapterProduction.Overload(e,desk.Assigned(e))}";
             Line(left,349,width,live,14);
-            Line(left,372,width,$"Base {t.Arc.lockedBase:0.00}/tick    •    Week +{t.lastContribution:0.00}",15);
-            Line(left,395,width,$"Progress {t.progress:0.00} / {ChapterProduction.Maximum(t.cycle)}    •    Editor {ChapterProduction.EditorModifier(e.expertise[(int)t.genre]):+0.0%;-0.0%;0%}",14);
+            Line(left,372,width,$"Base {t.Arc.lockedBase:0.00} per tick    •    Week +{t.lastContribution:0.00}",15);
+            Line(left,395,width,$"Progress {t.progress:0.00} of {ChapterProduction.Maximum(t.cycle)}    •    Editor {ChapterProduction.EditorModifier(e.expertise[(int)t.genre]):+0.0%;-0.0%;0%}",14);
             if (t.lastCalculation is ChapterScore result)
             {
                 Line(left,423,width,$"Ch. {t.scores.Count}    •    {result.Raw:0.00} points    •    {result.Quality}%",15,true);
-                Line(left,447,width,$"Target {result.TargetPercent:0.0}%    /    Curve {result.ExactQuality:0.00}%",14);
+                Line(left,447,width,$"Target {result.TargetPercent:0.0}%     Curve {result.ExactQuality:0.00}%",14);
             }
             else Line(left,430,width,"Scoring details appear after release.",14);
-            if (office.World.Settings.IsStart && t.lastCalculation.HasValue)
-                Line(left,467,width,$"Launch est.   {t.launchPreview.sales:N0} copies   /   {t.launchPreview.fans:N0} fans",14,true);
+            if (t.ledger!=null)
+                Line(left,467,width,$"{t.ledger.lastCopies:N0} sold     {t.ledger.seriesFans:N0} fans   (+{t.ledger.lastGain} −{t.ledger.lastLoss})",14,true);
+            else if (office.World.Settings.IsStart && t.lastCalculation.HasValue)
+                Line(left,467,width,$"Launch est.   {t.launchPreview.sales:N0} copies     {t.launchPreview.fans:N0} fans",14,true);
             if (t.lastEvent!=ProductionEvent.None)
                 Line(left,488,width,$"Week {t.lastEventWeek}    •    {t.lastEvent}    {(t.lastEventTick==0 ? "at close" : "tick "+t.lastEventTick)}",14,true);
 
@@ -322,7 +408,7 @@ namespace MyMangaPublisher.Offices
                 var arc = t.arcs.FindLast(a=>a.firstChapter<=chapter);
                 Line(360,y,176,$"Chapter {chapter}",15);
                 Line(551,y,252,t.cycle==ReleaseCycle.OneShot ? "One-shot" : arc.kind.ToString(),15);
-                Line(811,y,184,$"{t.scores[chapter-1]} / 100",15,true,true);
+                Line(811,y,184,$"{t.scores[chapter-1]}%",15,true,true);
             }
             Pager(348,480,664,ref scorePage,t.scores.Count,ScoresPerPage);
         }
@@ -334,7 +420,7 @@ namespace MyMangaPublisher.Offices
             desk.EventPercent += Choice(231,"Series events",$"{desk.EventPercent}% per usable tick");
             if (DirButton(Dir(348,273,664,32),desk.StaffEvents ? "Weekly editor events   •   On" : "Weekly editor events   •   Off",desk.StaffEvents))
                 desk.StaffEvents=!desk.StaffEvents;
-            if (t.completed) return;
+            if (t.completed || t.vacant) return;
             a.stress = Tweak(315,"Stress",a.stress,!t.burnout,99);
             a.motivation = Tweak(357,"Motivation",a.motivation);
             a.inspiration = Tweak(399,"Inspiration",a.inspiration);
@@ -342,9 +428,9 @@ namespace MyMangaPublisher.Offices
             bool locked = desk.CurrentTick>0 && t.startWeek<=desk.TickWeek;
             string ticks = locked && t.budget!=e.WeeklyTicks ?
                 $"{t.budget} this week   •   {e.WeeklyTicks} at new level" : $"{e.WeeklyTicks} usable ticks";
-            int levelChange = Choice(441,"Editor level",$"{e.level}    /    {ticks}");
+            int levelChange = Choice(441,"Editor level",$"{e.level}     {ticks}");
             if (levelChange!=0) desk.SetTestLevel(e,Mathf.Clamp(e.level+levelChange,1,30));
-            Line(348,485,664,$"Ideation {e.Rating(Skill.Ideation)}     Encouragement {e.Rating(Skill.Encouragement)}     Scheduling {e.Rating(Skill.Scheduling)}     •     Events {desk.EventsThisWeek}/3",14);
+            Line(348,485,664,$"Ideation {e.Rating(Skill.Ideation)}     Encouragement {e.Rating(Skill.Encouragement)}     Scheduling {e.Rating(Skill.Scheduling)}     •     Events {desk.EventsThisWeek} of 3",14);
         }
 
         float Tweak(int y, string label, float value, bool enabled = true, float max = 100)
@@ -356,12 +442,16 @@ namespace MyMangaPublisher.Offices
         void PickOffer(int index)
         {
             offerIndex = index;
-            arcLength = StoryRules.Range(selectedTitle.choices[index].kind,selectedTitle.cycle).min;
+            var kind=selectedTitle.choices[index].kind;
+            var range=StoryRules.SuggestedLength(kind,selectedTitle.cycle,office.World.Year?.Analysis(kind) ?? 0);
+            // Reopening a proposal does not reroll its estimate or advance the simulation RNG.
+            int seed=Guid.Parse(selectedTitle.id).GetHashCode() ^ selectedTitle.arcs.Count*397 ^ (int)kind;
+            arcLength=new System.Random(seed).Next(range.min,range.max+1);
         }
 
         void DrawArcOffers(MangaTitle t)
         {
-            Line(348,197,664,$"{t.Arc.kind} finished    /    Choose the next arc",18,true);
+            Line(348,197,664,$"{t.Arc.kind} finished    Choose the next arc",18,true);
             for (int i=0; i<t.choices.Length; i++)
             {
                 var choice = t.choices[i];
@@ -369,8 +459,34 @@ namespace MyMangaPublisher.Offices
                     PickOffer(i);
             }
             var kind = t.choices[offerIndex].kind;
-            DrawLength(362,kind,t.cycle);
-            if (DirButton(Dir(758,455,254,48),"Begin arc",true))
+            int level=office.World.Year?.Analysis(kind) ?? 0;
+            int max=StoryRules.SuggestedLength(kind,t.cycle,0).max;
+            int delta=Choice(336,kind+" arc",arcLength+" chapters");
+            arcLength=Mathf.Clamp(arcLength+delta,1,max);
+            var bar=Dir(349,389,661,18);
+            if (Event.current.type is EventType.MouseDown or EventType.MouseDrag && Event.current.button==0 && Hot(bar))
+            {
+                arcLength=Mathf.Clamp(1+(int)((Event.current.mousePosition.x-bar.x)*max/bar.width),1,max);
+                Event.current.Use();
+            }
+            if(Event.current.type==EventType.Repaint)
+            {
+                for(int i=1;i<=max;i++)
+                {
+                    Color color=StoryRules.LengthHint(kind,t.cycle,level,i) switch
+                    {
+                        3=>new Color32(56,158,88,255),2=>new Color32(231,183,65,255),
+                        1=>new Color32(208,95,70,255),_=>skin.Edge
+                    };
+                    Box(Dir(349+661f*(i-1)/max,389,661f/max+1,18),color);
+                }
+                Box(Dir(347+661f*(arcLength-.5f)/max,382,4,32),skin.Ink);
+            }
+            Line(348,426,656,level==0 ? "No analysis yet. Choose a chapter count." :
+                level==3 ? "Analysis III    Green marks the exact range without a penalty." :
+                level==2 ? "Analysis II    Green is the estimated best range." :
+                "Analysis I    Yellow is the estimated range.",15,true);
+            if (DirButton(Dir(758,464,254,48),"Begin arc",true))
             {
                 desk.Choose(t,kind,arcLength);
                 SelectTitle(desk.Pending ?? t);
@@ -382,17 +498,19 @@ namespace MyMangaPublisher.Offices
             var pending = desk.Pending;
             if (pending!=null)
             {
-                Line(20,557,736,"Next arc needed     /     "+pending.name,17,true);
+                Line(20,557,736,"Next arc needed     "+pending.name,17,true);
                 if (DirButton(Dir(768,549,244,48),"Choose arc",true)) SelectTitle(pending);
                 return;
             }
-            bool ready = !office.Clock.Finished && desk.Catalog.Count>0;
+            bool ready = !office.Clock.Finished && (desk.Catalog.Count>0 || office.World.Year!=null) &&
+                office.World.Year?.DecisionRequired!=true;
             bool running = false;
-            foreach (var t in desk.Active) if (t.pace!=WorkPace.Break) { running=true; break; }
+            foreach (var t in desk.Active) if (t.pace!=WorkPace.Break && !t.vacant &&
+                (office.World.Year==null || office.World.Year.CanWork(desk.Editor(t)))) { running=true; break; }
             string info = office.Clock.Finished ? "Calendar complete" :
-                $"Active {desk.Active.Count}     /     Published {desk.Releases}     /     Seed {office.World.Settings.seed}";
+                $"Active {desk.Active.Count}     Published {desk.Releases}";
             Line(20,559,396,info,14,true);
-            if (DirButton(Dir(420,549,147,48),"+ 1 tick",false,ready))
+            if (office.DebugMode && DirButton(Dir(420,549,147,48),"+ 1 tick",false,ready))
             {
                 int before=desk.Releases;
                 office.FinishPublishingTick();
@@ -411,7 +529,7 @@ namespace MyMangaPublisher.Offices
             {
                 office.FinishPublishingWeek();
             }
-            while (untilRelease && --remaining>0 && before==desk.Releases && !office.Clock.Finished && desk.Pending==null);
+            while (untilRelease && --remaining>0 && before==desk.Releases && !office.Clock.Finished && desk.Pending==null && office.World.Year?.DecisionRequired!=true && office.World.Year?.Player.negative!=1);
             if (desk.Releases!=before)
             {
                 var current = selectedTitle?.lastReleaseWeek==desk.LastPublished.lastReleaseWeek ? selectedTitle : desk.LastPublished;

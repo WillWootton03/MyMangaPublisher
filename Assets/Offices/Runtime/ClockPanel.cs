@@ -6,7 +6,6 @@ namespace MyMangaPublisher.Offices
 {
     internal sealed partial class BuildMenu
     {
-        const float ClockWidth = 444;
         static readonly string[] MonthNames = { "January", "February", "March", "April",
             "May", "June", "July", "August", "September", "October", "November", "December" };
         static readonly string[] SpeedLabels = { "1×", "2×", "3×" };
@@ -67,10 +66,10 @@ namespace MyMangaPublisher.Offices
             float now = Time.unscaledTime;
             if (now < tickUntil)
             {
-                float bottom = layout.Height - 20*S;
+                float bottom = office.BuildMenuOpen ? layout.Walls.y-8*S : layout.Height-15*S;
                 if (office.BuildMenuOpen && office.Picker?.Open != false && layout.Left < 212*S)
                     bottom = layout.Top - (preview == null ? 10 : 55)*S;
-                var r = new Rect(layout.Width-200*S, bottom-36*S, 188*S, 36*S);
+                var r = new Rect(layout.Width-(office.BuildMenuOpen ? 200 : 448)*S, bottom-36*S, 188*S, 36*S);
                 Box(r, skin.Trim, skin.Radius*S);
                 Box(Inset(r,S), skin.Tab, skin.Radius*S);
                 skin.Text(new Rect(r.x,r.y,80*S,r.height),tickLabel,16*S,skin.Trim,true);
@@ -80,7 +79,7 @@ namespace MyMangaPublisher.Offices
             if (now >= reportUntil) return;
             int columns = yearTime != null ? 6 : monthTime != null ? 5 : 4;
             float width = 120*S;
-            var panel = new Rect((layout.Width-columns*width)/2,layout.Height*OfficeGridPreview.ReadoutHeight+10*S,
+            var panel = new Rect((layout.Width-columns*width)/2,layout.Clock.yMax+(office.BuildMenuOpen ? 10 : 41)*S,
                 columns*width,54*S);
             Box(panel,skin.Trim,skin.Radius*S);
             Box(Inset(panel,S),skin.Tab,skin.Radius*S);
@@ -101,7 +100,7 @@ namespace MyMangaPublisher.Offices
             if (yearTime != null) Column(5,"Year close",yearTime);
         }
 
-        void DrawClock(float center)
+        void DrawClock(Rect panel)
         {
             var clock = office.Clock;
             if (clock.AbsoluteWeek != displayedWeek)
@@ -111,12 +110,10 @@ namespace MyMangaPublisher.Offices
                 monthLabel = $"{MonthNames[clock.Month - 1]} {clock.Year}";
             }
 
-            // The clock shares the top banner's input bounds in and out of build mode.
-            float left = layout.Width - ClockWidth*S;
+            Box(panel,skin.Tab,skin.Radius*S);
             Rect Part(float x, float y, float w, float h) =>
-                new Rect(left + x*S, center + y*S, w*S, h*S);
+                new Rect(panel.x + x*S, panel.center.y + y*S, w*S, h*S);
             float radius = skin.Radius*S;
-            Box(Part(0,-24,1,48), Color.Lerp(skin.Tab,skin.Trim,.56f));
             skin.Text(Part(15,-24,60,26), weekLabel, 17*S, skin.Trim, true, TextAnchor.MiddleLeft);
             skin.Text(Part(76,-24,132,26), monthLabel, 17*S, skin.Head, false, TextAnchor.MiddleRight);
 

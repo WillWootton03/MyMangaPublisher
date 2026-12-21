@@ -41,7 +41,7 @@ namespace MyMangaPublisher.Gameplay.Tests
             Assert.AreEqual("Oshima Natsumi",editor.name);
             Assert.AreEqual("Endo Hatsu",game.Mangaka[ArtistId].name);
             Assert.AreEqual(2.11f,game.Relations.Score(editor,game.Mangaka[ArtistId]),.00001);
-            Assert.AreEqual(850000,editor.salaryCents);
+            Assert.AreEqual(17708,editor.salaryCents);
             Assert.AreEqual(5000000,game.Publishers[CompanyId].loanCents);
             CollectionAssert.AreEqual(new[]{10,15,22,17,17,11,21,15,18,6,2,5},editor.skills);
             Assert.AreEqual((1,18,1,Genre.Kodomo),(editor.tier,editor.age,editor.level,editor.mainGenre));
@@ -346,7 +346,7 @@ namespace MyMangaPublisher.Gameplay.Tests
             var game = Generate();
             var e = game.Employees[EditorId];
             e.skills = new[]{30,30,30,10,10,10,10,10,12,12,12,8};
-            Assert.AreEqual(9250,e.Benchmark(game.Settings));
+            Assert.AreEqual(19271,e.WeeklyBenchmarkCents(game.Settings));
             var salary = e.salaryCents;
             e.expertise[0]=10;
             e.CreditGenre(Genre.Kodomo,52,game.Settings);

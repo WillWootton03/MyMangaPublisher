@@ -43,13 +43,15 @@ namespace MyMangaPublisher.Gameplay
                 {
                     if (week<t.startWeek) continue;
                     t.activePace=t.pace;
-                    t.budget=Editor(t).WeeklyTicks;
+                    t.budget=t.vacant || game.Year!=null && !game.Year.CanWork(Editor(t)) ? 0 : Editor(t).WeeklyTicks;
+                    t.ticksUsed=0;
                     t.lastContribution=0;
                     t.hitBurnout=false;
                     t.lastAction=TickAction.Idle;
                 }
             }
             if (week!=TickWeek) throw new InvalidOperationException("Close the open production week first.");
+            game.Year?.ResearchSteps(tick-CurrentTick);
             while (CurrentTick<tick)
             {
                 CurrentTick++;
@@ -65,7 +67,11 @@ namespace MyMangaPublisher.Gameplay
                         if (t.interruptedWeeks>0) continue;
                     }
                     t.lastAction = ProductionPlan.For(t.activePace,t.budget).At(CurrentTick);
-                    if (t.lastAction!=TickAction.Idle) SpendTick(t,Artist(t),editor);
+                    if (t.lastAction!=TickAction.Idle)
+                    {
+                        SpendTick(t,Artist(t),editor);
+                        t.ticksUsed++;
+                    }
                 }
             }
         }
@@ -81,6 +87,7 @@ namespace MyMangaPublisher.Gameplay
                         editor.productionBonus/100d : 0;
                     double earned=ChapterProduction.TickPoints(t.Arc.lockedBase,artist,editor,t.genre,
                         ChapterProduction.Overload(editor,Assigned(editor)),swing,effect);
+                    if (game.Year!=null) earned*=1+.03*game.Year.Data.assistants;
                     t.progress+=earned;
                     t.lastContribution+=earned;
                     artist.inspiration=Math.Max(0,artist.inspiration-1);
@@ -138,7 +145,7 @@ namespace MyMangaPublisher.Gameplay
             // Use stable title order. An assigned editor gets only one independent roll.
             foreach (var t in active)
             {
-                if (week<t.startWeek || t.activePace==WorkPace.Break || t.burnout || t.interruptedWeeks>0) continue;
+                if (t.vacant || week<t.startWeek || t.activePace==WorkPace.Break || t.burnout || t.interruptedWeeks>0) continue;
                 var editor=Editor(t);
                 if (!checkedEditors.Add(editor) || game.Random.Next(200)!=0) continue;
                 EditorEvent(t,editor,week+1,game.Random.Next(2)==0);

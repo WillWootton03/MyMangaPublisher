@@ -30,6 +30,9 @@ namespace MyMangaPublisher.Gameplay
     // With no existing followers, only the outside source contributes.
     internal static class LaunchMarket
     {
+        internal static readonly int[][] Columns = new int[6][];
+        internal static readonly int[] Groups = new int[48];
+        internal static readonly bool[] Target = new bool[48];
         static readonly int[] Readers = StartingReaders();
 
         static int[] StartingReaders()
@@ -49,7 +52,12 @@ namespace MyMangaPublisher.Gameplay
             {
                 int[] split = GenreDistribution.Allocate(GenreDistribution.Readers(i),weights[i]);
                 for (int g=0; g<targets.Length; g++)
-                    if (Array.IndexOf(targets[g],i)>=0) result[g] += split[g];
+                    {
+                    (Columns[g] ??= new int[8])[i]=weights[i][g];
+                    Groups[g*8+i] = split[g];
+                    Target[g*8+i] = Array.IndexOf(targets[g],i)>=0;
+                    if (Target[g*8+i]) result[g] += split[g];
+                }
             }
             return result;
         }

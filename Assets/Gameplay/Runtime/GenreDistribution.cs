@@ -58,7 +58,21 @@ namespace MyMangaPublisher.Gameplay
             if (settings.mode != RosterMode.TutorialDemo) return Assign(settings.rivals,rng);
             var others = Array.FindAll((Genre[])Enum.GetValues(typeof(Genre)),g=>g!=settings.mainGenre);
             rng.Shuffle(others);
-            return others;
+            if (!settings.playableYear) return others;
+            // Guarantee coverage once, then distribute remaining slots by reader share.
+            var weights = new int[Targets.Length];
+            foreach (var g in others)
+            {
+                var (primary,secondary) = Targets[(int)g];
+                weights[(int)g] = 7*Market[primary]+3*Market[secondary];
+            }
+            var counts = Allocate(settings.rivals-others.Length,weights);
+            var result = new Genre[settings.rivals];
+            int index = 0;
+            foreach (var g in others)
+                for (int j=0; j<=counts[(int)g]; j++) result[index++] = g;
+            rng.Shuffle(result);
+            return result;
         }
     }
 }

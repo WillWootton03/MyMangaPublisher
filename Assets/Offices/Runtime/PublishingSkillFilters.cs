@@ -75,7 +75,7 @@ namespace MyMangaPublisher.Offices
 
         void DrawSkillFilters()
         {
-            Line(54,42,927,$"Skill filters    /    {StaffGenre}     •     Leave a limit blank to keep that end open.",16,true);
+            Line(54,42,927,$"Skill filters     {StaffGenre}     •     Leave a limit blank to keep that end open.",16,true);
             bool valid = true;
             int rows = (filterDraft.Count+1)/2;
             for (int i=0;i<filterDraft.Count;i++)

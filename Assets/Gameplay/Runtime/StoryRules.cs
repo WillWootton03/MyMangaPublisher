@@ -141,6 +141,25 @@ namespace MyMangaPublisher.Gameplay
             return ((low*quarters+2)/4,(high*quarters+2)/4);
         }
 
+        // Knowledge changes the guidance, never the actual scoring interval.
+        public static (int min,int max) SuggestedLength(ArcKind arc,ReleaseCycle cycle,int analysis)
+        {
+            var (low,high)=Range(arc,cycle);
+            if(arc is ArcKind.Beginning or ArcKind.Conclusion || cycle==ReleaseCycle.OneShot) return (low,high);
+            if(analysis>=3) return SafeBand(low,high);
+            int center=(low+high+1)/2;
+            int margin=center*(analysis==2 ? 20 : analysis==1 ? 40 : 100)/100;
+            return (Math.Max(1,center-margin),center+margin);
+        }
+
+        public static int LengthHint(ArcKind arc,ReleaseCycle cycle,int analysis,int length)
+        {
+            if(analysis==0) return 0;
+            bool In((int min,int max) band) => length>=band.min && length<=band.max;
+            if(analysis>=2 && In(SuggestedLength(arc,cycle,analysis))) return 3;
+            return In(analysis>=3 ? Range(arc,cycle) : SuggestedLength(arc,cycle,1)) ? 2 : 1;
+        }
+
         internal static (int min,int max) SafeBand(int low,int high)
         {
             int middle=(low+high+1)/2, leeway=(high-low+2)/5;

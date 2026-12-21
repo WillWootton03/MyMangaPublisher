@@ -10,6 +10,36 @@ namespace MyMangaPublisher.Gameplay.Tests
         static GameState Reload(GameState game) =>
             GameState.Restore(JsonUtility.FromJson<RosterSnapshot>(JsonUtility.ToJson(game.Capture())));
 
+        [TestCase(10, 50, 25, 150)]
+        [TestCase(11, 55, 28, 165)]
+        [TestCase(200, 1000, 500, 3000)]
+        public void TutorialSetupMatchesTheGeneratedWorldWithoutChangingDefaults(int rivals, int editors, int marketers, int artists)
+        {
+            var original = new GameSettings { mode=RosterMode.CampaignStart, difficulty=Difficulty.Hard,
+                mainGenre=Genre.Seinen, secondaryGenre=Genre.Josei, rivals=7, seed=314 };
+            var draft = original.Tutorial(rivals);
+            draft.company = "First Chapter";
+            Assert.AreEqual(7,original.rivals);
+            Assert.False(original.playableYear);
+            Assert.AreEqual(Genre.Seinen,original.mainGenre);
+            Assert.AreNotEqual(draft.company,original.company);
+            Assert.AreEqual(RosterMode.TutorialDemo,draft.mode);
+            Assert.AreEqual(Difficulty.Normal,draft.difficulty);
+            Assert.AreEqual(Genre.Shonen,draft.mainGenre);
+            Assert.AreEqual(Genre.Kodomo,draft.secondaryGenre);
+            var game = WorldGenerator.Generate(draft);
+            Assert.AreEqual("First Chapter",game.Player.name);
+            Assert.AreEqual(314,game.Settings.seed);
+            Assert.AreEqual(rivals+1,game.Publishers.Count);
+            Assert.AreEqual(editors,game.Employees.Values.Count(e=>e.role==Role.Editor));
+            Assert.AreEqual(marketers,game.Employees.Values.Count(e=>e.role==Role.Marketer));
+            Assert.AreEqual(100,game.Employees.Values.Count(e=>e.role==Role.Researcher));
+            Assert.AreEqual(artists,game.Mangaka.Count);
+            Assert.True(game.AwaitingEditor);
+            Assert.AreEqual(3,game.Employees.Values.Count(e=>e.openingCandidate));
+            Assert.NotNull(game.Year);
+        }
+
         [Test]
         public void TutorialProtectsThePlayerAndHiresFromTheGeneratedPool()
         {
@@ -39,13 +69,13 @@ namespace MyMangaPublisher.Gameplay.Tests
                 {
                     Assert.False(staff.Any(e=>e.role==Role.Editor && !e.openingCandidate && string.IsNullOrEmpty(e.employer) &&
                         e.mainGenre==p.rivalFocus && e.tier<=p.tier && e.tier>=p.tier-1 &&
-                        e.Benchmark(game.Settings)*100m<=p.openingSalaryBudgetCents));
+                        e.WeeklyBenchmarkCents(game.Settings)*Employee.PayWeeks<=p.openingSalaryBudgetCents));
                     continue;
                 }
                 Assert.AreEqual(Role.Editor,hire.role);
                 Assert.AreEqual(p.rivalFocus,hire.mainGenre);
                 Assert.That(hire.tier,Is.InRange(Math.Max(1,p.tier-1),p.tier));
-                Assert.That(hire.salaryCents,Is.InRange(1L,p.cashCents*3/10));
+                Assert.That(hire.salaryCents*Employee.PayWeeks,Is.InRange(1L,p.cashCents*3/10));
                 Assert.AreEqual(50,game.Relations.Score(hire,p));
             }
             Assert.True(staff.Any(e=>!string.IsNullOrEmpty(e.employer)));
@@ -81,7 +111,7 @@ namespace MyMangaPublisher.Gameplay.Tests
                     Assert.AreEqual(Role.Editor,e.role);
                     Assert.AreEqual(rival.rivalFocus,e.mainGenre);
                     Assert.That(rival.tier-e.tier,Is.InRange(0,1));
-                    Assert.LessOrEqual(e.salaryCents,rival.openingSalaryBudgetCents);
+                    Assert.LessOrEqual(e.salaryCents*Employee.PayWeeks,rival.openingSalaryBudgetCents);
                 }
             }
             TestContext.WriteLine($"Seeds 1–100 / {hires} hires / {500-hires} unfilled");
@@ -191,7 +221,7 @@ namespace MyMangaPublisher.Gameplay.Tests
             pool[2].employer=game.Player.id;
             game.Market.ChangeSpecialty(pool[2],4,Genre.Shonen);
             game.Market.ChangeSpecialty(pool[3],3,Genre.Shonen);
-            rival.openingSalaryBudgetCents=(long)Math.Round(pool[3].Benchmark(game.Settings)*100m)-1;
+            rival.openingSalaryBudgetCents=pool[3].WeeklyBenchmarkCents(game.Settings)*Employee.PayWeeks-1;
             Assert.IsNull(Pitch(game,rival));
             rival.openingSalaryBudgetCents++;
             Assert.AreEqual(pool[3].id,Pitch(game,rival).editorId);

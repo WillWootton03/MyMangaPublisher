@@ -1,5 +1,5 @@
 {
     "name": "MyMangaPublisher.Gameplay",
-    "references": ["MyMangaPublisher.Names"],
+    "references": ["MyMangaPublisher.Contracts", "MyMangaPublisher.Names"],
     "noEngineReferences": true
 }

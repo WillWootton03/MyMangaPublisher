@@ -10,7 +10,7 @@ The [design documents](../Settings.md#how-to-use-these-settings) define the rule
 - **Campaign setup** is chosen when the world is created and saved with it. It covers:
   - world roster and economy
   - number of rivals and enabled rival personalities
-  - opening pools of 500 mangaka, 200 editors and 50 marketers in the playable prototype
+  - 15 mangaka, 5 editors and 2.5 marketers per rival, with 100 total researchers
   - opening rival occupancy and optional limits by tier
 
   Changing these needs a new game.
@@ -80,9 +80,9 @@ classDiagram
   CampaignSetup ..> SettingTable : tier occupancy and ceilings
 ```
 
-[Game Modes](Game%20Modes%20and%20Tutorial.md#new-game-setup) supplies the tutorial and demo choices. The demo requires Normal, a Dynamic world, five rivals and the tutorial. Keep the roster and economy selections independent in Campaign.
+[Game Modes](Game%20Modes%20and%20Tutorial.md#new-game-setup) supplies the tutorial and demo choices. The demo requires Normal, a Dynamic world, 10–200 rivals and the tutorial. Keep the roster and economy selections independent in Campaign.
 
-Apply [70/30 staffing](../Settings.md#genre-demographics-and-roster-generation) separately to rival focus, editor specialties and mangaka preferences. The tutorial replaces only rival focus with one rival in each genre except Shonen. Generate editors and marketers at startup in the playable prototype. Protect the three player options from immediate rival hiring. See [staffing cutoffs](../Publishers.md#editor-slot-reservations) and [player specialty rates](../Fans.md#publisher-fans).
+Apply [70/30 staffing](../Settings.md#genre-demographics-and-roster-generation) separately to rival focus, editor specialties and mangaka preferences. The tutorial guarantees each non-Shonen focus, then divides the rest among those five using their staffing weights. Generate all three employee roles. Protect the three player options from immediate rival hiring. See [staffing cutoffs](../Publishers.md#editor-slot-reservations) and [player specialty rates](../Fans.md#publisher-fans).
 
 [Publishers](../Publishers.md#starting-rival-manga) calculates opening titles after hiring. Read **40%, 50%, 60%, 70%, 80%** for tiers 1–5 from the setup table and round staffed slots × occupancy half up. Apply availability, affordability, capacity and the [optional ceiling](../Settings.md#how-to-limit-rival-manga). Blank uses staffed capacity and zero blocks new titles. Never regenerate a catalog on a tier change.
 
@@ -281,8 +281,8 @@ Saved presets use GUIDs. Use stable setting keys for configuration values. Each 
 | --- | --- |
 | `CampaignSetup.Lock()` | Saved when the world is created; changing the roster or history needs a new game |
 | `CampaignSetup.EnabledRivalStyles` | [14C · A](../Publishers.md#rival-personality-selection). Validate at least one distinct supported style. Keep a stable ordering. Save the list when the campaign starts. The equal percentages are calculated for display. |
-| `CampaignSetup.RivalCount` | 4–10 (demo fixes 5); at least five companies including the player for the five ranking bands |
-| Talent pools | 500 mangaka, 200 editors and 50 marketers. Reserve three player choices before rival hires. World preview also includes 50 researchers. |
+| `CampaignSetup.RivalCount` | 10–200 for both starts, excluding the player |
+| Talent pools | Multiply rivals by 15 for mangaka, 5 for editors and 2.5 for marketers (half up). Always generate 100 researchers. Reserve three player editor choices before rival hires. |
 | `Effective()` | Read the cached value for the requested scope. Player precedence is override, base preset, definition default. Rival production uses the AI override or base preset. Other rival fields use Normal. Apply the result once. |
 | `SettingTable.Effective()` | Use an explicit cell edit first. Otherwise apply the eligible column or cost-group multiplier to the original. Display original and effective values together. Use direct edits for probabilities, names and grades. |
 | `Override()` | Apply from the current week. Preserve signed terms, earned progress, published results and completed research. Only difficulty overrides change the displayed preset to Custom. |

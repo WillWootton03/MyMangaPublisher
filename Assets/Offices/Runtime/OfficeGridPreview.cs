@@ -3,6 +3,7 @@ using MyMangaPublisher.Simulation;
 using MyMangaPublisher.Gameplay;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 
 namespace MyMangaPublisher.Offices
 {
@@ -43,7 +44,6 @@ namespace MyMangaPublisher.Offices
             }
         }
 
-        internal const float ReadoutHeight = .088f;
         static readonly Vector2Int None = new Vector2Int(-1, -1);
         static readonly int ChairFacing = Shader.PropertyToID("_ChairFacing");
         static readonly int Desktop = Shader.PropertyToID("_Desktop");
@@ -106,10 +106,16 @@ namespace MyMangaPublisher.Offices
         [SerializeField, Min(1)] float secondsPerWeek = SimulationManager.DefaultSecondsPerWeek;
         [Tooltip("End in December 1989 instead of December 2029. Set before entering Play mode.")]
         [SerializeField] bool demoCalendar;
+        public bool DebugMode { get; private set; }
+
+        internal void ToggleDebugMode()
+        {
+            DebugMode = !DebugMode;
+            SyncDiagnostics();
+            Sound?.PlayEffect("ui_key");
+        }
+
         [Header("Diagnostics")]
-        [Tooltip("F3 toggles debug controls, performance warnings and timing popups in Editor and development builds.")]
-        [SerializeField] bool debugMode = true;
-        public bool DebugMode => Debug.isDebugBuild && debugMode;
         [Tooltip("Show tick and week, month and year timing reports while Debug Mode is on.")]
         [SerializeField] bool showTimingPopups = true;
         internal bool ShowTimingPopups => DebugMode && showTimingPopups;
@@ -140,7 +146,20 @@ namespace MyMangaPublisher.Offices
 
         internal void GenerateRoster(GameSettings settings)
         {
+            if (settings.IsStart && !settings.playableYear)
+            {
+                settings=settings.Copy();
+                settings.SetWorldSize(Mathf.Clamp(settings.rivals,10,200));
+            }
             World = WorldGenerator.Generate(settings);
+            if (World.Year!=null)
+            {
+                Clock.RestorePosition(1,0,0);
+                checkpoint=null;
+                World.Year.Data.checkStations=true;
+                trackedCost=Building.AssetCost;
+                SyncStations();
+            }
             menu?.ForgetPublishingRoster();
         }
 
@@ -154,27 +173,61 @@ namespace MyMangaPublisher.Offices
         BuildHistory history;
         Vector3? pausedBrush;
 
+        bool returningToTitle;
+
+        internal void ReturnToTitle()
+        {
+            if (returningToTitle) return;
+            int index=gameObject.scene.buildIndex;
+            if (index<0 && string.IsNullOrEmpty(gameObject.scene.path))
+            {
+                Debug.LogError("Save the office scene before returning to the title.");
+                return;
+            }
+            returningToTitle=true;
+            Clock.Pause();
+            Sound?.PlayEffect("ui_key");
+            // Reload the boot scene so placed objects, history, roster and subscriptions all
+            // have exactly the same lifetime. Only carry the three sound preferences across.
+            var sound=Sound;
+            int effects=sound?.GetVolume(AudioChannel.Effects) ?? 100;
+            int ui=sound?.GetVolume(AudioChannel.UI) ?? 100;
+            int music=sound?.GetVolume(AudioChannel.Music) ?? 100;
+            AsyncOperation load;
+#if UNITY_EDITOR
+            // An editor scene opened directly in Play Mode may have no build index.
+            if (index<0)
+                load=UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                    gameObject.scene.path,new LoadSceneParameters(LoadSceneMode.Single));
+            else
+#endif
+                load=SceneManager.LoadSceneAsync(index,LoadSceneMode.Single);
+            load.completed += _ =>
+            {
+                var next=FindAnyObjectByType<OfficeGridPreview>();
+                if (next==null || next.Sound==null) return;
+                next.Sound.SetVolume(AudioChannel.Effects,effects);
+                next.Sound.SetVolume(AudioChannel.UI,ui);
+                next.Sound.SetVolume(AudioChannel.Music,music);
+            };
+        }
+
         void Awake()
         {
             Clock = new SimulationManager(demoCalendar ? CalendarDate.DemoEnd : CalendarDate.CampaignEnd);
+            Clock.Pause();
             view = GetComponent<Camera>();
             outline = new CommandBuffer { name = "Office furniture hover" };
             view.AddCommandBuffer(CameraEvent.AfterForwardOpaque, outline);
             modelColors = new MaterialPropertyBlock();
             Vector3 size = floor.bounds.size;
             var catalogue = Resources.Load<BuildCatalogue>("BuildCatalogue");
-            Building = new OfficeBuilding(Mathf.RoundToInt(size.x), Mathf.RoundToInt(size.z), catalogue.surfaceSlots);
+            Building = new OfficeBuilding(Mathf.RoundToInt(size.x), Mathf.RoundToInt(size.z), catalogue.surfaceSlots, count: 1);
             // Older scenes may lack a serialized default. Use the catalogue in player builds too.
             foreach (var row in catalogue.structure)
             {
                 if (doorModel == null && row.tool == BuildTool.Door) doorModel = row.ModelAt(0);
                 if (windowModel == null && row.tool == BuildTool.Window) windowModel = row.ModelAt(0);
-            }
-            try { GenerateRoster(rosterSettings); }
-            catch (System.ArgumentException error)
-            {
-                Debug.LogWarning(error.Message + " Using the default publishing test.");
-                GenerateRoster(new GameSettings());
             }
             menu = new BuildMenu(this);
             Clock.Weekly.StepCompleted += ProcessProductionTick;
@@ -191,7 +244,6 @@ namespace MyMangaPublisher.Offices
             menu.SetDefault(computerModel);
             navigation = new OfficeCamera(view, floor.bounds);
             screenSize = new Vector2Int(view.pixelWidth, view.pixelHeight);
-            if (World.AwaitingEditor) menu.ToggleRoster();
         }
 
         void OnEnable() => Refresh();
@@ -371,6 +423,7 @@ namespace MyMangaPublisher.Offices
         // These public, parameterless entry points can also be bound to Unity buttons.
         public void ToggleBuildMenu()
         {
+            if (World == null || World.AwaitingEditor || menu.StartMenuOpen) return;
             BuildMenuOpen = !BuildMenuOpen;
             menu.Reset();
             navigation.SetBuildMenu(BuildMenuOpen);
@@ -379,6 +432,7 @@ namespace MyMangaPublisher.Offices
                 Building.StartBuildHistory();
                 history = Grid.History;
             }
+            else SyncStations();
             Cancel();
             PointAt(null);
         }
@@ -423,12 +477,22 @@ namespace MyMangaPublisher.Offices
         void ProcessProductionTick(int week, int step)
         {
             if (World != null && World.Settings.mode != RosterMode.WorldPreview && !World.AwaitingEditor)
+            {
+                if (step==1) SyncStations();
                 World.Publishing.AdvanceTick(week,step);
+            }
         }
 
         void ProcessPublishing(int week)
         {
             if (World==null) return;
+            if (World.Year!=null)
+            {
+                World.Year.CloseWeek(week);
+                if (World.Publishing.Pending!=null || World.Year.DecisionRequired ||
+                    World.Year.Player.negative==1 || !string.IsNullOrEmpty(World.Year.Data.notice) || week==48) Clock.Pause();
+                return;
+            }
             if (World.Settings.mode!=RosterMode.WorldPreview && !World.AwaitingEditor)
             {
                 World.Publishing.CloseWeek(week);
@@ -451,32 +515,46 @@ namespace MyMangaPublisher.Offices
 
         void Update()
         {
+            if (returningToTitle) return;
             Sound?.Tick();
             if (departingFloor != null && (SlideTime >= 1 || !departingFloor.IsCreated() ||
                 screenSize.x != view.pixelWidth || screenSize.y != view.pixelHeight))
                 EndFloorSlide();
-            if (Debug.isDebugBuild && Input.GetKeyDown(KeyCode.F3))
-            {
-                debugMode = !debugMode;
-                Sound?.PlayEffect("ui_key");
-            }
+            if (!menu.StartMenuOpen && Debug.isDebugBuild && Input.GetKeyDown(KeyCode.F3))
+                ToggleDebugMode();
             SyncDiagnostics();
+            if (menu.StartMenuOpen)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape)) menu.BackFromStart();
+                return;
+            }
+            // The first editor is a required choice. Only the three candidate cards own input.
+            if (World.AwaitingEditor) return;
             if (menu.PublishingOpen)
             {
                 if (Input.GetKeyDown(KeyCode.Escape) && menu.DismissPublishingLayer()) return;
-                if (!menu.CanPublish || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.F4))
+                if (!menu.CanPublish || Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.F4) ||
+                    menu.HiringOpen && Input.GetKeyDown(KeyCode.F5))
                     menu.TogglePublishing();
                 return;
             }
+            if (!BuildMenuOpen && !menu.RosterOpen && !menu.GameMenuOpen && !Input.GetMouseButton(0))
+            {
+                if (Input.GetKeyDown(KeyCode.R)) { menu.OpenDirectory(RosterPool.Employees); return; }
+                if (Input.GetKeyDown(KeyCode.P)) { menu.OpenDirectory(RosterPool.Publishers); return; }
+                if (Input.GetKeyDown(KeyCode.M)) { menu.OpenManga(); return; }
+                if (Input.GetKeyDown(KeyCode.U)) menu.ToggleWallTools();
+            }
             if (menu.CanPublish && !menu.RosterOpen && !menu.GameMenuOpen && !BuildMenuOpen &&
-                !Input.GetMouseButton(0) && Input.GetKeyDown(KeyCode.F4))
+                !Input.GetMouseButton(0) && (Input.GetKeyDown(KeyCode.F4) ||
+                    World.Year != null && Input.GetKeyDown(KeyCode.F5)))
             {
                 orbitPointer = null;
-                menu.TogglePublishing();
+                menu.TogglePublishing(hiringPage: Input.GetKeyDown(KeyCode.F5));
                 return;
             }
             if (menu.RosterOpen && Input.GetKeyDown(KeyCode.Escape) && menu.DismissRosterDropdown()) return;
-            if (World != null && !menu.GameMenuOpen && !Input.GetMouseButton(0) &&
+            if (!BuildMenuOpen && !menu.GameMenuOpen && !Input.GetMouseButton(0) &&
                 (Input.GetKeyDown(KeyCode.F2) || menu.RosterOpen && Input.GetKeyDown(KeyCode.Escape)))
             {
                 orbitPointer = null;
@@ -496,15 +574,13 @@ namespace MyMangaPublisher.Offices
             int decade = Clock.Year / 10;
             Clock.SecondsPerWeek = Mathf.Max(1, secondsPerWeek);
             // Use Unity's bounded game delta so loading stalls cannot spend a week.
-            if (World?.Publishing.Pending == null && World?.AwaitingEditor != true) Clock.Tick(Time.deltaTime);
+            if (World?.Publishing.Pending == null && World?.AwaitingEditor != true && World?.Year?.DecisionRequired!=true) Clock.Tick(Time.deltaTime);
             else Clock.Pause();
             SyncDecade(decade);
 
             // IMGUI owns text editing while the search field has keyboard focus.
             if (BuildMenuOpen && menu.Typing && !Input.GetMouseButtonDown(0) && !Input.GetMouseButtonDown(1))
                 return;
-            if (Input.GetKeyDown(KeyCode.PageUp)) ChangeFloor(1);
-            else if (Input.GetKeyDown(KeyCode.PageDown)) ChangeFloor(-1);
             if (Input.GetKeyDown(KeyCode.B)) { ToggleBuildMenu(); return; }
             if (Input.GetKeyDown(KeyCode.H)) ToggleWallHeight();
             if (Input.GetKeyDown(KeyCode.V)) ChangeView();
@@ -1590,6 +1666,7 @@ namespace MyMangaPublisher.Offices
             colors.SetVector(ChairFacing, facing);
             floor.SetPropertyBlock(colors);
 
+            if (!BuildMenuOpen) return;
             bool covered = editing && (plan.TargetSurface?.Surface == SurfaceType.Counter
                 ? Grid.CoveredCounter(plan.TargetSurface.Placement.Area)
                 : dragging && active?.Surface == SurfaceType.Counter && active.MountedItem != null &&
@@ -1673,8 +1750,7 @@ namespace MyMangaPublisher.Offices
             string position = hovered == None ? "—" : $"{hovered.x}, {hovered.y}";
             string angle = editing || active != null ? $"   {pose.Rotation}°" : "";
             readout = $"{Grid.Width} × {Grid.Depth}    /    X, Z   {position}    /    Items   {models.Count}    /    Walls   {Grid.WallCount}    /    Doors   {Grid.DoorCount}    /    Windows   {Grid.WindowCount}    /    ${Building.AssetCost:0}{angle}";
-            hint = !BuildMenuOpen ? "B to build   ·   Wheel zoom   ·   WASD pan   ·   Middle drag orbit   ·   Q/E turn   ·   Home reset" :
-                blockedUntil > 0 ? "Blocked   ·   Item unchanged" :
+            hint = blockedUntil > 0 ? "Blocked   ·   Item unchanged" :
                 covered ? "Blocked   ·   Clear the wall above the entire worktop" :
                 Grid.HasHood(active) ? "Move or remove the range hood before moving or deleting this oven" :
                 menu.HasSelection ? menu.SelectionHint :
@@ -1732,7 +1808,6 @@ namespace MyMangaPublisher.Offices
         internal bool CanRedo => history?.CanRedo == true;
         internal bool CanRotate => IsPlacing ? MovingAccessory || !MovingSurfaceItem :
             active is SurfaceItem || (active != null && active is not WallItem && active.AttachedTo == null);
-        internal string ViewLabel => navigation.Angled ? "V  87°" : "V  50°";
         internal string WallLabel => wallHeight switch
         {
             WallMode.All => "H  Walls up",

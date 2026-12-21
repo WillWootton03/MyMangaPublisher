@@ -114,6 +114,8 @@ namespace MyMangaPublisher.Offices.Tests
             {
                 var world = WorldGenerator.Generate(new GameSettings());
                 var desk = world.Publishing;
+                // This comparison needs four uninterrupted work weeks before month close.
+                desk.EventPercent = 0;
                 var title = desk.Start("Run",world.Employees.Values.First(),world.Mangaka.Values.First(),
                     Genre.Shonen,3,10,ReleaseCycle.Monthly,3,1);
                 title.cover = library.Generate(new GameRandom(42),title.genre,title.topic,title.secondTopic);

@@ -20,7 +20,7 @@ Employees age, may lose skill and eventually retire. Mangaka work under separate
 | Skills | 1 to 100 each | 12 role skills across three departments |
 | Overall level | 1 to 30 | Unlocks work slots |
 | Traits | 1 to 3 | Rolled at creation. No new traits from levels for now |
-| Salary | | Store agreed annual pay. Use the highest departmental average and overall level to calculate the [salary benchmark](#salary-and-raises). |
+| Salary | | Store agreed weekly pay in cents. Use the highest departmental average and overall level to calculate the [salary benchmark](#salary-and-raises). |
 | Employee–publisher relation | 0–100 | Starts at 50. Determines eligibility for counteroffers |
 | Mood | 0 to 100 | Sets productivity |
 | Stress | 0 to 100 | |
@@ -176,11 +176,11 @@ Calculate a separate average for each department using the employee’s current 
 | [Marketing](Marketing.md#marketers) | Creativity, Budgeting and Targeting | Sum ÷ 3 |
 | [Research](Research.md#researchers) | Research | Research rating |
 
-**Calculated annual salary = $500 × (highest departmental average + overall level)**
+**Weekly salary = $500 × (highest departmental average + overall level) ÷ 48**
 
-Compare all three averages regardless of assignment. Exclude genre expertise. Use this calculation to price a hire and assess raises. Store the **agreed annual salary** when hired. Pay 1/48 of that amount each week, including paid leave. Skill changes, transfers, aging and level gains do not change agreed pay automatically.
+Compare all three averages regardless of assignment. Exclude genre expertise. Use this calculation to price a hire and assess raises. Round once to the nearest cent, rounding half cents up. Store the **agreed weekly salary** on hire or raise approval. Use that amount for every weekly payment, including paid leave. For example, a $9,250 annual equivalent gives $192.71 per week, or $9,250.08 over 48 weeks. Skill changes, transfers, aging and level gains do not change agreed pay automatically.
 
-**Raise requests (6B · A).** Check for a raise only when an employed worker’s **overall level** increases. Use the new overall level and current departmental averages. Request the calculated annual salary only if it exceeds agreed pay. Otherwise skip the request. A skill increase, genre expertise gain or partial XP progress alone never triggers the check. This applies to all roles and traits.
+**Raise requests (6B · A).** Check for a raise only when an employed worker’s **overall level** increases. Use the new overall level and current departmental averages. Request the calculated weekly salary only if it exceeds agreed pay. Otherwise skip the request. A skill increase, genre expertise gain or partial XP progress alone never triggers the check. This applies to all roles and traits.
 
 Keep paying the agreed amount while a request is pending or after refusal if they stay. An approved raise, voluntary raise or accepted salary counteroffer sets the new agreed amount. Update the publisher’s [weekly expense cache](Finances%20and%20Economy.md#weekly-operating-expenses) once by the change in weekly wages on hiring, a pay change or departure.
 

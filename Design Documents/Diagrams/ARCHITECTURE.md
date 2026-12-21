@@ -60,7 +60,7 @@ flowchart TD
   RES["<b>Research</b><br/>permanent unlocks, trend report"]
   AW["<b>Awards</b><br/>13 December awards"]
   PRE["<b>Prestige and Progression</b><br/>tiers 1–5"]
-  PUBS["<b>Publishers</b><br/>4–10 AI rivals"]
+  PUBS["<b>Publishers</b><br/>10–200 AI rivals"]
   EVT["<b>Events</b><br/>random and world events"]
   OFF -->|desks cap staff| EMP
   EMP -->|staff rules| ED

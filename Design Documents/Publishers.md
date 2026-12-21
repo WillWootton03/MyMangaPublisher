@@ -1,6 +1,6 @@
 # Publishers
 
-The player and 4–10 rivals compete in Japan. All publishers share a reader market, staff pools, annual awards and prestige rankings. See the [Publishers diagrams](Diagrams/Publishers.md).
+The player and 10–200 rivals compete in Japan. All publishers share a reader market, staff pools, annual awards and prestige rankings. See the [Publishers diagrams](Diagrams/Publishers.md).
 
 ## Shared rules
 
@@ -36,7 +36,7 @@ Follow [new-game setup](Game%20Modes%20and%20Tutorial.md#new-game-setup). The fi
 
 ## AI publishers
 
-Use the player flag to distinguish the player from rivals. Only rivals have a publisher style. In a historical world use fictional counterparts of real publishers. Otherwise generate rivals at random. Starting prestige determines budget, office tier, roster, catalog and fan base. Save the [audience-weighted focus](Settings.md#genre-demographics-and-roster-generation) separately from personality. For the tutorial, shuffle the five genres other than the player’s locked Shonen, giving each rival one distinct focus. Rival focus steers recruitment without player specialty bonuses.
+Use the player flag to distinguish the player from rivals. Only rivals have a publisher style. In a historical world use fictional counterparts of real publishers. Otherwise generate rivals at random. Starting prestige determines budget, office tier, roster, catalog and fan base. Save the [audience-weighted focus](Settings.md#genre-demographics-and-roster-generation) separately from personality. For Tutorial, cover all five non-Shonen genres once, allocate the remaining rivals using those five staffing weights, then shuffle. Rival focus steers recruitment without player specialty bonuses.
 
 | Prestige | Starting chance | Budget |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Use the player flag to distinguish the player from rivals. Only rivals have a pu
 | 5 | 10% | $4,000,000 |
 
 - **Staff.** Rivals can lose employees to poaching. Track skills, levels and salaries. Assume 100% employee productivity and skip ordinary employee mood, stress, facilities and burnout checks. The [mangaka’s working conditions](#rival-series-simulation) still affect production. Apply [temporary overload](#temporary-overload-after-relegation) during relegation.
-- **[Opening hires](Prototype.md#roadmap).** Once the people pools exist, protect the three player choices and give each rival one immediate hiring attempt in its focus genre. Use generation order. Take only existing, available editors from the [shared pool](Employees.md#hiring-firing-and-poaching). Reserve 30% of opening funds for first-year annual salaries. Existing commitments count against this allowance. Never deduct an annual salary again at hiring. Respect current cash and the headcount limit. Leave an unfillable post vacant. Later pitches can trigger more hires.
+- **[Opening hires](Prototype.md#roadmap).** Once the people pools exist, protect the three player choices and give each rival one immediate hiring attempt in its focus genre. Use generation order. Take only existing, available editors from the [shared pool](Employees.md#hiring-firing-and-poaching). Reserve 30% of opening funds for the first year of staff pay. Divide this limit by 48, rounding down to whole cents, and subtract existing weekly commitments before comparing weekly salary offers. Pay only at the weekly close. Respect current cash and the headcount limit. Leave an unfillable post vacant. Later pitches can trigger more hires.
 - **Pitches.** Rival editors roll for [original pitches](Editors.md#pitches) monthly, even if the player never declines one. Full editors cannot roll. Use the [monthly quality projection](Editors.md#weighted-pitch-selection) for selection. Editors applies its [prestige thresholds](Editors.md#declined-pitches) only to pitches the player declined. Contracts checks [target eligibility and rival interest](Contracts.md#rival-bid-chances) once per opportunity before bidding. Recheck eligibility as required for revised offers without rerolling interest.
 - **Production.** Assign one [qualified editor](#editor-slot-reservations) per running title. Use the manga’s actual genre expertise. Skip new work if no eligible editor has a slot.
 - **Other departments.** Rivals hire no marketers or researchers in the prototype. Unemployed candidates still follow the [12-month replacement rule](Employees.md#tracking-unemployment).
@@ -146,7 +146,7 @@ For example, 80 active series and 70 normal slots leave 10 temporary assignments
 3. If neither search succeeds, consider same-tier editors only, including affordable hires. Use their expertise in the proposed genre. Require at least **10 / 25 / 40 / 50 / 60** for tiers 1–5. Rank highest expertise first, then prefer an existing employee on equal expertise. Break remaining ties by lower salary and then original roster order. Use expertise, salary and roster order within each specialist step as well.
 4. Without an eligible editor, pass on the pitch. Never hire above the rival’s tier or more than one tier below. For example, a tier 3 specialist qualifies with 30 in Shonen, while a tier 3 Kodomo editor needs 40 in Shonen. New tier 3 candidates have 15 outside their specialty, so substitution generally requires experience.
 
-Unity uses this search at opening and for direct prototype pitch starts. The following reservation lifecycle belongs to the contract and bidding implementation.
+Use the same eligibility rules at opening, when considering declined pitches and when reserving future work.
 
 Use the same level-based manga slots for every publisher. Prestige caps the rival’s editor headcount. An individual editor’s overall level determines their title capacity.
 

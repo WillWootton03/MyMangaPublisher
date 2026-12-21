@@ -121,7 +121,8 @@ namespace MyMangaPublisher.Gameplay
         public static int SkillPool(ReleaseCycle cycle) => cycle==ReleaseCycle.OneShot ? 600 : 100*Weeks(cycle);
         public static int GenreAward(ReleaseCycle cycle) => cycle==ReleaseCycle.OneShot ? 30 : 5*Weeks(cycle);
 
-        internal static void AwardArtist(Mangaka artist, Employee editor, Genre genre, ReleaseCycle cycle, float xpRate)
+        internal static void AwardArtist(Mangaka artist, Employee editor, Genre genre, ReleaseCycle cycle,
+            float xpRate, float expertiseRate)
         {
             double preference = genre==artist.preferred ? .15 : genre==artist.disliked ? -.15 : 0;
             if (preference<0) preference *= artist.Has("Versatile") ? .5 : artist.Has("Picky") ? 2 : 1;
@@ -145,7 +146,7 @@ namespace MyMangaPublisher.Gameplay
                 if (artist.skills[i]==artist.caps[i]) artist.xp[i] = 0;
             }
 
-            AwardGenre(artist,genre,cycle,xpRate*learning);
+            AwardGenre(artist,genre,cycle,xpRate*learning*expertiseRate);
         }
 
         internal static void AwardGenre(Mangaka artist, Genre genre, ReleaseCycle cycle, float rate)

@@ -134,7 +134,8 @@ namespace MyMangaPublisher.Offices
         [SerializeField] BuildDecade menuDecade = BuildDecade.Eighties;
         public BuildDecade MenuDecade { get => menuDecade; set => menuDecade = value; }
         [Header("Prototype")]
-        [SerializeField] GameSettings rosterSettings = new();
+        [SerializeField] GameSettings rosterSettings = new() { mode = RosterMode.TutorialDemo };
+        internal GameSettings RosterDefaults => rosterSettings.Copy();
         public GameState World { get; private set; }
 
         internal void GenerateRoster(GameSettings settings)
@@ -190,6 +191,7 @@ namespace MyMangaPublisher.Offices
             menu.SetDefault(computerModel);
             navigation = new OfficeCamera(view, floor.bounds);
             screenSize = new Vector2Int(view.pixelWidth, view.pixelHeight);
+            if (World.AwaitingEditor) menu.ToggleRoster();
         }
 
         void OnEnable() => Refresh();
@@ -420,13 +422,14 @@ namespace MyMangaPublisher.Offices
 
         void ProcessProductionTick(int week, int step)
         {
-            if (World?.Settings.mode == RosterMode.PublishingTest) World.Publishing.AdvanceTick(week,step);
+            if (World != null && World.Settings.mode != RosterMode.WorldPreview && !World.AwaitingEditor)
+                World.Publishing.AdvanceTick(week,step);
         }
 
         void ProcessPublishing(int week)
         {
             if (World==null) return;
-            if (World.Settings.mode==RosterMode.PublishingTest)
+            if (World.Settings.mode!=RosterMode.WorldPreview && !World.AwaitingEditor)
             {
                 World.Publishing.CloseWeek(week);
                 if (World.Publishing.Pending!=null) Clock.Pause();
@@ -493,7 +496,7 @@ namespace MyMangaPublisher.Offices
             int decade = Clock.Year / 10;
             Clock.SecondsPerWeek = Mathf.Max(1, secondsPerWeek);
             // Use Unity's bounded game delta so loading stalls cannot spend a week.
-            if (World?.Publishing.Pending == null) Clock.Tick(Time.deltaTime);
+            if (World?.Publishing.Pending == null && World?.AwaitingEditor != true) Clock.Tick(Time.deltaTime);
             else Clock.Pause();
             SyncDecade(decade);
 

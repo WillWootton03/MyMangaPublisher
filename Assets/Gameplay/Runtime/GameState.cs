@@ -29,6 +29,9 @@ namespace MyMangaPublisher.Gameplay
         public IReadOnlyDictionary<Guid,Mangaka> Mangaka => mangaka;
         public PublishingDesk Publishing { get; }
         public RivalSeriesSimulator Rivals { get; }
+        public RosterMarket Market { get; }
+        public Publisher Player { get; private set; }
+        public bool AwaitingEditor { get; private set; }
         public RelationBook Relations { get; }
         int nextOrder;
         public GameSettings Settings { get; }
@@ -39,10 +42,12 @@ namespace MyMangaPublisher.Gameplay
         internal GameState(GameSettings settings, int randomState)
         {
             settings.Validate();
+            Market = new RosterMarket(this,settings);
             Relations = new RelationBook(this);
             Publishing = new PublishingDesk(this);
             Rivals = new RivalSeriesSimulator(this,settings.seed);
             Settings = settings.Copy();
+            AwaitingEditor = settings.IsStart;
             PlayerRules = new DifficultyRules(settings.difficulty);
             Random = new GameRandom(randomState);
         }
@@ -55,12 +60,16 @@ namespace MyMangaPublisher.Gameplay
                 throw new ArgumentException($"Empty or duplicate roster ID {id}.");
             switch (record)
             {
-                case Publisher company: publishers.Add(id,company); break;
+                case Publisher company:
+                    publishers.Add(id,company);
+                    if (company.IsPlayer) Player = company;
+                    break;
                 case Employee employee: employees.Add(id,employee); break;
                 case Mangaka artist: mangaka.Add(id,artist); break;
                 default: throw new ArgumentException("Unsupported roster type.");
             }
             record.RosterOrder = nextOrder++;
+            Market.Register(record);
         }
 
         // Keep v1 array order stable regardless of dictionary enumeration or slot reuse.
@@ -72,11 +81,42 @@ namespace MyMangaPublisher.Gameplay
             return rows;
         }
 
+        public void ChooseOpeningEditor(Employee candidate)
+        {
+            if (!AwaitingEditor || candidate == null || !candidate.openingCandidate ||
+                candidate.role != Role.Editor || !string.IsNullOrEmpty(candidate.employer) ||
+                !employees.TryGetValue(candidate.Id,out var record) || record != candidate)
+                throw new ArgumentException("Choose one of the three available opening editors.");
+            Employ(candidate,Player);
+            foreach (var employee in employees.Values)
+            {
+                if (!employee.openingCandidate) continue;
+                employee.openingCandidate = false;
+                Market.RefreshEditor(employee);
+            }
+            AwaitingEditor = false;
+        }
+
         internal void Employ(Employee employee, Publisher company)
         {
             employee.employer = company.id;
-            employee.salaryCents = (long)Math.Round(employee.Benchmark(Settings)*100m);
+            employee.salaryCents = employee.BenchmarkCents(Settings);
+            if (employee.role==Role.Editor) Market.RefreshEditor(employee);
             Relations.FirstHire(employee,company);
+        }
+
+        // Ending a title frees a slot. Only an actual departure returns an editor to the market.
+        public bool ReleaseEditor(Employee editor)
+        {
+            if (editor==null || editor.role!=Role.Editor || string.IsNullOrEmpty(editor.employer) ||
+                !employees.TryGetValue(editor.Id,out var record) || record!=editor ||
+                Publishing.Assigned(editor)>0 || Rivals.HasAssignments(editor)) return false;
+            foreach (var title in Publishing.Active)
+                if (title.nextEditorId==editor.id) return false;
+            editor.employer = null;
+            editor.salaryCents = 0;
+            Market.RefreshEditor(editor);
+            return true;
         }
 
         // Serialize this transfer object immediately. Restore builds fresh indexes without rerolling.
@@ -105,11 +145,13 @@ namespace MyMangaPublisher.Gameplay
             }
             var game = new GameState(settings,data.randomState);
             foreach (var p in data.publishers) game.Add(p);
+            game.AwaitingEditor = false;
             foreach (var employee in data.employees)
             {
                 if (!string.IsNullOrEmpty(employee.employer) && !game.Publishers.ContainsKey(Guid.Parse(employee.employer)))
                     throw new ArgumentException("Invalid employer.");
                 game.Add(employee);
+                if (settings.IsStart && employee.openingCandidate) game.AwaitingEditor = true;
             }
             foreach (var artist in data.mangaka) game.Add(artist);
             foreach (var row in data.relations) game.Relations.Restore(row);

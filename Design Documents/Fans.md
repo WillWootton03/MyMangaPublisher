@@ -4,7 +4,7 @@ Track fans of each series separately from fans of its publisher. See the [Fans d
 
 ## Publisher fans
 
-Track the publisher’s own followers by genre, topic, age group and gender. Apply +15% to sales and new fan gains in the main specialty and +5% in the secondary specialty. [AI publishers](Publishers.md#rival-series-simulation) use the same demographic counters, release conversions, ending losses and [monthly inactivity](#monthly-inactivity) as the player. Their simplified chapter scores feed the same fan calculations.
+Track the publisher’s own followers by genre, topic, age group and gender. For the **player** apply +10% to [sales](Sales.md#sales-modifiers-and-pricing), +15% to new fan gains and +10% to both the [editor’s](Employees.md#genre-expertise-xp) and [mangaka’s](Mangaka.md#genre-xp-per-release) genre expertise XP on a main-genre release. Secondary gives +5% sales and +5% new fans only. Rival focus guides hiring and grants none of these bonuses. [AI publishers](Publishers.md#rival-series-simulation) use the same demographic counters, release conversions, ending losses and [monthly inactivity](#monthly-inactivity) as the player. Their simplified chapter scores feed the same fan calculations.
 
 ## Starting fans and classification
 

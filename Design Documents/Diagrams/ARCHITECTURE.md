@@ -213,7 +213,7 @@ flowchart TD
   D --> E["<b>Editors</b><br/>evaluate up to 7 ideas by Effective Scouting<br/>present the single best pitch"]
   E --> F{"Player decides, or a<br/><b>Teams</b> senior editor if delegated"}
   F -->|decline| G["<b>Relationships</b><br/>rejection penalty if signed before"]
-  G --> H["<b>Publishers</b><br/>pitch meets rival’s quality threshold<br/>and a matching specialist has room"]
+  G --> H["<b>Publishers</b><br/>pitch meets rival’s quality threshold<br/>and a qualified editor has room"]
   F -->|accept| I["<b>Manga</b><br/>roll the hidden story length"]
   I --> SC{"Current salary covers this title?"}
   I -.-> K["<b>Research</b> deadlines start together<br/>2 weeks per unknown topic, 4 for a genre"]
@@ -243,7 +243,7 @@ flowchart TD
     direction TB
     U["<b>Sales</b> Top 50, later catalog approach or profile"] --> V{"Available, signed together before<br/>and relation above 0?"}
     V -->|no| X["Blocked"]
-    V -->|yes| Y2["<b>Contracts</b> weekly bidding, up to 3 weeks<br/>rivals reserve a matching specialist and bid"]
+    V -->|yes| Y2["<b>Contracts</b> weekly bidding, up to 3 weeks<br/>rivals reserve a qualified editor and bid"]
     Y2 -->|nobody signs| Z["<b>Mangaka</b><br/>4-week stress break, offers blocked"]
   end
   Y2 -->|you win| Q
@@ -570,14 +570,14 @@ flowchart TD
 
 ## Rival publishers
 
-Rivals share the reader market, staff pool and rankings. [Production](Publishers.md#rival-production) requires the editor’s saved main genre to match the manga. [Phase 3](../Prototype.md#roadmap) covers how rivals choose and hire specialists.
+Rivals share the reader market, staff pool and rankings. [Production](Publishers.md#rival-production) requires a specialist or a [qualified same-tier substitute](../Publishers.md#editor-slot-reservations). Rivals hire from the shared editor pool at generation while the three opening choices stay protected.
 
 ```mermaid
 flowchart TD
   A1["<b>Publishers</b> each AI rival<br/>starting budget by tier · editor cap 10 × tier<br/>move offices 1–3 months after a tier change<br/>style: safe, niche, trend chaser or talent hunter"]
   A1 --> SIM
   subgraph SIM["Simplified rules"]
-    A2["<b>Employees</b><br/>editors only · match the main genre"]
+    A2["<b>Employees</b><br/>editors only · specialist first"]
     A3["<b>Research</b><br/>unlocks arrive automatically"]
     A4["<b>Weekly production</b><br/>arc rate, opening conditions and work share<br/>settle work and recovery once<br/>score only at release"]
   end
@@ -585,7 +585,7 @@ flowchart TD
   subgraph GET["How rivals get new titles"]
     G1["<b>Editors</b><br/>monthly pitches in main genre"]
     G2["Your declined pitches<br/>at or above their quality threshold"]
-    G3["<b>Contracts</b><br/>reserve a matching specialist"]
+    G3["<b>Contracts</b><br/>reserve a qualified editor"]
   end
   A1 --> SHARED
   subgraph SHARED["Same rules and pools as the player"]

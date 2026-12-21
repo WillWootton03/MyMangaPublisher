@@ -45,7 +45,7 @@ Transfers and rehiring preserve all skills, XP, overall level and partial progre
 
 ## Hiring, firing and poaching
 
-Each role has a shared pool of candidates generated at game start. The player and rival publishers recruit from the same pools. Higher company prestige attracts stronger candidates. Each [editor’s candidate tier](Editors.md#starting-genre-expertise) is set before recruitment and stays with the editor. A reception area increases the chance of a rare star walk-in ([Offices](Offices.md)).
+Generate the shared candidate pools at game start. In the playable prototype, generate editors and marketers only. [Rivals recruit editors immediately](Publishers.md#editor-slot-reservations), excluding the three protected opening choices. The later tutorial researcher remains scripted. The player and rival publishers recruit from the same pools. Higher company prestige attracts stronger candidates. Each [editor’s candidate tier](Editors.md#starting-genre-expertise) is set before recruitment and stays with the editor. A reception area increases the chance of a rare star walk-in ([Offices](Offices.md)).
 
 ### Job postings
 
@@ -133,7 +133,7 @@ For work performed together, apply the [editor–mangaka XP multiplier](Relation
 
 ### Genre expertise XP
 
-On publication, give the editor **5 genre XP** in the title’s genre. Track each genre separately from departmental and overall XP.
+On publication, give the editor **5 base genre XP** in the title’s genre. The player’s main genre grants ×1.10 (5.5 before other factors). Track each genre separately from departmental and overall XP.
 
 **Expertise progression (prototype).** The next point costs current genre expertise × [editor genre XP cost multiplier](Settings.md#editor-genre-expertise). Start with ×5 for testing. Deduct the cost, raise expertise by one and recalculate the cost. Carry unused XP within the same genre. Stop at expertise 100. This setting applies only to editors.
 

@@ -234,11 +234,11 @@ Editors can also roll [shared employee traits](Employees.md#shared-traits).
 
 ## Campaign start
 
-Choose one of three randomly named editors. Each starts with five Editing skills at 10 and three at 30. For testing, cover all eight skills across the three candidates. Choose one skill at random to appear at 30 on two different candidates. The other seven appear at 30 once each.
+Choose one of three randomly named editors. Generate them once inside the shared pool. Reserve all three while rivals recruit at world creation, then return the two unchosen editors to the pool. Each starts with five Editing skills at 10 and three at 30. For testing, cover all eight skills across the three candidates. Choose one skill at random to appear at 30 on two different candidates. The other seven appear at 30 once each.
 
 ## Starting genre expertise
 
-At creation, roll a whole number from 1 to 100 for each editor in the [shared pool](Employees.md#hiring-firing-and-poaching), including replacement candidates. Assign the candidate tier once and choose a main genre at random. Genre expertise is separate from the eight role skills, including the starting trio’s skill assignments.
+At creation, roll a whole number from 1 to 100 for each editor in the [shared pool](Employees.md#hiring-firing-and-poaching), including replacement candidates. Assign the candidate tier once. For opening pools take the main genre from the [seeded allocation](Settings.md#genre-demographics-and-roster-generation). Genre expertise is separate from the eight role skills, including the starting trio’s skill assignments.
 
 | Roll | Candidate tier | Chance | Main genre | Each other genre |
 | --- | ---: | ---: | ---: | ---: |
@@ -250,9 +250,9 @@ At creation, roll a whole number from 1 to 100 for each editor in the [shared po
 
 Publisher prestige affects willingness to join and caps the [candidate tier search range](Employees.md#job-postings). Hiring, rehiring, changing publishers and changes in publisher prestige leave the editor’s tier and earned expertise intact. An editor can still develop expertise by [publishing chapters](Employees.md#task-based-skill-xp).
 
-Save the chosen main genre with the editor. Roll its rating uniformly over the inclusive tier range. Give the same fixed value to all five other genres. A tier 5 Shonen editor starts with 70–90 in Shonen and 25 in each other genre. The three opening World Preview candidates still have 10 in their specialty and 5 elsewhere. Both sides use the same pool.
+Save the chosen main genre with the editor. Roll its rating uniformly over the inclusive tier range. Give the same fixed value to all five other genres. A tier 5 Shonen editor starts with 70–90 in Shonen and 25 in each other genre. The three opening candidates still have 10 in their specialty and 5 elsewhere. Both sides use the same pool.
 
-**Assignment.** [Rival publishers](Publishers.md#rival-series-simulation) can assign an editor only to their saved main genre. A higher rating earned elsewhere does not change that specialty. Player titles can use any editor and apply the rating for the manga’s actual genre.
+**Assignment.** [Rival publishers](Publishers.md#editor-slot-reservations) prefer specialists. When none is available, a same-tier editor can qualify through earned expertise. That assignment never changes the saved specialty. Original editor pitches still use their main genre. Player titles can use any editor and apply the rating for the manga’s actual genre.
 
 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Performance</strong></span> **Specialist generation and matching.** Use an independent seeded stream and existing expertise arrays. Measure setup and reassignment separately from weekly production. Check scarcity and time spent locating a suitable editor in [Performance](Performance.md#rival-production-comparison).
 

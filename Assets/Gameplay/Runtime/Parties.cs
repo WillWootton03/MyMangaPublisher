@@ -18,6 +18,8 @@ namespace MyMangaPublisher.Gameplay
     public sealed class Publisher : Party
     {
         public PublisherStyle style;
+        public Genre rivalFocus;
+        public long openingSalaryBudgetCents;
         public int tier, officeTier, fans, lastYearFans;
         public float prestige;
         public long cashCents, loanCents;
@@ -27,6 +29,7 @@ namespace MyMangaPublisher.Gameplay
     [Serializable]
     public abstract class Person : Party
     {
+        [NonSerialized] internal int marketSlot;
         public Gender gender;
         public int age, birthWeek, tier;
         public string[] traits;
@@ -65,6 +68,8 @@ namespace MyMangaPublisher.Gameplay
 
         public decimal Benchmark(GameSettings settings) => settings.salaryFactor *
             (level + Math.Max(Average(Role.Editor),Math.Max(Average(Role.Marketer),Average(Role.Researcher))));
+
+        internal long BenchmarkCents(GameSettings settings) => (long)Math.Round(Benchmark(settings)*100m);
 
         public int WeeklyTicks => level >= 24 ? 12 : level >= 18 ? 11 : level >= 12 ? 10 : level >= 6 ? 9 : 8;
         // One live editor effect. A second event supersedes both the target and expiration.

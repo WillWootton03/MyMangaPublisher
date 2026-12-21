@@ -20,7 +20,8 @@ namespace MyMangaPublisher.Offices
         ReleaseCycle schedule;
         Genre draftGenre;
         public bool PublishingOpen { get; private set; }
-        public bool CanPublish => office.DebugMode && office.World?.Settings.mode == RosterMode.PublishingTest;
+        public bool CanPublish => office.DebugMode && office.World != null && !office.World.AwaitingEditor &&
+            office.World.Settings.mode != RosterMode.WorldPreview;
 
         public void ForgetPublishingRoster()
         {
@@ -56,9 +57,7 @@ namespace MyMangaPublisher.Offices
                 coverRoll = new GameRandom(office.World.Settings.seed);
                 editors.Clear();
                 artists.Clear();
-                foreach (var e in office.World.Employees.Values)
-                    if (e.role == Role.Editor && Guid.TryParse(e.employer,out var id) && office.World.Publishers[id].IsPlayer)
-                        editors.Add(e);
+                editors.AddRange(office.World.Market.Staff(office.World.Player));
                 artists.AddRange(office.World.Mangaka.Values);
                 editors.Sort((a,b)=>a.RosterOrder.CompareTo(b.RosterOrder));
                 artists.Sort((a,b)=>a.RosterOrder.CompareTo(b.RosterOrder));
@@ -77,7 +76,7 @@ namespace MyMangaPublisher.Offices
             draftName = "";
             editorIndex = Math.Max(0,editors.FindIndex(e=>desk.Assigned(e)<e.PenaltyFreeSlots));
             artistIndex = Math.Max(0,artists.FindIndex(a=>!desk.Busy(a)));
-            draftGenre = Genre.Shonen;
+            draftGenre = OpeningGenre;
             primary = fantasy;
             secondary = -1;
             customArtwork = false;
@@ -300,8 +299,10 @@ namespace MyMangaPublisher.Offices
                 Line(left,447,width,$"Target {result.TargetPercent:0.0}%    /    Curve {result.ExactQuality:0.00}%",14);
             }
             else Line(left,430,width,"Scoring details appear after release.",14);
+            if (office.World.Settings.IsStart && t.lastCalculation.HasValue)
+                Line(left,467,width,$"Launch est.   {t.launchPreview.sales:N0} copies   /   {t.launchPreview.fans:N0} fans",14,true);
             if (t.lastEvent!=ProductionEvent.None)
-                Line(left,479,width,$"Week {t.lastEventWeek}    •    {t.lastEvent}    {(t.lastEventTick==0 ? "at close" : "tick "+t.lastEventTick)}",14,true);
+                Line(left,488,width,$"Week {t.lastEventWeek}    •    {t.lastEvent}    {(t.lastEventTick==0 ? "at close" : "tick "+t.lastEventTick)}",14,true);
 
             var card = Dir(704,309,308,202);
             Box(card,skin.Edge,skin.Radius*S);

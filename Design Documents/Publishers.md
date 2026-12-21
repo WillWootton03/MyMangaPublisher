@@ -36,7 +36,7 @@ Follow [new-game setup](Game%20Modes%20and%20Tutorial.md#new-game-setup). The fi
 
 ## AI publishers
 
-Use the player flag to distinguish the player from rivals. Only rivals have a publisher style. In a historical world use fictional counterparts of real publishers. Otherwise generate rivals at random. Starting prestige determines budget, office tier, roster, catalog and fan base.
+Use the player flag to distinguish the player from rivals. Only rivals have a publisher style. In a historical world use fictional counterparts of real publishers. Otherwise generate rivals at random. Starting prestige determines budget, office tier, roster, catalog and fan base. Save the [audience-weighted focus](Settings.md#genre-demographics-and-roster-generation) separately from personality. For the tutorial, shuffle the five genres other than the player’s locked Shonen, giving each rival one distinct focus. Rival focus steers recruitment without player specialty bonuses.
 
 | Prestige | Starting chance | Budget |
 | --- | --- | --- |
@@ -47,9 +47,9 @@ Use the player flag to distinguish the player from rivals. Only rivals have a pu
 | 5 | 10% | $4,000,000 |
 
 - **Staff.** Rivals can lose employees to poaching. Track skills, levels and salaries. Assume 100% employee productivity and skip ordinary employee mood, stress, facilities and burnout checks. The [mangaka’s working conditions](#rival-series-simulation) still affect production. Apply [temporary overload](#temporary-overload-after-relegation) during relegation.
-- **[Planned hiring](Prototype.md#roadmap).** Rival publishers hire only editors from the [shared pool](Employees.md#hiring-firing-and-poaching) after the player picks a starting editor. Reserve 30% of starting funds for first-year editor salaries. Hire the best affordable editors within both budget and headcount limits. A limit does not guarantee a full roster.
+- **[Opening hires](Prototype.md#roadmap).** Once the people pools exist, protect the three player choices and give each rival one immediate hiring attempt in its focus genre. Use generation order. Take only existing, available editors from the [shared pool](Employees.md#hiring-firing-and-poaching). Reserve 30% of opening funds for first-year annual salaries. Existing commitments count against this allowance. Never deduct an annual salary again at hiring. Respect current cash and the headcount limit. Leave an unfillable post vacant. Later pitches can trigger more hires.
 - **Pitches.** Rival editors roll for [original pitches](Editors.md#pitches) monthly, even if the player never declines one. Full editors cannot roll. Use the [monthly quality projection](Editors.md#weighted-pitch-selection) for selection. Editors applies its [prestige thresholds](Editors.md#declined-pitches) only to pitches the player declined. Contracts checks [target eligibility and rival interest](Contracts.md#rival-bid-chances) once per opportunity before bidding. Recheck eligibility as required for revised offers without rerolling interest.
-- **Production.** Assign one [main-genre editor](Editors.md#starting-genre-expertise) per running title. Check the editor’s specialty and [available slots](#editor-slot-reservations) together. If no specialist is available, defer the title.
+- **Production.** Assign one [qualified editor](#editor-slot-reservations) per running title. Use the manga’s actual genre expertise. Skip new work if no eligible editor has a slot.
 - **Other departments.** Rivals hire no marketers or researchers in the prototype. Unemployed candidates still follow the [12-month replacement rule](Employees.md#tracking-unemployment).
 - **Resizing.** Apply the editor limit immediately when prestige changes. Schedule the [office move](#rival-office-moves) separately.
 - **New titles.** Most rival titles should come from editor pitches, including eligible pitches declined elsewhere. Review the share of new titles from pitches versus targeted recruitment during testing. All rival styles follow the [selective bidding rules](Contracts.md#rival-bid-chances). The current publisher can respond to an advance offer for its own mangaka.
@@ -111,7 +111,7 @@ Use the opening total for [LastYearFans](Prestige%20and%20Progression.md#annual-
 | 4 | 70% | 7 | 17 |
 | 5 | 80% | 8 | 19 |
 
-The target counts active titles only. Respect available mangaka, affordability, staffed capacity and any enabled [title ceiling](Settings.md#how-to-limit-rival-manga). Assign each title to a real editor whose main genre matches it. Leave a shortfall if the target cannot be met. For example, a Tier 3 rival with 24 slots targets 14 series. If only 12 are affordable, start with 12 and leave 12 slots open. A replacement rival uses its own roster and Tier 1 target.
+The target counts active titles only. Respect available mangaka, affordability, staffed capacity and any enabled [title ceiling](Settings.md#how-to-limit-rival-manga). Assign each title to a real editor who passes the [staffing check](#editor-slot-reservations). Leave a shortfall if the target cannot be met. For example, a Tier 3 rival with 24 slots targets 14 series. If only 12 are affordable, start with 12 and leave 12 slots open. A replacement rival uses its own roster and Tier 1 target.
 
 ### Rival editor limits
 
@@ -127,11 +127,11 @@ Use the rival’s current prestige × 10. The player’s staffing capacity remai
 
 On relegation, dismiss only editors above the new headcount limit. **Dismissals = max(0, current editor count − 10 × new prestige tier).** For example, a drop to tier 3 dismisses seven editors from a roster of 37 and none from a roster of 28.
 
-Rank editors by the mean of their [eight Editing skills](Employees.md#salary-and-raises) and dismiss the lowest averages first until the roster meets the limit. Exclude genre expertise, overall level and skills from other departments. Return dismissed editors to the shared pool and start their unemployment clock that month. Reassign active titles to matching specialist slots before pending bids.
+Rank editors by the mean of their [eight Editing skills](Employees.md#salary-and-raises) and dismiss the lowest averages first until the roster meets the limit. Exclude genre expertise, overall level and skills from other departments. Return dismissed editors to the shared pool and start their unemployment clock that month. Reassign active titles to qualified slots before pending bids.
 
 ### Temporary overload after relegation
 
-**Prototype rule.** Fill matching specialist slots first. Distribute remaining series among retained editors of the correct genre. Hold unsupported series until a matching editor is available. Use the [editor overload calculation](Editors.md#editor-overload), including Workaholic and Workload Planning. Apply the production penalty once to each affected weekly contribution. Apply stress once per affected editor at weekly close, even in a week without releases. Stop the penalties as the excess clears. Skip ordinary rival workplace checks.
+**Prototype rule.** Fill matching specialist slots first. Distribute remaining series among eligible retained editors. Hold unsupported series until a qualified editor is available. Use the [editor overload calculation](Editors.md#editor-overload), including Workaholic and Workload Planning. Apply the production penalty once to each affected weekly contribution. Apply stress once per affected editor at weekly close, even in a week without releases. Stop the penalties as the excess clears. Skip ordinary rival workplace checks.
 
 Block new titles while anyone is overloaded. Withdraw unsupported bids and use newly available slots to relieve overload first. Resume new signings when everyone is within capacity and a slot is free.
 
@@ -139,15 +139,22 @@ For example, 80 active series and 70 normal slots leave 10 temporary assignments
 
 ### Editor slot reservations
 
-**Planned staffing.** [Phase 3](Prototype.md#roadmap) covers how a rival selects an eligible employee, hires another specialist or defers work. The production check accepts or rejects an editor already supplied to the simulator.
+**Staffing order.** The pitch identifies the mangaka and genre. Secure an editor before committing to a new title. Pass over busy, reserved and unaffordable candidates. Never generate an extra applicant to fill a vacancy.
+
+1. Use an open specialist already employed by the rival, checking its own tier first and then one tier below.
+2. Try to hire an available specialist from those tiers in the same order. A specialist qualifies regardless of the numeric rating.
+3. If neither search succeeds, consider same-tier editors only, including affordable hires. Use their expertise in the proposed genre. Require at least **10 / 25 / 40 / 50 / 60** for tiers 1–5. Rank highest expertise first, then prefer an existing employee on equal expertise. Break remaining ties by lower salary and then original roster order. Use expertise, salary and roster order within each specialist step as well.
+4. Without an eligible editor, pass on the pitch. Never hire above the rival’s tier or more than one tier below. For example, a tier 3 specialist qualifies with 30 in Shonen, while a tier 3 Kodomo editor needs 40 in Shonen. New tier 3 candidates have 15 outside their specialty, so substitution generally requires experience.
+
+Unity uses this search at opening and for direct prototype pitch starts. The following reservation lifecycle belongs to the contract and bidding implementation.
 
 Use the same level-based manga slots for every publisher. Prestige caps the rival’s editor headcount. An individual editor’s overall level determines their title capacity.
 
-**Free slots per editor = max(0, normal manga slots − assigned titles − pending reservations).** Sum free slots across editors for headcount planning. For a particular manga count only editors whose main genre matches. For example, levels 4, 9 and 17 provide 1 + 2 + 3 = 6 slots. With five running series and one pending bid, the publisher has zero free slots.
+**Free slots per editor = max(0, normal manga slots − assigned titles − pending reservations).** Sum free slots across editors for headcount planning. For a particular manga count only eligible editors with space. For example, levels 4, 9 and 17 provide 1 + 2 + 3 = 6 slots. With five running series and one pending bid, the publisher has zero free slots.
 
-1. Before considering an incoming pitch, a declined pitch or an outbound bid for new work, check for a free slot on an editor whose main genre matches the title. With none free, skip the search or bid. Use free slots after reservations for monthly pitch odds.
+1. Before considering an incoming pitch, a declined pitch or an outbound bid for new work, run the staffing check above. If it fails, skip this title or bid. The mangaka remains available for another eligible publisher. Use free slots after reservations for monthly pitch odds.
 2. Reserve one slot on an eligible editor when pursuing a new title. Count the reservation once across all three offers or weeks. The best scout may advise the bid even if a different editor holds the slot.
-3. Recheck specialty and capacity before submitting and signing. If an editor leaves, reassign active titles first, then move outstanding reservations to matching free slots. Withdraw an unsupported bid before it can win. Never double-book a slot.
+3. Recheck eligibility and capacity before submitting and signing. If an editor leaves, reassign active titles first, then move outstanding reservations to matching free slots. Withdraw an unsupported bid before it can win. Never double-book a slot.
 4. For a winning advance bid, keep the slot reserved until the current contract actually ends, including Conclusion extensions. At that boundary, [confirm the agreement](Contracts.md#pending-advance-agreements) using the reservation or another eligible editor. If the publisher cannot proceed, release the slot and return the eligible mangaka to the pool immediately. Convert the reservation into an assignment when the new work starts. Keep it between weekly rounds. Release it on final refusal, withdrawal, loss or expiry. Renewing the same active title uses its existing slot. An approach for new work cannot rely on a projected vacancy.
 
 #### Looking up a reservation
@@ -186,7 +193,7 @@ At weekly close, use [Finances](Finances%20and%20Economy.md#bankruptcy) to check
 
 ## Rival series simulation
 
-**Implemented in Unity.** The simulator checks the assigned editor’s [saved main genre](Editors.md#starting-genre-expertise) against the manga’s genre at startup and weekly close. A Kodomo specialist cannot start a Shonen title for a rival, even with an open slot. A mismatched title from an older save keeps its history and progress but earns no new points and cannot release until the assignment matches. Players can assign across genres.
+**Implemented in Unity.** At title creation and weekly close, check the assigned editor’s employment and [genre qualification](#editor-slot-reservations). A valid substitute uses actual expertise in the title’s genre and keeps the original specialty. Preserve history and progress on invalid assignments without adding points or releasing. Weekly close never searches the hiring pool. Players can assign across genres.
 
 **Implemented in the Unity prototype.** [Change Log 2 AI](Changelogs/Change%20Log%202%20AI.md) describes the change from fixed conditions and a chapter points roll. Resolve each eligible rival title once at weekly close. Read [AI production controls](Settings.md#rival-production-difficulty) once per batch.
 

@@ -8,7 +8,7 @@ All schedules and one-shots use [one payout at publication](../Sales.md#release-
 
 1. Read [opening fan counts](../Fans.md#tracking-publisher-fans-by-title) and genre readership by demographic. Count shared followers once, under the series. New titles have zero series fans.
 2. Use [quality and Hype](../Sales.md#base-purchases-per-release) for publisher-only and outside demand. Apply group modifiers. Only buyers outside both followings get the schedule multiplier.
-3. Cap each source, apply [lateness](../Sales.md#late-chapters) once and round cumulative totals in a stable order.
+3. Cap each source. Apply any player main-genre boost once to the combined total, capped at distinct readers. Then apply [lateness](../Sales.md#late-chapters) once and round cumulative totals in a stable order.
 4. Post copies and format revenue once. Pass the temporary group breakdown to [Fans](../Fans.md#market-saturation) for conversion. Use the actual release week.
 
 ## Simulation and performance
@@ -47,12 +47,13 @@ classDiagram
     -SettleGroups(SalesMultipliers factors) GroupPurchases[]
   }
   class SalesBonuses {
-    +decimal Specialty
+    +decimal SecondarySpecialty
     +float[] CampaignByGroup
     +decimal TitleAward
     +Sum(DemographicGroup group) decimal
   }
   class SalesMultipliers {
+    +decimal MainGenreFactor
     +decimal OutsideScheduleMultiplier
     +decimal LateFactor
     +decimal Economy
@@ -68,7 +69,7 @@ classDiagram
   SalesCalculator ..> GroupPurchases : three counts per group
 ```
 
-`SalesBonuses.Sum(group)` combines the group’s marketing, specialty and title award. [Read opening counts](../Sales.md#sales-modifiers-and-pricing) across both topic slots once. Use genre readers after trends and subtract the series and publisher-only counts. Keep the resulting buyer counts only until settlement.
+`SalesBonuses.Sum(group)` combines the group’s marketing, secondary specialty and title award. After source caps multiply the player’s main-genre total by 1.10 once. Cap at distinct readers, allocate extra purchases only to spare eligible capacity and apply delay. Rivals get no specialty multiplier. [Read opening counts](../Sales.md#sales-modifiers-and-pricing) across both topic slots once. Use genre readers after trends and subtract the series and publisher-only counts. Keep the resulting buyer counts only until settlement.
 
 Keep the [old buyer formulas](../Sales.md#previous-purchase-formulas-for-comparison) for comparison. Choose `StackingRule` (Grouped, Additive, Multiplicative) independently. Apply economy once in the selected formula. Neither alternative changes the final rounding order.
 
@@ -239,7 +240,7 @@ All IDs are `Guid` (`System.Guid`).
 | --- | --- |
 | `PublisherRate()` | Publisher-only buyers use 70% quality and 30% Hype, divided by 100. All series followers count once at base, including shared followers. |
 | `OutsideDemand()` | Reach 5% of readers left after series followers, limited to readers in neither group. Apply 70% Hype and 30% quality, divided by 100. |
-| `SalesBonuses.Sum()` | Add specialty, the group’s [running boost](../Marketing.md#demographic-targeting) and title award bonus once. The publisher award bonus affects new publisher fans only. |
+| `SalesBonuses.Sum()` | Add the secondary specialty, the group’s [running boost](../Marketing.md#demographic-targeting) and title award bonus once. The publisher award bonus affects new publisher fans only. |
 | `LegendMultiplier()` | Standard 1; Legend 5 at chapter quality 70+, 0.5 below |
 | `LateFactor()` | Read the saved due week before Manga resets it. Deduct 10% per started schedule interval late, at most 80%. Use the [Sales settings](../Settings.md#sales-and-rankings). |
 | `SettleGroups()` | Apply ×1 weekly, ×1.5 biweekly or ×3 monthly or one-shot to outside demand alone. [Cap, apply delay and round](../Sales.md#sales-modifiers-and-pricing). Group counts sum to total copies. |

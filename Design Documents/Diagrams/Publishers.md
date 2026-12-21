@@ -16,11 +16,11 @@ Publishers covers every company in the game: the player and **4–10 AI rivals**
 - **Starting point:** a historical world uses fictional counterparts of real publishers; otherwise rivals are random. Starting prestige sets budget, office tier, roster, catalog and fans.
 - **Staffing plan.** Hire **editors only**, up to 10 per prestige tier. Assume 100% employee productivity and skip ordinary workplace mood, stress, facilities and burnout checks. Apply quality and stress penalties during [temporary overload after relegation](../Publishers.md#temporary-overload-after-relegation). Research unlocks automatically at the required prestige or decade.
 - **Chapter scores.** Use the opening conditions and the editor’s production share once per working week. At release score with curve B, vary its unrounded result by ±5%, then round and save once. Popularity, fans, sales and awards use that score.
-- **New titles.** Rivals can use their own monthly pitches, qualifying pitches you declined and bids. Before pursuing new work they must **reserve a matching specialist’s slot**.
+- **New titles.** Rivals can use their own monthly pitches, qualifying pitches you declined and bids. Before pursuing new work they must **reserve a qualified editor’s slot**.
 - **Styles.** Draw independently from the campaign’s [enabled personalities](../Publishers.md#rival-personality-selection). Each of the four defaults has a 25% chance.
 
 **Relegation and bankruptcy.**
-- A relegated rival dismisses only excess editors. Fill matching slots before overloading specialists. Hold titles with no matching editor.
+- A relegated rival dismisses only excess editors. Fill qualified slots before overloading editors. Hold titles with no eligible editor.
 - Only a Tier 1 rival can go bankrupt, after four consecutive weeks of negative cash. A replacement receives its own identity.
 
 The **Top 50** menu lets the player browse the best-selling titles and open manga and mangaka profiles. It also shows who can be approached.
@@ -33,13 +33,13 @@ The **Top 50** menu lets the player browse the best-selling titles and open mang
 
 | Trigger | Selected work | Skip |
 | --- | --- | --- |
-| Setup or replacement (planned) | Hire opening editors, count staffed slots and generate affordable titles with a matching specialist. | Unfilled posts and unavailable mangaka. |
-| Arc start, weekly close and publication | Lock one fitted rate per arc. Check specialty, allocate percentages and settle work and recovery once. Score only when due. | Player tick loops, off-genre assignments and archived titles. |
+| Setup or replacement | Attempt immediate hiring. Use staffed slots for the planned opening catalog. Require eligible editors and affordable titles. | Unfilled posts and unavailable mangaka. |
+| Arc start, weekly close and publication | Lock one fitted rate per arc. Check qualification, allocate percentages and settle work and recovery once. Score only when due. | Player tick loops, unqualified assignments and archived titles. |
 | WeeklyProcessor | Resolve live contests through Contracts. At staff close apply overload stress once per affected editor. Use Finances’ weekly cash result for closure. | Ordinary rival workplace simulation and duplicate payroll or cash checks. |
 | MonthlyProcessor | Editors checks pitch odds for eligible rival editors. Process only scheduled office relocations. | Full or overloaded editors and offices with no move due. |
 | YearEndProcessor | After final prestige changes, update editor limits and unlocks. Schedule any office moves. | Provisional ranks and unchanged tiers. |
 
-[Performance checks](../Performance.md#workloads) cover 4 and 10 rivals. Count one length choice per variable-length arc and zero rerolls on release or reload. Trace each phase, staffed slots, actual starting titles, releases, reservation changes, overloaded editors and closures. Recheck a drop with pending bids and a save after three negative weeks. Count one replacement only after a fourth negative close. A recovery to zero clears the streak. Use the [shared failure rules](../Performance.md#failure-rules).
+[Performance checks](../Performance.md#workloads) cover 4 and 10 campaign rivals and 5 tutorial rivals. Count one length choice per variable-length arc and zero rerolls on release or reload. Trace each phase, staffed slots, actual starting titles, releases, reservation changes, overloaded editors and closures. Recheck a drop with pending bids and a save after three negative weeks. Count one replacement only after a fourth negative close. A recovery to zero clears the streak. Use the [shared failure rules](../Performance.md#failure-rules).
 
 ## Class diagram
 
@@ -55,6 +55,8 @@ classDiagram
     +bool IsPlayer
     +bool IsHistoricalCounterpart
     +PublisherStyle? Style
+    +Genre RivalFocus
+    +long OpeningSalaryBudgetCents
     +int Prestige
     +int OfficeTier
     +Guid? OfficeId
@@ -86,7 +88,7 @@ classDiagram
   Publisher --> ContractBook : agreements
 ```
 
-Use `IsPlayer` as the only player flag. Rivals have a style and a fixed office tier without a player building layout. Read [Ledger.Cash and CachedWeeklyExpenses](Finances%20and%20Economy.md#class-diagram) and [ContractBook.Active](Contracts.md#class-diagram) by publisher ID. The opening budget seeds cash once. Historical publisher IDs remain resolvable after closure.
+Use `IsPlayer` as the only player flag. Rivals have a [staffing focus](../Settings.md#genre-demographics-and-roster-generation), a style and a fixed office tier without a player building layout. Read [Ledger.Cash and CachedWeeklyExpenses](Finances%20and%20Economy.md#class-diagram) and [ContractBook.Active](Contracts.md#class-diagram) by publisher ID. The opening budget seeds cash once. Historical publisher IDs remain resolvable after closure.
 
 ### Rival generation and decisions
 
@@ -100,7 +102,7 @@ classDiagram
     +RollStartingPrestige(Random rng)$ int
     +StartingBudget(int prestige)$ decimal
     +StartingTitleTarget(int prestige, int staffedSlots) int
-    +HireStartingEditors(Publisher rival, CandidatePool pool) void
+    +AssignRivalFocus(CampaignSetup setup, Random rng) Genre[]
   }
   RivalGenerator ..> Publisher : creates
   RivalGenerator ..> CampaignSetup : enabled styles
@@ -119,7 +121,7 @@ classDiagram
   RivalController ..> EditorSlotBook : capacity
 ```
 
-[Editors](Editors.md#class-diagram) owns original pitches and the declined-pitch market. [Contracts](Contracts.md#class-diagram) owns rival target eligibility, interest and bid increases. Supply the rival’s current prestige, style, available specialist slots and funds. Check interest once per eligible rival per opportunity. Carry the contest forward without rerolling interest.
+[Editors](Editors.md#class-diagram) owns original pitches and the declined-pitch market. [Contracts](Contracts.md#class-diagram) owns rival target eligibility, interest and bid increases. Supply the rival’s current prestige, style, available qualified slots and funds. Check interest once per eligible rival per opportunity. Carry the contest forward without rerolling interest.
 
 ### Opportunity lookup
 
@@ -163,7 +165,7 @@ Use [one live lookup](../Publishers.md#looking-up-a-reservation) per campaign. `
 
 ### Editor capacity and relegation
 
-[Planned staffing](../Prototype.md#roadmap) uses the [reservation rules](../Publishers.md#editor-slot-reservations). Total free slots describe company capacity. For a specific title, count only free slots on matching specialists. Unity already checks the editor supplied to the simulator.
+[Staffing](../Publishers.md#editor-slot-reservations) uses the pitch’s genre. Search available staff before hiring. In each group prefer a same-tier specialist, then a specialist one tier below. Specialists automatically qualify. If neither search succeeds, take the highest relevant expertise among eligible same-tier staff and affordable applicants, with minima 10 / 25 / 40 / 50 / 60. Skip the pitch if no slot qualifies. Contract reservations are the next integration step.
 
 ```mermaid
 classDiagram
@@ -191,11 +193,11 @@ classDiagram
 
 ### Rival production
 
-Unity [checks the specialty](../Publishers.md#rival-series-simulation) of the editor already assigned to each rival title. `Start()` rejects a mismatched assignment. `CloseWeek()` skips a mismatch loaded from an older save. `ProduceWeek()` runs only for eligible working titles. The diagram includes the approved [percentage allocation and quality change](../Changelogs/Change%20Log%202%20AI.md).
+Unity [checks eligibility](../Publishers.md#rival-series-simulation) at assignment and weekly close. `TryStartPitch()` selects or hires before creating a title. `CloseWeek()` checks only the existing assignment and retains unsupported history. `ProduceWeek()` runs only for eligible working titles. The diagram includes the approved [percentage allocation and quality change](../Changelogs/Change%20Log%202%20AI.md).
 
 ```mermaid
 flowchart TB
-  A["Start title or process active title at weekly close"] --> B{"Editor.MainGenre matches<br/>the manga genre?"}
+  A["Start title or process active title at weekly close"] --> B{"Specialist or qualified<br/>same-tier substitute?"}
   B -->|No| C["Reject a new assignment<br/>Preserve an old save without adding points"]
   B -->|Yes| D{"Starting a new title?"}
   D -->|Yes| E["Register title and lock first arc rate"]
@@ -226,8 +228,12 @@ flowchart TB
 classDiagram
   direction TB
   class RivalSeriesSimulator {
-    +Start(Editor specialist, Mangaka artist, Genre genre) MangaTitle
-    -ProduceWeek(MangaTitle title, Mangaka artist, Editor specialist, RivalProductionRates rates) void
+    +RecruitOpeningStaff() void
+    +TryStartPitch(Publisher rival, ...) MangaTitle
+    -Staff(Publisher rival, Genre genre) Editor
+    -Qualified(Publisher rival, Editor editor, Genre genre) bool
+    +Start(string name, Editor editor, ...) MangaTitle
+    -ProduceWeek(MangaTitle title, ...) void
     +GenerateArcLength(ArcLengthRange range, float genreExpertise, Random rng) int
     +ArcBaseline(Mangaka mangaka, Manga manga, float arcFit, Random rng) float
     +CloseWeek(int week) int
@@ -240,7 +246,7 @@ classDiagram
 
 At arc start, pass [Editor.GenreExpertise(genre)](Editors.md#class-diagram) and the schedule-adjusted range to [GenerateArcLength](../Publishers.md#rival-arc-length). Save the result in `ArcProgress.LockedLength`. [Story Arcs](../Story%20Arcs.md#length-and-selection) applies the length penalty once before `ArcBaseline()`. Skip the draw for one-shots and Conclusion arcs.
 
-Use [ArcProgress.LockedBase](Manga.md#class-diagram) for the saved rival baseline. Resolve [rival production rates](../Settings.md#rival-production-difficulty) once per weekly close. Require the editor’s main genre. `ProduceWeek()` uses [continuous shares](../Publishers.md#ai-editor-targets) of the 8–12 unit budget. Read `ActiveTitle.HasIntervened` and the mangaka’s opening conditions. Update both the point bank and conditions once. The [defaults](Settings.md#rival-production) apply 150% output and 40% of the mood and stress penalties. Keep genre expertise, traits and overload at full strength. Read [OverloadCalculator.ProductionPenalty()](Editors.md#class-diagram) as a fraction. The weekly staff update calls `WeeklyStress()` separately. Use the same Workaholic allowance and Workload Planning rules as [Editors](../Editors.md#editor-overload). When due, pass accumulated points and one seeded factor from 0.95 to 1.05 to [FinalScore()](Chapter%20Quality.md#class-diagram). Save its result for shared pre-XP scoring and publication.
+Use [ArcProgress.LockedBase](Manga.md#class-diagram) for the saved rival baseline. Resolve [rival production rates](../Settings.md#rival-production-difficulty) once per weekly close. Use the actual genre rating for qualified substitutes. `ProduceWeek()` uses [continuous shares](../Publishers.md#ai-editor-targets) of the 8–12 unit budget. Read `ActiveTitle.HasIntervened` and the mangaka’s opening conditions. Update both the point bank and conditions once. The [defaults](Settings.md#rival-production) apply 150% output and 40% of the mood and stress penalties. Keep genre expertise, traits and overload at full strength. Read [OverloadCalculator.ProductionPenalty()](Editors.md#class-diagram) as a fraction. The weekly staff update calls `WeeklyStress()` separately. Use the same Workaholic allowance and Workload Planning rules as [Editors](../Editors.md#editor-overload). When due, pass accumulated points and one seeded factor from 0.95 to 1.05 to [FinalScore()](Chapter%20Quality.md#class-diagram). Save its result for shared pre-XP scoring and publication.
 
 ### Bankruptcy
 
@@ -310,21 +316,22 @@ All IDs are `Guid` (`System.Guid`).
 
 | Member | Rule |
 | --- | --- |
+| `AssignRivalFocus()` | Use [weighted shares](../Settings.md#genre-demographics-and-roster-generation) in campaign starts. For the tutorial shuffle each genre except Shonen exactly once. |
 | `RollStyle()` | 14C · A. Draw a uniform index once per new or replacement rival. Save the result. Skip disabled styles. Loading an existing rival consumes no draw. |
 | `RollStartingPrestige()` | Prestige 1–5 at 20 / 25 / 30 / 15 / 10% |
 | `StartingBudget()` | $100,000 / $250,000 / $600,000 / $1,500,000 / $4,000,000 by prestige |
-| `HireStartingEditors()` | After the player picks a starting editor: 30% of funds reserved for first-year salaries; best affordable editors within budget and the editor limit |
+| `RecruitOpeningStaff()` | Protect three player choices. Each rival immediately attempts a focus hire from the shared pool within 30% of opening funds and its headcount limit. |
 | [Starting fans](../Publishers.md#starting-rival-fans) | 14B · C. Pass the configured total for the starting tier to Fans once. Use the result as the opening prestige baseline. New series start at zero. Use the same [buyer and conversion rules](../Sales.md#base-purchases-per-release) as the player. Flag high-tier audience growth for balance testing. |
 | `StartingTitleTarget()` | [14A · C](../Publishers.md#starting-rival-manga). Apply 40 / 50 / 60 / 70 / 80% by tier to actual staffed slots once at generation. Round halves up for testing. Respect funding, available mangaka and any enabled ceiling. |
 | `EditorLimit()` | Rivals: current prestige × 10. The player is limited by workstations instead |
 | `MonthlyPitches()` | Eligible rival editors consider only their main genre and pick by the monthly quality projection. Skip full editors. |
-| `DeclinedPitchMarket.EligibleRivals()` | Apply the rival’s prestige threshold only to declined pitches. Verify a free slot on a matching specialist. |
+| `DeclinedPitchMarket.EligibleRivals()` | Apply the rival’s prestige threshold only to declined pitches. Verify a free slot on a qualified editor. |
 | `EditorSlotBook.FreeSlots()` | Subtract assigned titles and the count of the editor’s derived reserved IDs from normal slots. Floor at zero. |
-| `Reserve()` | Reuse an existing publisher/editor pair for this opportunity. Check the editor’s main genre and available capacity at reservation, submission and signing. |
-| `Release()` | On final refusal, withdrawal, loss or expiry. Hold the winning reservation until the current contract ends. At expiry, check the reserved slot or another eligible specialist. If activation fails, release the reservation and eligible mangaka immediately. |
+| `Reserve()` | Reuse an existing publisher/editor pair for this opportunity. Check genre eligibility and available capacity at reservation, submission and signing. |
+| `Release()` | On final refusal, withdrawal, loss or expiry. Hold the winning reservation until the current contract ends. At expiry, check the reserved slot or another qualified editor. If activation fails, release the reservation and eligible mangaka immediately. |
 | `Dismissals()` | `max(0, editors − 10 × new prestige)`; lowest average of the eight Editing skills go first |
-| `DistributeOverload()` | Fill matching free slots first, then spread remaining series among retained matching editors with normal overload penalties. Hold titles without a specialist. |
-| `CanTakeNewTitles()` | Block while anyone is overloaded. Resume when everyone is within capacity and a matching slot is free. |
+| `DistributeOverload()` | Fill matching free slots first, then spread remaining series among retained qualified editors with normal overload penalties. Hold titles without a qualified editor. |
+| `CanTakeNewTitles()` | Block while anyone is overloaded. Resume when everyone is within capacity and a qualified slot is free. |
 | `ApplyPrestigeChange()` | Change the editor limit immediately. On a tier change, [draw 1–3 months once](../Publishers.md#rival-office-moves) and give `SimulationScheduler` the rival ID, destination tier and due week. |
 | `MoveOfficeTier()` | At the scheduled month close, check the pending move and open rival ID. Change the occupied tier and settle the [lease and rent](../Finances%20and%20Economy.md#monthly-operating-profit) once before ledger close. No furniture sale. |
 | `RivalSeriesSimulator.ArcBaseline()` | Save adjusted tick rate × final fit × one 0.90–1.10 arc factor. |

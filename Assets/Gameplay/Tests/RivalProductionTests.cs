@@ -47,6 +47,7 @@ namespace MyMangaPublisher.Gameplay.Tests
             var editor=game.Employees.Values.First();
             editor.employer=game.Publishers.Values.First(p=>!p.IsPlayer).id;
             editor.mainGenre=Genre.Shonen;
+            game.Market.RefreshEditor(editor);
             editor.expertise[(int)Genre.Shonen]=50;
             editor.level=12;
             editor.skills[(int)Skill.Scheduling]=50;

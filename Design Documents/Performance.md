@@ -106,6 +106,38 @@ If untyped lookups become a bottleneck, retest the original design with one shar
 
 Compare both designs in the Unity player with the same seed and population sizes. Record p95 lookup and full-population traversal times, allocations and retained bytes after loading and after hiring and retirement cycles. Check identical results and roster order before considering a switch.
 
+### Editor and mangaka indexes
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Performance</strong></span> **Hiring and availability.** Keep the typed GUID dictionaries authoritative. Use the 30 tier and specialty groups per profession and the staff list per publisher for narrower searches. See [Change Log 3](Changelogs/Change%20Log%203%20Roster%20Indexes.md) for the switch, timing comparisons and lifecycle rules.
+
+**Unity Editor checks.** At 200 rivals, 1,000 editors and 3,000 mangaka, 2,000 pitch attempts took 282.25 ms with roster scans and 51.65 ms with the integrated lists in a 25-seed replay. Every assignment, refusal, salary and chapter score matched. The batch can still stall a frame. Record p95, worst frame, allocations and retained memory in a player build before scheduling that work together. Keep hiring out of ordinary weekly production.
+
+| Query or state change | What to verify |
+| --- | --- |
+| Known person or entire directory | Use the typed dictionary. Time a GUID hit, a miss and a complete traversal separately from sorted and filtered menu queries. |
+| Market or company | Check empty, typical and single-genre pools. Include a last-member match, no match, unaffordable specialists, capped teams, exhausted slots and the exact substitute cutoffs. Measure bucket traversal as well as removal. Both scale with list length. |
+| Hire, transfer, assignment and return | Compare every group with the original records. Fail on double booking, a missing or duplicate entry, a link cycle, a reserved editor offered early or an artist offered during burnout. Repeat after promotion, release, rehire and save/load. |
+| Scale and fallback | Track the editor and mangaka arrays separately from the existing records. Repeat after churn and load. If a bucket approaches the full population, compare the direct scan. Keep the original hiring order, payroll, tier limits and deterministic tie-breaks in any fallback. |
+
+Run `RosterMarketTests` and the explicit `MarketLookupTiming` and `SearchMaximum` EditMode tests. The earlier 10.09 KiB median measured only the experimental editor and staff lists. The integrated design also has mangaka links, membership arrays and non-serialized record slots. Recheck retained size on the target player.
+
+#### Roster memory at capacity
+
+Unity 6000.5.6f1 Editor, 64-bit Mono. The planned 200-rival configuration uses **50.25 KiB per world** for the combined indexes. The playable prototype allows up to 10 rivals. The larger test uses the separate 100,000-person validation limit.
+
+| Configuration | Indexed population | Retained managed heap |
+| --- | --- | ---: |
+| Editor market and staff lists | 1,000 editors, 200 rivals and the player | 13.94 KiB |
+| Mangaka market | 3,000 mangaka | 36.31 KiB |
+| Both indexes, distributed across specialties | 1,000 editors and 3,000 mangaka | 50.25 KiB |
+| Both indexes, everyone in one tier and genre | Same population | 50.22 KiB |
+| Both indexes, all editors employed | Same population | 50.13 KiB |
+| Population limit, 10 rivals | 25,000 editors and 75,000 mangaka | 1.15 MiB |
+
+Each row is a separate measurement. Moving people between groups reuses allocated links. Small differences between equal-sized populations reflect heap measurement noise.
+
+Measured with Profiler.GetMonoUsedSizeLong after forced collections before and after allocation. Each result is the median of 11 batches after two warmups, divided by 128 copies per batch or 12 at the population limit. Copies shared existing records. Figures exclude the original people, GUID dictionaries, temporary allocations and native memory. A separate layout check found no measurable allocation increase from the extra integer slot on this runtime. Recheck in the target player.
+
 ### Period dispatch trace
 
 For each [period processor](Calendar%20and%20Simulation.md#period-processors), show the ordered task list under its absolute week and phase. Record the system, call order, eligible and processed counts, elapsed time, and outcome (completed, no eligible records, waiting on a decision or failed). Use existing batch counters. Keep a skipped empty batch distinguishable from a missing call. On resume, continue the pending entry.
@@ -170,12 +202,12 @@ For each required scenario, capture one replay with monitoring enabled and one w
 | Scenario | Fixture and expected behavior |
 | --- | --- |
 | [First publishing test](00%20Overview.md#production) | Four editors and a small mangaka group. Score one release at a time. Add sales and awards only when those systems exist. |
-| [Standard world](Settings.md) | Proposed 500 mangaka, 200 editors, 50 researchers and 50 marketers. Test 4 and 10 rivals. Example player load of 25 working mangaka and 25 employees gives 50 detailed stress candidates if nobody else needs recovery. Count actual eligible records. |
+| [Standard world](Settings.md) | Proposed 500 mangaka, 200 editors, 50 researchers and 50 marketers. Test 4 and 10 campaign rivals and the 5 tutorial rivals. Example player load of 25 working mangaka and 25 employees gives 50 detailed stress candidates if nobody else needs recovery. Count actual eligible records. |
 | [Release load](Awards.md#computing-cost) | 84 weekly, 24 every two weeks and 12 monthly titles. Expect 4,752 annual releases, averaging 99 per week. Test staggered dates and all 120 due together. Include closed titles in annual award data. |
 | [Candidate expiry](Ideas%20for%20Development.md#employee-pool-scaling) | Test 200, 300, 500, 1,000 and 10,000 employees. Compare no expirations with mass expiry. Keep the monthly scan. Review at 500 staff or five to six extra roles. A 300-person pool yields 180,000 checks over 600 months. |
 | [Contracts](Finances%20and%20Economy.md#weekly-operating-expenses) | Test 5, 50, 200, 500, 1,000 and 10,000 active agreements. Compare cached expenses against a fresh sum. Check delays, salary, expiry, renewals, rounding and a 12-week bailout forecast. |
 | [Editor reservations](Publishers.md#looking-up-a-reservation) | Test a pitch handoff, two publishers in one contest, a revised bid, a pending advance win, reassignment and reload. Count live records, reserved slots and lookup failures. Verify one slot per pursuit per publisher, matching editor counts and no orphan reservations after closure. |
-| [Rival publishers](Publishers.md#ai-publishers) | Test 4 and 10 rivals. Record generation time, staffed slots, target and actual starting series. Time due releases, pitch checks, bidding, relocations, closures and relegations in their scheduled phases. Count baseline draws, saved scores, overloaded editors, reservations and replacement IDs. Fail on duplicate rolls, unsupported bids, repeated stress, premature closure, or rent changing before relocation. Replay a save during relegation and during a four-week negative streak. |
+| [Rival publishers](Publishers.md#ai-publishers) | Test 4 and 10 campaign rivals and the 5 tutorial rivals. Record generation time, staffed slots, target and actual starting series. Time due releases, pitch checks, bidding, relocations, closures and relegations in their scheduled phases. Count baseline draws, saved scores, overloaded editors, reservations and replacement IDs. Fail on duplicate rolls, unsupported bids, repeated stress, premature closure, or rent changing before relocation. Replay a save during relegation and during a four-week negative streak. |
 | [Research](Research.md#immediate-completion) | Time staffed projects and count contributors, credits, completions, unlock notifications and charges. At 95/100 RP and 100 RP/week, require completion 5% into the week. Repeat at 1×, 2×, 3× and during a week skip. Pause and reload halfway to completion. Verify a final credit tied with a deadline wins. Fail on late or duplicate work, full-tree scans per frame or RP from an ineligible employee. |
 | [Shared research](Research.md#final-contribution-and-xp) | With 6 RP remaining, test 8 and 4 RP from separate offices in both orders. Expect 4 and 2 credited, 0.4 and 0.2 base XP, one project charge and one completion. Remove a workstation mid-step and verify only its contribution stops. Retest on the annual report with no charge and verify year rollover. |
 | [Relationships](Relationships.md#score-storage) | Time pair reads and updates, log positive entries, removals and duplicate triggers. Repeat the [storage comparison](#relation-storage) in a player build. Fail on full-table scans during scheduled updates, duplicate penalties, retained zero entries or a rehire resetting zero to 50. |
@@ -490,7 +522,7 @@ At 100 titles and 10 usable ticks, Balanced averaged 0.362 ms per week. Two expe
 
 | Check | Regression signal |
 | --- | --- |
-| Editor generation and specialty matching | Extra per-title arrays, a search across the whole roster during weekly production, or any off-genre assignment. Time generation and hiring separately. |
+| Editor generation and specialty matching | Extra per-title arrays, a search across the whole roster during weekly production, or a substitute below the [eligibility threshold](Publishers.md#editor-slot-reservations). Test both exact cutoffs and one point below. Time generation and hiring separately. |
 | 150% points and 40% support influence | More than one calculation per active title per week, processing rivals on player ticks, or applying a rate to already banked points. Compare identical teams and seeds. |
 | [Percentage allocation](Publishers.md#ai-editor-targets) | Time Balanced, Recovery and Maintain separately. Count eligible titles, breaches, weeks at minimum production and completed releases. Check for a per-tick loop, temporary collections or repeat processing on reload. |
 | [AI final quality](Chapter%20Quality.md#rival-chapter-quality) | Count one quality draw per release, zero between releases. Investigate any second draw, pre-curve chapter multiplier or discrepancy between the saved score and sales input. |

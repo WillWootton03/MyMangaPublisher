@@ -27,7 +27,7 @@ Each release resolves in a fixed order:
 
 The Manga system owns the order, popularity and endings. The other systems own their own math.
 
-Rival titles use the same `Manga` class. [Publishers](Publishers.md#rival-production) checks the editor’s main genre and adds progress once per working week. At release, use the saved chapter score for the common publication steps. Save `ActiveTitle.HasIntervened` after the first [target breach](../Publishers.md#ai-editor-targets). Carry conditions on the mangaka and derive the weekly percentages when needed.
+Rival titles use the same `Manga` class. [Publishers](Publishers.md#rival-production) checks editor qualification and adds progress once per working week. At release, use the saved chapter score for the common publication steps. Save `ActiveTitle.HasIntervened` after the first [target breach](../Publishers.md#ai-editor-targets). Carry conditions on the mangaka and derive the weekly percentages when needed.
 
 ---
 

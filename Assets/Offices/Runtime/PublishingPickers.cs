@@ -14,11 +14,15 @@ namespace MyMangaPublisher.Offices
         int pickPage;
         bool allChoices;
 
-        // Fixed demo opening knowledge until the publisher's research ledger is live.
+        Genre OpeningGenre => office.World.Settings.IsStart ? office.World.Settings.mainGenre : Genre.Shonen;
+        bool OpeningKnowledge(Genre genre) => genre == OpeningGenre ||
+            genre == (office.World.Settings.IsStart ? office.World.Settings.secondaryGenre : Genre.Kodomo);
+
+        // Opening knowledge until the publisher's research ledger is live.
         bool Known(int index)
         {
             if (allChoices || index<0) return true;
-            if (picking==PublishPick.Genre) return index==(int)Genre.Shonen || index==(int)Genre.Kodomo;
+            if (picking==PublishPick.Genre) return OpeningKnowledge((Genre)index);
             return DemoTopic(index);
         }
 
@@ -150,7 +154,7 @@ namespace MyMangaPublisher.Offices
                 allChoices = !allChoices;
                 if (!allChoices)
                 {
-                    if (draftGenre is not (Genre.Kodomo or Genre.Shonen)) draftGenre = Genre.Shonen;
+                    if (!OpeningKnowledge(draftGenre)) draftGenre = OpeningGenre;
                     if (!DemoTopic(primary)) primary = fantasy;
                     if (!DemoTopic(secondary) || secondary==primary) secondary = -1;
                     RefreshArtwork();

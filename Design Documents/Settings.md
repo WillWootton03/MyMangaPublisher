@@ -92,7 +92,7 @@ For audience-based generation, show the table below with an age group and gender
 | Josei | Female adults | 70% | Female teens | 30% |
 | Gekiga | Male elderly | 70% | Female elderly | 30% |
 
-These are the **staffing calculator trial values** for rival publisher focus, editor specialty and mangaka preference. The [release audience](#genre-target-audiences) and [sales rules](#sales-and-rankings) have their own settings. Keep the player’s chosen publisher specialties.
+Use these **70/30 staffing weights** for campaign rival focus, editor specialty and mangaka preference. In the demo only the rival assignments change. Give each non-Shonen genre exactly one rival. Keep these weights for both people pools. The [release audience](#genre-target-audiences) and [sales rules](#sales-and-rankings) have their own settings. Keep the player’s chosen publisher specialties.
 
 1. Multiply each target group’s starting reader count by its share and add the two results. Divide by the sum of the six weighted audiences. Show the generation shares and projected counts for all three rosters. A group may contribute to several genres.
 2. For example, with the standard 1980 pool, Shonen receives 70% of 2.9 million male teens plus 30% of 1.9 million male adults. Its 2.6 million weighted readers give it 2.6 ÷ 8.81 = **29.51%** of each roster.
@@ -126,9 +126,9 @@ Rules in [00 Overview](00%20Overview.md) · [Game Modes and Tutorial](Game%20Mod
 | World roster | Dynamic or Historical | Generate original rosters or include scheduled fictional counterparts. Choose independently of economy. |
 | Economy | Dynamic or Historical | Choose one. Historical and random economic effects are mutually exclusive. |
 | Country and campaign | Japan, January 1980 through December 2029 | Keep Japan fixed for this build. Date changes require matching decade tables. |
-| Rival publishers | 4–10, plus the player | Integer setup control. Demo fixes 4. Minimum 5 companies including the player for five ranking bands. |
-| Initial mangaka pool | Unset. Proposed 500 total | Count contracted and available mangaka once. Offer a number field and a warning if starting titles exceed available people. |
-| Initial employee pools | Unset. Proposed 200 editors, 50 researchers and 50 marketers | Set each independently. These 300 are shared across the world. Count employed staff once. Reserve the opening hires before distributing staff. |
+| Rival publishers | 4–10, plus the player | Integer setup control. Demo fixes 5, one for each genre other than Shonen. Minimum 5 companies including the player for five ranking bands. |
+| Initial mangaka pool | 500 in the prototype | Count contracted and available mangaka once. Offer a number field and a warning if starting titles exceed available people. |
+| Initial employee pools | 200 editors including three protected choices and 50 marketers in the playable prototype | No opening researchers in this build. World preview retains its 50 researchers. The full demo still schedules the Mission 13 hire. Count employed staff once. |
 | Staff pool replacement | 12 months continuously unemployed | Check monthly. |
 | [Mangaka replacement](Mangaka.md#retirement-and-replacement) | 1 new mangaka aged 18–35 per retirement | Generate immediately when retirement takes effect. Keep historical debuts separate. |
 | [Starting rival manga](Publishers.md#starting-rival-manga) | 14A · C. Tiers 1–5 target 40% / 50% / 60% / 70% / 80% of staffed slots | At generation only. Round to nearest title, halves up for testing. Limit by available mangaka, affordability, editor slots and any enabled ceiling. |
@@ -177,14 +177,15 @@ The proposed pool sizes are independent test inputs. Ten tier 5 rivals could the
 
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
-| Starting rival funds for editor salaries | 30% of starting budget | Set the first-year staffing share. Hire affordable editors after the player chooses. |
+| Starting rival funds for editor salaries | 30% of starting budget | Set the first-year staffing share. One [opening attempt](Publishers.md#editor-slot-reservations) per rival at generation. Exclude the three player options. |
 | AI hiring and research | Editors only, automatic unlocks by prestige and decade | Independent switches for later testing. No rival marketing department or bank loans in this prototype. |
 | AI simulation | 100% staff productivity | Skip ordinary mood, stress, facilities and burnout. Apply temporary overload after relegation. |
 | [Rival relocation](Publishers.md#rival-office-moves) | 14D · C. Random delay of 1–3 months, equally likely | Set minimum and maximum whole months. Change editor limits immediately. Apply lease and rent changes at the move. |
 | Rival closure | Prestige 1 only after 4 consecutive negative weeks. Replacement starts at 1 | Return staff and mangaka to pools, discontinue titles, archive records and clear debts. No inherited fans. |
 | [Rival personalities](Publishers.md#rival-personality-selection) | 14C · A. Safe, Niche, Trend Chaser and Talent Hunter enabled at 25% each | One checkbox per supported style. Require at least one. Preview 100% ÷ enabled count. Save the selection for replacement rivals. Independent of difficulty. |
-| [Rival production](Publishers.md#rival-series-simulation) | 150% points, 40% influence, ±10% locked arc rate, ±5% final quality | Require matching editor specialty. Split weekly capacity by percentage at close. Score once at publication. |
+| [Rival production](Publishers.md#rival-series-simulation) | 150% points, 40% influence, ±10% locked arc rate, ±5% final quality | Prefer specialists. Allow [qualified substitutes](Publishers.md#editor-slot-reservations). Split weekly capacity by percentage at close. Score once at publication. |
 | [Rival arc length](Publishers.md#rival-arc-length) | 14E · B, testing. 20% at skill 0, 90% at skill 100 | Interpolate linearly using editor genre expertise. Roll once at arc start. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> Balance flag — compare fit penalties by skill, arc type and schedule. |
+| Rival editor search | Same tier then one lower for specialists, retained staff before new hires | [Fallback](Publishers.md#editor-slot-reservations) requires same tier and expertise of at least 10 / 25 / 40 / 50 / 60 by publisher tier. Specialists qualify at any expertise. |
 | Rival pitch minimums | See editor threshold table | Only applies to pitches declined by the player. Regular rival pitches use the shared monthly roll. |
 
 ## Campaign and calendar
@@ -217,7 +218,7 @@ Rules in [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Researc
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
 | Tutorial switch | On until first completion, then off by default | Player may override in Campaign. Demo always on and locked to Normal. |
-| Demo roster | Dynamic world, 4 rivals, Shonen and Kodomo | Fantasy, Mecha and Monster / Kaiju. Only Superhero is researchable as a topic. Per-chapter research enabled. Marketing disabled. |
+| Demo roster | Dynamic world, 5 rivals, Shonen primary and Kodomo secondary | Fantasy, Mecha and Monster / Kaiju. Only Superhero is researchable as a topic. Per-chapter research enabled. Marketing disabled. |
 | Starting building | Tier 1 with two 20 × 20 floors | Tutorial and demo add a furnished office. Ordinary start has no rooms. No starting meeting room. |
 | Stage gates | 1–15 linear, 16–18 checklist, 19–22 checklist | Require all mandatory objectives in a stage. Bind objectives by mission number. Optional furniture never blocks progression. |
 | End conditions | Finish 22 missions, fail mandatory setup or reach 1990 | Unlock achievement only for completion. Bankruptcy is separate. |
@@ -385,7 +386,7 @@ Rules in [Editors](Editors.md) · [Employees](Employees.md) · [Publishers](Publ
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
 | Starting choices | 3, each with five Editing skills at 10 and three at 30 | Cover all eight skills at 30 across the group. One is repeated twice. |
-| Genre specialization | One random main genre and five other genres | Save the main genre for [rival assignment checks](Publishers.md#rival-series-simulation). Only its starting rating varies within a tier. The other five use the fixed tier value. See [Editors](Editors.md#starting-genre-expertise) for opening hires. |
+| Genre specialization | One [weighted specialty](#genre-demographics-and-roster-generation) and five other genres | Save the main genre for [rival assignment checks](Publishers.md#rival-series-simulation). Only its starting rating varies within a tier. The other five use the fixed tier value. See [Editors](Editors.md#starting-genre-expertise) for opening hires. |
 | Pitch frequency | Once per editor each month, chance = free slots ÷ total slots | Clamp free slots to zero. Subtract each pending rival reservation once when finding free slots. No extra roll for a returning mangaka. |
 | Returning salaried mangaka | Between series with stress below 20 | Priority over drawing from the available pool. |
 | Pitch filters | Genre, topic, minimum skill and passion | Known-only research may force genre or topic independently. Fall back to the other eligible pool when empty. |
@@ -471,7 +472,7 @@ Rules in [Editors](Editors.md) · [Employees](Employees.md) · [Publishers](Publ
 | --- | ---: | --- |
 | Editor genre XP cost multiplier | ×5 | ×1, ×2, ×10 |
 
-Each publication awards **5 base editor genre XP** in its genre. The [cost multiplier](Employees.md#genre-expertise-xp) changes only the cost of the next expertise point. Higher values slow progress. XP per release, overall level, departmental skills and mangaka progression stay unchanged.
+Each publication awards **5 base editor genre XP** in its genre. Multiply player main-genre XP by 1.10 once (5 becomes 5.5 before other factors). The [cost multiplier](Employees.md#genre-expertise-xp) changes only the cost of the next expertise point. Higher values slow progress. XP per release, overall level, departmental skills and mangaka progression stay unchanged.
 
 #### One year of weekly releases
 
@@ -549,7 +550,7 @@ Rules in [Mangaka](Mangaka.md) · [Chapter Quality](Chapter%20Quality.md) · [Re
 | [Starting genre expertise](Mangaka.md#starting-genre-expertise) | 1B · A. [Levels by tier and preference](#mangaka-starting-genre-levels) | Use inclusive integer ranges for all six genres. Roll four neutral genres independently. See the linked Medium balancing flag for early production and stress. |
 | Genre progression | Zero XP toward the next level in each genre. Maximum level 100. | Next level costs current level ×1. Keep ×2 and ×10 as slower options. Carry surplus XP. Apply to player and rival releases. |
 | Genre production | +0.15 percentage points per level | Use expertise before the chapter’s XP. Adjust stress generated by ×(1 − 0.0015 × level). Recovery unchanged. |
-| [Preferred and disliked genres](Mangaka.md#genre-preference-generation) | 1 preferred, 1 disliked, 4 neutral | Choose the preferred genre uniformly, then draw the disliked genre uniformly from the remaining five. Preference affects production skill XP and Inspiration. Genre XP stays unchanged. |
+| [Preferred and disliked genres](Mangaka.md#genre-preference-generation) | 1 preferred, 1 disliked, 4 neutral | Assign [weighted preferences](#genre-demographics-and-roster-generation), then draw the disliked genre uniformly from the remaining five. Preference affects production skill XP and Inspiration. Genre XP stays unchanged. |
 | Moods | Inspiration and Motivation 0–100. Creativity fixed at 50, inactive. | Signing uses stress and recent results. 50 each is a test fixture. No automatic reset per title. |
 | Stress | 0–100. At 100, finish the week and resolve any completed release. Pause from next week until stress is 30 or less. | Resolve work per tick or downtime once per week. Preserve fractional stress. Salary continues between series. Resume pitch priority below 20. |
 | Career | Temporary illness retains the agreement | Use the employee aging table on each skill. |
@@ -590,7 +591,7 @@ Rules in [Mangaka](Mangaka.md) · [Chapter Quality](Chapter%20Quality.md) · [Re
 
 | Choice | Prototype rule |
 | --- | --- |
-| Preferred genre | 1 in 6 for each genre |
+| Preferred genre | [Audience-weighted allocation](#genre-demographics-and-roster-generation) by default. One in six in the original test fixtures. |
 | Disliked genre | 1 in 5 for each remaining genre, 0 for the preferred genre |
 | Protected skills | Both main and both secondary skills of the preferred genre, including skills shared with the disliked genre |
 | Hate and Dislike | Of the two minor skills, give Hate to the higher-weight skill in the disliked genre. Give Dislike to the other. Break ties 50/50. |
@@ -604,6 +605,8 @@ Rules in [Mangaka](Mangaka.md) · [Chapter Quality](Chapter%20Quality.md) · [Re
 | Disliked | −15% |
 
 ### Mangaka genre XP on publication
+
+Multiply these base awards by 1.10 for the player’s main genre only. Keep fractional progress and apply the other XP factors once.
 
 | Release | Base genre XP | Chapters per uninterrupted year |
 | --- | ---: | ---: |
@@ -1290,7 +1293,7 @@ Rules in [Fans](Fans.md) · [Trends](Trends.md) · [Manga](Manga.md) · [Marketi
 
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
-| Publisher specialties | +15% main genre and +5% secondary to sales and new fans | Apply to the matching genre once. Rivals follow the same audience rules. |
+| Publisher specialties | Player main genre +10% sales, +10% genre expertise XP for both contributors and +15% new fans. Secondary +5% sales and +5% new fans | Apply once in the matching genre. Cap copies at distinct readers. Rival focus affects staffing only. |
 | [Starting rival fans](Publishers.md#starting-rival-fans) | 14B · C. Tiers 1–5 start with 830 / 5,000 / 25,000 / 100,000 / 500,000 | Generation only. Use the shared genre weights, topic and demographic splits. 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Balance test high-tier audience growth against sales, inactivity and promotions. |
 | Initial player publisher fans | 0, customizable at new game | 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Nonnegative whole number. Set last-year fans to this actual opening count. For nonzero totals use relative weights 500 main, 250 secondary, 20 for each remaining genre. Keep the same allocation for rivals with their own tier totals. |
 | Starting topics | 3 known topics, each with 20% in every genre | Divide 40% across the other 21. Generate after topic selection. Preserve totals when rounding. |
@@ -1516,7 +1519,7 @@ Rules in [Sales](Sales.md) · [Fans](Fans.md) · [Awards](Awards.md)
 | Outside purchase rate | 70% Hype + 30% chapter quality | 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Set the Hype weight independently of publisher purchases. Derive its complement. Hype is updated popularity. |
 | Outside sales multiplier | Weekly ×1, every two weeks ×1.5, monthly ×3, one-shot ×3 | 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Outside buyers only. Test [source caps](Sales.md#release-schedule-multipliers) with marketing, difficulty and delays. Never repeat on gains. |
 | [Late chapters](Sales.md#late-chapters) | −10% of sales per started interval late, capped at −80% | 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Weekly 1 week, biweekly 2, monthly and one-shot 4. Apply once before rounding. Reset from the actual publication week. |
-| Bonus order | Group specialty, running promotion and title award bonuses | 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Apply economy, difficulty and Legend once. Multiply outside demand only by schedule. Cap to distinct available readers, apply delay, round once. Keep additive and multiplicative alternatives. |
+| Bonus order | Group secondary specialty, running promotion and title award bonuses | 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Apply economy, difficulty and Legend once. Multiply outside demand only by schedule. Apply the player main multiplier of 1.10 once to the bounded total, cap to distinct readers, then apply delay and final rounding. Keep additive and multiplicative alternatives. |
 | Legend sales | ×5 for score ≥70, ×0.5 below | Standard mangaka ×1. Apply separate fan rules. |
 | Pricing | [Format price](#price-per-copy) at actual release | 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Round copies once, then multiply by price. Track copies, revenue and eligible buyers separately. |
 | [Market share](Sales.md#where-the-figures-go) | 12 trailing weeks | Publisher copies ÷ market copies. At zero market copies, show 0% for all publishers. 🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> Check Dominate streak resets. |

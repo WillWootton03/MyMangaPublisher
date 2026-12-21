@@ -130,7 +130,7 @@ The next point costs **max(10, current skill × 10) XP** up to the hidden cap. B
 | Monthly | 20 | 12 |
 | One-shot | 30 once on publication | — |
 
-Keep genre XP separate from [editor expertise](Employees.md#genre-expertise-xp) and the six skill shares. Genre preference leaves genre XP unchanged.
+Keep genre XP separate from [editor expertise](Employees.md#genre-expertise-xp) and the six skill shares. The player’s main genre multiplies the release award by 1.10 once. For example, a weekly base grant of 5 becomes 5.5. This does not change the six skill shares. Personal genre preference leaves genre XP unchanged.
 
 ### Genre expertise leveling
 
@@ -181,7 +181,7 @@ For normal production, multiply base stress gain by **1 − 0.0015 × genre leve
 
 Each randomly generated mangaka has one preferred genre, one disliked genre and four neutral genres. Use these preferences for [starting expertise](#starting-genre-expertise). They do not restrict future titles or change genre XP earned per release.
 
-1. After rolling the tier, choose the preferred genre uniformly from all six. Choose the disliked genre uniformly from the other five. Each ordered pair has a 1 in 30 chance.
+1. After rolling the tier, take the next preference from the seeded [70/30 genre allocation](Settings.md#genre-demographics-and-roster-generation). Choose the disliked genre uniformly from the other five. The original uniform test fixtures keep a 1 in 30 chance for each ordered pair.
 2. **The preferred genre takes priority.** Assign [passions and neutral tags](#skills-and-passions) to its two main and two secondary skills. Keep those tags even when the disliked genre relies on the same skills.
 3. Compare only the preferred genre’s two minor skills using the disliked genre’s [chapter weights](Chapter%20Quality.md#from-skills-to-points). Give Hate to the higher-weight skill and Dislike to the other. On a tie, either skill has a 50% chance of Hate.
 4. Roll skills and hidden caps by tag and tier, then [starting expertise](#starting-genre-expertise). Save both preferences. Preserve authored historical profiles and existing saves.

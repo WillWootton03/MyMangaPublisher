@@ -4,19 +4,18 @@ using System.Collections.Generic;
 namespace MyMangaPublisher.Gameplay
 {
     // No clock-tick subscription. Only active titles enter the weekly pass.
-    public sealed class RivalSeriesSimulator
+    public sealed partial class RivalSeriesSimulator
     {
         readonly GameState game;
         readonly List<MangaTitle> catalog = new();
         readonly List<MangaTitle> active = new();
         readonly List<MangaTitle> finished = new();
         readonly Dictionary<Employee,int> loads = new();
-        readonly HashSet<Mangaka> busy = new();
         GameRandom random;
         public IReadOnlyList<MangaTitle> Catalog => catalog;
         public int LastWeek { get; private set; }
         internal int RandomState => random.State;
-        internal bool Busy(Mangaka artist) => busy.Contains(artist);
+        internal bool HasAssignments(Employee editor) => loads.ContainsKey(editor);
 
         internal RivalSeriesSimulator(GameState world, int seed)
         {
@@ -28,9 +27,10 @@ namespace MyMangaPublisher.Gameplay
             int secondTopic, ReleaseCycle cycle, int week)
         {
             if (week<=LastWeek || string.IsNullOrWhiteSpace(name) || editor==null || editor.role!=Role.Editor ||
-                editor.mainGenre!=genre ||
                 !Guid.TryParse(editor.employer,out var id) || !game.Publishers.TryGetValue(id,out var company) ||
                 company.IsPlayer || !game.Employees.TryGetValue(editor.Id,out var employee) || employee!=editor ||
+                !Qualified(company,editor,genre) ||
+                game.Settings.IsStart && (!InHiringRange(company,editor) || !HasSlot(editor)) ||
                 artist==null || !game.Mangaka.TryGetValue(artist.Id,out var person) || person!=artist ||
                 game.Publishing.AssignedOrResting(artist)) throw new ArgumentException("Invalid rival assignment.");
             StoryRules.Fit(genre,topic,secondTopic,ArcKind.Beginning);
@@ -49,8 +49,10 @@ namespace MyMangaPublisher.Gameplay
             if (t.completed) return;
             var e=game.Publishing.Editor(t);
             var artist=game.Publishing.Artist(t);
+            if (game.Market.AssignedOrResting(artist))
+                throw new ArgumentException("Mangaka already assigned or on mandatory hiatus.");
             game.Publishing.StopResting(artist);
-            busy.Add(artist);
+            game.Market.SetAvailable(artist,false);
             loads.TryGetValue(e,out int count);
             loads[e]=count+1;
             active.Add(t);
@@ -111,8 +113,9 @@ namespace MyMangaPublisher.Gameplay
             {
                 if (week<t.startWeek) continue;
                 var assigned=game.Publishing.Editor(t);
-                // Legacy saves may contain an off-genre pairing. Preserve its history without generating new work.
-                if (assigned.mainGenre!=t.genre)
+                // Recheck this assignment only. Never run a market search at weekly close.
+                if (assigned.employer!=t.publisherId || assigned.role!=Role.Editor ||
+                    assigned.mainGenre!=t.genre && !Qualified(game.Publishers[Guid.Parse(t.publisherId)],assigned,t.genre))
                 {
                     t.lastContribution=0;
                     continue;
@@ -155,7 +158,7 @@ namespace MyMangaPublisher.Gameplay
             {
                 foreach (var t in finished)
                 {
-                    busy.Remove(game.Publishing.Artist(t));
+                    game.Market.SetAvailable(game.Publishing.Artist(t),true);
                     var editor=game.Publishing.Editor(t);
                     if (--loads[editor]==0) loads.Remove(editor);
                 }

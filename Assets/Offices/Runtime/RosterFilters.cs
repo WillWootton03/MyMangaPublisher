@@ -25,9 +25,16 @@ namespace MyMangaPublisher.Offices
                 LoadRoster(GameSettings.TestSeed,RosterMode.PublishingTest,true);
             if (DirButton(Dir(482,-31,117,36),"New seed"))
                 LoadRoster(Guid.NewGuid().GetHashCode(),settings.mode);
-            if (DirButton(Dir(694,-31,158,36),"Publishing test",test,valid) && !test)
+            if (DirButton(Dir(610,-31,120,36),"New start",choosingStart,valid))
+            {
+                choosingStart = !choosingStart;
+                startMain = settings.IsStart ? settings.mainGenre : Genre.Shonen;
+                startSecondary = settings.IsStart ? settings.secondaryGenre : Genre.Kodomo;
+            }
+            if (DirButton(Dir(738,-31,138,36),"Publishing test",test,valid) && !test)
                 LoadRoster(seed,RosterMode.PublishingTest);
-            if (DirButton(Dir(860,-31,160,36),"World preview",!test,valid) && test)
+            bool preview = settings.mode == RosterMode.WorldPreview;
+            if (DirButton(Dir(884,-31,136,36),"World preview",preview,valid) && !preview)
                 LoadRoster(seed,RosterMode.WorldPreview);
             Box(Dir(20,18,1000,1),skin.Edge);
         }

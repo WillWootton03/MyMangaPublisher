@@ -2,7 +2,7 @@ using System;
 
 namespace MyMangaPublisher.Gameplay
 {
-    public enum RosterMode { PublishingTest, WorldPreview }
+    public enum RosterMode { PublishingTest, WorldPreview, TutorialDemo, CampaignStart }
     public enum Difficulty { Easy, Normal, Hard }
     public enum Genre { Kodomo, Shonen, Shojo, Seinen, Josei, Gekiga }
     public enum Role { Editor, Marketer, Researcher }
@@ -79,6 +79,8 @@ namespace MyMangaPublisher.Gameplay
         public const int TestSeed = 19800101;
         public int seed = TestSeed;
         public RosterMode mode;
+        public Genre mainGenre = Genre.Shonen, secondaryGenre = Genre.Kodomo;
+        public bool IsStart => mode is RosterMode.TutorialDemo or RosterMode.CampaignStart;
         public Difficulty difficulty = Difficulty.Normal;
         public bool overrideRivalProduction;
         public RivalProductionRates customRivalProduction = RivalProductionRates.For(Difficulty.Normal);
@@ -106,6 +108,9 @@ namespace MyMangaPublisher.Gameplay
 
         public void Validate()
         {
+            if (IsStart && (mainGenre == secondaryGenre || !Enum.IsDefined(typeof(Genre),mainGenre) ||
+                !Enum.IsDefined(typeof(Genre),secondaryGenre)))
+                throw new ArgumentException("Choose two different publisher genres.");
             mangakaTierPercentages.Validate();
             if (overrideRivalProduction) customRivalProduction.Validate();
             if (!Enum.IsDefined(typeof(RosterMode),mode) || !Enum.IsDefined(typeof(Difficulty),difficulty)

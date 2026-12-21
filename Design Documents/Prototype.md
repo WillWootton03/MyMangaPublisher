@@ -5,12 +5,20 @@
 1. Seeded rosters and relationships
 2. First publishing test with [mangaka moods and stress](#mangaka-moods-and-stress) and [weekly AI production](#rival-difficulty-test), including [AI recovery, maintenance and final quality](Changelogs/Change%20Log%202%20AI.md).
 3. First playable year with hiring, contracts and finances
-   - **AI editor staffing.** Decide whether to assign an [available specialist](Publishers.md#editor-slot-reservations), hire one or defer the title. Test the standard pool when all matching editors are busy or a new hire exceeds the budget.
+   - **Opening staffing implemented.** [Rival staffing](Publishers.md#editor-slot-reservations) protects player choices, fills eligible posts and supports direct pitch starts. Connect monthly pitches, reservations, contracts, payroll and the release ledger next.
 4. Company growth and competition
 5. Complete the 22-mission demo through December 1989
 6. Full Campaign through December 2029
 
 See the [system overview](00%20Overview.md) for dependencies.
+
+## Phase 3 opening test
+
+In debug mode open **F2 → New start**. Choose **Tutorial** for Shonen / Kodomo or choose two distinct genres and start a campaign roster. Roster changes replace current publishing history but retain the office and clock. The three editor choices stay protected while [rivals recruit](Publishers.md#editor-slot-reservations). Pick one, inspect Publishers and open **F4** for the publishing test.
+
+The two new starts default to 200 editors, 50 marketers, no opening researchers, 500 mangaka and zero player fans. [Staffing weights](Settings.md#genre-demographics-and-roster-generation) apply to both people pools. The tutorial assigns five unique non-Shonen rivals. The original Publishing test and World preview remain fixed comparison fixtures. In the tutorial, seed `19800101` fills all five posts, including a tier 2 Gekiga specialist for the tier 3 rival. Across seeds 1–100 the opening test filled 468 of 500 posts (93.6%). A vacancy means no eligible hire was available in that search.
+
+On release, the player’s main genre adds 10% to both contributors’ genre expertise XP. Ordinary skill XP stays unchanged. The **launch estimate** uses the chapter’s actual quality, updated Hype, schedule, difficulty and the 1980 baseline [target audience](Fans.md#audience-by-target-group), with zero existing followers and no trends or delays. [Specialty sales](Sales.md#sales-modifiers-and-pricing) stop at the audience cap. The fan estimate shows gross magazine conversions from these buyers at 2% × quality / 80, with magazine and genre bonuses. It posts no income or fans. The recurring sales ledger and fan conversion are pending.
 
 ## Phase 1 reference run
 
@@ -41,13 +49,13 @@ Employee options include all 12 skills, level, age, tier and genre expertise. Ma
 
 ## Mangaka generation
 
-Both roster modes use the [tier probabilities](Mangaka.md#generation-tiers) and [starting genre levels](Mangaka.md#starting-genre-expertise). Before Play, edit **Main Camera → Office Grid Preview → Prototype → Roster Settings → Mangaka Tier Percentages**. The five whole percentages must total 100. **Test seed** restores defaults. An existing snapshot keeps its saved levels.
+All roster modes use the [tier probabilities](Mangaka.md#generation-tiers) and [starting genre levels](Mangaka.md#starting-genre-expertise). Before Play, edit **Main Camera → Office Grid Preview → Prototype → Roster Settings → Mangaka Tier Percentages**. The five whole percentages must total 100. **Test seed** restores defaults. An existing snapshot keeps its saved levels.
 
 **Genre check.** Generate a fresh roster and compare each mangaka’s [passion tags](Mangaka.md#skills-and-passions) with the [weights](Chapter%20Quality.md#from-skills-to-points) for their preferred genre. Expect Burning Passion on a main skill and Passion on the other main (60%) or a secondary (40%). Saved profiles keep their existing tags. Replaying an older seed can change disliked genres, skill rolls and expertise.
 
 **Shared skill check.** In Publishing test, replay seed `46` and select the seventh mangaka in roster order. This tier 3 mangaka prefers Shonen (level 17) and dislikes Seinen. [Preferred skills take priority](Mangaka.md#genre-preference-generation). Story 36 stays Neutral even though both genres heavily weight Story. Characters 60 has Burning Passion, Worldbuilding 50 has Passion and Art 34 is Neutral. Dialogue 0 gets Hate and Paneling 10 gets Dislike.
 
-**Distribution check.** Use seeds 1–100 with 500 mangaka each. Count preferences before hiring, including all 30 ordered genre pairs. Compare the previous rule that derived the disliked genre from Hate with the current rule that chooses both genres before assigning skills.
+**World preview distribution check.** Use seeds 1–100 with 500 mangaka each. Count preferences before hiring, including all 30 ordered genre pairs. Compare the previous rule that derived the disliked genre from Hate with the current rule that chooses both genres before assigning skills.
 
 | Genre | Preferred (both runs) | Disliked before | Disliked now |
 | --- | ---: | ---: | ---: |
@@ -106,7 +114,7 @@ In the office scene, use **F2** to select **Publishing test** with debug mode en
 
 Enable **Debug Mode** with **F3** to test an isolated weekly title. **+ 1 week** runs the same rival week close as the game, leaving the office clock, live roster and live random streams untouched. The preview shows the upcoming week. The result below shows the last chapter’s base quality, actual roll and saved score. The roll uses unrounded quality. Select **Lv 1**, **Lv 12** or **Lv 30** to restart at that level. **Depleted** starts the selected level at 0 / 0 / 100 with the support skills below and holds genre expertise at zero to match the calculator. Normal rival titles keep earning genre XP.
 
-Use Unity Edit Mode `RivalProductionTests` for staffed titles. A rival editor’s main genre must match the series. Check that a Kodomo specialist cannot start a Shonen title even with an open slot. Player assignments can use any genre. See [what changed](Changelogs/Change%20Log%201%20Sales%20and%20AI%20Publishing.md#ai-publishing). For repeatable balance checks, open `AI Editor Comparison.html` beside `Chapter Quality Comparison.html` and `Sales and Fan Comparison.html`. Select Mangaka to see pass rates by tier.
+Use Unity Edit Mode `RivalProductionTests` for staffed titles. Use `StartupTests` for opening hires and same-tier experienced substitutes. A new Kodomo editor lacks the Shonen expertise for a fallback assignment. Player assignments can use any genre. See [what changed](Changelogs/Change%20Log%201%20Sales%20and%20AI%20Publishing.md#ai-publishing). For repeatable balance checks, open `AI Editor Comparison.html` beside `Chapter Quality Comparison.html` and `Sales and Fan Comparison.html`. Select Mangaka to see pass rates by tier.
 
 The fixed-condition calculator uses seed 19800101 and a test-only expanded pool of 800 editors for 500 unique specialist assignments across six genre scenarios. The default game has 200 editors. The three starters are excluded from the test. At 150% / 40%, 96.2% of 23,169 weekly chapters reached their tier floor. This fixture excludes real hiring scarcity. Repeat over many seeds, with normal pool sizes, longer campaigns and outside playtesters before accepting the balance. See [High · Performance](Performance.md#rival-production-comparison).
 
@@ -122,4 +130,4 @@ The fixed-condition calculator uses seed 19800101 and a test-only expanded pool 
 - **World preview** starts before hiring. The [default pools](Settings.md#world-size-and-publisher-capacity) contain the player, four rivals, 200 editors including the three opening candidates, 50 marketers, 50 researchers and 500 mangaka. After normal generation, the [three opening editors](Editors.md#campaign-start) receive tier 1, level 1, starting genre expertise and the special editing skill spread. The fourth editor keeps the original roll. Relationships start empty. Rivals start without manga or payroll processing.
 - **Test assumptions** include employee ages 18–35 and the [mangaka generation defaults](#mangaka-generation). Use the design documents for the [employee](Employees.md), [editor](Editors.md), [mangaka](Mangaka.md) and [publisher](Publishers.md) rules.
 - **Reproducibility** uses separate random streams for companies, staff and mangaka. `GameSettings.TestSeed` supplies the default in code. `RosterTests.PinnedPublishingTest` checks the seed, player GUID, first names and editor stats. Review that test and this record together before intentionally changing the baseline.
-- **Scope** covers the roster and the first publishing test. Continuation tests serialize team IDs, active production, pending arcs, covers, chapter scores, relationship scores and random state. The game clock, full saves and office layouts have separate lifecycles. Hiring, contract negotiations, sales, fan conversion, actual research unlocks and awards remain later work.
+- **Scope** covers the roster and the first publishing test. Continuation tests serialize team IDs, active production, pending arcs, covers, chapter scores, relationship scores and random state. The game clock, full saves and office layouts have separate lifecycles. General hiring, contract negotiations, sales settlement, fan conversion, actual research unlocks and awards remain later work.

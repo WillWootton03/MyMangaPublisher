@@ -88,11 +88,11 @@ Apply the multiplier before rounding, capped by the remaining distinct outside r
 
 ### Sales modifiers and pricing
 
-**Option C — grouped modifiers.** For each group add specialty, [running campaign](Marketing.md#demographic-targeting) and title award bonuses. Multiply each source’s demand by `(1 + grouped bonus) × economy × difficulty × Legend`. Only outside demand also receives the schedule multiplier.
+**Option C — grouped modifiers.** For each group add the player’s secondary specialty bonus if applicable, [running campaign](Marketing.md#demographic-targeting) and title award bonuses. Multiply each source’s demand by `(1 + grouped bonus) × economy × difficulty × Legend`. Only outside demand also receives the schedule multiplier.
 
 1. Read all eight groups and sum each group’s topic counts once. Calculate the [three demands](#base-purchases-per-release) without rounding. Launch promotions already affect Hype. The direct trend fan bonus, readership events and publisher award conversion bonus do not multiply sales.
-2. Apply [specialty](Fans.md#publisher-fans), campaign and [title award](Awards.md#rewards-besides-prestige) rates once. Use the same campaign snapshot for sales and fan conversion. A 10% recession gives 0.90. Apply the applicable [difficulty](Game%20Modes%20and%20Tutorial.md#difficulty) once. Use 1 for standard mangaka, 5 for a Legend scoring 70 or higher and 0.5 for a Legend below 70. Keep the [Legend fan rule](Fans.md#legend-fan-penalty) separate.
-3. Apply [schedule](#release-schedule-multipliers) only to outside sales. Bound each result to zero through its own distinct audience (S, U or O). Apply the [late factor](#late-chapters) once to these bounded amounts. This preserves the penalty even for a sold-out release. Never spill excess demand into another group.
+2. Apply the [secondary specialty](Fans.md#publisher-fans) (+5% for the player), campaign and [title award](Awards.md#rewards-besides-prestige) rates once. Use the same campaign snapshot for sales and fan conversion. A 10% recession gives 0.90. Apply the applicable [difficulty](Game%20Modes%20and%20Tutorial.md#difficulty) once. Use 1 for standard mangaka, 5 for a Legend scoring 70 or higher and 0.5 for a Legend below 70. Keep the [Legend fan rule](Fans.md#legend-fan-penalty) separate.
+3. Apply [schedule](#release-schedule-multipliers) only to outside sales. Bound each source to its own distinct audience (S, U or O). For a player main-genre release, multiply the on-time total by **1.10** once, capped at all eligible readers. Allocate only the additional copies in proportion to remaining eligible nonbuyers in each source. A full source contributes zero extra purchases. Apply the [late factor](#late-chapters) once after the cap so even a sold-out release pays its full delay penalty.
 4. Round the total once, halves up. Preserve the buyer breakdown by differencing rounded running totals in stable demographic order and, within each group, series then publisher-only then outside. The source counts must sum to settled copies. Pass the latter two source counts by group to Fans. A zero group contributes zero.
 5. Multiply whole copies by the release’s [format price](#publication-format). Send one result to the ledger, rankings and fan calculations. Only distinct buyers outside the series can convert. The debug view may inspect source subtotals. Do not keep a permanent per-chapter buyer ledger.
 
@@ -100,13 +100,13 @@ Apply the multiplier before rounding, capped by the remaining distinct outside r
 
 | Sales stacking rule | Equation for the same release | Copies sold |
 | --- | --- | ---: |
-| C — grouped | 100,000 × (1 + 0.15 + 0.20 + 0.10) × 0.90 | 130,500 |
-| A — additive | 100,000 × (1 + 0.15 + 0.20 + 0.10 − 0.10) | 135,000 |
-| B — multiplicative | 100,000 × 1.15 × 1.20 × 1.10 × 0.90 | 136,620 |
+| C — grouped | 100,000 × (1 + 0.20 + 0.10) × 0.90 × 1.10 | 128,700 |
+| A — additive | 100,000 × (1 + 0.20 + 0.10 − 0.10) × 1.10 | 132,000 |
+| B — multiplicative | 100,000 × 1.20 × 1.10 × 0.90 × 1.10 | 130,680 |
 
 **Targeting check.** In an isolated modifier test before source caps, a running campaign adds 20% to 700 base purchases from target groups and 10% to 300 from crossover groups. The subtotal is 840 + 330 = 1,170 copies before other factors.
 
-The stacking comparison uses a weekly release, main specialty, +20% campaign, +10% award, 10% recession, Normal difficulty and a standard mangaka. Under C, sales reach 145,000 before the recession. The 130,500 settled copies earn $65,250 in a magazine or $130,500 when self-published.
+The stacking comparison uses a weekly release, main specialty, +20% campaign, +10% award, 10% recession, Normal difficulty and a standard mangaka. Under C, 130,000 becomes 117,000 in the recession and 128,700 with the main specialty. That earns $64,350 in a magazine or $128,700 when self-published. A main-genre release with 1,000 purchases and room for 100 more sells 1,100 copies. With only 1,000 eligible readers it stays at 1,000. Fan conversion uses the actual buyers once.
 
 ### Publication format
 

@@ -347,7 +347,7 @@ All IDs are `Guid` (`System.Guid`). The full publisher grid indexes eight demogr
 | Member | Rule |
 | --- | --- |
 | `StartingFanGenerator.Generate()` | Player default zero. Skip distribution at zero. For rivals use the [14B tier total](../Publishers.md#starting-rival-fans). Scale the 500 / 250 / 20 / 20 / 20 / 20 weights to that total. In each genre allocate 20% to each starting topic and distribute 40% among the other 21. Apply the demographic column and preserve whole totals. |
-| `SpecialtyBonus()` | +15% to sales and new fans in the main specialty genre, +5% in the secondary |
+| `SpecialtyBonus()` | Player only. Main +15% new fans and ×1.10 sales before the reader cap. Secondary +5% new fans and +5% sales. Keep the main genre XP bonus separate. |
 | `MonthlyDrift()` | [8A · B](../Fans.md#monthly-inactivity). For each publisher, including rivals, apply −1% once at month end to each unprotected genre and age group. Active Shonen protects Shonen children and teens of both genders across every topic. |
 | `ReaderMarket.SetDecade()` | [Standard or historical population](../Fans.md#reader-market), independent of historical, even or seeded randomized weights. |
 | `ReaderMarket.GenreAudience()` | Keep separate genre counts for [whole target groups](../Fans.md#audience-by-target-group). Shonen targets male children and male teens. Proportional overlap and all groups remain alternatives. |

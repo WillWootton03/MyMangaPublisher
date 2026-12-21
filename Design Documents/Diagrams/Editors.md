@@ -14,7 +14,7 @@ Editors are the employees who find new manga and look after each series. Product
   - The editor compares up to 7 ideas, depending on **Effective Scouting** (70% Scouting + 30% genre expertise), and shows you only the best one.
 - **Accepting or declining.**
   - At acceptance, all unknown topics are due in two weeks and any unknown genre in four. The clocks run together.
-  - A rival needs a free slot on a matching specialist and a pitch that meets its quality threshold.
+  - A rival needs an available [qualified editor](../Publishers.md#editor-slot-reservations) and a pitch that meets its quality threshold.
 - **Eight skills plus genre expertise.**
   - The skills are Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale, Negotiation and Management.
   - Each genre also has an expertise rating from 1 to 100.
@@ -42,7 +42,7 @@ flowchart TB
 
 ### Editor role and workload
 
-[Candidate generation](../Editors.md#starting-genre-expertise) saves one main genre and rolls its starting rating. The other five ratings start at the fixed tier value. `Editor.MainGenre` represents Unity’s `Employee.mainGenre`. [Rival production](Publishers.md#rival-production) checks this saved genre. Players may assign across genres.
+[Candidate generation](../Editors.md#starting-genre-expertise) saves one [weighted main genre](../Settings.md#genre-demographics-and-roster-generation) and rolls its starting rating. The other five ratings start at the fixed tier value. `Editor.MainGenre` represents Unity’s `Employee.mainGenre`. [Rival production](Publishers.md#rival-production) accepts this specialty or a qualified same-tier fallback. Players may assign across genres.
 
 ```mermaid
 classDiagram

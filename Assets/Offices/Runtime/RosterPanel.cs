@@ -19,12 +19,15 @@ namespace MyMangaPublisher.Offices
         int rosterPage, relationPage, staffCount;
         string seedText;
         bool showRelations;
+        bool choosingStart;
+        Genre startMain, startSecondary;
         GUIStyle rosterInput;
         public bool RosterOpen { get; private set; }
 
         public void ToggleRoster()
         {
             RosterOpen = !RosterOpen;
+            choosingStart = false;
             office.Sound?.PlayEffect("ui_key");
             DismissRosterDropdown();
             if (!RosterOpen)
@@ -73,7 +76,14 @@ namespace MyMangaPublisher.Offices
         void LoadRoster(int seed, RosterMode mode, bool defaults = false)
         {
             if (!office.DebugMode) return;
-            var settings = defaults ? new GameSettings() : office.World.Settings.Copy();
+            var settings = defaults ? new GameSettings() :
+                mode == office.World.Settings.mode ? office.World.Settings.Copy() : office.RosterDefaults;
+            if (choosingStart && mode == RosterMode.CampaignStart)
+            {
+                settings.mainGenre = startMain;
+                settings.secondaryGenre = startSecondary;
+            }
+            choosingStart = false;
             settings.seed = seed;
             settings.mode = mode;
             office.GenerateRoster(settings);
@@ -152,6 +162,9 @@ namespace MyMangaPublisher.Offices
                 return;
             }
             if (office.DebugMode) DrawSeedControls();
+            if (game != office.World) return;
+            if (office.DebugMode && choosingStart) { DrawStartSettings(); return; }
+            if (office.World.AwaitingEditor) { DrawOpeningEditors(); return; }
             DrawFilters();
             Box(Dir(20,125,1000,1),skin.Edge);
             Box(Dir(411,141,1,415),skin.Edge);
@@ -172,11 +185,61 @@ namespace MyMangaPublisher.Offices
             if (office.DebugMode)
                 hint = !int.TryParse(seedText,out _) ? "Enter a seed between -2147483648 and 2147483647." :
                     game.Settings.mode == RosterMode.WorldPreview ? "Pre-hire preview. Replay resets the roster only." :
+                    game.Settings.IsStart ? $"{game.Settings.mainGenre} main   /   {game.Settings.secondaryGenre} secondary. F4 opens publishing." :
                     game.Settings.sampleHistory ? "Sample work history enabled. Replay resets the roster only." :
                     "Only hiring relationships are seeded.";
             Line(20,577,730,hint,14);
             Line(755,577,263,"F2  /  Esc    Close",14,true,true);
             DrawRosterDropdown();
+        }
+
+        void DrawStartSettings()
+        {
+            bool valid = int.TryParse(seedText,out int seed);
+            Line(32,48,950,"Start a new roster",23,true);
+            Line(32,89,970,"Replaces the roster and publishing history. The office layout and clock stay in place.");
+            Line(32,150,950,"Main genre      +10% sales    /    +10% genre XP    /    +15% new fans",17,true);
+            Line(32,270,950,"Secondary genre      +5% sales    /    +5% new fans",17,true);
+            for (int i=0; i<6; i++)
+            {
+                var genre = (Genre)i;
+                if (DirButton(Dir(32+i*164,190,154,50),genre.ToString(),startMain==genre))
+                {
+                    if (genre==startSecondary) startSecondary=startMain;
+                    startMain=genre;
+                }
+                if (DirButton(Dir(32+i*164,310,154,50),genre.ToString(),startSecondary==genre,startMain!=genre))
+                    startSecondary=genre;
+            }
+            Line(32,416,972,"Tutorial locks Shonen and Kodomo. Each other main genre gets one rival.");
+            if (DirButton(Dir(32,474,266,54),"Tutorial",false,valid)) LoadRoster(seed,RosterMode.TutorialDemo);
+            else if (DirButton(Dir(314,474,370,54),"Start with selected genres",true,valid)) LoadRoster(seed,RosterMode.CampaignStart);
+            else if (DirButton(Dir(700,474,304,54),"Cancel")) choosingStart=false;
+        }
+
+        void DrawOpeningEditors()
+        {
+            var game = office.World;
+            Line(32,44,964,$"{game.Player.name}     /     {game.Settings.mainGenre} main     /     {game.Settings.secondaryGenre} secondary",19,true);
+            Line(32,90,970,"Choose your first editor. The other two will return to the shared hiring pool.");
+            int column = 0;
+            foreach (var e in game.Employees.Values)
+            {
+                if (!e.openingCandidate) continue;
+                int x = 32+column++*328;
+                Box(Dir(x,144,316,394),skin.Card,skin.Radius*S);
+                Line(x+16,159,284,e.name,19,true);
+                Line(x+16,195,284,$"{e.mainGenre}   /   Level {e.level}",16,true);
+                for (int i=0; i<8; i++)
+                {
+                    Line(x+16,235+i*25,210,SkillLabels[i],15);
+                    Line(x+230,235+i*25,64,e.skills[i].ToString(),15,true,true);
+                }
+                if (!DirButton(Dir(x+16,466,284,52),$"Hire   /   ${e.Benchmark(game.Settings):N2} yearly")) continue;
+                game.ChooseOpeningEditor(e);
+                FilterRoster(e);
+                return;
+            }
         }
 
         void DrawRosterList()
@@ -257,6 +320,10 @@ namespace MyMangaPublisher.Offices
                 Line(432,359,584,$"Fans     {publisher.fans:N0}");
                 Line(432,396,584,$"Employees     {staffCount}");
                 Line(432,433,584,$"Prestige points     {publisher.prestige:0.##}");
+                var settings = office.World.Settings;
+                if (settings.IsStart)
+                    Line(432,470,584,publisher.IsPlayer ? $"Main   {settings.mainGenre}     /     Secondary   {settings.secondaryGenre}" :
+                        $"Focus   {publisher.rivalFocus}     /     Opening salary budget   ${publisher.openingSalaryBudgetCents/100m:N0}",16,true);
                 return;
             }
             var person = (Person)focus;

@@ -41,9 +41,9 @@ namespace MyMangaPublisher.Gameplay.Tests
             Assert.AreEqual("Oshima Natsumi",editor.name);
             Assert.AreEqual("Endo Hatsu",game.Mangaka[ArtistId].name);
             Assert.AreEqual(2.11f,game.Relations.Score(editor,game.Mangaka[ArtistId]),.00001);
-            Assert.AreEqual(17708,editor.salaryCents);
+            Assert.AreEqual(16964,editor.salaryCents);
             Assert.AreEqual(5000000,game.Publishers[CompanyId].loanCents);
-            CollectionAssert.AreEqual(new[]{10,15,22,17,17,11,21,15,18,6,2,5},editor.skills);
+            CollectionAssert.AreEqual(new[]{10,15,22,17,17,11,15,18,6,2,5},editor.skills);
             Assert.AreEqual((1,18,1,Genre.Kodomo),(editor.tier,editor.age,editor.level,editor.mainGenre));
         }
 
@@ -71,9 +71,9 @@ namespace MyMangaPublisher.Gameplay.Tests
             var game = Generate();
             var editor = game.Employees[EditorId];
             editor.traits = new[] { "Ambitious" };
-            editor.skills[(int)Skill.Negotiation] = 30;
-            editor.CreditSkill(Skill.Negotiation, 10);
-            Assert.AreEqual(12, editor.xp[(int)Skill.Negotiation]);
+            editor.skills[(int)Skill.Management] = 30;
+            editor.CreditSkill(Skill.Management, 10);
+            Assert.AreEqual(12, editor.xp[(int)Skill.Management]);
             Assert.AreEqual(1.2f, editor.overallXp, .0001f);
             editor.expertise[0] = 10;
             editor.CreditGenre(Genre.Kodomo, 5, game.Settings);
@@ -136,12 +136,12 @@ namespace MyMangaPublisher.Gameplay.Tests
                 var candidate = preview.Employees[original.Id];
                 Assert.AreEqual(original.name,candidate.name);
                 CollectionAssert.AreEqual(original.traits,candidate.traits);
-                CollectionAssert.AreEqual(original.skills.Skip(8),candidate.skills.Skip(8));
+                CollectionAssert.AreEqual(original.skills.Skip(7),candidate.skills.Skip(7));
                 if (candidate.openingCandidate)
                 {
                     Assert.AreEqual((1,1),(candidate.tier,candidate.level));
-                    Assert.AreEqual(5,candidate.skills.Take(8).Count(x => x == 10));
-                    Assert.AreEqual(3,candidate.skills.Take(8).Count(x => x == 30));
+                    Assert.AreEqual(4,candidate.skills.Take(7).Count(x => x == 10));
+                    Assert.AreEqual(3,candidate.skills.Take(7).Count(x => x == 30));
                 }
                 else
                 {
@@ -282,8 +282,8 @@ namespace MyMangaPublisher.Gameplay.Tests
             Assert.Zero(game.Relations.ActiveCount);
             var trio = game.Employees.Values.Where(e=>e.openingCandidate).ToArray();
             Assert.AreEqual(3,trio.Length);
-            Assert.True(trio.All(e=>e.skills.Take(8).Count(x=>x==30)==3));
-            Assert.True(Enumerable.Range(0,8).All(i=>trio.Any(e=>e.skills[i]==30)));
+            Assert.True(trio.All(e=>e.skills.Take(7).Count(x=>x==30)==3));
+            Assert.True(Enumerable.Range(0,7).All(i=>trio.Any(e=>e.skills[i]==30)));
             foreach (var a in game.Mangaka.Values)
             {
                 Assert.AreNotEqual(a.preferred,a.disliked);
@@ -361,8 +361,8 @@ namespace MyMangaPublisher.Gameplay.Tests
         {
             var game = Generate();
             var e = game.Employees[EditorId];
-            e.skills = new[]{30,30,30,10,10,10,10,10,12,12,12,8};
-            Assert.AreEqual(19271,e.WeeklyBenchmarkCents(game.Settings));
+            e.skills = new[]{30,30,30,10,10,10,10,12,12,12,8};
+            Assert.AreEqual(20387,e.WeeklyBenchmarkCents(game.Settings));
             var salary = e.salaryCents;
             e.expertise[0]=10;
             e.CreditGenre(Genre.Kodomo,52,game.Settings);

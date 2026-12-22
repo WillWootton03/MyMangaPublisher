@@ -6,7 +6,7 @@ namespace MyMangaPublisher.Gameplay
     public enum Difficulty { Easy, Normal, Hard }
     public enum Genre { Kodomo, Shonen, Shojo, Seinen, Josei, Gekiga }
     public enum Role { Editor, Marketer, Researcher }
-    public enum Skill { Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale, Negotiation, Management,
+    public enum Skill { Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale, Management,
         Creativity, Budgeting, Targeting, Research }
     public enum ProductionSkill { Story, Art, Characters, Dialogue, Paneling, Worldbuilding }
     public enum Passion { BurningPassion, Passion, Neutral, Dislike, Hate }

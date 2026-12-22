@@ -14,13 +14,13 @@ The player builds rooms and places furniture on a tile grid. Each building track
 - **Selling.** Recover 60% of original purchase cost. The move quote shows the sale and the lease separately.
 
 **Rooms.**
-- **Functional room:** needs walls, a door, at least 3 × 3 tiles and its required furniture.
-- **Room types:** office, research room, meeting room, staff room, kitchen, dining hall, bathroom, library and reception.
+- **Room designation.** Drag a typed area at least 3 × 3. Matching zones expand or join along open edges. Shift-click fills to walls and doorways. Delete, Ctrl-click and the Y removal tool clear just the designation. The Wall tool draws a line or a rectangle independently.
+- **Phase 3 rooms** include Office, Research, Kitchen and Bathroom. Meeting rooms, staff rooms, dining halls, libraries and reception remain planned.
 
 **Staff and needs.**
 - **Workstations.** Editors and marketers use functional offices. Researchers use research rooms. Marketers also need a phone and the required fax equivalent. Rival staffing follows prestige limits.
-- **Shared needs.** Compare kitchen, dining hall and bathroom capacity separately against the full office headcount. Employees checks individual trait protection when applying each shortage.
-- **Windows.** The first three each add 2 to the weekly mood target for that room’s workers, up to +6. Doors have no mood effect.
+- **Shared needs.** In the first-year test check for a functional kitchen and bathroom. Defer dining hall checks until the room is available. The full model compares their capacities with headcount. Apply individual trait protection once.
+- **Room mood.** Require a cooler, trash can and the room’s normal checklist. In a workroom that includes a complete workstation. Failure sets actual and target mood to zero. Otherwise give each worker the full [room score](../Offices.md#shared-room-mood) based on the occupied building’s tier. No extra item counts apply. The first three windows each add 2. Doors add nothing.
 
 **Equipment.** Validate models against completed research for the relevant category. Keep purchased models when new research unlocks.
 
@@ -32,15 +32,15 @@ Rivals use [fixed tier areas](../Offices.md#rival-offices). Skip listings, layou
 
 ```mermaid
 flowchart TB
-  A["Layout, assignment or staff change"] --> B["Refresh affected rooms and capacity"]
+  A["Move, layout, assignment or staff change"] --> B["Refresh affected rooms, mood items and capacity"]
   B --> C["Recheck affected stations and notify work systems"]
   B --> D["Update room objectives and display"]
-  W["WeeklyProcessor · staff close"] --> E["Read final capacity once per player office"]
+  W["WeeklyProcessor · staff close"] --> E["Read essentials and needs once<br/>Score each room using the occupied tier"]
   E --> F["Employees · apply weekly effects once"]
 ```
 
 - **Immediate.** Update only affected rooms, links and totals. A shared wall can affect two rooms. Recheck assignments and marketing eligibility on equipment loss. A move rebuilds the affected building. No layout edit applies a weekly penalty.
-- **Weekly.** [WeeklyProcessor](../Calendar%20and%20Simulation.md#period-processors) calls `OfficeNeeds.Shortages()` once per player office before staff settlement. Pass the result and staff room availability to Employees. Skip rivals and avoid furniture scans per employee.
+- **Weekly.** [WeeklyProcessor](../Calendar%20and%20Simulation.md#period-processors) calls `OfficeNeeds.Shortages()` once per player office before staff settlement. Pass the result, staff room availability and each workroom’s final mood inputs to Employees. Skip rivals and avoid furniture scans per employee.
 - **Test.** Record elapsed time, rooms refreshed, affected workers and shortage calls in the [dispatch trace](../Performance.md#period-dispatch-trace). Repair a shortage before weekly close and expect zero penalties. Repeat with a persistent shortage across a save during December week 4. Fail on repeated charges or penalties, stale capacity or duplicate assignments. Use the [shared limits](../Performance.md#timing-targets).
 
 ## Class diagram
@@ -123,14 +123,17 @@ classDiagram
     +Guid Id
     +RoomType Type
     +RectInt Bounds
+    +Set~Tile~ Footprint
     +List~Guid~ ItemIds
     +int Doors
     +int Windows
     +RefreshOpeningCounts() void
-    +IsEnclosed() bool
+    +IsAccessible() bool
     +IsFunctional(RoomRules rules) bool
     +MissingRequirements(RoomRules rules) List~string~
     +ServiceCapacity(NeedType need) int
+    +MeetsMoodRequirements() bool
+    +SharedRoomMood(int officeTier) float
     +ResearchMultiplier() float
     +MarketingEffectMultiplier() float
     +CampaignCostMultiplier() decimal
@@ -140,9 +143,9 @@ classDiagram
   Floor *-- Room
 ```
 
-`OfficeService.BuildWall()` edits a tile edge (north, east, south or west). An edge holds a wall, door or window. Exterior walls come with the building. Charge each room once at $50 × width × depth, including shared-wall and nested rooms. See [room construction](../Offices.md#assets). Count a purchased fixture once even when two rooms share its edge. Stairs and later elevators link floors.
+`OfficeService.BuildWall()` edits a tile edge (north, east, south or west). An edge holds a wall, door or window. Exterior walls come with the building. Marking and clearing a room is free. Each new interior wall edge costs $20. See [room construction](../Offices.md#building). Count a purchased fixture once even when two rooms share its edge. Stairs and later elevators link floors.
 
-`OfficeService.AssignRoom()` sets the room type. Select the type before the grid drag. Check enclosure, a door, a clear route to the street entrance, at least 3 × 3 tiles and the [room checklist](../Offices.md#rooms) shared with the tutorial. Optional objectives never block completion. A staff room requires a couch and an Enrichment item. Vending machines never qualify.
+`TileGrid` records the bounding rectangle, type and any irregular footprint. A wall edit preserves the designation. `RoomInspection` checks whether a marked tile can be reached from the entrance and verifies the [room checklist](../Offices.md#rooms). Open rooms are allowed. A missing cooler or bin forces the room’s mood to zero. Track this separately from the workstation check. A staff room requires a couch and an Enrichment item. Vending machines never qualify.
 
 `Room.RefreshOpeningCounts()` reads the room’s actual wall edges after edits or on load. Cache [Doors = actual doors and Windows = min(actual windows, 3)](../Offices.md#door-and-window-counts). Keep every opening on the grid. Refresh both rooms for a shared door, retaining one purchase record. Pass the capped window count to Employees at weekly close.
 
@@ -200,6 +203,7 @@ classDiagram
   class OfficeService {
     +BuildWall(Floor floor, WallEdge edge) void
     +AssignRoom(Floor floor, RectInt bounds, RoomType type) Room
+    +RemoveDesignation(Room room) void
     +PlaceItem(Floor floor, AssetType asset, Placement target) PlacedItem
     +MoveItem(PlacedItem item, Placement target) bool
     +SellItem(PlacedItem item) decimal
@@ -282,7 +286,7 @@ classDiagram
   direction TB
   class OfficeNeeds {
     +Capacity(NeedType need, List~Room~ rooms) int
-    +Shortages(int headcount) List~NeedType~
+    +Shortages(int headcount, bool presenceOnly) List~NeedType~
     +HasStaffRoom() bool
   }
   class NeedType {
@@ -299,7 +303,9 @@ classDiagram
 | Input | Rule |
 | --- | --- |
 | Capacity | Sum service in functional rooms. Oven 4, fridge 2, microwave 2, furnished dining table 2, shower 4, toilet 2 and sink 1. |
-| Shortages | Compare all three totals to full headcount. With 10 staff and 9 kitchen places, two Brings Lunch holders still count. Only the other eight take the kitchen penalties. A tenth place restored before close prevents all kitchen penalties. |
+| Shortages | First year checks for presence only. In the full model, with 10 staff and 9 kitchen places, two Brings Lunch holders still count. Only the other eight take the kitchen penalties. A tenth place restored before close prevents all kitchen penalties. |
+| `MeetsMoodRequirements()` | Functional room with a water cooler and trash can. A workroom needs a complete desk, chair and computer set. |
+| `SharedRoomMood(officeTier)` | Pass the occupied `Building.Tier` as T. Each complete workstation earns 5 × its lowest component level. Each supplemental item earns 5 × its own level. Apply the [independent caps](../Offices.md#shared-room-mood) once per room. Workstations fill 60 mood at 15 × T points, extras fill 40 at 10 × T. Return the combined score, preserving fractions. |
 | Staff room and windows | Pass functional staff room availability once per office and window count per employee’s room to [Employees](../Employees.md#office-needs). |
 | Research | `Room.ResearchMultiplier()` returns 1.00–1.15 for a functional research room. Count the first two reference bookshelves and the second complete station [even if vacant](../Offices.md#research-rooms). Recompute when furnishings change. |
 | Marketing | `Room.MarketingEffectMultiplier()` gives 1.05 for an all-marketer office, otherwise 1. `Room.CampaignCostMultiplier()` gives 0.95 with a copier, otherwise 1. |
@@ -376,7 +382,7 @@ flowchart LR
 | Game Modes → Offices | Furnished or empty starting office; building missions use the room checklist; difficulty adjusts rent |
 | Calendar → Offices | Dispatch the weekly shortage check. New decades make equipment research available. |
 | Offices → Game Modes | Supply required and optional room checks and confirm a completed move for Mission 22. |
-| Offices → Employees | Workstations, shortages by facility, windows, reception and functional staff room availability. Employees applies [trait protection](../Employees.md#office-needs) and [staff room recovery](../Employees.md#stress) once per week. |
+| Offices → Employees | Workstations, room essentials, shared room scores, shortages by facility, windows, reception and functional staff room availability. Employees applies [trait protection](../Employees.md#office-needs) and [staff room recovery](../Employees.md#stress) once per week. |
 | Offices → Research | Research rooms house teams; furnishings add RP |
 | Offices → Marketing | Marketer equipment, the marketing office bonus and the copier discount |
 | Offices → Teams | Meeting rooms for teams with a senior editor |

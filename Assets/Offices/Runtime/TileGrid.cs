@@ -75,9 +75,8 @@ namespace MyMangaPublisher.Offices
         public int WindowCount => windows.Count;
         public const decimal WindowPrice = 150m;
         public const decimal DoorPrice = 100m;
-        public const decimal RoomTilePrice = 50m;
-        public static decimal RoomCost(RectInt area) => RoomTilePrice * area.width * area.height;
-        // Only used by the standalone partition API, never by the room tool.
+
+        // Each newly drawn interior edge is a separate purchase within the stroke.
         public const decimal WallPrice = 20m;
         public int WallCount => walls.Count;
         public FloorPainting Flooring { get; }
@@ -335,7 +334,7 @@ namespace MyMangaPublisher.Offices
         public RectInt BuiltRoomAt(Vector2Int tile)
         {
             for (int i = builtRooms.Count - 1; i >= 0; i--)
-                if (builtRooms[i].Contains(tile)) return builtRooms[i];
+                if (InPlan(builtRooms[i], tile)) return builtRooms[i];
             return default;
         }
 
@@ -384,6 +383,64 @@ namespace MyMangaPublisher.Offices
                 if (CrossesWall(area)) return 0;
             }
 
+            return CollectPerimeter(area, erase, edits, out block);
+        }
+
+        // Plan walls independently of room types. An existing side, including
+        // a door or a shared partition, never forms part of the new purchase.
+        internal int RectangleChanges(RectInt area, List<WallRun> edits, out WallBlock block, bool erase = false)
+        {
+            edits.Clear();
+            block = WallBlock.Boundary;
+            if (!Contains(area)) return 0;
+            if (erase)
+            {
+                // Record only real edges. Undo must preserve gaps and leave exterior walls intact.
+                for (int i = 0; i < 4; i++)
+                {
+                    var side = WallRun.Side(area,i);
+                    if (side.IsExterior(Width,Depth)) continue;
+                    for (int j = 0; j < side.Length; j++)
+                        if (HasWall(side.EdgeAt(j),side.Horizontal))
+                            edits.Add(new WallRun(side.EdgeAt(j),side.EdgeAt(j+1)));
+                }
+                if (edits.Count > 0) block = WallBlock.None;
+                return edits.Count;
+            }
+            int count = CollectPerimeter(area, false, edits, out block);
+            // Corners may meet other rooms, but a new side may not cross
+            // an existing partition between its two endpoints.
+            foreach (var run in edits)
+            {
+                var across = run.Horizontal ? Vector2Int.up : Vector2Int.right;
+                for (int i = 0; i <= run.Length; i++)
+                {
+                    var edge = run.EdgeAt(i);
+                    int axis = run.Horizontal ? edge.x : edge.y;
+                    if (axis == (run.Horizontal ? area.xMin : area.yMin) ||
+                        axis == (run.Horizontal ? area.xMax : area.yMax)) continue;
+                    if (HasWall(edge, !run.Horizontal) && HasWall(edge - across, !run.Horizontal))
+                    {
+                        block = WallBlock.Crossing;
+                        return 0;
+                    }
+                }
+            }
+            return count;
+        }
+
+        internal bool TryBuildRectangle(RectInt area, bool erase = false)
+        {
+            var edits = new List<WallRun>(4);
+            int count = RectangleChanges(area, edits, out _, erase);
+            if (count == 0) return false;
+            CommitWalls(edits, count, erase, null);
+            if (!erase) StructurePlaced?.Invoke(BuildTool.Wall);
+            return true;
+        }
+
+        int CollectPerimeter(RectInt area, bool erase, List<WallRun> edits, out WallBlock block)
+        {
             int count = 0;
             for (int s = 0; s < 4; s++)
             {
@@ -399,7 +456,7 @@ namespace MyMangaPublisher.Offices
                     {
                         if (erase)
                         {
-                            change = walls[(edge, side.Horizontal)] == WallSource.Room &&
+                            change = walls.TryGetValue((edge, side.Horizontal), out var existing) && existing == WallSource.Room &&
                                      !SharedBoundary(area, edge, across);
                         }
                         else if (!HasWall(edge, side.Horizontal))
@@ -429,6 +486,7 @@ namespace MyMangaPublisher.Offices
             return count;
         }
 
+        // Legacy bundled construction remains available for enclosed layout fixtures.
         public bool TryEditRoom(RectInt area, bool erase = false, BuildRoom type = BuildRoom.Office)
         {
             var edits = new List<WallRun>(4);
@@ -451,12 +509,6 @@ namespace MyMangaPublisher.Offices
             for (int i = 0; i < run.Length; i++)
             {
                 var edge = run.EdgeAt(i);
-                // Low-level edge edits cannot break a room created by the room tool.
-                if (BuiltRoomAt(edge).width > 0 || BuiltRoomAt(edge - across).width > 0)
-                {
-                    block = WallBlock.Overlap;
-                    return 0;
-                }
                 bool exists = HasWall(edge, run.Horizontal);
                 if (erase)
                 {
@@ -514,14 +566,31 @@ namespace MyMangaPublisher.Offices
             }
             else edits.Add(run);
             CommitWalls(edits, count, erase, null);
+            if (!erase) StructurePlaced?.Invoke(BuildTool.Wall);
             return true;
         }
 
         void CommitWalls(List<WallRun> edits, int count, bool erase, RectInt? room,
-            BuildRoom type = BuildRoom.All, bool furnishedAtStart = false)
+            BuildRoom type = BuildRoom.All, HashSet<Vector2Int> mask = null)
         {
-            decimal cost = furnishedAtStart ? 0 : room.HasValue ? RoomCost(room.Value) : count * WallPrice;
-            if (room.HasValue && erase) (type, cost) = roomPlans[room.Value];
+            // A starter or legacy perimeter was bundled with its room. Selling those
+            // segments separately must never create cash, even after undo or reload.
+            HashSet<(Vector2Int,bool)> bundled = null;
+            if (erase && !room.HasValue)
+                foreach (var run in edits)
+                    for (int i=0; i<run.Length; i++)
+                    {
+                        var edge = (run.EdgeAt(i),run.Horizontal);
+                        if (walls[edge]!=WallSource.Room) continue;
+                        (bundled ??= new()).Add(edge);
+                        count--;
+                    }
+            decimal cost = room.HasValue ? 0m : count * WallPrice;
+            if (room.HasValue && erase)
+            {
+                type = roomPlans[room.Value];
+                roomMasks.TryGetValue(room.Value, out mask);
+            }
             var decor = erase ? CaptureMounts(edits) : null;
             // Preserve the original nesting order even if an outer room was
             // removed first. Revalidating a new drag around a child would fail.
@@ -546,14 +615,18 @@ namespace MyMangaPublisher.Offices
                     {
                         builtRooms.RemoveAt(index);
                         roomPlans.Remove(room.Value);
+                        roomMasks.Remove(room.Value);
                     }
                     else
                     {
                         builtRooms.Insert(index, room.Value);
-                        roomPlans.Add(room.Value, (type, cost));
+                        roomPlans.Add(room.Value, type);
+                        if (mask != null) roomMasks.Add(room.Value, mask);
                     }
                 }
                 foreach (var run in edits) ApplyRun(run, remove, source);
+                if (!remove && bundled!=null)
+                    foreach (var edge in bundled) walls[edge]=WallSource.Room;
                 if (openings != null)
                     foreach (var door in openings) SetDoor(door, remove);
                 if (!remove && paint != null)

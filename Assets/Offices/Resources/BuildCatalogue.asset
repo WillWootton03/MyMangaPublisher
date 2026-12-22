@@ -10411,8 +10411,8 @@ MonoBehaviour:
     rooms: 0
     category: 0
     thumbnail: -1
-    placement: "Per room tile"
-    price: 50
+    placement: "Free designation"
+    price: 0
   - label: "Door"
     searchTerms: "interior opening"
     tool: 6

@@ -308,7 +308,7 @@ namespace MyMangaPublisher.Offices.Tests
             history.Redo();
             Assert.AreEqual(96, grid.WallCount);
             Assert.AreEqual(Wood, grid.WallFinishes.At(face));
-            Assert.AreEqual(750m, grid.AssetCost);
+            Assert.Zero(grid.AssetCost);
         }
     }
 }

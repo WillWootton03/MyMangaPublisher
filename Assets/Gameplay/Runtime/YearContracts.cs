@@ -49,7 +49,6 @@ namespace MyMangaPublisher.Gameplay
 
         void Quote(Opportunity o,Offer b,ContractKind kind,ReleaseCycle cycle)
         {
-            var e=Staff(b.editor);
             var a=Author(o.artist);
             b.kind=kind;
             b.cycle=cycle;
@@ -62,7 +61,7 @@ namespace MyMangaPublisher.Gameplay
                 arc=Math.Max(1,t.Arc.length-t.ChaptersInArc);
                 chapters=Math.Max(arc,t.target-t.scores.Count);
             }
-            double annual=a.skills.Average()*100000d*(1-.002*e.Rating(Skill.Negotiation)-(e.Has("Smooth Talker") ? .05 : 0));
+            double annual=a.skills.Average()*100000d;
             if (b.player) annual*=(double)game.PlayerRules.Cost*(1-.02*Data.contractDiscount);
             b.request=kind switch {
                 ContractKind.OneShot=>1, ContractKind.PerArc=>arc, ContractKind.WholeTitle=>1,
@@ -71,16 +70,8 @@ namespace MyMangaPublisher.Gameplay
             double unit=annual/48*(kind==ContractKind.Salary ? 1 : interval);
             b.ask=Money(unit*b.request*(kind switch {
                 ContractKind.OneShot=>2,ContractKind.PerArc=>.95,ContractKind.WholeTitle=>.90,_=>1 }));
-            // Reopening a draft or switching types uses the same estimate fractions.
-            double error=Math.Max(0,.5-.005*e.Rating(Skill.Negotiation));
-            var estimate=new GameRandom(Guid.Parse(o.id).GetHashCode()^e.Id.GetHashCode());
-            double lo=1-error*estimate.Next(10001)/10000,hi=1+error*estimate.Next(10001)/10000;
-            b.low=Math.Max(1,(long)Math.Ceiling(b.ask*lo));
-            b.high=(long)Math.Floor(b.ask*hi);
-            b.lowTerm=(int)Math.Ceiling(b.request*lo);
-            b.highTerm=(int)Math.Floor(b.request*hi);
-            b.price=b.low+(long)((b.high-b.low)*estimate.Next(10001)/10000d);
-            b.length=kind is ContractKind.Salary or ContractKind.PerChapter ? estimate.Range(b.lowTerm,b.highTerm) : b.request;
+            b.price=b.ask;
+            b.length=b.request;
         }
 
         public void AcceptPitch(Opportunity o)

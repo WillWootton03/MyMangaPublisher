@@ -4,7 +4,7 @@ Editors scout new mangaka, assess pitches and guide each assigned series. See th
 
 ## Core rules
 
-- [Employees](Employees.md) covers hiring, the shared pool, pay, levels, XP, needs, stress and traits. Editors have eight role skills plus separate genre expertise.
+- [Employees](Employees.md) covers hiring, the shared pool, pay, levels, XP, needs, stress and traits. Editors have seven role skills plus separate genre expertise.
 - Assign one editor to each manga. See [workload](#workload) for title limits.
 - Any editor appointed to lead an [editing team](Teams.md#team-leadership) becomes its senior editor. Teams can operate without a lead.
 
@@ -128,7 +128,6 @@ Skills use the [employee progression rules](Employees.md#skills-and-levels). The
 | Scheduling | At 50, normal work stress. Each level below adds 0.2 percentage points, each level above subtracts 0.4. The stress multiplier ranges from 1.10 at 0 to 0.80 at 100. |
 | Mentoring | Increases [mangaka production skill XP](Mangaka.md#growth). The editor earns [support XP](Employees.md#task-based-skill-xp) each active week. |
 | Morale | Reduces burnout and increases positive editor–mangaka relation gains by 0.5% per Morale point |
-| Negotiation | Cheaper contracts and more accurate [pay and duration estimates](Contracts.md#estimate-accuracy). Maximum error falls from ±50% at skill 0 to zero at 100. |
 | Management | Develops through work with editors and mangaka. A [future delegation option](Ideas%20for%20Development.md#senior-editor-delegation) would use this skill to unlock more demanding responsibilities. |
 
 **Production.** Match expertise to the title’s genre. Each production tick adds `(expertise − 50) × 0.004` to the [production modifier](Chapter%20Quality.md#chapter-modifier-values). At 25, 50 and 75 this gives −10%, 0% and +10%. At 0 and 100 the limits are −20% and +20%. Zero is the calculator’s lower bound. The minimum rating is 1. Starting ratings follow the [tier table](#starting-genre-expertise). Keep [overload](#editor-overload) separate.
@@ -227,18 +226,17 @@ When an editor retires, resigns, is dismissed, leaves for another publisher or s
 | Tough Love | Mangaka grow faster but get more stressed |
 | Nurturer | Mangaka stress drops faster |
 | Perfectionist | Higher quality, but chapters run late more often |
-| Smooth Talker | Adds five percentage points to the Negotiation discount when signing. Estimate accuracy stays the same. |
 | Lone Wolf | Works better on one manga, worse when sharing a team |
 
 Editors can also roll [shared employee traits](Employees.md#shared-traits).
 
 ## Campaign start
 
-Choose one of three randomly named editors. Generate them once inside the shared pool. Reserve all three while rivals recruit at world creation, then return the two unchosen editors to the pool. Each starts with five Editing skills at 10 and three at 30. For testing, cover all eight skills across the three candidates. Choose one skill at random to appear at 30 on two different candidates. The other seven appear at 30 once each.
+Choose one of three randomly named editors. Generate them once inside the shared pool. Reserve all three while rivals recruit at world creation, then return the two unchosen editors to the pool. Each starts with four Editing skills at 10 and three at 30. For testing, cover all seven skills across the three candidates. Give two different skills a second appearance at 30 on another candidate. Each candidate must have three distinct strengths.
 
 ## Starting genre expertise
 
-At creation, roll a whole number from 1 to 100 for each editor in the [shared pool](Employees.md#hiring-firing-and-poaching), including replacement candidates. Assign the candidate tier once. For opening pools take the main genre from the [seeded allocation](Settings.md#genre-demographics-and-roster-generation). Genre expertise is separate from the eight role skills, including the starting trio’s skill assignments.
+At creation, roll a whole number from 1 to 100 for each editor in the [shared pool](Employees.md#hiring-firing-and-poaching), including replacement candidates. Assign the candidate tier once. For opening pools take the main genre from the [seeded allocation](Settings.md#genre-demographics-and-roster-generation). Genre expertise is separate from the seven role skills, including the starting trio’s skill assignments.
 
 | Roll | Candidate tier | Chance | Main genre | Each other genre |
 | --- | ---: | ---: | ---: | ---: |

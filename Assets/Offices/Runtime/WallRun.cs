@@ -40,6 +40,22 @@ namespace MyMangaPublisher.Offices
             };
         }
 
+        // A straight stroke keeps the existing edge snapping. A diagonal
+        // includes both touched tiles, with the same tolerance near corners.
+        internal static RectInt Rectangle(Vector2 a, Vector2 b)
+        {
+            var delta = b - a;
+            if (Mathf.Abs(delta.x) < .5f || Mathf.Abs(delta.y) < .5f) return default;
+            var inset = Vector2.one * .24f;
+            var min = Vector2Int.FloorToInt(Vector2.Min(a, b) + inset);
+            var max = Vector2Int.CeilToInt(Vector2.Max(a, b) - inset);
+            if (min.x >= max.x || min.y >= max.y) return default;
+            // A stroke inside one row or column still means a single run.
+            if (Mathf.FloorToInt(a.x) == Mathf.FloorToInt(b.x) ||
+                Mathf.FloorToInt(a.y) == Mathf.FloorToInt(b.y)) return default;
+            return new RectInt(min, max - min);
+        }
+
         // A click chooses the nearest unit edge. A drag follows its dominant axis.
         // Near an intersection snap to the corner, otherwise include the touched edge.
         public static WallRun Snap(Vector2 anchor, Vector2 pointer)

@@ -14,6 +14,8 @@ See the [system overview](00%20Overview.md) for dependencies.
 
 ## Phase 3 opening test
 
+**Skills and rooms in Unity.** See [Skills](Changelogs/Skills.md) for the seven Editing skills, exact contract requests, credited Research XP, manual walls and [room mood based on the occupied office tier](Offices.md#shared-room-mood). In **Build → Rooms**, mark an Office, Research room, Kitchen or Bathroom for free. Use **Tools → Wall** for a line or rectangle at $20 per new edge. Extend a matching room by a tile or Shift-click to fill. Try Delete, Ctrl-click or Y then click to clear the zone. Inspect the room’s needs and productivity in the upper left. See [Build controls](Offices.md#building).
+
 Open **OfficeGrid** and enter Play mode. Choose **New Game → Tutorial**, name the company and set 10–200 rival publishers. Tutorial uses Normal difficulty, a dynamic roster, Shonen as the main genre and Kodomo as the secondary. **Continue** opens the most recently saved valid studio. **Load Game** lets you pick a manual save or a monthly autosave. Campaign and Sandbox remain unavailable.
 
 Choose **Start Tutorial** and hire one of the three starting editors. The office opens paused in January 1980, week 1. The [12 × 12 test floor](Offices.md#starting-layout) has a free 6 × 6 office in the upper-right corner and a fixed street entrance. Press **Space** or click Play to start time.
@@ -37,7 +39,7 @@ Choose **Start Tutorial** and hire one of the three starting editors. The office
 
 1. Pick a starting editor. Green highlights every tied highest editing skill. Yellow marks the remaining editing skills. Hiring, profiles, raise offers and payroll all use [weekly pay](Employees.md#salary-and-raises). Open **F4 → Inbox** and advance four weeks. A working editor with every slot free has a guaranteed monthly roll. A full editor has none. Eligible artists and topics still have to exist.
 2. Accept a pitch, choose terms and submit up to three offers. Use **Titles** for production pace, editor changes, covers and arc choices. **Company** returns to management. **Contracts** shows the next installment and cancellation cost.
-3. Use **Hiring** to post an opening and advance one or two weeks. Check **Staff** for assignments, pay requests and vacancies. Editors need a desk with an attached chair and computer in a reachable Office. Researchers need a separate Research room with the same equipment. Keep a door and a clear path to the street entrance. Add a workstation before relying on another employee. Use **Research** for publishing unlocks.
+3. Use **Hiring** to post an opening and advance one or two weeks. Check **Staff** for assignments, pay requests and vacancies. Editors need a desk with an attached chair and computer in a reachable Office. Researchers need a separate Research room with the same equipment. Keep a clear path from the street entrance to each zone. Add a workstation before relying on another employee. Use **Research** for publishing unlocks.
 4. Compare **Sales** with **Finance** and **Reports** at each four-week close. Check the first year after week 48. Use **Esc → Save** to name a save during arrival, work or departure. After changing the office, quit and reopen the game. Load the manual save and verify the office, desk assignments, offers, contracts and ledgers. The game opens paused at the saved point. Check that the monthly autosave resumes at the next week with the previous month's report already posted.
 5. For the regression pass, run the Unity EditMode fixtures `FirstYearTests`, `FirstYearOfficeTests` and `StudioSaveTests`. They cover the slider, fixed researcher pool, reservations, interrupted releases, payroll, rivals, loan decisions and restore.
 
@@ -66,7 +68,7 @@ Choose **Start Tutorial** and hire one of the three starting editors. The office
 
 Select Employees, Mangaka or Publishers, then search by name or role. Employees also have a department dropdown. Choose a **Range** field and enter inclusive minimum and maximum values. Leave either end blank for an open range. The independent **Sort by** field controls the values shown alongside names. Choose highest or lowest first. Ties follow roster order. **Reset filters** clears the current tab’s search, range, role and ordering.
 
-Employee options include all 12 skills, level, age, tier and genre expertise. Mangaka options include the six production skills, age, tier, preferred publisher prestige, fans and genre expertise. Publishers have prestige tier, prestige points and fans. See [directory search timings](Performance.md#directory-searches).
+Employee options include all 11 skills, level, age, tier and genre expertise. Mangaka options include the six production skills, age, tier, preferred publisher prestige, fans and genre expertise. Publishers have prestige tier, prestige points and fans. See [directory search timings](Performance.md#directory-searches).
 
 ## Mangaka generation
 

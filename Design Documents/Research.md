@@ -38,7 +38,7 @@ A prestige-gated node can only be started at that level or higher. Research alre
 
 ### Final contribution and XP
 
-**16A · A, prototype.** For each project, let R be RP remaining before a credit and G the sum of all eligible contributions after modifiers for the same time interval. Skip zero output. Credit each researcher **their contribution × min(1, R ÷ G)**. The project receives exactly min(R, G). Discard any excess. Apply output modifiers once when calculating contributions. Report each credited amount to [Employees](Employees.md#task-based-skill-xp) for fractional base XP. Use the same rule for annual reports. Team order never determines XP.
+**16A · A, prototype.** For each project, let R be RP remaining before a credit and G the sum of all eligible contributions after modifiers for the same time interval. Skip zero output. Credit each researcher **their contribution × min(1, R ÷ G)**. The project receives exactly min(R, G). Discard any excess. Apply output modifiers once when calculating contributions. Give each contributor **1 base [Research XP](Employees.md#task-based-skill-xp) per 10 credited RP**. Keep fractions. Apply any departmental XP bonus once, after capping RP. Save partial progress so reloading cannot credit the same work again. Use the same rule for annual reports. Team order never determines XP.
 
 | At 94/100 RP | Offered RP | Credited RP | Base Research XP |
 | --- | ---: | ---: | ---: |

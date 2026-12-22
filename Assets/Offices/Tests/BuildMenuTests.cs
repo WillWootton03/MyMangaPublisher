@@ -18,6 +18,21 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
+        public void RoomAndStructureTabsHaveSeparateOrderedCards()
+        {
+            var rooms = BuildMenu.RoomCards(catalogue);
+            CollectionAssert.AreEqual(new[] { BuildRoom.Office, BuildRoom.Research, BuildRoom.Kitchen, BuildRoom.Bathroom },
+                rooms.ConvertAll(row => row.rooms));
+            Assert.True(rooms.TrueForAll(row => row.tool == BuildTool.Room && row.thumbnail >= 0));
+            var structure = BuildMenu.StructureCards(catalogue);
+            CollectionAssert.AreEqual(new[] { BuildTool.Door, BuildTool.Window, BuildTool.Archway },
+                structure.ConvertAll(row => row.tool));
+            var tools = BuildMenu.ToolCards(catalogue);
+            CollectionAssert.AreEqual(new[] { BuildTool.Move, BuildTool.Wall, BuildTool.RemoveRoom },
+                tools.ConvertAll(row => row.tool));
+        }
+
+        [Test]
         public void EveryDecadeHasControlsAndTheCatalogueHasArtwork()
         {
             Assert.IsNotNull(catalogue.thumbnails);

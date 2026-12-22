@@ -149,22 +149,15 @@ A request above 100% leaves the story plan unchanged. A one-shot covers one chap
 
 ## Negotiation
 
-Offer pay, schedule and any adjustable duration. Apply the editor discount and other price modifiers before estimating pay.
+The studio negotiates directly with the mangaka. Start with the standard price for the selected contract and schedule. Apply the usual studio, research, difficulty, event and mangaka modifiers once. The assigned editor presents the pitch and reserves a work slot. Changing that editor cannot change the price or the request.
 
-### Opening offer and estimates
+### Opening offer and exact request
 
-Estimate the requested terms, never the hidden story length. For each adjustable field, use the handling editor’s [estimate accuracy](#estimate-accuracy).
+Show the requested contract type, exact total pay and applicable term. Prefill the editable offer with the requested amount and duration. Fixed terms stay fixed. Keep the projected story length and the duration roll private.
 
-1. Round the outer limits inward to whole currency units, chapters or weeks, with a minimum of one.
-2. Draw each endpoint independently between its limit and the request. The range always contains the request.
-3. Prefill a random whole value inside the displayed range. The player can edit beyond the range.
+For example, a request for $20,000 over 100 chapters opens at $20,000 and 100 chapters. If the studio counters with 80 chapters, show the adjusted ask of $16,000 alongside the original request. Apply the normal length penalty. The studio can still negotiate, and all offer limits, acceptance rules and tutorial safeguards still apply.
 
-| Field | Private request | Outer limits at Negotiation 0 | Example displayed estimate | Example editable opening offer |
-| --- | ---: | ---: | ---: | ---: |
-| Chapters | 100 | 50–150 | 65–125 | 80 |
-| Total compensation | $20,000 | $10,000–$30,000 | $13,000–$26,000 | $18,000 |
-
-Opening or editing a draft costs no turn. Keep the draft, request and estimates when reopening the menu.
+Opening or editing a draft costs no turn. Save the request and current offer separately so reopening, changing editors or reloading never rerolls terms or discards a counteroffer.
 
 ### Duration penalty
 
@@ -185,7 +178,7 @@ Compare chapter counts for per-chapter offers and weeks for salary offers. Use t
 
 ### Proportional compensation (Option A)
 
-For chapter and salary offers, preserve the original requested rate per chapter or week. Recalculate from the original discounted ask on each edit. Fixed-scope contracts keep their ask.
+For chapter and salary offers, preserve the original requested rate per chapter or week. Recalculate from the original studio-adjusted ask on each edit. Fixed-scope contracts keep their ask.
 
 **Adjusted ask = original total ask × offered length ÷ requested length**
 
@@ -279,34 +272,6 @@ Name the rolled preferences in feedback and explain how extra pay affects accept
 
 **Worked example.** With the primary type, a $14,400 opening offer for 80 chapters against a $20,000 and 100-chapter request has an adjusted ask of $16,000. It earns 80 pay points and loses 5 for length. The first offer has 75 points and a 75% chance. If declined, show both low pay and too few chapters. A second offer of $21,500 for 100 chapters earns 115 pay points minus 15 for the prior attempt, guaranteeing acceptance.
 
-### Editor negotiation skill
-
-The handling editor's Negotiation lowers the asking price by 0.2% per point. Smooth Talker adds five percentage points to the discount.
-
-| Negotiation | Discount | With Smooth Talker |
-| --- | --- | --- |
-| 10 | 2% | 7% |
-| 30 | 6% | 11% |
-| 50 | 10% | 15% |
-| 100 | 20% | 25% |
-
-#### Estimate accuracy
-
-Each point of Negotiation reduces the maximum error by 0.5 percentage points for both total compensation and adjustable contract length (chapters or salary weeks). For testing, use **maximum error = (100 − Negotiation) ÷ 2 percent**. Smooth Talker affects the price discount only.
-
-The table shows the widest possible estimates for a requested 100 chapters and $20,000 after discounts. Roll the actual bounds separately as described under [Opening offer and estimates](#opening-offer-and-estimates).
-
-| Negotiation | Maximum error | Chapters | Total compensation |
-| ---: | ---: | ---: | ---: |
-| 0 | ±50% | 50–150 | $10,000–$30,000 |
-| 20 | ±40% | 60–140 | $12,000–$28,000 |
-| 40 | ±30% | 70–130 | $14,000–$26,000 |
-| 60 | ±20% | 80–120 | $16,000–$24,000 |
-| 80 | ±10% | 90–110 | $18,000–$22,000 |
-| 100 | 0% | 100 | $20,000 |
-
-At Negotiation 100, prefill the exact requested terms. The planned story length remains hidden at every skill level.
-
 ## Renewals, rival bids and cancellation
 
 - **Mid-arc expiry.** The Beginning or a regular arc may start with partial coverage. Renew at expiry to preserve length, fit and progress. Otherwise mark the title Discontinued. An unfinished arc earns no completion bonus or Conclusion notice.
@@ -349,7 +314,7 @@ Use weekly bidding for [advance offers](#renewals-rival-bids-and-cancellation) a
 | Equal | Yes | 0 |
 | Above by any amount | Yes | +20 |
 
-**Opening target (Option B).** Use the highest Scouting skill on the rival’s editor roster. Draw a target uniformly from 0.75 × Scouting through 100. At Scouting 20, 50 and 80 the minimums are 15, 37.5 and 60. The target guides the offer amount using the editor’s compensation estimate. It never adds points to an offer. Score the actual terms with the same pay, preference, duration and prior-offer rules as the player. Apply prestige once. Publisher budgets limit what they can offer.
+**Opening target (Option B).** Use the highest Scouting skill on the rival’s editor roster. Draw a target uniformly from 0.75 × Scouting through 100. At Scouting 20, 50 and 80 the minimums are 15, 37.5 and 60. The target guides the offer amount using the exact compensation request. It never adds points to an offer. Score the actual terms with the same pay, preference, duration and prior-offer rules as the player. Apply prestige once. Publisher budgets limit what they can offer.
 
 #### Rival spending by personality (Option C)
 

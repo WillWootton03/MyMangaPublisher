@@ -231,8 +231,10 @@ namespace MyMangaPublisher.Gameplay
         }
 
         // The penalty is flat. A level-up can clear it even without a reassignment.
-        static void UpdateLoadMood(Employee editor, bool wasOverloaded, int count)
+        void UpdateLoadMood(Employee editor, bool wasOverloaded, int count)
         {
+            // The playable office rebuilds the complete target once at weekly close.
+            if (game.Year!=null) return;
             bool overloaded = count>editor.PenaltyFreeSlots;
             if (overloaded!=wasOverloaded) editor.targetMood += overloaded ? -10 : 10;
         }

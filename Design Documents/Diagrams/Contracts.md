@@ -20,7 +20,7 @@ Pay starts from the mangaka's average skill × $1,000 a year. Pay is fixed at si
 
 **Getting a signature** works one of two ways:
 
-- **Direct negotiation.** Check existing salary coverage first. A covered pitch reuses that salary without another negotiation or payroll entry. Other eligible incoming pitches and the one-time serialization invitation allow up to three offers. The mangaka has a private request: an asking tier from their fans and last manga quality, a preferred contract type and a length. The editor's Negotiation skill gives you an estimate of it. Each offer is scored on pay, contract type, length and how many tries you've used.
+- **Direct negotiation.** Check existing salary coverage first. Covered pitches reuse the agreement and payroll entry. Otherwise the studio sees the mangaka’s exact request. Use up to three offers for eligible incoming pitches and the serialization invitation. Score pay, contract type, duration and prior attempts.
   - 100 or more signs at once.
   - Scores strictly between 0 and 100 get one percentage roll on offers 1 and 2. Offer 3 must reach 100. Scores at or below zero fail.
   - −100 means the mangaka walks away.
@@ -204,7 +204,6 @@ classDiagram
     +PerArcPrice(decimal chapterRate, int arcChapters)$ decimal
     +WholeMangaRate(decimal chapterRate)$ decimal
     +SalaryForWeeks(decimal annualValue, int weeks)$ decimal
-    +NegotiationDiscount(int negotiation, bool smoothTalker)$ decimal
     +ApplyModifiers(decimal price, PriceContext context)$ decimal
   }
   class PriceContext {
@@ -212,12 +211,11 @@ classDiagram
     +bool IsLegend
     +int ContractCostResearchLevel
     +decimal EventMultiplier
-    +decimal NegotiationDiscount
   }
   ContractPricing ..> PriceContext : reads
 ```
 
-### Requests and estimates
+### Requested terms
 
 ```mermaid
 classDiagram
@@ -234,17 +232,6 @@ classDiagram
     +RollLength(int projected, Vector2 range, Random rng)$ int
     +AdjustedAsk(int offeredLength) decimal
   }
-  class OfferEstimate {
-    +decimal CompensationMin
-    +decimal CompensationMax
-    +int LengthMin
-    +int LengthMax
-    +decimal PrefillCompensation
-    +int PrefillLength
-    +Generate(MangakaRequest request, int skill, Random rng)$ OfferEstimate
-    +MaxError(int negotiation)$ float
-  }
-  OfferEstimate ..> MangakaRequest : estimates
 ```
 
 ### Scoring offers
@@ -274,7 +261,7 @@ classDiagram
 
 ### Direct negotiation
 
-`DirectNegotiation`, `BiddingContest` and `PendingAgreement` are alternative stages of the [shared opportunity](Publishers.md#opportunity-lookup). Look up the enclosing record by its stable GUID. Preserve the accepted idea if needed for manga creation. `DirectNegotiation.EditorId` identifies the negotiating editor. Look up the reserved editor on the opportunity using the offer’s publisher ID.
+`DirectNegotiation`, `BiddingContest` and `PendingAgreement` are alternative stages of the [shared opportunity](Publishers.md#opportunity-lookup). Look up the enclosing record by its stable GUID. Preserve the accepted idea if needed for manga creation. The publisher and mangaka agree on terms. Resolve production staffing through the publisher’s reservation on the opportunity.
 
 ```mermaid
 classDiagram
@@ -282,9 +269,8 @@ classDiagram
   class DirectNegotiation {
     +Guid MangakaId
     +Guid PublisherId
-    +Guid EditorId
     +MangakaRequest Request
-    +OfferEstimate Estimate
+    +ContractOffer Draft
     +List~ContractOffer~ Offers
     +AttemptsLeft() int
     +bool IsRenewal
@@ -304,7 +290,6 @@ classDiagram
     Closed
   }
   DirectNegotiation *-- MangakaRequest
-  DirectNegotiation *-- OfferEstimate
   DirectNegotiation o-- ContractOffer
   DirectNegotiation --> NegotiationOutcome
   DirectNegotiation ..> OfferScorer
@@ -477,12 +462,11 @@ All IDs are `Guid` (`System.Guid`).
 | `PerArcPrice()` | Chapter rate × 0.95 × locked arc chapters |
 | `WholeMangaRate()` | Chapter rate × 0.90, paid each cycle |
 | `SalaryForWeeks()` | Annual value × contracted weeks ÷ 48 |
-| `NegotiationDiscount()` | 0.2% per Negotiation point; Smooth Talker adds 5 percentage points |
 | `ApplyModifiers()` | Difficulty multiplier once, Legend × 10, −2% per Contract costs research level, events such as the 1991 −10% |
 | `InstallmentSchedule.NextInstallment()` | One-shot over four weeks; chapter fee over its 1, 2 or 4 weeks; arc total over the arc's weeks; salary ÷ 48 weekly. Rounding carried so a cycle pays exactly. Paused production stops production installments; salary continues |
 | `AskingTierFor()` | Average of the fan tier and last-quality tier, rounded down; debut = tier 1 |
 | `RollPreference()` | Tier 1: 70% one-shot / 30% per chapter … tier 5: 70% whole manga / 30% per arc. Rolled once per negotiation |
-| `RollLength()` | Projected remaining chapters or weeks × a roll within the trait range (default 70–130%), rounded up. Hidden from the player |
+| `RollLength()` | Projected remaining chapters or weeks × a roll within the trait range (default 70–130%), rounded up. Show the resulting term. Keep the roll and story target hidden |
 | `AdjustedAsk()` | Derive the unrounded unit rate from `TotalAsk ÷ RequestedLength` and multiply by the offered length for chapter and salary deals. Fixed scopes retain the original ask. |
 | `DirectNegotiation.AttemptsLeft()` | While open, subtract submitted offers from the three-offer limit. An edited draft consumes no turn. A closed negotiation has no attempts. |
 | `Bid.Offer.PublisherId` | Use the offer’s publisher for ranking, prior submissions, reservations and lockouts. |
@@ -494,7 +478,7 @@ All IDs are `Guid` (`System.Guid`).
 | `Score()` | Pay − penalties + renewal modifier; floored at −100, no upper limit |
 | `DirectNegotiation.SubmitOffer()` | −100 ends the negotiation (−10 relation). Above −100 through 0 fails. Only offers 1–2 roll at scores strictly between 0 and 100. Offer 3 declines below 100. At 100+ sign. |
 | `GuaranteedPrice()` | Each failed round raises the signing price by 7.5% of the adjusted ask |
-| `OfferEstimate.MaxError()` | `(100 − Negotiation) ÷ 2` percent; endpoints drawn between the limit and the true request |
+| `DirectNegotiation.Draft` | Prefill from the exact requested pay and duration. Preserve edits separately from the original request. Keep the story target hidden. |
 | `BiddingContest.ResolveWeek()` | Compare unrounded scores. Resolve ties by relation, then a saved random draw. Only the leader gets a chance. Below 70 skips the roll. `70 ≤ score < 80` gives 30%, `80 ≤ score < 90` gives 40%, `90 ≤ score < 100` gives 50%. At 100+ the leader wins without rolling. Lock out after three failed submissions or immediately at −100. |
 | `Close()` | Close after three rounds, elimination of all bidders or [actual contract expiry for advance bids](../Contracts.md#weekly-acceptance-check), whichever comes first. Without a winner, release reservations and start the four-week break once. A check with no bids causes no break. Preserve a winning advance reservation. |
 | `RivalBidPolicy.IsEligibleTarget()` | Asking tier 4–5, a top-10 title by calendar-year sales, or a December award (January–June only) |
@@ -532,7 +516,7 @@ How Contracts connects to the other systems. On the left are the systems that se
 flowchart LR
   subgraph IN["Feeds into Contracts"]
     direction TB
-    ED["<b>Editors</b><br/>pitches, Negotiation, Smooth Talker"]
+    ED["<b>Editors</b><br/>pitch and slot reservation"]
     MK["<b>Mangaka</b><br/>skills, fans, traits, preferred prestige, Legend"]
     REL["<b>Relationships</b><br/>renewal modifier, approach check, tiebreaks"]
     MAN["<b>Manga</b><br/>hidden length, ending notice, one-shot results"]
@@ -595,7 +579,7 @@ flowchart LR
 
 | Connection | What passes between them |
 | --- | --- |
-| Editors → Contracts | Check salary coverage before opening direct negotiation for an accepted pitch. The editor's Negotiation lowers the price and narrows the estimate; Smooth Talker adds 5 points of discount |
+| Editors → Contracts | Check salary coverage for an accepted pitch. Otherwise the studio negotiates directly with the mangaka. Preserve the reserved slot through the decision. |
 | Mangaka → Contracts | Skills set the base price; fans and last quality set the asking tier; traits set the requested length; best skill sets preferred prestige; Legends cost 10× |
 | Relationships → Contracts | Renewals at relation 0 are refused; other relations add or remove acceptance points; approaching needs a relation above 0; ties go to the higher relation |
 | Manga → Contracts | The hidden story length sets the requested length; the ending notice asks for Conclusion coverage; good one-shots join the catalog |

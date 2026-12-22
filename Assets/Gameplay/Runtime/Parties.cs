@@ -36,7 +36,25 @@ namespace MyMangaPublisher.Gameplay
         public float stress;
         public int[] expertise = new int[6];
         public float[] genreXp = new float[6];
-        public bool Has(string trait) => Array.IndexOf(traits,trait) >= 0;
+        public bool Has(string trait) => traits != null && Array.IndexOf(traits,trait) >= 0;
+    }
+
+    // One shared, derived snapshot per occupied room. Never written into the roster save.
+    public sealed class Workplace
+    {
+        public readonly bool Complete, Kitchen, Bathroom;
+        public readonly float RoomMood, ResearchFactor;
+        public readonly int Windows;
+
+        public Workplace(bool complete, float roomMood, int windows, bool kitchen, bool bathroom, float researchFactor = 1)
+        {
+            Complete=complete;
+            RoomMood=roomMood;
+            Windows=Math.Clamp(windows,0,3);
+            Kitchen=kitchen;
+            Bathroom=bathroom;
+            ResearchFactor=researchFactor;
+        }
     }
 
     [Serializable]
@@ -49,10 +67,18 @@ namespace MyMangaPublisher.Gameplay
         public int unemployedMonths, salaryLevel, moodRestores;
         public long raiseRequest;
         public string team, station;
-        public int level, mood = 50, targetMood = 50;
+        public int level;
+        public float mood, targetMood;
+        public const int EditingCount = (int)Skill.Management + 1;
+        public const int SkillCount = (int)Skill.Research + 1;
+        // Rebuilt from installed equipment. Rivals and off-map simulations have no office modifiers.
+        [NonSerialized] public Workplace workplace;
+        public static float ProductivityAtMood(float value) => .75f + .005f * value;
+        public float Productivity => workplace == null ? 1f : ProductivityAtMood(mood);
+        public float Effective(Skill skill) => Math.Min(100f, Rating(skill) * Productivity);
         public float overallXp;
-        public int[] skills = new int[12];
-        public float[] xp = new float[12];
+        public int[] skills = new int[SkillCount];
+        public float[] xp = new float[SkillCount];
         // Snapshot v4 and later store both salaryCents and raiseRequest as weekly amounts.
         public long salaryCents;
         public Genre mainGenre;
@@ -63,8 +89,8 @@ namespace MyMangaPublisher.Gameplay
 
         public decimal Average(Role department)
         {
-            int start = department == Role.Editor ? 0 : department == Role.Marketer ? 8 : 11;
-            int count = department == Role.Editor ? 8 : department == Role.Marketer ? 3 : 1;
+            int start = department == Role.Editor ? 0 : department == Role.Marketer ? (int)Skill.Creativity : (int)Skill.Research;
+            int count = department == Role.Editor ? EditingCount : department == Role.Marketer ? 3 : 1;
             decimal sum = 0;
             for (int i = start; i < start+count; i++) sum += skills[i];
             return sum/count;
@@ -81,6 +107,28 @@ namespace MyMangaPublisher.Gameplay
         internal static long WeeklyCents(decimal annualCents) =>
             (long)Math.Round(annualCents / PayWeeks, MidpointRounding.AwayFromZero);
 
+        internal Employee UpgradeSkills()
+        {
+            // V1–4 stored a retired rating between Morale and Management. Never mutate a reusable checkpoint.
+            var migrated = (Employee)MemberwiseClone();
+            migrated.skills = Map(skills);
+            migrated.xp = Map(xp);
+            migrated.traits = Array.FindAll(traits ?? Array.Empty<string>(), t => t != "Smooth Talker");
+            return migrated;
+
+            static T[] Map<T>(T[] source)
+            {
+                if (source == null || (source.Length != SkillCount && source.Length != SkillCount + 1))
+                    throw new ArgumentException("Invalid staff skill data.");
+                if (source.Length == SkillCount) return (T[])source.Clone();
+                const int removed = (int)Skill.Management;
+                var result = new T[SkillCount];
+                Array.Copy(source, result, removed);
+                Array.Copy(source, removed + 1, result, removed, SkillCount - removed);
+                return result;
+            }
+        }
+
         internal Employee WithWeeklyPay()
         {
             // A checkpoint can be loaded more than once. Leave the legacy values intact.
@@ -94,7 +142,26 @@ namespace MyMangaPublisher.Gameplay
         // One live editor effect. A second event supersedes both the target and expiration.
         public string effectTitle;
         public int effectEndWeek, productionBonus;
-        public float EffectiveScouting(Genre genre) => .70f * Rating(Skill.Scouting) + .30f * expertise[(int)genre];
+        public float EffectiveScouting(Genre genre) => .70f * Effective(Skill.Scouting) + .30f * expertise[(int)genre];
+
+        internal void SettleWorkplace(bool overloaded)
+        {
+            var room = workplace;
+            if (room == null || !room.Complete || string.IsNullOrEmpty(station))
+                mood = targetMood = 0;
+            else
+            {
+                float target = room.RoomMood + 2 * room.Windows;
+                if (!room.Kitchen && !Has("Brings Lunch")) target -= 10;
+                if (!room.Bathroom && !Has("Iron Bladder")) target -= 10;
+                // Dining is deferred until that room can be designated in Build.
+                if (overloaded) target -= 10;
+                if (moodRestores > 0) target -= 10;
+                targetMood = Math.Clamp(target,0,100);
+                mood += Math.Clamp(targetMood-mood,-5,5);
+            }
+            stress = Math.Clamp(stress + (mood < 30 ? 1 : mood >= 70 ? -1 : 0),0,100);
+        }
 
         public void CreditSkill(Skill skill, float amount)
         {

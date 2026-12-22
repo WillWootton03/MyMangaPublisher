@@ -115,7 +115,7 @@ namespace MyMangaPublisher.Gameplay
         }
 
         static readonly string[] StaffTraits = { "Loyal","Workaholic","Ambitious","Brings Lunch",
-            "Eats at Desk","Iron Bladder","Talent Scout","Tough Love","Nurturer","Perfectionist","Smooth Talker","Lone Wolf" };
+            "Eats at Desk","Iron Bladder","Talent Scout","Tough Love","Nurturer","Perfectionist","Lone Wolf" };
 
         // Min/max primary skill, min/max level, main and secondary expertise.
         static readonly (int low,int high,int minLevel,int maxLevel,int main,int other,int mainMin,int mainMax)[] Candidates =
@@ -138,9 +138,11 @@ namespace MyMangaPublisher.Gameplay
             // Preserve the original stream for names, IDs and skills regardless of genre allocation.
             if (specialty.HasValue) employee.mainGenre = specialty.Value;
             Identify(employee,rng,names);
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < employee.skills.Length; i++)
             {
-                var department = i < 8 ? Role.Editor : i < 11 ? Role.Marketer : Role.Researcher;
+                // Keep the seed stream aligned with previously generated employees and names.
+                if (i == (int)Skill.Management) rng.Next(2);
+                var department = i < Employee.EditingCount ? Role.Editor : i < (int)Skill.Research ? Role.Marketer : Role.Researcher;
                 employee.skills[i] = role == department ? rng.Range(band.low,band.high) : rng.Range(1,20);
             }
             int main = editorExpertise?.Range(band.mainMin,band.mainMax) ?? band.main;
@@ -148,6 +150,7 @@ namespace MyMangaPublisher.Gameplay
                 employee.expertise[i] = (Genre)i == employee.mainGenre ? main : band.other;
             var traits = new string[role == Role.Editor ? StaffTraits.Length : 6];
             Array.Copy(StaffTraits,traits,traits.Length);
+            if (role == Role.Editor) rng.Next(2); // Preserve the removed trait's shuffle draw.
             rng.Shuffle(traits);
             Array.Resize(ref traits,rng.Range(1,3));
             employee.traits = traits;
@@ -156,7 +159,8 @@ namespace MyMangaPublisher.Gameplay
 
         static void StartingTrio(Employee[] opening, GameRandom rng)
         {
-            var skills = new[] {0,1,2,3,4,5,6,7};
+            var skills = new int[Employee.EditingCount];
+            for (int i=0; i<skills.Length; i++) skills[i]=i;
             rng.Shuffle(skills);
             for (int i = 0; i < 3; i++)
             {
@@ -164,8 +168,8 @@ namespace MyMangaPublisher.Gameplay
                 e.openingCandidate = true;
                 e.level = e.tier = 1;
                 for (int j = 0; j < 6; j++) e.expertise[j] = (Genre)j == e.mainGenre ? 10 : 5;
-                for (int j = 0; j < 8; j++) e.skills[j] = 10;
-                for (int j = 0; j < 3; j++) e.skills[skills[(i*3+j)%8]] = 30;
+                for (int j = 0; j < skills.Length; j++) e.skills[j] = 10;
+                for (int j = 0; j < 3; j++) e.skills[skills[(i*3+j)%skills.Length]] = 30;
             }
         }
 

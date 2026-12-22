@@ -200,14 +200,37 @@ namespace MyMangaPublisher.Gameplay
             return true;
         }
 
-        // Production may run in real time or skip the remaining steps of a week.
-        // Crediting only elapsed clock steps makes both paths pay the same amount.
+        readonly System.Collections.Generic.List<(Employee worker, double points)> contributions = new();
+
+        // Keep the same step boundaries on fast-forward. A skill earned this step affects the next one.
         internal void ResearchSteps(int steps)
         {
             if (steps<=0 || string.IsNullOrEmpty(Data.project)) return;
+            contributions.Clear();
             foreach (var e in game.Employees.Values)
                 if (e.role==Role.Researcher && e.employer==game.Player.id && CanWork(e))
-                    Data.researchLeft-=e.Rating(Skill.Research)*(double)game.PlayerRules.Research*steps/ProductionPlan.ClockTicks;
+                    contributions.Add((e,0));
+            while (steps-- > 0)
+            {
+                double total=0;
+                for (int i=0;i<contributions.Count;i++)
+                {
+                    var e=contributions[i].worker;
+                    double points=e.Effective(Skill.Research)*(double)game.PlayerRules.Research*
+                        (e.workplace?.ResearchFactor ?? 1)/ProductionPlan.ClockTicks;
+                    contributions[i]=(e,points);
+                    total+=points;
+                }
+                if (total<=0) return;
+                double credited=Math.Min(total,Data.researchLeft);
+                foreach (var (worker,points) in contributions)
+                {
+                    float xp=(float)(points/total*credited/10);
+                    if (xp>0) worker.CreditSkill(Skill.Research,xp);
+                }
+                Data.researchLeft-=credited;
+                if (Data.researchLeft<=1e-8) break;
+            }
             if (Data.researchLeft>1e-8) return;
             for (int g=0;g<6;g++) if (Data.project=="Genre "+(Genre)g) Data.knownGenres|=1<<g;
             for (int i=0;i<StoryRules.Topics.Count;i++)

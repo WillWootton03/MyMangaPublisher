@@ -24,8 +24,8 @@ namespace MyMangaPublisher.Gameplay
         public bool player,reserved,submitted;
         public ReleaseCycle cycle;
         public ContractKind kind;
-        public int attempts, length, request, lowTerm, highTerm;
-        public long price, initial, ask, low, high;
+        public int attempts, length, request;
+        public long price, initial, ask;
         public double score;
     }
 

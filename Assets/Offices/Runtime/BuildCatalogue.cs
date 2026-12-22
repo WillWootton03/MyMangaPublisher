@@ -14,7 +14,7 @@ namespace MyMangaPublisher.Offices
     }
 
     // ID 13 was the retired desk preset. Preserve the serialized values after it.
-    public enum BuildTool { Preview, Desk, Chair, Computer, Move, Room, Door, Window, Floor, WallPaint, Rug, WallItem, Prop, ReceptionDesk = 14, MeetingTable, Archway }
+    public enum BuildTool { Preview, Desk, Chair, Computer, Move, Room, Door, Window, Floor, WallPaint, Rug, WallItem, Prop, ReceptionDesk = 14, MeetingTable, Archway, Wall, RemoveRoom }
 
     [Flags]
     public enum BuildRoom

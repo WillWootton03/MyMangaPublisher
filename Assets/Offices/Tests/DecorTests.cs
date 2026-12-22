@@ -130,14 +130,14 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.True(grid.TryMount("frame", 60m, front, 2, out var frame));
             Assert.False(grid.TryEditDoor(back));
             Assert.True(grid.TryMount("board", 60m, back, 1, out var board));
-            Assert.AreEqual(1620m, grid.AssetCost);
+            Assert.AreEqual(120m, grid.AssetCost);
             Assert.True(grid.TryEditRoom(Room, true));
             Assert.AreEqual(0m, grid.AssetCost);
             Assert.IsNull(grid.MountAt(front));
             Assert.True(history.Undo());
             Assert.AreSame(frame, grid.MountAt(front));
             Assert.AreSame(board, grid.MountAt(back));
-            Assert.AreEqual(1620m, grid.AssetCost);
+            Assert.AreEqual(120m, grid.AssetCost);
             Assert.True(history.Redo());
             Assert.AreEqual(0m, grid.AssetCost);
         }
@@ -151,7 +151,7 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.True(grid.TryMount("art", 60m, shared, 2, out var frame));
             Assert.True(grid.TryEditRoom(Room, true));
             Assert.AreSame(frame, grid.MountAt(shared));
-            Assert.AreEqual(1060m, grid.AssetCost);
+            Assert.AreEqual(60m, grid.AssetCost);
         }
 
         [TestCase(true)]

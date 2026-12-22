@@ -403,7 +403,7 @@ namespace MyMangaPublisher.Offices
 
         static readonly string[] MangakaTierLabels = { "Amateur", "Semi-Pro", "Professional", "Veteran", "Super Elite" };
         static readonly string[] SkillLabels = { "Scouting","Ideation","Encouragement","Scheduling","Mentoring",
-            "Morale","Negotiation","Management","Creativity","Budgeting","Targeting","Research" };
+            "Morale","Management","Creativity","Budgeting","Targeting","Research" };
 
         void DrawProfile()
         {
@@ -430,7 +430,9 @@ namespace MyMangaPublisher.Offices
                 if (!string.IsNullOrEmpty(employee.employer))
                     position = office.World.Publishers[Guid.Parse(employee.employer)].name;
                 string capacity = employee.role == Role.Editor ? $"     Penalty-free slots {employee.PenaltyFreeSlots}" : "";
-                Line(432,298,584,$"{position}     Level {employee.level}     Mood {employee.mood}{capacity}",15,true);
+                string mood=employee.workplace==null ? "" :
+                    $"    Mood {employee.mood:0.#}    Target {employee.targetMood:0.#}    Productivity {employee.Productivity:P0}";
+                Line(432,298,584,$"{position}    Level {employee.level}{mood}{capacity}",15,true);
                 for (int i = 0; i < employee.skills.Length; i++)
                 {
                     float x = 432+(i/4)*198, y = 332+(i%4)*30;

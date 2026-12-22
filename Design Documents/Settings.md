@@ -134,7 +134,7 @@ Rules in [00 Overview](00%20Overview.md) · [Game Modes and Tutorial](Game%20Mod
 | Staff pool replacement | 12 months continuously unemployed | Check monthly. |
 | [Mangaka replacement](Mangaka.md#retirement-and-replacement) | 1 new mangaka aged 18–35 per retirement | Generate immediately when retirement takes effect. Keep historical debuts separate. |
 | [Starting rival manga](Publishers.md#starting-rival-manga) | 14A · C. Tiers 1–5 target 40% / 50% / 60% / 70% / 80% of staffed slots | At generation only. Round to nearest title, halves up for testing. Limit by available mangaka, affordability, editor slots and any enabled ceiling. |
-| Rival editor limit | 10 × current prestige tier | Adjust the multiplier or override each tier. Dismiss only the excess, lowest average of eight Editing skills first. |
+| Rival editor limit | 10 × current prestige tier | Adjust the multiplier or override each tier. Dismiss only the excess, lowest average of seven Editing skills first. |
 | Rival active manga limit | Sum of actual editor slots | Proposed optional per-tier ceiling, off by default. Use the lower of this ceiling and staffed capacity for new work. |
 | Rival title availability | Assigned titles and pending reservations consume slots | Reserve once per pursuit. Withdraw unsupported bids. Existing series take priority if capacity falls. |
 | Player capacity | One staff member per fitted workstation | No prestige headcount cap. Player overload rules are separate. |
@@ -252,7 +252,7 @@ Rules in [Employees](Employees.md) · [Editors](Editors.md) · [Marketing](Marke
 
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
-| Employee roles | Editing 8 skills, Marketing 3, Research 1 | All staff have all 12 ratings, each 1–100. One to three traits. Transfers preserve ratings and XP. |
+| Employee roles | Editing 7 skills, Marketing 3, Research 1 | All staff have all 11 ratings, each 1–100. One to three traits. Transfers preserve ratings and XP. |
 | Ordinary candidates | Independent primary skill rolls by candidate tier | Outside the original department roll each skill from 1 to 20. Keep tier fixed on rehire. |
 | Special hires | Three initial editor candidates, one tutorial researcher | Use scripted starting rules instead of ordinary rolls for these ratings. |
 | Posting fee | $250 + $50 × requested count + highest selected tier surcharge | Pay once at submission. Zero matches possible. No refund or extra candidates. |
@@ -299,7 +299,7 @@ Rules in [Employees](Employees.md) · [Editors](Editors.md) · [Marketing](Marke
 
 | Department | Skills included | Calculation |
 | --- | --- | --- |
-| [Editing](Editors.md#skills) | Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale, Negotiation and Management | Sum ÷ 8 |
+| [Editing](Editors.md#skills) | Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale and Management | Sum ÷ 7 |
 | [Marketing](Marketing.md#marketers) | Creativity, Budgeting and Targeting | Sum ÷ 3 |
 | [Research](Research.md#researchers) | Research | Research rating |
 
@@ -318,7 +318,6 @@ Rules in [Employees](Employees.md) · [Editors](Editors.md) · [Marketing](Marke
 | Work performed | Departmental skill | Base XP for testing |
 | --- | --- | ---: |
 | Present a pitch, even if declined | Scouting | 10 per pitch presented |
-| Negotiate a contract | Negotiation | 10 per negotiation |
 | Complete a chapter as its editor | Ideation, Encouragement and Scheduling | 5 each |
 | Support an assigned mangaka during active production | Mentoring and Morale | 5 each per mangaka per active production week |
 | Manage employees | Management | 2 per employee managed per week |
@@ -357,25 +356,32 @@ Rules in [Employees](Employees.md) · [Editors](Editors.md) · [Marketing](Marke
 
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
-| Productivity | 100% + 0.5 percentage points × (mood − 50) | Mood range 0–100. Target starts at 50. Move 5 points toward target weekly. |
-| Unmet facility | +3 stress and −1 relation per week per unprotected shortage | At weekly close only, use final capacity. −10 target mood for each. Matching traits prevent all three penalties. Check workstations individually. |
+| Productivity | 75% + 0.5 percentage points × actual mood | Player employees start at 0. Range 0–100. Move up to 5 points per weekly close except when essentials are missing. |
+| First-year facilities | −10 target mood per missing kitchen or bathroom after trait exemptions | A functional room covers all employees. Defer dining hall checks until that room is available. |
+| Full facility model | +3 stress, −1 relation and −10 target per unprotected shortage per week | Use final capacity once at weekly close. Matching traits prevent all three penalties. |
 | Burnout | 100 stress triggers paid leave | Recover 20 weekly and return at 30 or below. No work or XP during leave. |
-| Staff room stress relief | −2 stress per working employee at week end (6A · B, testing) | Require a functional room. Apply once per office alongside +5 target mood. Clamp stress to 0–100. Suspend during burnout leave. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> [Check balance against shortages](Employees.md#stress). |
+| Staff room stress relief | −2 stress per working employee at week end (6A · B, testing) | Require a functional room. Apply once per office with +5 target mood only in the full model. Clamp stress to 0–100. Suspend during burnout leave. 🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> [Check balance against shortages](Employees.md#stress). |
 
 ### Mood and productivity bands
 
 | Mood | State | Productivity | Stress |
 | --- | --- | --- | --- |
 | 70 to 100 | Happy | 110–125% | −1 per week |
-| 30 to 69 | Content | 90–109.5% | No change |
-| 0 to 29 | Upset | 75–89.5% | +1 per week |
+| 30 to below 70 | Content | 90% to below 110% | No change |
+| Below 30 | Upset | 75% to below 90% | +1 per week |
 
 ### Weekly mood target adjustments
 
 | Modifier | Mood |
 | --- | --- |
+| [Room essentials](Offices.md#shared-room-mood) | Incomplete room, missing water cooler or missing trash can forces actual and target mood to 0. A workroom requires a complete workstation. No offset or gradual decline. |
+| [Occupied office tier](Offices.md#shared-room-mood) | Use the current building tier T, from 1 to 5. Recalculate on moving. Prestige changes alone have no effect. 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Check downsizing with retained equipment. |
+| Shared room score | Start at 0. Points alone fill two independent categories. Each worker gets the same score before individual adjustments. Keep fractions. |
+| Complete workstations | W = sum of 5 × the lowest level of each connected desk, computer and chair set. Include vacant sets. Partial sets give 0. Contribution = min(60, 60 × W ÷ (15 × T)). |
+| Supplemental items | S = sum of 5 × each eligible item’s level, including desk accessories, plants, bookshelves, sofas, printers and water coolers. Count each once. Bins give 0. Contribution = min(40, 40 × S ÷ (10 × T)). |
+| Item levels and targets | Levels 1–5 give 5, 10, 15, 20 or 25 points. Assume level 1 for unrated models in testing. Tier 1–5 workstation targets are 15, 30, 45, 60 and 75. Supplemental targets are 10, 20, 30, 40 and 50. No fixed counts beyond essentials. |
 | First 3 windows in their room | +2 each, up to +6 |
-| Office has a staff room | +5 |
+| Office has a staff room | 0 in the first-year test, +5 in the full model |
 | Each unmet office need after trait protection | -10 |
 | Overloaded | -10 |
 | Raise refused in the last 8 weeks | -10 |
@@ -387,7 +393,7 @@ Rules in [Editors](Editors.md) · [Employees](Employees.md) · [Publishers](Publ
 
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
-| Starting choices | 3, each with five Editing skills at 10 and three at 30 | Cover all eight skills at 30 across the group. One is repeated twice. |
+| Starting choices | 3 editors, each with four Editing skills at 10 and three at 30 | Cover all seven skills at 30. Two different skills each appear on two candidates. |
 | Genre specialization | One [weighted specialty](#genre-demographics-and-roster-generation) and five other genres | Save the main genre for [rival assignment checks](Publishers.md#rival-series-simulation). Only its starting rating varies within a tier. The other five use the fixed tier value. See [Editors](Editors.md#starting-genre-expertise) for opening hires. |
 | Pitch frequency | Once per editor each month, chance = free slots ÷ total slots | Clamp free slots to zero. Subtract each pending rival reservation once when finding free slots. No extra roll for a returning mangaka. |
 | Returning salaried mangaka | Between series with stress below 20 | Priority over drawing from the available pool. |
@@ -454,7 +460,6 @@ Rules in [Editors](Editors.md) · [Employees](Employees.md) · [Publishers](Publ
 | Scheduling | At 50, normal work stress. Each level below adds 0.2 percentage points, each level above subtracts 0.4. The stress multiplier ranges from 1.10 at 0 to 0.80 at 100. |
 | Mentoring | Increases [mangaka production skill XP](Mangaka.md#growth). The editor earns [support XP](Employees.md#task-based-skill-xp) each active week. |
 | Morale | Reduces burnout and increases positive editor–mangaka relation gains by 0.5% per Morale point |
-| Negotiation | Cheaper contracts and more accurate [pay and duration estimates](Contracts.md#estimate-accuracy). Maximum error falls from ±50% at skill 0 to zero at 100. |
 | Management | Develops through work with editors and mangaka. A [future delegation option](Ideas%20for%20Development.md#senior-editor-delegation) would use this skill to unlock more demanding responsibilities. |
 
 ### Editor traits
@@ -465,7 +470,6 @@ Rules in [Editors](Editors.md) · [Employees](Employees.md) · [Publishers](Publ
 | Tough Love | Mangaka grow faster but get more stressed |
 | Nurturer | Mangaka stress drops faster |
 | Perfectionist | Higher quality, but chapters run late more often |
-| Smooth Talker | Adds five percentage points to the Negotiation discount when signing. Estimate accuracy stays the same. |
 | Lone Wolf | Works better on one manga, worse when sharing a team |
 
 ### Editor genre expertise
@@ -807,8 +811,8 @@ Rules in [Contracts](Contracts.md) · [Editors](Editors.md) · [Manga](Manga.md)
 | [Serialization research window](Contracts.md#serialization-research-window) | 2 game weeks from an ordinary invitation if Per chapter contracts is locked | Include the last research step. Completion enables **Negotiate now** immediately. Expiry returns the mangaka to the market without a break. |
 | Asking tier | Floor the mean of personal fan tier and last title quality tier | Debut tier 1. Draw primary once. Other listed preference becomes secondary. Keep choices through revisions. |
 | Requested duration | Uniform 70–130% of remaining projected chapters or weeks | Replace bounds with matching traits. Average multiple lower and upper bounds separately. Round up, minimum 1. Hidden target never caps offers. |
-| Price discount | 0.2% per Negotiation point | Smooth Talker adds 5 percentage points. Avoid double application. |
-| Estimate error | ±(100 − Negotiation) ÷ 2 percent | Independently roll endpoints around the true request. Prefill a whole value in range. Editable beyond estimate. Exact at 100. |
+| Contract price | Standard price and applicable studio and contract modifiers | The editor has no effect on pay or terms. |
+| Opening offer | Show the exact requested type, pay and applicable duration | Prefill the request. Keep the editable counteroffer separate. Preserve hidden story length and the private duration roll. |
 | Adjusted ask | Original total ask × offered length ÷ requested length | For chapters and salary. Fixed scope retains its ask. |
 | Duration penalty | 25 × absolute length difference ÷ requested length | Equivalent to 0.25 points per 1% deviation. Symmetric. Fixed scope exempt. |
 | Pay points | 200 × offer ÷ adjusted ask − 100 | Subtract type, length and attempt penalties. Add applicable renewal or competitive adjustments. Minimum −100. No upper score cap. |
@@ -821,7 +825,7 @@ Rules in [Contracts](Contracts.md) · [Editors](Editors.md) · [Manga](Manga.md)
 | Weekly bidding | Up to 3 weeks, one submission per bidder each week | Only the highest score rolls. Threshold 70. Ties use highest relation then a saved uniform draw. Never sum the offers. |
 | Unsuccessful bidding | 4-week recruitment break after a contest with no winner | An empty interest check causes no break. Return reserved slots on loss. |
 | Rival interest | 10% × asking tier + 5% × publisher prestige | One check per eligible rival. Requires prestige, budget and free editor slot. No extra roll for multiple qualifications. |
-| Rival opening target | Uniform from 0.75 × best Scouting through 100 | Use the estimate for pricing. Score actual terms. Weekly raises use the initial bid as the base. |
+| Rival opening target | Uniform from 0.75 × best Scouting through 100 | Use the exact ask for pricing. Score actual terms. Weekly raises use the initial bid as the base. |
 
 ### Contract pricing and scope
 
@@ -1712,11 +1716,11 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Rent | $0.60 per tile per week | Apply difficulty once. Lease fee uses destination weekly rent. 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Flag rent at all tiers for balance testing. |
 | [Rival offices](Offices.md#rival-offices) | 12B · A. Tier 1–5 areas of 800 / 1,500 / 3,250 / 8,000 / 44,500 tiles | Midpoints of the tier ranges. Base weekly rent $480 / $900 / $1,950 / $4,800 / $26,700. Change at actual relocation. |
 | Lease and resale | 0 weeks for initial or downward move, 2 same tier, 4 upward | Sell at 60% of price paid. Free assets contribute $0. Undo reverses the original amount until Build closes. Confirm [automatic sale of all items](Offices.md#moving-buildings) before moving. Use current resale value for bank rules. |
-| Room validity | At least 3 × 3 tiles, enclosed, with door and required assets | Walls use tile edges. Optional assets never block completion. Each complete workstation seats one employee. |
+| Room validity | Start at 3 × 3 tiles. Expand by one or more tiles. | Require a path from the entrance to the zone and the listed furnishings. Walls and room doors are optional. |
 | [Stored counts per room](Offices.md#door-and-window-counts) | All doors, up to 3 windows | Only the stored window count is capped. Keep all physical openings. Windows add +2 each to target mood, up to +6. Doors add none. |
 | Workstation | Desk, chair and computer, $880 at base prices | Editors and marketers use offices. Marketers also need phone and fax. Researchers use research rooms. Founder off-map. Mangaka work from home. |
 | [Workstation loss](Offices.md#workstation-assignments) | 12A · A. Idle with pay | Pause affected production or research contributions. Unassign the marketer and suspend campaigns. |
-| Facility demand | Count all office employees for kitchen, dining hall and bathroom separately | Check final functional capacity at week end. Brings Lunch, Eats at Desk and Iron Bladder protect against matching [shortage penalties](Employees.md#office-needs) only. |
+| Facility demand | For the full model, count all office employees for kitchen, dining hall and bathroom separately | Check final functional capacity at week end. Brings Lunch, Eats at Desk and Iron Bladder protect against matching [shortage penalties](Employees.md#office-needs) only. |
 | Enrichment | Couch plus one TV, arcade or tagged game | Vending machine excluded. |
 | Research bonuses | First 2 shelves +5% each, second complete workstation +5% once | Maximum +15% per room, independent of occupancy. No whiteboard bonus in prototype. |
 | Open asset values | Whiteboard, reading chair and arcade machine | For TBD entries, use the [current playtest values](Offices.md#footprints-and-prices). Do not substitute zero. |
@@ -1748,7 +1752,7 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Office | 1 desk, 1 chair and 1 computer | Add a second workstation for another employee or a window for mood | Editors and marketers work here. Marketers also need a phone and fax machine at their station. |
 | Research room | 1 desk, 1 chair and 1 computer | Add a second complete workstation, reference bookshelves or a whiteboard | Houses one [research team](Offices.md#research-rooms). |
 | Meeting room | 1 meeting table with six included chairs | Add a presentation board | One per [editing team with a senior editor](Teams.md#meeting-rooms). Manually managed teams without a lead are exempt. |
-| Staff room | 1 couch and 1 item tagged Enrichment | Add a coffee machine, a vending machine or another game | [Staff recovery](Employees.md#stress) once per office. +5 target mood and −2 stress per week (testing). |
+| Staff room | 1 couch and 1 item tagged Enrichment | Add a coffee machine, a vending machine or another game | [Staff recovery](Employees.md#stress) once per office. −2 stress per week. The full model also grants +5 target mood. |
 | Kitchen | 1 fridge and 1 microwave | Add an oven for more capacity | Provides food for staff. |
 | Dining hall | 1 dining table with attached dining chairs | Attach more chairs or add a furnished table | Provides space for staff to eat. Extra tables increase capacity. |
 | Bathroom | 1 toilet, 1 shower and 1 sink | Add another toilet or shower for more capacity | Covers staff bathroom needs. |
@@ -1810,11 +1814,13 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Reception | Reception desk | 3 × 2 | | $800 | Starts empty. A phone can be placed and removed separately. Computers and chairs cannot attach to this counter. |
 | Reception | Waiting chair | 1 × 1 | | $60 | Optional visitor seating |
 | Reception | Company logo sign | On a wall | | $300 | Shows your chosen logo |
-| Any room | Plant, water cooler | 1 × 1 each | | $40 / $100 | Decorative |
+| Any room | Plant, water cooler | 1 × 1 each | | $40 / $100 | Both give 5 supplemental points per item level. A cooler is required for mood. |
+| Any room | Trash can | 1 × 1 | | Existing catalog price | Required for mood. A recycling bin qualifies. Bins give 0 points. |
 | Any room | Rug | 2 × 3 standard, 1 × 2, 2 × 2, 3 × 3 or 1 × 9 | | $80 | Rotatable. Furniture can stand on a rug. |
 | Any room | Wall art | 1 or 2 adjacent wall tiles | | $60 | Center at window height. |
 | Various | Wall clocks, shelves, noticeboards and mirrors | 1 or 2 adjacent wall tiles | | $60 | Prototype price per item. Use the wall art placement rules. |
-| Building | Room construction | Width × depth in tiles | | $50 per tile | Charge the full rectangle once, including rooms that share walls or sit inside another room. |
+| Building | Room designation | At least 3 × 3 tiles | | Free | Mark or clear any size of room. No resale or collateral value. |
+| Building | Interior wall | One tile edge | | $20 per edge | Pay once for each new edge, even when two rooms share it. Exterior walls come with the building. |
 | Building | Door | One tile edge | | $100 | Count every door. No mood bonus. |
 | Building | Window | One outer tile edge | | $150 | +2 target mood for each of the first 3 windows, up to +6 per room |
 | Building | Stairs | 2 × 4 | | $2,000 | |

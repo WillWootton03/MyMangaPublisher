@@ -84,15 +84,18 @@ Example above assumes $10,000 in purchases and a same-tier move to another $480/
 
 In the Furnish tab, search by item name, item type or assigned room. Partial words and minor spelling mistakes are accepted. Search narrows the selected room and item type. Clearing the search preserves those filters.
 
-Show the grid only while Build is open. In **Build → Rooms**, choose a room type and drag a rectangle of at least 3 × 3 tiles. Existing perimeter and shared walls count toward enclosure on all four sides. Hover a room in Build to check missing requirements. Keep a walkable route from the street entrance through doors to the room. A blocked route suspends use until the path reopens.
+Show the grid only while Build is open. Use **Furnish** for items, **Rooms** for zones, **Structure** for doors, windows and archways, and **Tools** for Move, Wall and Remove room. **Finishes** opens a small flooring and wall palette. Shift-click to fill and hold Alt to restore a base finish.
 
-**Build history.** Ctrl+Z reverses the full original transaction within the current Build session, even if a week ends. Ctrl+Y repeats it. Closing Build clears both stacks on every floor. Loading starts a fresh history. Buying a desk for $1,000 and undoing it returns $1,000. Selling that desk pays $600. Undoing the sale restores the desk and takes back the $600. A move is free.
+The first-year Build menu offers **Office, Research, Kitchen and Bathroom**. A room works when a walkable route from the building entrance reaches a marked tile and the room meets its furniture checklist. Open zones and partially marked enclosures are valid. A blocked route suspends the room until access returns. Hover or select a room to see its tile count, item count and needs in the upper left. Red labels, outlines and bold red bullets flag incomplete rooms. Office and Research also show shared mood and current productivity.
+
+**Build history.** Ctrl+Z reverses the full original transaction within the current Build session, even if a week ends. Ctrl+Y or Ctrl+Shift+Z repeats it. Closing Build clears both stacks on every floor. Loading starts a fresh history. Buying a desk for $1,000 and undoing it returns $1,000. Selling that desk pays $600. Undoing the sale restores the desk and takes back the $600. A move is free.
 
 - **Walls** sit on the edges between tiles, so they don't use up floor tiles. The building's outer walls come with the office.
-- **Room construction** costs $50 × width × depth. A 3 × 4 room costs $600 regardless of how many walls already exist. Building a nested room leaves the original room’s purchase cost unchanged. Removing a room subtracts its own cost and any fixtures lost with its walls from the asset total.
+- **Room designation** is free. Drag at least 3 × 3 tiles to start. Extend a matching zone by dragging from it or marking a tile along a shared open edge. One tile can join two matching rooms. Diagonal contact alone keeps rooms separate. Shift-click fills to walls and doorways while preserving the existing type. A stroke that would overwrite a different type is rejected. Irregular shapes survive wall edits, undo and reload. Use Delete on a selection, Ctrl-click a zone or press Y and click to remove its designation. The walls, fixtures and furniture stay.
+- **Wall controls.** Drag straight for one wall or diagonally for a rectangle. Each stroke uses one undo entry and charges $20 per new edge. Shift-drag removes the existing interior edges along the line or rectangle. A wall edit leaves the room type unchanged.
 - **Rugs** can share tiles with furniture. Keep each rug within the floor and clear of walls and other rugs. A new wall cannot cut through a rug.
 - **Wall items** use one continuous wall face, centered vertically on the window opening. Opposite faces can hold separate items. Keep the exterior face of the building, doorways and windows clear. Lowering a wall hides its items while still allowing a full placement preview. Removing a shared room boundary only removes items if their supporting wall is actually removed.
-- Assign a type to each enclosed room. Only compatible furnishings can go inside it. Doors connect rooms and let staff reach facilities.
+- Check furniture compatibility against the designated type, even while construction is incomplete. A room becomes usable only after it meets the full checklist.
 - Place windows on outside walls. Show the full window mesh only while its wall is at full height. Lowering or hiding that wall hides the mesh and leaves the window count unchanged. The first three windows in a room each add 2 to its workers’ weekly [mood target](Employees.md#mood), up to +6. Doors provide access and have no mood bonus.
 - [Stairs](#changing-floors) connect floors. Elevator travel is deferred.
 
@@ -116,14 +119,14 @@ Recount the affected rooms’ wall edges when boundaries or openings change and 
 
 ## Rooms
 
-A functional room needs walls, a door, at least 3 × 3 tiles and space for all required items. Use the same checklist for [tutorial objectives](Game%20Modes%20and%20Tutorial.md#room-objectives). Optional items never block completion.
+A designated room becomes functional once it meets the [construction and access rules](#building) and has the required items below. Use the same checklist for [tutorial objectives](Game%20Modes%20and%20Tutorial.md#room-objectives). Check the cooler and bin separately for [room mood](#shared-room-mood).
 
 | Room | Minimum furnishings | Optional objectives | Purpose |
 | --- | --- | --- | --- |
 | Office | 1 desk, 1 chair and 1 computer | Add a second workstation for another employee or a window for mood | Editors and marketers work here. Marketers also need a phone and fax machine at their station. |
 | Research room | 1 desk, 1 chair and 1 computer | Add a second complete workstation, reference bookshelves or a whiteboard | Houses one [research team](#research-rooms). |
 | Meeting room | 1 meeting table with six included chairs | Add a presentation board | One per [editing team with a senior editor](Teams.md#meeting-rooms). Manually managed teams without a lead are exempt. |
-| Staff room | 1 couch and 1 item tagged Enrichment | Add a coffee machine, a vending machine or another game | [Staff recovery](Employees.md#stress) once per office. +5 target mood and −2 stress per week (testing). |
+| Staff room | 1 couch and 1 item tagged Enrichment | Add a coffee machine, a vending machine or another game | [Staff recovery](Employees.md#stress) once per office. −2 stress per week. The full model also grants +5 target mood. |
 | Kitchen | 1 fridge and 1 microwave | Add an oven for more capacity | Provides food for staff. |
 | Dining hall | 1 dining table with attached dining chairs | Attach more chairs or add a furnished table | Provides space for staff to eat. Extra tables increase capacity. |
 | Bathroom | 1 toilet, 1 shower and 1 sink | Add another toilet or shower for more capacity | Covers staff bathroom needs. |
@@ -137,6 +140,49 @@ A functional room needs walls, a door, at least 3 × 3 tiles and space for all r
 **Enrichment.** A TV, an arcade machine or any other game tagged Enrichment qualifies. A vending machine never counts. The couch is a separate requirement.
 
 **Meeting rooms.** The [team leadership rules](Teams.md#meeting-rooms) determine room requirements and penalties. The tutorial and demo have no team leads or meeting room requirements.
+
+**First-year playtest.** Check for a functional kitchen and bathroom at weekly close. One of each covers all staff. These rooms prevent a [missing facility penalty](Employees.md#office-needs) without rewarding extra capacity. The desk, chair and computer requirement applies to workrooms only. Defer dining hall checks until that room is available.
+
+### Shared room mood
+
+**Use the tier of the office the player occupies.** Prestige unlocks buildings. A promotion, relegation or viewing a listing leaves the room target unchanged. Recalculate when the player moves into a different building. The same rule applies to offices and research rooms.
+
+**Check essentials first.** A room needs its [normal checklist](#rooms), a water cooler and a trash can. A workroom needs at least one complete workstation. Missing any essential forces actual and target mood to 0 for that room’s workers at weekly close, even with extra furnishings. A missing cooler or bin affects mood while a valid station can still operate. Removing a workstation component stops work at that station. If another complete station remains, it still counts. Non-work rooms keep their own equipment requirements.
+
+**Score installed items.** Use equipment levels 1–5. A level 1 item contributes 5 points and each higher level adds 5, up to 25. Research unlocks new models. It leaves the levels of installed items unchanged.
+
+| Category | What counts | Points |
+| --- | --- | ---: |
+| Workstation | One desk with its connected computer and chair, including a vacant set | 5 × lowest level of the three |
+| Incomplete workstation | Desk missing its computer, chair or both | 0 |
+| Supplemental | Desk accessories, plants, bookshelves, sofas, printers, water coolers and similar décor | 5 × each item’s level |
+| Trash can | Required for mood. A recycling bin also qualifies. | 0 |
+
+Count each placed item once. A desk plant fills the one accessory slot. Its points count once as supplemental. The computer uses its dedicated mount and the chair belongs to its station. Allow bookshelves in offices, research rooms and libraries. The [research multiplier](#research-rooms) stays separate. For testing, treat an eligible model with no specified level as level 1.
+
+**Use points only.** The two categories fill independently. No fixed quantity of desks or extras is required beyond the essentials. Extra points in one category cannot fill the other.
+
+| Occupied office tier | Workstation points for 60 mood | Supplemental points for 40 mood | Total points at both targets |
+| --- | ---: | ---: | ---: |
+| 1 | 15 | 10 | 25 |
+| 2 | 30 | 20 | 50 |
+| 3 | 45 | 30 | 75 |
+| 4 | 60 | 40 | 100 |
+| 5 | 75 | 50 | 125 |
+
+For occupied tier **T**, let **W** and **S** be the workstation and supplemental point totals in one workroom.
+
+- Workstation mood = min(60, 60 × W ÷ (15 × T)).
+- Supplemental mood = min(40, 40 × S ÷ (10 × T)).
+- Shared room mood = workstation mood + supplemental mood. Keep fractions until display.
+
+Calculate once per room and give every worker the full shared value. [Employees](Employees.md#mood) applies windows and individual modifiers, clamps the target and updates actual mood at weekly close. Refresh the Build preview on edits. Rebuild from the occupied building and installed items on moving or loading without applying an extra weekly step.
+
+**Downsizing example.** One level 3 workstation and one level 2 water cooler give 15 and 10 points. With a bin and a functional room, they give 50 shared mood in a tier 2 office and 100 in tier 1. The same editor can keep their equipment and work alone. See the [room comparison](Changelogs/Skills.md#room-comparison).
+
+🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> **Equipment and office moves.** Test whether the combined rent savings and mood gains make downsizing too attractive. Compare identical furnishings across an upgrade and a move back down, including a solo editor with high-level equipment.
+
+### Full facility capacity
 
 **Staff needs.** Add up the capacity of service items in functional rooms across the office. Check the kitchen, dining hall and bathroom separately. Count every employee in that office toward all three needs, regardless of traits.
 
@@ -199,7 +245,7 @@ Drag a chair to a different side, another dining table or an empty floor tile. M
 
 | Surface | Accessory slots | Other attachments |
 | --- | ---: | --- |
-| Office or research desk | 1 | Dedicated computer mount. A full desk preset occupies the whole desktop. |
+| Office or research desk | 1 | Separate computer mount. Only the accessory slot can hold a supplemental desk item. |
 | Wall shelf | 2 per shelf | Upper and middle shelves have independent slots. |
 | Dining table | 1 | Centered on the tabletop. The DiningTable surface has its own layout, independent of its four chairs. |
 | Floor counter or base cabinet | 1 | Includes floor cupboards. Center the item on the worktop. |
@@ -299,11 +345,13 @@ Show a red outline and tint when a new or moving door snaps to an invalid wall. 
 | Reception | Reception desk | 3 × 2 | | $800 | Starts empty. A phone can be placed and removed separately. Computers and chairs cannot attach to this counter. |
 | Reception | Waiting chair | 1 × 1 | | $60 | Optional visitor seating |
 | Reception | Company logo sign | On a wall | | $300 | Shows your chosen logo |
-| Any room | Plant, water cooler | 1 × 1 each | | $40 / $100 | Decorative |
+| Any room | Plant, water cooler | 1 × 1 each | | $40 / $100 | Both give 5 supplemental points per item level. A cooler is required for mood. |
+| Any room | Trash can | 1 × 1 | | Existing catalog price | Required for mood. A recycling bin qualifies. Bins give 0 points. |
 | Any room | Rug | 2 × 3 standard, 1 × 2, 2 × 2, 3 × 3 or 1 × 9 | | $80 | Rotatable. Furniture can stand on a rug. |
 | Any room | Wall art | 1 or 2 adjacent wall tiles | | $60 | Center at window height. |
 | Various | Wall clocks, shelves, noticeboards and mirrors | 1 or 2 adjacent wall tiles | | $60 | Prototype price per item. Use the wall art placement rules. |
-| Building | Room construction | Width × depth in tiles | | $50 per tile | Charge the full rectangle once, including rooms that share walls or sit inside another room. |
+| Building | Room designation | At least 3 × 3 tiles | | Free | Mark or clear any size of room. No resale or collateral value. |
+| Building | Interior wall | One tile edge | | $20 per edge | Pay once for each new edge, even when two rooms share it. Exterior walls come with the building. |
 | Building | Door | One tile edge | | $100 | Count every door. No mood bonus. |
 | Building | Window | One outer tile edge | | $150 | +2 target mood for each of the first 3 windows, up to +6 per room |
 | Building | Stairs | 2 × 4 | | $2,000 | |

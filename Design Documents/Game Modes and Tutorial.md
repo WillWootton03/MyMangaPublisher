@@ -146,7 +146,7 @@ Build Food Facilities groups two required missions. Complete the kitchen (5) bef
 
 Use the [room checklist](Offices.md#rooms) for all building missions, including future library and reception objectives. Credit existing work immediately. Mission 2 checks the supplied office and asks only for missing requirements if the player dismantled it.
 
-1. Check enclosure, door, room type and minimum size.
+1. Check room type, minimum size and a walkable route from the entrance to the marked area.
 2. Show one checkbox per required placement. Track the dining table and attached chairs separately. Loose chairs do not count toward the table. The room becomes functional and the mission completes as soon as all requirements are met.
 3. List optional upgrades separately with their benefits. Neither upgrading nor assigning an editor is required for room completion.
 

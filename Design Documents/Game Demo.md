@@ -63,7 +63,7 @@ Follow the [mission definitions](Game%20Modes%20and%20Tutorial.md#stage-progress
 
 ### Stage 1 — Learn the basics
 
-Complete Missions 1–15 in order. For every [room objective](Offices.md#rooms), check enclosure, a door, room type, minimum 3 × 3 size and required placements. Credit existing work. List optional improvements separately. Assigning an editor is never a room requirement.
+Complete Missions 1–15 in order. For every [room objective](Offices.md#rooms), check access from the entrance, room type, minimum 3 × 3 size and required placements. Credit existing work. List optional improvements separately. Assigning an editor is never a room requirement.
 
 | # | Mission | Completion check |
 | ---: | --- | --- |

@@ -6,20 +6,20 @@
 
 Employees covers every office worker in the game, in three roles: **editors**, **marketers** and **researchers**. Mangaka are not employees; they work under contracts. Role-specific rules live in Editors, Marketing and Research; this system holds what all staff share.
 
-- **Twelve skills in three departments.**
-  - Editing has eight skills.
+- **Eleven skills in three departments.**
+  - Editing has seven skills.
   - Marketing has three: Creativity, Budgeting and Targeting.
   - Research has one: Research.
   - Staff grow the skills they use, and can switch roles without losing anything.
 - **Overall level, 1 to 30.** Every 10 departmental skill XP gives 1 overall XP. Exclude genre expertise XP. Level unlocks work slots (1, 2, 3, 4 at levels 1, 5, 15, 25).
-- **Hiring.** Publishers share a candidate pool for each role. At [game creation](../Publishers.md#editor-slot-reservations), rivals recruit editors only. The three player choices are protected. The opening pool has marketers and no researchers in this build.
+- **Hiring.** Publishers share a candidate pool for each role. At [game creation](../Publishers.md#editor-slot-reservations), rivals recruit editors only. The three player choices are protected. The first-year pool includes marketers and 100 researchers.
   - You post a job with a role, a number of candidates and a tier range. Your highest tier can't be above your prestige.
   - You pay a fee, and matches arrive after 1–2 weeks.
   - Anyone unemployed for 12 months is replaced in the pool.
 - **Pay.** The weekly rate is `$500 × (highest department average + level) ÷ 48`. Store and pay the agreed weekly amount in cents. Only an overall level increase triggers a raise check. If calculated pay exceeds agreed pay, the employee requests the calculated amount and may quit if refused.
 - **Mood and stress.**
-  - Mood moves up to 5 points a week toward a target set by windows, the staff room, unmet office needs, overload and refused raises.
-  - At weekly close, every employee counts toward facility demand. A matching trait prevents the shortage penalties for its holder. A functional staff room grants +5 target mood and −2 stress once per office.
+  - Start at zero mood. Missing workroom essentials force mood to zero at weekly close. Otherwise move up to 5 points toward the [shared room score](../Offices.md#shared-room-mood) for the occupied building plus individual adjustments.
+  - In year one a functional kitchen or bathroom prevents that need’s penalty for all staff. Defer dining hall checks until that room is available. In the full model compare capacity against headcount. A functional staff room removes 2 stress weekly and adds 5 target mood only in the full model.
   - Mood sets productivity from 75% to 125%.
   - At 100 stress the employee takes paid burnout leave until stress is 30 or lower.
 - **Aging.** From 55, skills can lose points each year. Retirement is checked six months before each birthday from 55 to 70.
@@ -30,9 +30,12 @@ Employees covers every office worker in the game, in three roles: **editors**, *
 
 ```mermaid
 flowchart TB
-  A["End of week"] --> B["Final demand and capacity per office"]
-  B --> C["Working staff · filter shortages by trait"]
-  C --> D["Apply weekly mood, stress and relation changes once"]
+  A["End of week"] --> B["Check final room state and staff needs"]
+  B --> C{"Workroom essentials present?"}
+  C -->|No| Z["Set actual and target mood to zero"]
+  C -->|Yes| M["Room score and personal modifiers<br/>Move up to 5 toward target"]
+  Z --> D["Settle stress and relations once"]
+  M --> D
   A --> E["Burnout leave · recovery only"]
   D -.-> F["Performance · time and counts"]
   E -.-> F
@@ -143,7 +146,6 @@ classDiagram
     Scheduling
     Mentoring
     Morale
-    Negotiation
     Management
     Creativity
     Budgeting
@@ -162,7 +164,6 @@ classDiagram
   class WorkType {
     <<enumeration>>
     PresentPitch
-    Negotiate
     CompleteChapter
     SupportMangaka
     ManageEmployees
@@ -315,7 +316,7 @@ classDiagram
     +Productivity(float mood)$ float
     +State(float mood)$ MoodState
     +Target(MoodContext context)$ float
-    +Step(float mood, float target)$ float
+    +Step(float mood, MoodContext context)$ float
   }
 
   class MoodState {
@@ -326,6 +327,9 @@ classDiagram
   }
 
   class MoodContext {
+    +bool RoomEssentialsPresent
+    +float SharedRoomMood
+    +bool PresenceOnly
     +int RoomWindowCount
     +bool OfficeHasStaffRoom
     +int UnmetNeeds
@@ -385,7 +389,7 @@ All IDs are `Guid` (`System.Guid`). Role data (`Editor`, marketer and researcher
 | `LevelingRules.OverallXpFrom()` | 1 overall XP per 10 departmental XP; remainders carry, also across roles |
 | `NextLevelCost()` | `current level × 10` overall XP, levels 1–30 |
 | `SlotsForLevel()` | Level 1: 1 slot, 5: 2, 15: 3, 25: 4 |
-| `XpFor()` | Pitch presented: 10 Scouting. Negotiation: 10 Negotiation. Chapter as editor: 5 each Ideation, Encouragement, Scheduling. Active production week: 5 each Mentoring and Morale per mangaka. Managing: 2 Management per employee per week. Research earns 1 base XP per 10 [credited RP](../Research.md#final-contribution-and-xp), including fractions. Apply the rate to the individual share after the project cap. Promotion: 5 each Creativity, Budgeting, Targeting × campaign size |
+| `XpFor()` | Pitch presented: 10 Scouting. Chapter as editor: 5 each Ideation, Encouragement, Scheduling. Active production week: 5 each Mentoring and Morale per mangaka. Managing: 2 Management per employee per week. Research earns 1 base XP per 10 [credited RP](../Research.md#final-contribution-and-xp), including fractions. Apply the rate to the individual share after the project cap. Promotion: 5 each Creativity, Budgeting, Targeting × campaign size |
 | `RelationLookup.XpMultiplier()` | Use `1 + 0.002 × editor–mangaka relation` once for each partner’s work with the other. Preserve fractions. Genre XP stays separate from overall XP. Apply ×1.10 to player main-genre expertise XP only. |
 | `JobPosting.FeeFor()` | `$250 + $50 × candidates + tier surcharge` ($100 / $300 / $500 / $1,000 / $5,000 for max tier 1–5). Paid at submission, no refund for a shortage |
 | `MaxCandidates()` | 10, or 20 / 30 / 50 after Recruitment I / II / III |
@@ -406,12 +410,12 @@ All IDs are `Guid` (`System.Guid`). Role data (`Editor`, marketer and researcher
 | `RaiseService.OnOverallLevelUp()` | Call only after an employed worker gains an overall level. Skill gains alone never call this method. Use the [updated salary benchmark](../Employees.md#salary-and-raises). Return no request if it is at or below agreed salary. Otherwise set RequestedSalary to the benchmark. Keep agreed salary unchanged pending a decision or after refusal if the employee stays. |
 | `RaiseService.Refuse()` | Apply the −10 relation change through Relationships once. Use the updated score for one immediate [resignation roll](../Employees.md#refused-raises). On resignation, follow the departure path. Otherwise record LastRaiseRefusedWeek and reduce target mood by 10 for eight weeks. Never reroll during weekly updates or on reload. |
 | `ResignationChance()` | Return `(100 − relationAfterRefusal) × 0.005` as a probability. Multiply by 1.5 for Ambitious. Track refusals and resignations by relation band and trait during balance tests. |
-| `MoodModel.Productivity()` | `100% + (mood − 50) × 0.5` percentage points |
-| `State()` | 0–29 Upset (+1 stress per week), 30–69 Content, 70–100 Happy (−1 stress per week) |
-| `Target()` | 50 + `RoomWindowCount` × 2 (up to +6) + staff room (+5) − 10 per unmet need − 10 overloaded − 10 raise refused in the last 8 weeks + traits + 2 per Staff comfort level |
-| `Step()` | Mood moves up to 5 points a week toward the target |
-| `UnprotectedNeeds()` | At weekly close, filter the office shortage types by the employee’s traits once. Reuse the count for stress (+3), relation (−1) and mood target (−10) per remaining facility. A larger deficit in the same facility adds no extra penalties. |
-| `UpdateStress()` | Include proposed meeting room stress once at weekly close for an affected working lead only. A functional staff room gives −2 weekly stress once alongside +5 target mood. Apply Stress Care to gains only. Clamp stress to 0–100. [Check balance](../Employees.md#stress) with one outstanding shortage. |
+| `MoodModel.Productivity()` | 75% + 0.5 percentage points per point of actual mood. Start at 0 mood. |
+| `State()` | Below 30 Upset (+1 weekly stress), 30 to below 70 Content (0), 70 and above Happy (−1). Keep fractional mood. |
+| `Target()` | Require `RoomEssentialsPresent`. Use `SharedRoomMood` from Offices once. Add up to three windows at +2 each, traits and Staff comfort. Add 5 for a staff room in the full model only. Subtract 10 per unprotected need, 10 for overload and 10 for a recently refused raise. Clamp to 0–100. |
+| `Step()` | Missing essentials force actual and target mood directly to 0. Otherwise move up to 5 toward target once per week, including after repairs. |
+| `UnprotectedNeeds()` | At weekly close, filter the office shortage types by the employee’s traits once. In year one, apply −10 target mood per missing facility after exemptions. In the full model, reuse the count for stress (+3), relation (−1) and mood target (−10) per remaining facility. A larger deficit in the same facility adds no extra penalties. |
+| `UpdateStress()` | Include proposed meeting room stress once at weekly close for an affected working lead only. A functional staff room gives −2 weekly stress once with +5 target mood only in the full model. Apply Stress Care to gains only. Clamp stress to 0–100. [Check balance](../Employees.md#stress) with one outstanding shortage. |
 | `StartBurnoutLeave()` | At 100 stress, suspend workplace effects, work and XP. Pay normal wages. Recover 20 stress weekly with no additional staff room recovery. Return at 30 or lower. |
 | `AgingRules.AnnualSkillLoss()` | Under 55: none; 55–59: 0–1; 60–64: 0–2; 65+: 1–3 points per skill per year, never below 1. Genre expertise is exempt |
 | `RetirementChance()` | Checked six months before each birthday: 55–59 5%, 60–64 15%, 65–69 30%, 70 100%; the employee keeps working during the notice |
@@ -484,7 +488,7 @@ flowchart LR
 
 | Connection | What passes between them |
 | --- | --- |
-| Offices → Employees | Stations for player staff, [capped room window count](../Offices.md#door-and-window-counts), functional staff room, reception and final shortage types. All staff count toward demand. Filter [penalties](../Employees.md#office-needs) by trait at weekly close. |
+| Offices → Employees | Stations for player staff, room essentials and shared room mood scores for the occupied office tier, [capped room window count](../Offices.md#door-and-window-counts), functional staff room, reception and final shortage types. All staff count toward demand. Filter [penalties](../Employees.md#office-needs) by trait at weekly close. |
 | Research → Employees | Recruitment I–III raise posting limits; skill and trait filters unlock separately; Staff comfort adds mood, Stress care cuts stress gain, Editor training adds XP |
 | Prestige → Employees | Current prestige caps the highest tier you can search for |
 | Relationships → Employees | Counteroffers above 50 employee–publisher relation. Apply the editor–mangaka XP multiplier only to work with that partner. |

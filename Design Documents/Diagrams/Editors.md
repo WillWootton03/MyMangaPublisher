@@ -15,8 +15,8 @@ Editors are the employees who find new manga and look after each series. Product
 - **Accepting or declining.**
   - At acceptance, all unknown topics are due in two weeks and any unknown genre in four. The clocks run together.
   - A rival needs an available [qualified editor](../Publishers.md#editor-slot-reservations) and a pitch that meets its quality threshold.
-- **Eight skills plus genre expertise.**
-  - The skills are Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale, Negotiation and Management.
+- **Seven skills plus genre expertise.**
+  - The skills are Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale and Management.
   - Each genre also has an expertise rating from 1 to 100.
 - **Scouting forecasts.** Effective Scouting decides how wide the shown ranges are for hidden mangaka caps and arc fit.
 - **Workload.** An editor has 1–4 manga slots based on level. After the Workaholic allowance, excess assignments reduce production on all assigned titles and add weekly stress.
@@ -105,7 +105,6 @@ classDiagram
     ToughLove
     Nurturer
     Perfectionist
-    SmoothTalker
     LoneWolf
   }
 
@@ -266,7 +265,7 @@ classDiagram
 | `EditorSlotBook` | [Publishers](Publishers.md) | Single owner of rival reservations and available slot counts |
 | `Mangaka`, `ProductionSkill` | Mangaka | Pitch candidates, search filters |
 | `Genre`, `Topic` | Manga | Pitch genre and topics, expertise |
-| `DepartmentSkill` | Employees | The eight Editing skills: Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale, Negotiation, Management |
+| `DepartmentSkill` | Employees | The seven Editing skills: Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale, Management |
 | `PublisherResearch`, `PublisherKnowledge` | [Research](Research.md) | Talent Network level, known genres and topics, known-only filters |
 | `EditingTeam` | [Teams](Teams.md) | Optional lead ID and delegation settings |
 
@@ -302,9 +301,9 @@ All IDs are `Guid` (`System.Guid`). An `Editor` is the editor role of an `Employ
 | `OnEditorUnavailable()` | Follow [team permissions](../Teams.md#delegation). Manual assignment pauses for one notice with reassignment and hiring actions. Tutorial and demo use manual assignment. Delegated assignment never pauses the clock. |
 | `ReassignDelegated()` | Return only the IDs of manga still needing editors after filling open slots. An empty result requires no action. Otherwise recruit if enabled or send a nonblocking notice. |
 | `AutoHire()` | Recheck the team’s vacancies before recruiting to avoid duplicate hires. Assign new hires to uncovered titles. On failure send the same nonblocking notice with reassignment and hiring actions. |
-| `CreateStartingTrio()` | Three editors, each with five Editing skills at 10 and three at 30; all eight skills covered, one skill at 30 on two editors |
+| `CreateStartingTrio()` | Each candidate has four Editing skills at 10 and three at 30. Cover all seven skills at 30. Repeat two distinct strengths on different candidates. |
 | `RollGenreExpertise()` | Use `CandidateGenerator.RollTier()` once. Roll only the main rating within the [inclusive tier ranges](../Editors.md#starting-genre-expertise), from tier 1 (40%, main 10–15, others 5) to tier 5 (3%, main 70–90, others 25). Keep the genre, tier and earned expertise on rehiring. The three World Preview starters use 10 and 5. |
-| Traits | Talent Scout +2 ideas; Tough Love faster mangaka growth, more stress; Nurturer faster stress drop; Perfectionist higher quality, more late chapters; Smooth Talker +5% negotiation discount; Lone Wolf better alone, worse in a team |
+| Traits | Talent Scout +2 ideas; Tough Love faster mangaka growth, more stress; Nurturer faster stress drop; Perfectionist higher quality, more late chapters; Lone Wolf better alone, worse in a team |
 
 ---
 
@@ -331,7 +330,7 @@ flowchart LR
   subgraph OUT["Reads from Editors"]
     direction TB
     EMPO["<b>Employees</b><br/>completed work for skill XP"]
-    CON["<b>Contracts</b><br/>accepted pitch, Negotiation"]
+    CON["<b>Contracts</b><br/>studio and mangaka agree on terms"]
     CQ["<b>Chapter Quality</b><br/>level, expertise and overload"]
     MANO["<b>Manga</b><br/>editor assignment, vacancy pauses"]
     ARC["<b>Story Arcs</b><br/>fit estimates"]
@@ -378,7 +377,7 @@ flowchart LR
 | Connection | What passes between them |
 | --- | --- |
 | Employees → Editors | An editor is an employee; level sets slots; mood scales effectiveness; burnout leave makes the editor unavailable |
-| Editors → Employees | Report [work performed](../Employees.md#task-based-skill-xp) once per presented pitch (even if declined), negotiation, completed chapter and active support week per mangaka. Employees applies departmental XP. Skip extra ideas, individual offer rounds and fully paused weeks. Keep [genre XP](../Employees.md#genre-expertise-xp) separate on publication. |
+| Editors → Employees | Report [work performed](../Employees.md#task-based-skill-xp) once per presented pitch (even if declined), completed chapter and active support week per mangaka. Employees applies departmental XP. Skip extra ideas, individual offer rounds and fully paused weeks. Keep [genre XP](../Employees.md#genre-expertise-xp) separate on publication. |
 | Teams → Editors | The team’s lead ID determines senior editor status. Delegated assignment and auto-hiring are separate settings. |
 | Mangaka → Editors | Available mangaka become ideas; a salaried mangaka between series with stress below 20 goes first |
 | Research → Editors | Research supplies known pools, the secondary topic unlock and known-only filters. Talent Network can improve the candidate pool. Workload planning cuts overload penalties |
@@ -386,7 +385,7 @@ flowchart LR
 | Publishers → Editors | Rival reservations count as filled slots; rival prestige sets the bar for declined pitches |
 | Game Modes → Editors | The starting choice of three editors; the scripted Superhero pitch bypasses the monthly roll, topic filters and comparison once |
 | Calendar → Editors | Pitch rolls happen once a month |
-| Editors → Contracts | Reuse active salary coverage for an accepted pitch. Otherwise open negotiation if eligible. Negotiation lowers price and narrows estimates. Smooth Talker affects price only. |
+| Editors → Contracts | Reserve the production slot and check active salary coverage. The studio handles any new agreement directly with the mangaka. |
 | Editors → Chapter Quality | Level sets usable ticks. Matching genre expertise adds 0.4 percentage points per level from neutral 50, bounded to ±20%. Subtract overload once. |
 | Editors → Mangaka | Ideation and Encouragement add 0.05 per skill level to their respective recovery ticks. Scheduling scales new work stress. |
 | Editors → Manga | Editor assignment; a vacancy pauses uncovered titles and the paused-manga alert applies |

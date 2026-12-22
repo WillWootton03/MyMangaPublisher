@@ -136,7 +136,7 @@ flowchart TB
   RP --> AI["Close player production<br/>RivalSeriesSimulator.CloseWeek once"]
   AI --> R["Use saved scores for due releases<br/>then check missed slots"]
   R --> EXP["Close due running campaigns, even without releases"]
-  EXP --> NEED["Check shortages once per player office"]
+  EXP --> NEED["Check room essentials and shared scores<br/>Resolve office needs once"]
   NEED --> H["Settle staff and mangaka state, support XP and recovery"]
   H --> E["Weekly triggers use remaining event slots"]
   E --> BIDS["Resolve due advance bids once before expiry"]
@@ -261,7 +261,7 @@ See [work by system](../Calendar%20and%20Simulation.md#work-by-system) for actio
 | --- | --- | --- |
 | Work step | Active player titles and staffed projects | No inactive jobs or historical chapter scans. Each player title runs on ticks 1 through its budget (8–12). Skip later actions and series rolls. Save action, event count and title cursor. |
 | Weekly dispatch | Recurring groups and jobs due in this phase | Compare eligible and visited counts. Record replaced and discarded jobs. Test a postponed release spanning December. |
-| [Weekly office check](../Employees.md#office-needs) | Final headcount and capacity per office, then eligible staff | Twelve work ticks and repeated edits produce one check at weekly close. A repaired shortage costs nothing. A persistent shortage applies once, even in December week 4 or after reload. |
+| [Weekly office check](../Employees.md#office-needs) | Room essentials and shared scores, then facility presence in year one or full capacity later | Twelve work ticks and repeated edits produce one check at weekly close. A repaired shortage costs nothing. A persistent shortage applies once, even in December week 4 or after reload. |
 | Player decision or reload | Unfinished phase and pending decision only | No duplicate payment, award, random roll or recovery tick. Delegated choices proceed without a manual pause. |
 | December week 4 | Monthly title completing an arc | Verify one release, one monthly close and one Best Arc entry before annual reset. Reload at the ceremony and confirm identical results. Repeat with a January delay and check the new year only. |
 | Closing week | Applicable monthly, annual and decade work | Time the combined close and each phase. Use the [largest boundary’s limit](../Performance.md#timing-targets) once. Verify the [reports](../Calendar%20and%20Simulation.md#reports). |

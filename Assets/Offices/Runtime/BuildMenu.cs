@@ -31,6 +31,7 @@ namespace MyMangaPublisher.Offices
         public Rect R(float x, float y, float w, float h) =>
             new Rect(Left + x * Scale, Top + y * Scale, w * Scale, h * Scale);
 
+        public Rect FinishPanel => new(Width-376*Scale, Top-335*Scale, 360*Scale, 323*Scale);
         public Rect Dock => R(0, 0, 1088, DockHeight);
 
         // Keep the closed controls anchored to the bottom as the expanded menu changes size.
@@ -50,10 +51,10 @@ namespace MyMangaPublisher.Offices
 
     internal sealed partial class BuildMenu
     {
-        enum Section { Furnish, Structure, Finishes }
+        enum Section { Furnish, Rooms, Structure, Tools, Finishes }
         enum Popup { None, Room, Type, Era, Variant, Style }
-        static readonly string[] Tabs = { "FURNISH", "ROOMS", "FINISHES" };
-        static readonly Icon[] TabIcons = { Icon.Chair, Icon.Room, Icon.Roller };
+        static readonly string[] Tabs = { "Furnish", "Rooms", "Structure", "Tools", "Finishes" };
+        static readonly Icon[] TabIcons = { Icon.Chair, Icon.Room, Icon.Walls, Icon.Hammer, Icon.Roller };
         static readonly Color Shade = new Color(0,0,0,.32f);
         readonly OfficeGridPreview office;
         readonly BuildCatalogue catalogue;
@@ -62,6 +63,7 @@ namespace MyMangaPublisher.Offices
         readonly Dictionary<BuildCatalogue.Entry, int> choices = new Dictionary<BuildCatalogue.Entry, int>();
         BuildMenuSkin skin;
         BuildDecade era;
+        internal Font BuildFont => skin?.BuildFont;
         Section tab;
         Popup popup;
         int page, previousPage = -1;
@@ -97,7 +99,40 @@ namespace MyMangaPublisher.Offices
             return GUI.Button(r, GUIContent.none, GUIStyle.none);
         }
 
-        readonly List<BuildCatalogue.Entry> structure = new();
+        readonly List<BuildCatalogue.Entry> roomCards, structure, tools;
+
+        internal static List<BuildCatalogue.Entry> RoomCards(BuildCatalogue catalogue)
+        {
+            BuildCatalogue.Entry Room(BuildRoom type, string label, string example)
+            {
+                var item = System.Array.Find(catalogue.items, row => row.label == example);
+                return new BuildCatalogue.Entry {
+                    tool = BuildTool.Room, rooms = type, label = label, thumbnail = item?.ThumbnailAt(0) ?? -1
+                };
+            }
+            return new List<BuildCatalogue.Entry> {
+                Room(BuildRoom.Office, "Office", "Office desk"),
+                Room(BuildRoom.Research, "Research", "Computer"),
+                Room(BuildRoom.Kitchen, "Kitchen", "Fridge"),
+                Room(BuildRoom.Bathroom, "Bathroom", "Bathroom sink")
+            };
+        }
+
+        internal static List<BuildCatalogue.Entry> StructureCards(BuildCatalogue catalogue)
+        {
+            return new List<BuildCatalogue.Entry> {
+                System.Array.Find(catalogue.structure,e => e.tool == BuildTool.Door),
+                System.Array.Find(catalogue.structure,e => e.tool == BuildTool.Window),
+                System.Array.Find(catalogue.structure,e => e.tool == BuildTool.Archway)
+            };
+        }
+
+        internal static List<BuildCatalogue.Entry> ToolCards(BuildCatalogue catalogue) =>
+            new() {
+                System.Array.Find(catalogue.structure,e => e.tool == BuildTool.Move),
+                new BuildCatalogue.Entry { tool = BuildTool.Wall, label = "Wall", thumbnail = -1 },
+                new BuildCatalogue.Entry { tool = BuildTool.RemoveRoom, label = "Remove room", thumbnail = -1 }
+            };
 
         public GameObject ResolveModel(string id) =>
             TryGetDecor(id, out var row) ? row.entry.ModelAt(row.choice) : null;
@@ -106,32 +141,15 @@ namespace MyMangaPublisher.Offices
         {
             this.office = office;
             catalogue = Resources.Load<BuildCatalogue>("BuildCatalogue");
-            // Share each card and its selected row across Structure and Furnish search.
-            string[] examples = { null, "Office desk", "Computer", "Meeting table", "Sofa", "Fridge",
-                "Dining table", "Bathroom sink", "Bookshelf", "Reception desk" };
-            foreach (var entry in catalogue.structure)
-            {
-                if (entry.tool != BuildTool.Room) { structure.Add(entry); continue; }
-                for (int i = 1; i < BuildFilter.Rooms.Length; i++)
-                {
-                    var example = System.Array.Find(catalogue.items, item => item.label == examples[i]);
-                    var room = new BuildCatalogue.Entry {
-                        label = BuildFilter.Rooms[i], tool = BuildTool.Room, thumbnail = example?.ThumbnailAt(0) ?? -1,
-                        rooms = (BuildRoom)(1 << (i - 1)), price = entry.price
-                    };
-                    structure.Add(room);
-                    prices.Add(room, Price(room));
-                }
-            }
+            roomCards = RoomCards(catalogue);
+            structure = StructureCards(catalogue);
+            tools = ToolCards(catalogue);
+            // Keep the original opening cards in Furnish so appearance choices are shared.
             var searchable = new List<BuildCatalogue.Entry>(catalogue.items);
             if (office.Building.Count == 1) searchable.RemoveAll(item => item.propKind == FurnitureKind.Stairs);
-            foreach (var item in searchable)
-                if (item.category == BuildCategory.Architecture) structure.Add(item);
-            foreach (var item in searchable)
-                if (item.alsoArchitecture) structure.Add(item);
             foreach (var item in catalogue.structure)
                 if (item.IsOpening) searchable.Add(item);
-                else prices.Add(item, Price(item));
+            foreach (var item in tools) prices.Add(item, Price(item));
             filter = new BuildFilter(searchable.ToArray());
             foreach (var item in searchable)
             {
@@ -165,7 +183,7 @@ namespace MyMangaPublisher.Offices
         string Price(BuildCatalogue.Entry entry)
         {
             if (entry.tool == BuildTool.Move) return "Tool";
-            if (entry.tool == BuildTool.Room) return "$" + TileGrid.RoomTilePrice + " per tile";
+            if (entry.tool == BuildTool.Wall) return "$" + TileGrid.WallPrice + " per edge";
             var amount = office.Price(entry.tool) ?? entry.price;
             return amount < 0 ? "TBD" : "$" + amount;
         }
@@ -178,6 +196,11 @@ namespace MyMangaPublisher.Offices
 
         public bool Dismiss()
         {
+            if (tab == Section.Finishes && office.Picker?.Open == true)
+            {
+                office.Picker.Open = false;
+                return true;
+            }
             if (popup == Popup.None && preview == null) return false;
             popup = Popup.None;
             preview = null;
@@ -201,13 +224,20 @@ namespace MyMangaPublisher.Offices
             Dismiss();
             if (tool == BuildTool.Floor || tool == BuildTool.WallPaint) tab = Section.Finishes;
             else if (tool == BuildTool.Desk || tool == BuildTool.Chair || tool == BuildTool.Computer) Reset();
-            else tab = Section.Structure;
+            else if (tool is BuildTool.Move or BuildTool.Wall or BuildTool.RemoveRoom) tab = Section.Tools;
+            else tab = tool == BuildTool.Room ? Section.Rooms : Section.Structure;
             previousPage = -1;
             page = 0;
             office.Activate(tool);
         }
 
-        IReadOnlyList<BuildCatalogue.Entry> Entries => tab == Section.Structure ? structure : filter.Results;
+        IReadOnlyList<BuildCatalogue.Entry> Entries => tab switch
+        {
+            Section.Rooms => roomCards,
+            Section.Structure => structure,
+            Section.Tools => tools,
+            _ => filter.Results
+        };
         int PageCount => layout.Columns == 0 ? 1 : Mathf.Max(1, (Entries.Count + layout.Columns - 1) / layout.Columns);
         int[] Counts => popup == Popup.Room ? filter.RoomCounts : filter.TypeCounts;
         Rect DropRect()
@@ -224,6 +254,7 @@ namespace MyMangaPublisher.Offices
             var bounds = new BuildMenuLayout(Screen.width, Screen.height, office.BuildMenuOpen);
             var point = new Vector2(mouse.x, Screen.height - mouse.y);
             if (bounds.Clock.Contains(point)) return true;
+            if (office.BuildMenuOpen && office.DisplayedRoom!=null && RoomPanel(bounds).Contains(point)) return true;
             if (!office.BuildMenuOpen)
             {
                 if (office.DebugMode && bounds.NextBackground.Contains(point)) return true;
@@ -232,9 +263,7 @@ namespace MyMangaPublisher.Offices
             else if (bounds.History(0).Contains(point) || bounds.History(1).Contains(point)) return true;
             if (office.Sound?.HasMusic == true && PlayerBounds(bounds).Contains(point)) return true;
             if (!office.BuildMenuOpen) return false;
-            if (office.Picker?.Open == false)
-                return bounds.Footer(421,7,196,43).Contains(point) || bounds.Footer(628,7,138,43).Contains(point)
-                    || bounds.Walls.Contains(point) || bounds.CloseWalls.Contains(point);
+            if (tab == Section.Finishes && office.Picker?.Open == true && bounds.FinishPanel.Contains(point)) return true;
             // The first outside click dismisses the menu without also placing the current brush.
             if (popup != Popup.None) return true;
             return bounds.Dock.Contains(point) || (preview != null && bounds.R(673,-45,415,43).Contains(point));
@@ -242,7 +271,7 @@ namespace MyMangaPublisher.Offices
 
         public void ChangePage(int step)
         {
-            if (tab != Section.Furnish || PageCount <= 1 || popup != Popup.None) return;
+            if (tab == Section.Finishes || PageCount <= 1 || popup != Popup.None) return;
             int next = Mathf.Clamp(page + step, 0, PageCount - 1);
             if (next == page) return;
             office.Activate(BuildTool.Move);
@@ -301,14 +330,12 @@ namespace MyMangaPublisher.Offices
                 DrawClosed();
                 return;
             }
-            if (popup == Popup.None) DrawToolHint(readout, hint);
-            if (office.Picker?.Open == false)
+            if (popup == Popup.None)
             {
-                DrawCloseWalls(layout.CloseWalls);
-                DrawWalls(layout.Walls);
-                if (Utility(layout.Footer(421,7,196,43),Icon.Roller,"Show finishes")) office.Picker.Open = true;
-                if (Utility(layout.Footer(628,7,138,43),Icon.Close,"B  Close")) office.ToggleBuildMenu();
-                return;
+                if (office.DebugMode && office.ActiveTool != BuildTool.Room && office.ActiveTool != BuildTool.RemoveRoom &&
+                    office.ActiveTool != BuildTool.Move && tab != Section.Finishes)
+                    DrawToolHint(readout, hint);
+                if (office.DisplayedRoom is RoomInspection room) DrawRoomPanel(room);
             }
             if (popup != Popup.None && Event.current.type == EventType.MouseDown &&
                 !Hot(DropRect()) && !Hot(R(ChoosingStyle ? 224 : 420,47,ChoosingStyle ? 648 : 452,44)))
@@ -355,7 +382,7 @@ namespace MyMangaPublisher.Offices
         {
             // Keep placement costs and instructions beside the active tool, off the office HUD.
             if (string.IsNullOrEmpty(hint)) return;
-            var panel = office.Picker?.Open == false ? layout.Footer(208,-54,672,52) : R(0,-57,662,52);
+            var panel = R(0,-63,662,52);
             Box(panel,skin.Tab,skin.Radius*S);
             skin.Text(new Rect(panel.x+10*S,panel.y+3*S,panel.width-20*S,22*S),readout,15*S,skin.Head,true);
             skin.Text(new Rect(panel.x+10*S,panel.y+25*S,panel.width-20*S,23*S),hint,14*S,skin.Trim,true);
@@ -400,28 +427,87 @@ namespace MyMangaPublisher.Offices
 
         void TabsAndTools()
         {
-            for (int i = 2; i >= 0; i--)
+            for (int i=0;i<Tabs.Length;i++)
             {
-                bool active = tab == (Section)i;
-                float x = i == 0 ? 0 : i == 1 ? 137 : 293;
-                float width = i == 1 ? 168 : 149;
-                var r = R(x,active ? 0 : 4,width,active ? 35 : 31);
+                var section = (Section)i;
+                bool active = tab == section;
+                float x = i*140;
+                var r = R(x,active ? -5 : 0,137,active ? 40 : 35);
                 var ink = skin.TabFace(r,active,Hot(r));
-                skin.Symbol(R(x+15,10,18,18),TabIcons[i],ink);
-                skin.Text(R(x+38,3,width-55,32),Tabs[i],16*S,ink,true);
-                if (Click(r) && !active)
+                skin.Symbol(R(x+12,8,19,19),TabIcons[i],ink);
+                skin.BuildText(R(x+40,2,93,30),Tabs[i],16*S,ink,TextAnchor.MiddleLeft);
+                if (!Click(r)) continue;
+                if (active && tab==Section.Finishes)
                 {
-                    Dismiss();
-                    tab = (Section)i;
-                    previousPage = -1;
-                    page = 0;
-                    office.Activate(tab == Section.Finishes ? BuildTool.Floor : BuildTool.Move);
+                    if (office.Picker == null) ChooseBrush(false);
+                    else office.Picker.Open = !office.Picker.Open;
+                    continue;
                 }
+                if (active) continue;
+                Dismiss();
+                tab = section;
+                previousPage = -1;
+                page = 0;
+                office.Activate(section switch {
+                    Section.Rooms => BuildTool.Room,
+                    Section.Structure => BuildTool.Door,
+                    Section.Finishes => BuildTool.Floor,
+                    _ => BuildTool.Move
+                });
             }
-            if (Utility(R(601,0,98,31),Icon.Move,"Move")) { Dismiss(); office.Activate(BuildTool.Move); }
-            if (Utility(R(704,0,119,31),Icon.Rotate,"R  Rotate",office.CanRotate)) office.Rotate();
+            if (Utility(R(705,0,118,31),Icon.Rotate,"R  Rotate",office.CanRotate)) office.Rotate();
             DrawCloseWalls(R(828,0,122,31));
             DrawWalls(R(955,0,133,31));
+        }
+
+        void Shortcuts()
+        {
+            float x = 1010;
+            void Key(string key,string action,float width)
+            {
+                float w = Mathf.Max(27, key.Length * 7 + 13);
+                x -= w + width;
+                var keyRect = R(x,54,w,27);
+                FramedBox(keyRect,skin.Trim,skin.Tab,1*S,4*S);
+                skin.BuildText(keyRect,key,13*S,skin.Trim);
+                skin.BuildText(R(x+w+7,49,width-9,37),action,14*S,skin.Head,TextAnchor.MiddleLeft,false);
+                x -= 12;
+            }
+            if (tab == Section.Rooms)
+            {
+                Key("Y","Remove tool",90);
+                Key("Del","Delete selected",113);
+                Key("Ctrl + click","Remove",66);
+                Key("Shift + click","Fill",36);
+                Key("Drag","Draw or expand",114);
+            }
+            else if (tab == Section.Structure)
+            {
+                Key("Shift + click","Remove",70);
+                Key("Click","Place on wall",110);
+            }
+            else if (tab == Section.Finishes)
+            {
+                Key("Alt","Restore",70);
+                Key("Shift + click","Fill",40);
+                Key(office.Picker?.Walls == true ? "Click" : "Drag",office.Picker?.Walls == true ? "Paint wall" : "Paint floor",85);
+            }
+            else if (office.ActiveTool == BuildTool.Wall)
+            {
+                Key("Shift + drag","Erase walls",95);
+                Key("Diagonal","Rectangle",88);
+                Key("Drag","Straight wall",104);
+            }
+            else if (office.ActiveTool == BuildTool.RemoveRoom)
+            {
+                Key("Ctrl + Z","Undo",50);
+                Key("Click","Remove room and keep furnishings",253);
+            }
+            else
+            {
+                Key("Shift + click","Remove item",102);
+                Key("Drag","Move furniture",117);
+            }
         }
 
         const string SearchName = "OfficeBuildSearch";
@@ -502,26 +588,16 @@ namespace MyMangaPublisher.Offices
             Box(R(23,49,39,39),skin.Trim,20*S);
             Box(R(25,51,35,35),skin.PaperStyle ? skin.Accent : skin.Tab,18*S);
             skin.Symbol(R(31,57,23,23),Icon.Nib,skin.Head);
-            skin.Text(R(73,42,150,52),HasSelection ? "Selected" : "Build Menu",28*S,skin.Head,false,TextAnchor.MiddleLeft);
+            skin.BuildText(R(73,42,145,52),HasSelection ? "Selected" : Tabs[(int)tab],22*S,skin.Head,TextAnchor.MiddleLeft);
             var entry = selectedCard ?? office.SelectedDecor;
             if (entry != null && entry.HasVariants) AppearanceFields(entry);
             else if (tab == Section.Furnish) SearchBox();
-            else
-            {
-                for (int i = 0; i < 2; i++)
-                {
-                    Box(R(232,67+3*i,74,1),skin.Trim);
-                    Box(R(329,67+3*i,74,1),skin.Trim);
-                }
-                skin.Text(R(308,57,20,22),"Ã¢â€”â€ ",11*S,skin.Trim,true);
-            }
+            else Shortcuts();
             if (tab == Section.Furnish && entry?.HasVariants != true)
             {
                 Selector(420,Popup.Room,Icon.Room,"ROOM TYPE",BuildFilter.Rooms[filter.RoomIndex]);
                 Selector(651,Popup.Type,Icon.Box,"ITEM TYPE",BuildFilter.Categories[(int)filter.Type]);
             }
-            if (tab == Section.Structure && entry?.HasVariants != true)
-                skin.Text(R(430,45,430,46),"Rooms & architecture",18*S,skin.Head,false,TextAnchor.MiddleRight);
             if (tab != Section.Finishes && PageCount > 1)
             {
                 page = Mathf.Min(page, PageCount-1);
@@ -640,7 +716,8 @@ namespace MyMangaPublisher.Offices
 
         void DrawPage(int number, bool interactive)
         {
-            float step = 1062f / layout.Columns;
+            bool fixedRow = tab is Section.Rooms or Section.Structure or Section.Tools;
+            float step = 1062f / (fixedRow ? Entries.Count : layout.Columns);
             int first = number * layout.Columns;
             for (int n=0; n<layout.Columns && first+n<Entries.Count; n++)
             {
@@ -654,16 +731,47 @@ namespace MyMangaPublisher.Offices
                     office.ActiveTool == entry.tool && preview == null &&
                     (entry.tool != BuildTool.Room || entry.rooms == office.SelectedRoomType);
                 skin.CardFace(tile,Hot(tile),selected);
-                var art = R(x+step/2-34,102,68,53);
-                if (entry.HasVariants) skin.Thumbnail(art,entry.variants[choice].thumbnail);
-                else if (entry.thumbnail >= 0) skin.Thumbnail(art,entry.thumbnail);
-                else skin.Symbol(R(x+step/2-20,109,40,40),entry.tool == BuildTool.Room ? Icon.Room : Icon.Move,skin.Ink);
-                skin.Text(R(x+6,153,step-12,21),entry.DisplayName,15*S,skin.Ink);
-                if (entry.HasVariants && Hot(tile))
-                    skin.Text(R(x+6,172,step-12,20),"View options",13*S,skin.Accent,true);
-                else if (decor && Hot(tile))
-                    skin.Text(R(x+6,172,step-12,20),entry.PlacementAt(choice),13*S,skin.Accent,true);
-                else skin.Text(R(x+6,172,step-12,20),prices[entry],15*S,skin.Accent,true);
+                bool isRoom = entry.tool == BuildTool.Room;
+                if (fixedRow)
+                {
+                    float left = x + (isRoom ? 33 : 53);
+                    string description = entry.tool switch {
+                        BuildTool.Move => "Drag furniture",
+                        BuildTool.RemoveRoom => "Y   ·   Keep furniture",
+                        BuildTool.Wall => prices[entry] + "   ·   Drag to build",
+                        BuildTool.Door => "Interior wall   ·   " + prices[entry],
+                        BuildTool.Window => "Exterior wall   ·   " + prices[entry],
+                        BuildTool.Archway => "Open passage   ·   " + prices[entry],
+                        _ => null
+                    };
+                    var ink = entry.tool == BuildTool.RemoveRoom ? skin.Accent : skin.Ink;
+                    if (entry.ThumbnailAt(choice) >= 0)
+                        skin.Thumbnail(R(left,111,75,69),entry.ThumbnailAt(choice));
+                    else
+                    {
+                        Box(R(left+7,115,60,60),skin.Hover,30*S);
+                        if (entry.tool == BuildTool.RemoveRoom)
+                        {
+                            Box(R(left+23,135,28,3),ink);
+                            Box(R(left+32,131,10,4),ink);
+                            Box(R(left+26,140,22,20),ink,2*S);
+                            for (int j=0;j<3;j++) Box(R(left+31+j*5,143,2,13),skin.Hover);
+                        }
+                        else skin.Symbol(R(left+17,125,40,40),entry.tool==BuildTool.Wall ? Icon.Walls : Icon.Move,ink);
+                    }
+                    float space = step - (left-x) - 108;
+                    skin.BuildText(R(left+90,isRoom ? 127 : 115,space,35),entry.DisplayName,19*S,ink,TextAnchor.MiddleLeft);
+                    if (!isRoom) skin.BuildText(R(left+90,150,space,23),description,14*S,ink,TextAnchor.MiddleLeft,false);
+                }
+                else
+                {
+                    var art = R(x+step/2-34,102,68,53);
+                    if (entry.ThumbnailAt(choice) >= 0) skin.Thumbnail(art,entry.ThumbnailAt(choice));
+                    skin.BuildText(R(x+6,153,step-12,21),entry.DisplayName,15*S,skin.Ink);
+                    string detail = Hot(tile) && entry.HasVariants ? "View options" :
+                        Hot(tile) && decor ? entry.PlacementAt(choice) : prices[entry];
+                    skin.BuildText(R(x+6,172,step-12,20),detail,14*S,skin.Accent);
+                }
                 if (locked || selected)
                 {
                     var badge = R(x+step-24,99,20,20);
@@ -711,63 +819,100 @@ namespace MyMangaPublisher.Offices
             }
         }
 
+        // Both brushes keep their pattern and tint when the palette closes.
+        void ChooseBrush(bool walls)
+        {
+            if (office.Picker == null || office.Picker.Walls != walls)
+                office.Activate(walls ? BuildTool.WallPaint : BuildTool.Floor);
+            office.Picker.Open = true;
+        }
+
         void Finishes()
         {
-            // Floor and wall brushes keep their own material and colour when switching tools.
             var picker = office.Picker;
-            if (picker == null)
+            for (int i=0; i<2; i++)
             {
-                if (Utility(R(420,48,160,40),Icon.Room,"Floors")) office.Activate(BuildTool.Floor);
-                if (Utility(R(587,48,160,40),Icon.Roller,"Wall paint")) office.Activate(BuildTool.WallPaint);
-                skin.Text(Card(13,1062),"Choose a finish to start painting",18*S,skin.Ink);
-                return;
+                bool walls = i == 1;
+                var brush = office.FinishBrush(walls);
+                bool active = picker == brush;
+                float x = 16+i*531;
+                var tile = Card(x,524);
+                skin.CardFace(tile,Hot(tile),active);
+                Sample(R(x+130,115,68,60),brush,brush.Finish.Pattern-1);
+                skin.BuildText(R(x+216,115,266,34),walls ? "Walls" : "Flooring",20*S,skin.Ink,TextAnchor.MiddleLeft);
+                skin.BuildText(R(x+216,147,266,22),brush.PatternName,14*S,skin.Ink,TextAnchor.MiddleLeft,false);
+                skin.Symbol(R(x+483,137,18,18),Icon.Up,skin.Ink);
+                if (Click(tile)) ChooseBrush(walls);
             }
+
+            picker = office.Picker;
+            if (picker?.Open != true) return;
+            var panel = layout.FinishPanel;
+            Rect At(float x,float y,float w,float h) => new(panel.x+x*S,panel.y+y*S,w*S,h*S);
+            FramedBox(panel,skin.Edge,skin.Paper,2*S,skin.Radius*S);
+            Box(At(2,2,356,38),skin.Tab,skin.Radius*S);
+            skin.Symbol(At(13,10,20,20),Icon.Roller,skin.Trim);
+            skin.BuildText(At(44,4,235,32),"Choose a finish",18*S,skin.Head,TextAnchor.MiddleLeft);
+            var close = At(318,4,34,34);
+            skin.Symbol(Inset(close,9*S),Icon.Close,skin.Head);
+            if (Click(close)) { picker.Open=false; return; }
+            for (int i=0;i<2;i++)
+            {
+                var option = At(13+169*i,49,164,30);
+                bool active = picker.Walls == (i==1);
+                skin.CardFace(option,Hot(option),active,true);
+                skin.BuildText(option,i==0 ? "Flooring" : "Walls",15*S,skin.Ink);
+                if (Click(option)) ChooseBrush(i==1);
+            }
+            picker = office.Picker;
             var palette = picker.Palette;
             var before = picker.Finish;
-            int groups = palette.categories.Length;
-            float width = 344f/(groups+1);
-            for (int i=0;i<=groups;i++)
+            if (!picker.Walls)
             {
-                var r=R(420+width*i,51,width-5,34);
-                bool active=picker.Walls ? i==groups : picker.Group==i;
-                if (active) skin.Primary(r,Hot(r));
-                else skin.CardFace(r,Hot(r),false,true);
-                skin.Text(Inset(r,2*S), i==groups ? "Walls" : palette.categories[i],14*S,
-                    active ? skin.AccentText : skin.Ink);
-                if (!Click(r)) continue;
-                if (picker.Walls != (i==groups)) office.Activate(i==groups ? BuildTool.WallPaint : BuildTool.Floor);
-                picker = office.Picker;
-                if (!picker.Walls && picker.Group != i) picker.SelectPattern(i*palette.PatternsPerCategory);
+                float width=336f/palette.categories.Length;
+                for (int i=0;i<palette.categories.Length;i++)
+                {
+                    var group=At(13+i*width,85,width-4,26);
+                    skin.CardFace(group,Hot(group),picker.Group==i,true);
+                    skin.BuildText(group,palette.categories[i],13*S,skin.Ink);
+                    if (Click(group) && picker.Group!=i) picker.SelectPattern(i*palette.PatternsPerCategory);
+                }
             }
-            int first = picker.Walls ? 0 : picker.Group*palette.PatternsPerCategory;
-            int count = picker.Walls ? palette.walls.Length : palette.PatternsPerCategory;
+            else skin.BuildText(At(13,85,325,26),"Paint a wall face or Shift-click a room",14*S,skin.Ink);
             var patterns = picker.Walls ? palette.walls : palette.patterns;
-            float pitch = 1062f/count;
+            int first = picker.Walls ? 0 : picker.Group*palette.PatternsPerCategory;
+            int count = picker.Walls ? patterns.Length : palette.PatternsPerCategory;
             for (int i=0;i<count;i++)
             {
-                float x=16+i*pitch;
+                float x=13+i%3*112, y=119+i/3*74;
+                var option=At(x,y,108,70);
                 int index=first+i;
-                var tile=Card(x,pitch-7);
-                var material=patterns[index].material;
-                skin.CardFace(tile,Hot(tile),index+1==picker.Finish.Pattern);
-                var tint=picker.Finish.Color != 0 ? palette.colors[picker.Finish.Color].color :
-                    picker.Walls ? material.color : Color.white;
-                if (Event.current.type == EventType.Repaint)
-                    GUI.DrawTexture(R(x+8,105,pitch-23,56),material.mainTexture,ScaleMode.ScaleAndCrop,false,0,tint,0,2);
-                skin.Text(R(x+6,162,pitch-19,29),patterns[index].label,15*S,skin.Ink);
-                if (Click(tile)) picker.SelectPattern(index);
+                skin.CardFace(option,Hot(option),index+1==picker.Finish.Pattern);
+                Sample(At(x+5,y+5,98,38),picker,index);
+                skin.BuildText(At(x+3,y+44,102,22),patterns[index].label,13*S,skin.Ink);
+                if (Click(option)) picker.SelectPattern(index);
             }
-            float step = 247f/palette.colors.Length;
-            for (int i=0; i<palette.colors.Length; i++)
+            float step = 336f/palette.colors.Length;
+            for (int i=0;i<palette.colors.Length;i++)
             {
-                var r=R(772+i*step,46,step-6,27);
-                Box(r,Hot(r) || picker.Finish.Color==i ? skin.Trim : skin.Tab,4*S);
+                var r=At(13+i*step,270,step-5,26);
+                Box(r,Hot(r) || picker.Finish.Color==i ? skin.Accent : skin.Edge,4*S);
                 Box(Inset(r,3*S),i==0 ? Color.white : palette.colors[i].color,2*S);
-                if (i==0) skin.Text(r,"Ãƒâ€”",19*S,new Color32(171,52,35,255));
+                if (i==0) skin.BuildText(r,"×",18*S,Color.black);
                 if (Click(r)) picker.SelectColor(i);
             }
-            skin.Text(R(772,74,240,19),picker.ColorName,14*S,skin.Head,true);
+            skin.BuildText(At(14,298,332,22),picker.ColorName,14*S,skin.Ink);
             if (!before.Matches(picker.Finish)) office.BrushChanged();
+        }
+
+        static void Sample(Rect r, FloorPicker picker, int index)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var palette = picker.Palette;
+            var material = (picker.Walls ? palette.walls : palette.patterns)[index].material;
+            var tint = picker.Finish.Color != 0 ? palette.colors[picker.Finish.Color].color :
+                picker.Walls ? material.color : Color.white;
+            GUI.DrawTexture(r,material.mainTexture,ScaleMode.ScaleAndCrop,false,0,tint,0,3);
         }
     }
 }

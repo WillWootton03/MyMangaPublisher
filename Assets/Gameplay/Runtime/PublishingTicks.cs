@@ -97,10 +97,10 @@ namespace MyMangaPublisher.Gameplay
                     t.hitBurnout |= artist.stress>=100;
                     break;
                 case TickAction.Motivation:
-                    artist.motivation=Math.Min(100,artist.motivation+ChapterProduction.MoodRecovery(editor.Rating(Skill.Encouragement)));
+                    artist.motivation=Math.Min(100,artist.motivation+ChapterProduction.MoodRecovery(editor.Effective(Skill.Encouragement)));
                     break;
                 case TickAction.Inspiration:
-                    artist.inspiration=Math.Min(100,artist.inspiration+ChapterProduction.MoodRecovery(editor.Rating(Skill.Ideation)));
+                    artist.inspiration=Math.Min(100,artist.inspiration+ChapterProduction.MoodRecovery(editor.Effective(Skill.Ideation)));
                     break;
                 case TickAction.Stress:
                     artist.stress=Math.Max(0,artist.stress-ChapterProduction.StressRecovery);

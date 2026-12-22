@@ -10,7 +10,7 @@ namespace MyMangaPublisher.Offices
         readonly TileGrid grid;
         readonly Dictionary<Vector2Int, Vector2Int> previous = new();
         readonly List<Vector2Int> tiles = new();
-        internal readonly HashSet<FloorRoom> Rooms = new();
+        internal bool CanReach(Vector2Int tile) => previous.ContainsKey(tile);
         internal readonly Vector2Int Entry;
 
         internal OfficeRoutes(TileGrid grid)
@@ -25,7 +25,6 @@ namespace MyMangaPublisher.Offices
             for (int i = 0; i < tiles.Count; i++)
             {
                 var tile = tiles[i];
-                Rooms.Add(grid.RoomAt(tile));
                 Visit(tile, Vector2Int.right);
                 Visit(tile, Vector2Int.left);
                 Visit(tile, Vector2Int.up);

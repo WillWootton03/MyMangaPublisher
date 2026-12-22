@@ -58,7 +58,7 @@ namespace MyMangaPublisher.Gameplay
             Math.Max(0,assigned-editor.PenaltyFreeSlots);
 
         public const float StressRecovery = 2;
-        public static float MoodRecovery(int supportSkill) => 2+.05f*supportSkill;
+        public static float MoodRecovery(float supportSkill) => 2+.05f*supportSkill;
 
         public static double OverloadPenalty(int overload) => Math.Min(.50,.025*overload*(overload+1));
 
@@ -108,7 +108,7 @@ namespace MyMangaPublisher.Gameplay
 
         public static float StressGain(Mangaka artist, Employee editor, Genre genre)
         {
-            int delta = editor.Rating(Skill.Scheduling)-50;
+            float delta = editor.Effective(Skill.Scheduling)-50;
             float amount = 1-delta*(delta<0 ? .002f : .004f);
             amount *= 1-.0015f*artist.expertise[(int)genre];
             if (artist.Has("Iron Will")) amount *= .75f;
@@ -126,7 +126,7 @@ namespace MyMangaPublisher.Gameplay
         {
             double preference = genre==artist.preferred ? .15 : genre==artist.disliked ? -.15 : 0;
             if (preference<0) preference *= artist.Has("Versatile") ? .5 : artist.Has("Picky") ? 2 : 1;
-            double mentor = Math.Max(0,editor.Rating(Skill.Mentoring)-50)*.003;
+            double mentor = Math.Max(0,editor.Effective(Skill.Mentoring)-50)*.003;
             float learning = artist.Has("Prodigy") ? 2 : artist.Has("Gifted") ? 1.25f :
                 artist.Has("Slow Learner") ? .75f : 1;
             int g = (int)genre;

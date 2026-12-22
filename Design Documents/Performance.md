@@ -96,7 +96,7 @@ In Debug Mode, issue one Unity Console warning for **every** search strictly abo
 
 Run the explicit Unity Edit Mode test `RosterSearchTests.SearchMaximum` with seed 19800101 in World Preview (300 employees, 500 mangaka, five publishers). After warm-up, sample every sort field in both directions and combined searches, 100 times each. A single breach fails the maximum check. Inspect warnings and repeat on the reference player before sign-off. Check the warning threshold separately with controlled values just below, equal to and above the limit.
 
-**Prototype measurements on Unity 6000.5.6f1, seed 19800101.** The isolated Edit Mode run covered 87 queries × 100 samples. The median was 0.0174 ms, p99 was 0.0742 ms and the maximum was 0.1112 ms. In the full Editor suite, four of 8,700 warmed searches exceeded the previous 0.3 ms limit. The slowest was Negotiation descending for 300 employees at 0.5889 ms. The first directory open also logged 0.8154 ms for four employees in Publishing test. These measurements fall within the current 1 ms limit. Continue to monitor first use and warmed searches separately in development builds.
+**Prototype measurements on Unity 6000.5.6f1, seed 19800101.** The isolated Edit Mode run covered 87 queries × 100 samples. The median was 0.0174 ms, p99 was 0.0742 ms and the maximum was 0.1112 ms. In the full Editor suite, four of 8,700 warmed searches exceeded the previous 0.3 ms limit. The slowest was a descending sort on a retired editor skill for 300 employees at 0.5889 ms. The first directory open also logged 0.8154 ms for four employees in Publishing test. These measurements fall within the current 1 ms limit. Continue to monitor first use and warmed searches separately in development builds.
 
 ### Roster lookups
 

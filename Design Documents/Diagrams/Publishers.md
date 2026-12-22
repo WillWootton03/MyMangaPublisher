@@ -329,7 +329,7 @@ All IDs are `Guid` (`System.Guid`).
 | `EditorSlotBook.FreeSlots()` | Subtract assigned titles and the count of the editor’s derived reserved IDs from normal slots. Floor at zero. |
 | `Reserve()` | Reuse an existing publisher/editor pair for this opportunity. Check genre eligibility and available capacity at reservation, submission and signing. |
 | `Release()` | On final refusal, withdrawal, loss or expiry. Hold the winning reservation until the current contract ends. At expiry, check the reserved slot or another qualified editor. If activation fails, release the reservation and eligible mangaka immediately. |
-| `Dismissals()` | `max(0, editors − 10 × new prestige)`; lowest average of the eight Editing skills go first |
+| `Dismissals()` | `max(0, editors − 10 × new prestige)`; lowest average of the seven Editing skills go first |
 | `DistributeOverload()` | Fill matching free slots first, then spread remaining series among retained qualified editors with normal overload penalties. Hold titles without a qualified editor. |
 | `CanTakeNewTitles()` | Block while anyone is overloaded. Resume when everyone is within capacity and a qualified slot is free. |
 | `ApplyPrestigeChange()` | Change the editor limit immediately. On a tier change, [draw 1–3 months once](../Publishers.md#rival-office-moves) and give `SimulationScheduler` the rival ID, destination tier and due week. |

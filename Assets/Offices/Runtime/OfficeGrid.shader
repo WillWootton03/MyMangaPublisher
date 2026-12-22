@@ -8,6 +8,8 @@ Shader "My Manga Publisher/Office Grid"
         _Cursor ("Hover", Color) = (0.08, 0.68, 0.61, 1)
         _Pin ("Selected", Color) = (0.95, 0.39, 0.16, 1)
         [HideInInspector] _FloorPatterns ("Floor patterns", 2DArray) = "" {}
+        [HideInInspector] _ZoneMap ("Room colours", 2D) = "black" {}
+        [HideInInspector] _RemoveZone ("Room under removal tool", Float) = 0
         [HideInInspector] _RoomMask ("Room preview", 2D) = "black" {}
         [HideInInspector] _Openings ("Stair openings", 2D) = "black" {}
         [HideInInspector] _FloorMap ("Floor finishes", 2D) = "black" {}
@@ -42,7 +44,8 @@ Shader "My Manga Publisher/Office Grid"
             float _Blocked, _Wall, _StairDrop, _ShowGrid;
             float4 _StairGrid;
             UNITY_DECLARE_TEX2DARRAY(_FloorPatterns);
-            sampler2D _FloorMap, _RoomMask, _Openings;
+            sampler2D _FloorMap, _RoomMask, _Openings, _ZoneMap;
+            float _RemoveZone;
             float4 _FloorSettings; // repeat in metres, guide opacity, painting, room wall inset
             float4 _FloorBrush;
             struct Varyings
@@ -152,6 +155,16 @@ Shader "My Manga Publisher/Office Grid"
                 if (_WeekActive > .5 && _StairDrop <= 0) surface *= WeekIndoor(i.world,float3(0,1,0));
                 // Keep painted finishes and stair cutouts even when guides are hidden.
                 if (_ShowGrid < 0.5 && _StairDrop <= 0) return float4(surface, 1);
+                if (_ShowGrid > .5 && !painting && _StairDrop <= 0)
+                {
+                    float4 zone = tex2Dlod(_ZoneMap, tileUV);
+                    if (zone.a > 0)
+                    {
+                        bool removing = _RemoveZone > 0 && abs(zone.a * 255 - _RemoveZone) < .5;
+                        surface = lerp(surface, removing ? float3(.95,.08,.06) : zone.rgb, removing ? .78 : .57);
+                        opacity = max(opacity, .52);
+                    }
+                }
                 float3 color = surface;
                 color = lerp(color, _Line.rgb, gridLine(p, 1, pixel, 0.52));
                 color = lerp(color, _Major.rgb, gridLine(p, 5, pixel, 0.83));

@@ -14,7 +14,7 @@ namespace MyMangaPublisher.Offices
             float bottom = bounds.Height - 20 * s;
             float width = (playerCollapsed ? 62 : 152) * s;
             float height = (playerCollapsed ? 42 : 106) * s;
-            if (office.BuildMenuOpen && office.Picker?.Open != false && bounds.Left < width + 20 * s)
+            if (office.BuildMenuOpen && bounds.Left < width + 20 * s)
                 // Clear the two-line placement hint above the compact dock.
                 bottom = bounds.Top - 66 * s;
             return new Rect(12 * s, bottom - height, width, height);

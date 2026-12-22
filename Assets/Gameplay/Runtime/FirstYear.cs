@@ -113,7 +113,7 @@ namespace MyMangaPublisher.Gameplay
             return Data;
         }
 
-        internal void Restore(YearSnapshot data)
+        internal void Restore(YearSnapshot data, bool refreshDrafts = false)
         {
             if (data==null || data.week!=game.Publishing.LastWeek || data.week!=game.Rivals.LastWeek)
                 throw new ArgumentException("Incomplete year or mismatched calendar.");
@@ -125,7 +125,18 @@ namespace MyMangaPublisher.Gameplay
             {
                 opportunities.Add(row.id,row);
                 if (!row.renewal && !row.advance) game.Market.SetAvailable(Author(row.artist),false);
-                foreach (var bid in row.bids) if (bid.reserved) Reserve(bid.editor,1);
+                foreach (var bid in row.bids)
+                {
+                    if (bid.reserved) Reserve(bid.editor,1);
+                    if (refreshDrafts && bid.player && !row.signed && !row.pending && !bid.submitted &&
+                        !row.salaryCovered && !row.conclusion)
+                    {
+                        var price=bid.price;
+                        var length=bid.length;
+                        Quote(row,bid,bid.kind,bid.cycle);
+                        if (bid.attempts>0) { bid.price=price; bid.length=length; }
+                    }
+                }
             }
             foreach (var d in Data.deals)
                 if (string.IsNullOrEmpty(d.title)) game.Market.SetAvailable(Author(d.artist),false);
@@ -257,6 +268,7 @@ namespace MyMangaPublisher.Gameplay
             }
             else game.PlayerStaffVersion++;
             e.employer=e.station=e.team=null;
+            e.workplace=null;
             e.salaryCents=0;
             e.raiseRequest=0;
             e.unemployedMonths=0;
@@ -297,7 +309,6 @@ namespace MyMangaPublisher.Gameplay
                 game.Relations.Change(e,game.Player,-10);
                 double chance=(100-game.Relations.Score(e,game.Player))*.005*(e.Has("Ambitious") ? 1.5 : 1);
                 if (rng.Next(1000000)<chance*1000000) return Dismiss(e);
-                if (e.moodRestores==0) e.targetMood-=10;
                 e.moodRestores=Week+8;
             }
             return true;

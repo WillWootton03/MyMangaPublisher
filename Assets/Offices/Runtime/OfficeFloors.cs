@@ -10,7 +10,8 @@ namespace MyMangaPublisher.Offices
         sealed class Level
         {
             public TileGrid Grid;
-            Dictionary<FloorRoom,RoomInspection> inspections;
+            Dictionary<RectInt,RoomInspection> inspections;
+            public Dictionary<RectInt,RoomInspection> Rooms => inspections ??= Grid.InspectRooms(Models.Keys, Routes);
 
             OfficeRoutes routes;
             public OfficeRoutes Routes => routes ??= new OfficeRoutes(Grid);
@@ -22,10 +23,8 @@ namespace MyMangaPublisher.Offices
             }
             public RoomInspection Inspect(Vector2Int tile)
             {
-                var room = Grid.RoomAt(tile);
-                if (room == null) return null;
-                inspections ??= Grid.InspectRooms(Models.Keys, Routes);
-                return inspections.TryGetValue(room, out var info) ? info : null;
+                var area=Grid.BuiltRoomAt(tile);
+                return area.width>0 && Rooms.TryGetValue(area,out var info) ? info : null;
             }
             public GameObject Root;
             public WallView Walls;
@@ -68,6 +67,11 @@ namespace MyMangaPublisher.Offices
                 if (i > 0) level.Wells = new StairwellView(grid, level.Colors, level.Root.transform, floor);
                 level.Root.SetActive(i == 0);
                 grid.FindCard = id => menu.TryGetDecor(id, out var row) ? row.entry : null;
+                grid.EquipmentLevel = id => menu.TryGetDecor(id,out var row) && row.entry.HasVariants
+                    ? row.entry.variants[row.choice].era switch
+                    {
+                        "1990s"=>2, "2000s"=>3, "2010s"=>4, "2020s"=>5, _=>1
+                    } : 1;
                 grid.ItemChanged += item => { level.InvalidateRooms(); SyncLevelItem(level, item); };
                 grid.WallsChanged += level.InvalidateRooms;
                 grid.WallsChanged += walls.Rebuild;
@@ -80,6 +84,7 @@ namespace MyMangaPublisher.Offices
 
         void Bind(Level level)
         {
+            if (current!=level) CloseRoomDetails();
             current = level;
             Grid = level.Grid;
             colors = level.Colors;

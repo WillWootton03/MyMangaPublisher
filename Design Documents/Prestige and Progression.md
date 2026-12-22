@@ -132,7 +132,7 @@ Show final points, rank and confirmed tier in year-end news, even when the tier 
 | Mangaka candidates | Higher prestige attracts stronger candidates from the [shared pool](Mangaka.md#generation-tiers). | [Mangaka](Mangaka.md#getting-mangaka) |
 | Turned-down pitches | Rival prestige sets the minimum projected quality for considering a declined pitch | [Editors](Editors.md#declined-pitches) |
 | Contract bids | Prestige determines eligibility and the [acceptance modifier](Contracts.md#weekly-bidding) of −20, 0 or +20 points. Eligible rivals also gain 5 percentage points of interest per prestige tier. | [Contracts](Contracts.md#weekly-bidding) |
-| Rival staffing | Limit of 10 editors per current prestige tier. Dismiss only the excess, starting with the lowest average across the eight Editing skills. | [Publishers](Publishers.md#rival-editor-limits) |
+| Rival staffing | Limit of 10 editors per current prestige tier. Dismiss only the excess, starting with the lowest average across the seven Editing skills. | [Publishers](Publishers.md#rival-editor-limits) |
 | Offices | Office tier N unlocks at prestige N | [Offices](Offices.md) |
 | Research | Prestige-gated nodes. Research done stays if you drop | [Research](Research.md) |
 

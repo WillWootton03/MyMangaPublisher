@@ -26,11 +26,11 @@ namespace MyMangaPublisher.Offices
                 if (type != (role == Role.Researcher ? BuildRoom.Research : BuildRoom.Office)) continue;
                 if (role==Role.Marketer)
                 {
-                    var room=d.Owner.RoomAt(d.Placement.Area.min);
+                    var area=d.Owner.BuiltRoomAt(d.Placement.Area.min);
                     bool phone=false,fax=false;
                     foreach (var piece in levels[d.Owner.FloorIndex].Models.Keys)
                     {
-                        if (piece.Owner!=d.Owner || d.Owner.RoomAt(piece.Placement.Area.min)!=room) continue;
+                        if (piece.Owner!=d.Owner || !d.Owner.BuiltRoomAt(piece.Placement.Area.min).Equals(area)) continue;
                         string name=piece.AssetId?.ToLowerInvariant() ?? "";
                         phone|=name.Contains("phone");
                         fax|=name.Contains("fax");
@@ -41,6 +41,24 @@ namespace MyMangaPublisher.Offices
             }
         }
 
+        // Follow the assigned desk through Build edits, even while the staff
+        // models are hidden. Reassignments take effect when Build closes.
+        readonly Dictionary<PlacedItem, Employee> assignedDesks = new();
+
+        internal (float value, int count) ProductivityFor(RoomInspection room)
+        {
+            float total = 0;
+            int count = 0;
+            foreach (var (desk, employee) in assignedDesks)
+            {
+                if (desk.Owner != Grid || !models.ContainsKey(desk) || !RoomInspection.CompleteInZone(desk)) continue;
+                if (room.Workroom && current.Inspect(desk.Placement.Area.min) != room) continue;
+                total += employee.Productivity;
+                count++;
+            }
+            return (count > 0 ? total / count : Employee.ProductivityAtMood(room.SharedMood(ActiveTier)), count);
+        }
+
         internal void SyncStations()
         {
             if (levels==null || World?.Year==null) return;
@@ -48,7 +66,7 @@ namespace MyMangaPublisher.Offices
             desks.Clear();
             foreach (var level in levels)
                 foreach (var d in level.Models.Keys)
-                    if (RoomInspection.CompleteDesk(d) && level.Inspect(d.Placement.Area.min)?.Ready == true &&
+                    if (RoomInspection.CompleteInZone(d) && level.Inspect(d.Placement.Area.min)?.Ready == true &&
                         level.Routes.Approach(d.ConnectedChair, out _, out _))
                         desks.Add(d);
             var employees=World.Employees.Values.Where(e=>e.employer==World.Player.id).OrderBy(e=>e.RosterOrder).ToList();
@@ -58,6 +76,31 @@ namespace MyMangaPublisher.Offices
             foreach (var e in employees)
                 if (string.IsNullOrEmpty(e.station))
                     e.station=Seats(e.role).FirstOrDefault(id=>occupied.Add(id));
+            bool kitchen=false,bathroom=false;
+            foreach (var level in levels)
+                foreach (var info in level.Rooms.Values)
+                {
+                    kitchen |= info.Type==BuildRoom.Kitchen && info.Ready;
+                    bathroom |= info.Type==BuildRoom.Bathroom && info.Ready;
+                }
+            var workplaces=new Dictionary<string,(PlacedItem desk, Workplace room)>();
+            var rooms=new Dictionary<RoomInspection,Workplace>();
+            foreach (var desk in desks)
+            {
+                var info=levels[desk.Owner.FloorIndex].Inspect(desk.Placement.Area.min);
+                if (!rooms.TryGetValue(info,out var room))
+                    rooms.Add(info,room=new Workplace(info.MoodReady,info.SharedMood(ActiveTier),info.Windows,
+                        kitchen,bathroom,info.ResearchFactor));
+                workplaces.Add(desk.Id.ToString("N"),(desk, room));
+            }
+            assignedDesks.Clear();
+            foreach (var employee in employees)
+            {
+                employee.workplace = null;
+                if (employee.station == null || !workplaces.TryGetValue(employee.station, out var station)) continue;
+                employee.workplace = station.room;
+                assignedDesks.Add(station.desk, employee);
+            }
             SyncEmployees(employees);
         }
 

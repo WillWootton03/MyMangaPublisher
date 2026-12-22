@@ -116,6 +116,9 @@ namespace MyMangaPublisher.Gameplay
             employee.salaryLevel = employee.level;
             employee.raiseRequest = 0;
             employee.employer = company.id;
+            employee.workplace = null;
+            employee.mood = employee.targetMood = company.IsPlayer && Year != null ? 0 : 50;
+            employee.moodRestores = 0;
             if (company.IsPlayer) PlayerStaffVersion++;
             if (company.IsPlayer && employee.role == Role.Editor) employee.team = "Editorial";
             employee.salaryCents = employee.WeeklyBenchmarkCents(Settings);
@@ -132,6 +135,7 @@ namespace MyMangaPublisher.Gameplay
             foreach (var title in Publishing.Active)
                 if (title.nextEditorId==editor.id) return false;
             editor.team = editor.station = null;
+            editor.workplace = null;
             if (editor.employer == Player.id) PlayerStaffVersion++;
             editor.employer = null;
             editor.salaryCents = 0;
@@ -143,7 +147,7 @@ namespace MyMangaPublisher.Gameplay
         // Serialize this transfer object immediately. Restore builds fresh indexes without rerolling.
         public RosterSnapshot Capture() => new()
         {
-            year = Year?.Capture(), version = 4, currentTick = Publishing.CurrentTick, tickWeek = Publishing.TickWeek,
+            year = Year?.Capture(), version = 5, currentTick = Publishing.CurrentTick, tickWeek = Publishing.TickWeek,
             eventsThisWeek = Publishing.EventsThisWeek, eventPercent = Publishing.EventPercent,
             staffEvents = Publishing.StaffEvents, settings = Settings.Copy(), randomState = Random.State,
             publishers = SnapshotRows(publishers), employees = SnapshotRows(employees), mangaka = SnapshotRows(mangaka),
@@ -154,7 +158,7 @@ namespace MyMangaPublisher.Gameplay
 
         public static GameState Restore(RosterSnapshot data)
         {
-            if (data.version < 1 || data.version > 4) throw new ArgumentException("Unsupported roster version.");
+            if (data.version < 1 || data.version > 5) throw new ArgumentException("Unsupported roster version.");
             var settings = data.settings;
             if (data.version < 3)
             {
@@ -170,6 +174,9 @@ namespace MyMangaPublisher.Gameplay
             foreach (var record in data.employees)
             {
                 var employee = data.version < 4 ? record.WithWeeklyPay() : record;
+                if (data.version < 5) employee = employee.UpgradeSkills();
+                if (employee.skills?.Length != Employee.SkillCount || employee.xp?.Length != Employee.SkillCount)
+                    throw new ArgumentException("Invalid staff skill count.");
                 if (!string.IsNullOrEmpty(employee.employer) && !game.Publishers.ContainsKey(Guid.Parse(employee.employer)))
                     throw new ArgumentException("Invalid employer.");
                 game.Add(employee);
@@ -193,7 +200,7 @@ namespace MyMangaPublisher.Gameplay
                 game.Publishing.Restore(data.titles,data.closedWeek);
             }
             if (data.rivalTitles!=null) game.Rivals.Restore(data);
-            game.Year?.Restore(data.year);
+            game.Year?.Restore(data.year, data.version < 5);
             return game;
         }
     }

@@ -257,15 +257,17 @@ namespace MyMangaPublisher.Offices
             string key=o.id+b.kind+b.cycle+b.attempts;
             if (offerId!=key) { offerId=key; amount=(b.price/100m).ToString("0.00"); term=b.length.ToString(); }
             bool salary=b.kind==ContractKind.Salary;
-            Line(26,244,982,$"Estimated pay   {Cash(b.low)} – {Cash(b.high)}     {AgreementLabel(o.primary)} preferred     {AgreementLabel(o.alternate)} second",16,true);
+            Line(26,244,982,$"Requested pay   {Cash(b.ask)}     {AgreementLabel(o.primary)} preferred     {AgreementLabel(o.alternate)} second",16,true);
             Line(26,281,238,b.kind==ContractKind.WholeTitle ? "Per chapter ($)" : "Total offer ($)");
             amount=DirInput(Dir(26,314,238,40),amount,12,"Compensation");
             bool adjustable=salary || b.kind==ContractKind.PerChapter;
             if (adjustable)
             {
-                Line(285,281,270,$"{(salary ? "Weeks" : "Chapters")}   {b.lowTerm} – {b.highTerm}");
+                Line(285,281,270,$"{(salary ? "Weeks" : "Chapters")}   {b.request}");
                 term=DirInput(Dir(285,314,192,40),term,5,"Length");
             }
+            else Line(285,315,202,b.kind==ContractKind.PerArc ? $"Arc   {b.request} chapters" :
+                b.kind==ContractKind.OneShot ? "One chapter" : "Full manga",16,true);
             Line(498,315,511,o.contest ? $"Round {o.round+1} of 3   •   {o.bids.Count} bidders" :
                 b.attempts==2 ? "Final offer must score at least 100." : $"{3-b.attempts} offers remaining",16,true);
             Line(26,365,973,o.feedback ?? "An accepted offer reserves the agreed payment schedule.");

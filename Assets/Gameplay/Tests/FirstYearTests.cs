@@ -119,12 +119,121 @@ namespace MyMangaPublisher.Gameplay.Tests
         }
 
         [Test]
+        public void PreSkillsSaveKeepsLaterDepartmentsXpAndPay()
+        {
+            var data=Start().Capture();
+            data.version=4;
+            var old=data.employees.First(x=>x.openingCandidate==false && x.role==Role.Editor &&
+                x.employer==data.publishers.Single(p=>p.IsPlayer).id);
+            old.skills=Enumerable.Range(20,12).ToArray();
+            old.xp=Enumerable.Range(1,12).Select(x=>x+.25f).ToArray();
+            old.overallXp=3.5f;
+            old.salaryCents=19271;
+            old.traits=new[] { "Ambitious", "Smooth Talker" };
+            var restored=GameState.Restore(JsonUtility.FromJson<RosterSnapshot>(JsonUtility.ToJson(data)));
+            var e=Reload(restored).Employees[old.Id];
+            CollectionAssert.AreEqual(new[] {20,21,22,23,24,25,27,28,29,30,31},e.skills);
+            CollectionAssert.AreEqual(new[] {1.25f,2.25f,3.25f,4.25f,5.25f,6.25f,8.25f,9.25f,10.25f,11.25f,12.25f},e.xp);
+            CollectionAssert.AreEqual(new[] { "Ambitious" },e.traits);
+            Assert.AreEqual(19271,e.salaryCents);
+            Assert.AreEqual(3.5f,e.overallXp);
+            Assert.AreEqual(27,e.Rating(Skill.Management));
+            Assert.AreEqual(31,e.Rating(Skill.Research));
+            Assert.AreEqual(12,old.skills.Length);
+        }
+
+        [Test]
+        public void StudioQuoteStartsAtExactPriceAndTermWithNoStaffAward()
+        {
+            var g=Start();
+            Through(g,4);
+            var pitch=g.Year.Data.inbox.Single(o=>o.PlayerBid!=null);
+            var editor=g.Year.Staff(pitch.presenter);
+            var before=editor.xp.ToArray();
+            g.Year.AcceptPitch(pitch);
+            var bid=pitch.PlayerBid;
+            Assert.AreEqual(bid.ask,bid.price);
+            Assert.AreEqual(bid.request,bid.length);
+            var artist=g.Year.Author(pitch.artist);
+            double annual=artist.skills.Average()*100000d*(double)g.PlayerRules.Cost;
+            Assert.AreEqual((long)Math.Round(annual/48*ChapterProduction.Weeks(bid.cycle)*2,
+                MidpointRounding.AwayFromZero),bid.ask);
+            Assert.True(g.Year.Submit(pitch,1,bid.request));
+            Assert.True(g.Year.Submit(pitch,bid.ask*2,bid.request));
+            CollectionAssert.AreEqual(before,editor.xp);
+        }
+
+        [Test]
+        public void WeeklyMoodFollowsTheTargetAndEssentialLossOverridesEverything()
+        {
+            var g=Start();
+            var e=g.Employees.Values.Single(x=>x.employer==g.Player.id);
+            g.Year.Data.checkStations=true;
+            e.station="desk";
+            e.traits=Array.Empty<string>();
+            e.workplace=new Workplace(true,40,2,false,false);
+            Assert.Zero(e.mood);
+            Assert.AreEqual(.75f,e.Productivity);
+            g.Year.CloseWeek(1);
+            Assert.AreEqual(24,e.targetMood);
+            Assert.AreEqual(5,e.mood);
+            Assert.AreEqual(1,e.stress);
+            g.Year.CloseWeek(1);
+            Assert.AreEqual(5,e.mood);
+            e.mood=75.25f;
+            e.workplace=new Workplace(true,100,3,true,true);
+            g.Year.CloseWeek(2);
+            Assert.AreEqual(80.25f,e.mood);
+            Assert.AreEqual(100,e.targetMood);
+            Assert.Zero(e.stress);
+            e.workplace=new Workplace(false,100,3,true,true);
+            g.Year.CloseWeek(3);
+            Assert.Zero(e.mood);
+            Assert.Zero(e.targetMood);
+            Assert.AreEqual(1,e.stress);
+            Assert.True(g.Year.CanWork(e));
+            e.workplace=new Workplace(true,100,0,true,true);
+            g.Year.CloseWeek(4);
+            Assert.AreEqual(5,e.mood);
+        }
+
+        [TestCase(1)]
+        [TestCase(12)]
+        public void ResearchSharesOnlyTheLastSixPoints(int advance)
+        {
+            var g=Start();
+            var year=g.Year;
+            var job=year.Post(Role.Researcher,10,1,1);
+            Through(g,2);
+            var people=job.results.Take(2).Select(year.Staff).ToArray();
+            Assert.AreEqual(2,people.Length);
+            foreach (var e in people)
+            {
+                Assert.True(year.Hire(job,e));
+                e.traits=Array.Empty<string>();
+                e.workplace=new Workplace(true,50,0,true,true);
+                e.mood=50;
+            }
+            people[0].traits=new[]{"Ambitious"};
+            people[0].skills[(int)Skill.Research]=96;
+            people[1].skills[(int)Skill.Research]=48;
+            Assert.True(year.Research("Analysis Tournament"));
+            year.Data.researchLeft=6;
+            g.Publishing.AdvanceTick(3,advance);
+            Assert.AreEqual(.48f,people[0].xp[(int)Skill.Research],1e-6);
+            Assert.AreEqual(.2f,people[1].xp[(int)Skill.Research],1e-6);
+            Assert.AreEqual(.048f,people[0].overallXp,1e-6);
+            Assert.AreEqual(1,year.Analysis(ArcKind.Tournament));
+            Assert.Zero(year.Data.researchLeft);
+        }
+
+        [Test]
         public void AgreedWeeklyWagesMatchForecastAndAllFourInstallments()
         {
             var game=Start();
             var editor=game.Employees.Values.Single(e=>e.employer==game.Player.id);
             long pay=editor.WeeklyBenchmarkCents(game.Settings);
-            Assert.AreEqual(19271,pay);
+            Assert.AreEqual(20387,pay);
             Assert.AreEqual(pay,editor.salaryCents);
             var year=game.Year;
             long start=game.Player.cashCents;

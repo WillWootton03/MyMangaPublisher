@@ -306,7 +306,7 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.Zero(grid.AssetCost);
             Assert.IsNull(grid.MountAt(face));
             Assert.True(history.Undo());
-            Assert.AreEqual(TileGrid.RoomCost(room) + 280m, grid.AssetCost);
+            Assert.AreEqual(280m, grid.AssetCost);
             Assert.AreSame(plant, low.SecondaryMount);
             Assert.AreSame(low, grid.MountAt(face, MountLevel.Lower));
             Assert.AreSame(high, grid.MountAt(face, MountLevel.Upper));

@@ -8,13 +8,16 @@ namespace MyMangaPublisher.Offices
     {
         static readonly int Map = Shader.PropertyToID("_FloorMap");
         static readonly int RoomMask = Shader.PropertyToID("_RoomMask");
+        static readonly int ZoneMap = Shader.PropertyToID("_ZoneMap");
+        static readonly int RemoveZone = Shader.PropertyToID("_RemoveZone");
         static readonly int Patterns = Shader.PropertyToID("_FloorPatterns");
         static readonly int Brush = Shader.PropertyToID("_FloorBrush");
         static readonly int Settings = Shader.PropertyToID("_FloorSettings");
 
         readonly FloorPalette palette;
         readonly TileGrid grid;
-        readonly Texture2D map, roomMask;
+        readonly Texture2D map, roomMask, zoneMap;
+        bool dirtyZones = true;
         readonly Color32[] roomPixels;
         FloorRoom displayedRoom;
         readonly Texture2DArray patterns;
@@ -55,6 +58,12 @@ namespace MyMangaPublisher.Offices
                 name = "Room preview", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
             };
             properties.SetTexture(RoomMask, roomMask);
+            zoneMap = new Texture2D(grid.Width, grid.Depth, TextureFormat.RGBA32, false, false)
+            {
+                name = "Build room colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
+            };
+            properties.SetTexture(ZoneMap, zoneMap);
+            grid.WallsChanged += ZonesChanged;
             BindFinishes(properties);
         }
 
@@ -101,9 +110,37 @@ namespace MyMangaPublisher.Offices
             displayedRoom = room;
         }
 
-        public void SetBrush(MaterialPropertyBlock properties, bool painting)
+        void ZonesChanged() => dirtyZones = true;
+
+        // One texel per floor tile. Alpha identifies the exact room for the
+        // removal preview, so it never highlights a neighbour inside a cutout.
+        void UploadZones()
         {
-            var room = painting ? grid.Flooring.PreviewRoom : null;
+            for (int y=0; y<grid.Depth; y++)
+            for (int x=0; x<grid.Width; x++)
+            {
+                var cell = new Vector2Int(x,y);
+                var area = grid.BuiltRoomAt(cell);
+                byte id = grid.ZoneId(area);
+                Color32 value = grid.RoomTypeAt(cell) switch {
+                    BuildRoom.Office => new Color32(106,191,152,id),
+                    BuildRoom.Research => new Color32(128,187,201,id),
+                    BuildRoom.Kitchen => new Color32(239,186,98,id),
+                    BuildRoom.Bathroom => new Color32(185,156,228,id),
+                    _ => new Color32(0,0,0,0)
+                };
+                zoneMap.SetPixel(x,y,value);
+            }
+            zoneMap.Apply(false);
+            dirtyZones = false;
+        }
+
+        public void SetBrush(MaterialPropertyBlock properties, bool painting, FloorRoom fill = null,
+            RectInt removal = default)
+        {
+            if (dirtyZones) UploadZones();
+            properties.SetFloat(RemoveZone,grid.ZoneId(removal));
+            var room = painting ? grid.Flooring.PreviewRoom : fill;
             if (room != null && room != displayedRoom) ShowRoom(room);
             properties.SetVector(Settings, new Vector4(settings.x, settings.y, painting ? 1 : 0,
                 room == null ? 0 : WallView.Thickness * .5f));
@@ -114,6 +151,8 @@ namespace MyMangaPublisher.Offices
         {
             if (ownsPatterns) Object.Destroy(patterns);
             Object.Destroy(map);
+            grid.WallsChanged -= ZonesChanged;
+            Object.Destroy(zoneMap);
             Object.Destroy(roomMask);
         }
     }

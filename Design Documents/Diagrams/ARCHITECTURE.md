@@ -218,7 +218,7 @@ flowchart TD
   I --> SC{"Current salary covers this title?"}
   I -.-> K["<b>Research</b> deadlines start together<br/>2 weeks per unknown topic, 4 for a genre"]
   SC -->|yes| R
-  SC -->|no| L["<b>Contracts</b> negotiation<br/>asking tier from personal fans and last quality<br/>preferred contract type, editor estimates and discount"]
+  SC -->|no| L["<b>Contracts</b> negotiation<br/>asking tier from personal fans and last quality<br/>exact pay, type and duration requested"]
   L --> N{"Offer score<br/>up to 3 offers"}
   N -->|"−100 or lower"| O["Walk away<br/><b>Relationships</b> −10"]
   N -->|"above −100 and below 100"| P{"Attempt 1 or 2?"}
@@ -381,7 +381,7 @@ A mangaka's life from creation to retirement. They work on one title at a time a
 ```mermaid
 flowchart TD
   A["<b>Mangaka</b> created<br/>Dynamic world: random · Historical: fixed debut year<br/>6 skills with hidden caps, passions, 1–3 traits, genre likes"] --> C["Available"]
-  C -->|pitched by an editor| D["<b>Editors</b><br/>pitch and negotiation"]
+  C -->|pitched by an editor| D["<b>Editors</b><br/>present pitch and reserve slot"]
   C -->|Top 50 or later catalog approach| E["<b>Contracts</b><br/>weekly bidding against rivals"]
   E -->|nobody signs| SB["4-week stress break, then Available again"]
   D --> F["<b>Contracts</b><br/>signed with a publisher"]
@@ -442,7 +442,7 @@ flowchart TD
   D --> WK
   subgraph WK["Every week"]
     direction TB
-    W1["Mood target from office needs,<br/>windows, staff room, overload"] --> W2["Productivity and stress"]
+    W1["Missing essentials force mood to 0<br/>Otherwise use the room score for the occupied tier<br/>and individual effects"] --> W2["Productivity and stress"]
     W2 --> W3["Stress 100: paid burnout leave<br/>until 30 or lower"]
     W4["Overall level increases → check pay<br/>Request only if calculated pay exceeds agreed pay<br/>Refusal may lead to resignation"]
   end

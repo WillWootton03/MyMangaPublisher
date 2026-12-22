@@ -12,6 +12,7 @@ namespace MyMangaPublisher.Offices
         readonly BuildCatalogue.Controls controls;
         readonly int index;
         readonly Font face, mono;
+        internal readonly Font BuildFont;
         readonly GUIContent content = new GUIContent();
         GUIStyle label;
         Texture2D playSymbol, passionIcon, burningPassionIcon, buildSide, buildEdge;
@@ -40,6 +41,7 @@ namespace MyMangaPublisher.Offices
             face = Font.CreateDynamicFontFromOSFont(PaperStyle
                 ? new[] { "Georgia", "Times New Roman", "Liberation Serif" }
                 : new[] { "Segoe UI", "Verdana", "Arial" }, 16);
+            BuildFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Verdana", "Arial", "Liberation Sans" }, 17);
             mono = Font.CreateDynamicFontFromOSFont(new[] { "Consolas", "Courier New", "Liberation Mono" }, 14);
         }
 
@@ -51,6 +53,7 @@ namespace MyMangaPublisher.Offices
             if (passionIcon != null) Object.Destroy(passionIcon);
             if (burningPassionIcon != null) Object.Destroy(burningPassionIcon);
             if (face != null) Object.Destroy(face);
+            if (BuildFont != null) Object.Destroy(BuildFont);
             if (mono != null) Object.Destroy(mono);
         }
 
@@ -394,18 +397,23 @@ namespace MyMangaPublisher.Offices
             return lines.Append(value).ToString();
         }
 
+        internal void BuildText(Rect r, string value, float size, Color color,
+            TextAnchor anchor = TextAnchor.MiddleCenter, bool bold = true) =>
+            Text(r, value, size, color, false, anchor, bold, font: BuildFont);
+
         public void Text(Rect r, string value, float size, Color color, bool code = false,
-            TextAnchor anchor = TextAnchor.MiddleCenter, bool bold = true)
+            TextAnchor anchor = TextAnchor.MiddleCenter, bool bold = true, bool wrap = false, Font font = null)
         {
             if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(value)) return;
             if (label == null) label = new GUIStyle(GUIStyle.none) { clipping = TextClipping.Clip };
-            label.font = code ? mono : face;
+            label.font = font != null ? font : code ? mono : face;
             label.alignment = anchor;
             label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             label.normal.textColor = color;
             label.fontSize = Mathf.Max(8, Mathf.RoundToInt(size));
             content.text = value;
-            float width = label.CalcSize(content).x;
+            label.wordWrap = wrap;
+            float width = wrap ? r.width : label.CalcSize(content).x;
             if (width > r.width) label.fontSize = Mathf.Max(7, Mathf.FloorToInt(label.fontSize * r.width / width));
             var old = GUI.contentColor;
             GUI.contentColor = Color.white;

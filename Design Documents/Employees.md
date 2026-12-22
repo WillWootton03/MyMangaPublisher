@@ -37,7 +37,7 @@ Employees age, may lose skill and eventually retire. Mangaka work under separate
 | 4 | 60–80 | 10–25 |
 | 5 | 80–100 | 15–30 |
 
-All employees have 12 departmental skills. The primary department covers eight Editing skills, three Marketing skills or one Research skill. Roll each skill outside that department independently from 1 to 20. Generate [editor genre expertise](Editors.md#starting-genre-expertise) separately. Use the actual [overall level](#skills-and-levels) for work slots.
+All employees have 11 departmental skills. The primary department covers seven Editing skills, three Marketing skills or one Research skill. Roll each skill outside that department independently from 1 to 20. Generate [editor genre expertise](Editors.md#starting-genre-expertise) separately. Use the actual [overall level](#skills-and-levels) for work slots.
 
 Keep the special ratings for the [three starting editors](Editors.md#campaign-start) and the [Mission 13 researcher](Game%20Modes%20and%20Tutorial.md#scripted-superhero-pitch) with Research 50.
 
@@ -45,7 +45,7 @@ Transfers and rehiring preserve all skills, XP, overall level and partial progre
 
 ## Hiring, firing and poaching
 
-Generate the shared candidate pools at game start. In the playable prototype, generate editors and marketers only. [Rivals recruit editors immediately](Publishers.md#editor-slot-reservations), excluding the three protected opening choices. The later tutorial researcher remains scripted. The player and rival publishers recruit from the same pools. Higher company prestige attracts stronger candidates. Each [editor’s candidate tier](Editors.md#starting-genre-expertise) is set before recruitment and stays with the editor. A reception area increases the chance of a rare star walk-in ([Offices](Offices.md)).
+Generate the shared candidate pools at game start. For the first-year playtest, generate editors, marketers and the fixed pool of 100 researchers. [Rivals recruit editors immediately](Publishers.md#editor-slot-reservations), excluding the three protected opening choices. The later tutorial researcher remains scripted. The player and rival publishers recruit from the same pools. Higher company prestige attracts stronger candidates. Each [editor’s candidate tier](Editors.md#starting-genre-expertise) is set before recruitment and stays with the editor. A reception area increases the chance of a rare star walk-in ([Offices](Offices.md)).
 
 ### Job postings
 
@@ -113,12 +113,11 @@ An editor slot covers one series. A marketer slot covers one [active campaign](M
 
 ### Task-based skill XP
 
-Award XP for work performed. Moving an editor into research grants no XP until they contribute to a project. Staff can change roles and develop new skills.
+Award XP for work performed. Moving an editor into research grants no XP until they contribute to a project. Staff can change roles and develop new skills. The editor earns Scouting XP for presenting a pitch. The studio handles the offer and the signing, so neither action awards editor XP.
 
 | Work performed | Departmental skill | Base XP for testing |
 | --- | --- | ---: |
 | Present a pitch, even if declined | Scouting | 10 per pitch presented |
-| Negotiate a contract | Negotiation | 10 per negotiation |
 | Complete a chapter as its editor | Ideation, Encouragement and Scheduling | 5 each |
 | Support an assigned mangaka during active production | Mentoring and Morale | 5 each per mangaka per active production week |
 | Manage employees | Management | 2 per employee managed per week |
@@ -172,7 +171,7 @@ Calculate a separate average for each department using the employee’s current 
 
 | Department | Skills included | Calculation |
 | --- | --- | --- |
-| [Editing](Editors.md#skills) | Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale, Negotiation and Management | Sum ÷ 8 |
+| [Editing](Editors.md#skills) | Scouting, Ideation, Encouragement, Scheduling, Mentoring, Morale and Management | Sum ÷ 7 |
 | [Marketing](Marketing.md#marketers) | Creativity, Budgeting and Targeting | Sum ÷ 3 |
 | [Research](Research.md#researchers) | Research | Research rating |
 
@@ -184,7 +183,7 @@ Compare all three averages regardless of assignment. Exclude genre expertise. Us
 
 Keep paying the agreed amount while a request is pending or after refusal if they stay. An approved raise, voluntary raise or accepted salary counteroffer sets the new agreed amount. Update the publisher’s [weekly expense cache](Finances%20and%20Economy.md#weekly-operating-expenses) once by the change in weekly wages on hiring, a pay change or departure.
 
-**Example.** A level 1 starting editor has five Editing skills at 10 and three at 30, giving an average of 140 ÷ 8 = 17.5. If Marketing averages 12 and Research is 8, Editing sets the initial salary at $9,250. A Research rating of 18 at hiring would set the starting salary at $9,500 even in Editing. If Research rises to 18 after hiring at $9,250, the editor keeps that pay without a raise check. When overall level rises from 1 to 2, the editor requests $500 × (18 + 2) = $10,000. If agreed pay is already $10,000 or more, no request appears.
+**Example.** A level 1 starting editor has four Editing skills at 10 and three at 30. Editing averages 130 ÷ 7. With Marketing at 12 and Research at 8, Editing sets weekly pay at $500 × (130 ÷ 7 + 1) ÷ 48 = **$203.87**. Research at 20 on hire would instead give $218.75. If Research rises to 20 after hiring, keep the agreed $203.87 until a level change triggers a check. At level 2 the new benchmark is $229.17 per week. If agreed pay is already at least that high, skip the request.
 
 ### Refused raises
 
@@ -198,44 +197,51 @@ Keep paying the agreed amount while a request is pending or after refusal if the
 
 ## Office needs
 
-Check [workstations](Offices.md#workstation-assignments) individually. An assigned employee’s `WorkstationId` is the desk’s GUID. Staff without a suitable station remain on payroll and count toward facility demand but perform no work. Recheck their assignment after a move or remodel. [Offices](Offices.md#rooms) counts every employee in the office toward kitchen, dining hall and bathroom demand. Update capacity information when staffing or rooms change. These updates have no gameplay penalty.
+Check [workstations](Offices.md#workstation-assignments) individually. Staff without a suitable station stay employed, idle and paid. A broken station suspends the affected work immediately. Recheck assignments on edits, moves and load.
 
-**Once at the end of each week**, compare final demand with functional capacity for each facility in each office. Use that result for the whole weekly staff update. Ignore shortages resolved before the check. For each shortage, check the individual’s [traits](#shared-traits). A matching trait prevents all three penalties for that facility only.
+**First-year playtest.** Check the final layout once at weekly close. A functional kitchen or bathroom covers that need for the whole office. Its presence avoids a penalty and earns no extra mood. Ignore the number of places in this test. Each missing facility lowers the target by 10 unless the employee has the matching [trait](#shared-traits). Defer dining hall checks until that room is available. Defer the capacity, direct stress and relationship penalties below during this test. Missing a shared facility differs from an incomplete [workroom](#mood), which forces mood to zero.
 
-Each remaining shortage adds **3 stress** and costs **1 employee–publisher relation point** per week. It also lowers the mood target by **10** while the shortage lasts. Count each facility once, regardless of how many places are missing. Rebuild the target from the base each week. Move mood toward it once, by up to five points in total. A shortage that persists counts again at the next weekly close. Work steps, layout changes, pauses, reloads and monthly or yearly close never repeat these effects.
+**Full capacity model, for later testing.** Count every employee in the office toward each facility’s demand. Compare final demand with functional capacity once per office at weekly close. Ignore shortages resolved before the check. A matching trait prevents all three penalties for its facility only.
 
-**Example.** If the kitchen and bathroom are short, an employee without protection gets +6 stress, −2 relation and −20 target mood. Brings Lunch protects against the kitchen shortage, leaving +3 stress, −1 relation and −10 target mood. Adding Iron Bladder removes the remaining penalties. Demand stays the same in all three cases.
+Each remaining shortage adds **3 stress** and costs **1 employee–publisher relation point** per week. It also lowers the mood target by **10** while the shortage lasts. Count each facility once, regardless of how many places are missing. Rebuild the target from the base each week. Apply the [room check and mood step](#mood) once. A shortage that persists counts again at the next weekly close. Work steps, layout changes, pauses, reloads and monthly or yearly close never repeat these effects.
+
+**Full capacity example.** If the kitchen and bathroom are short, an employee without protection gets +6 stress, −2 relation and −20 target mood. Brings Lunch protects against the kitchen shortage, leaving +3 stress, −1 relation and −10 target mood. Adding Iron Bladder removes the remaining penalties. Demand stays the same in all three cases.
 
 ## Mood
 
-Mood scales employee skill effectiveness. At mood 50, productivity is 100%.
+**Player staff start at 0 mood.** The first-year test uses zero as the base for every room. At 0 an employee works at 75% and gains 1 stress per working week. Mood 50 still gives 100% productivity. This does not change mangaka Motivation or Inspiration. Rivals keep their existing simplified rules.
 
-**Productivity = 100% + (mood − 50) × 0.5 percentage points.**
+1. **Check essentials first.** Every room needs a water cooler and a trash can for mood. A workroom must also pass its [room checklist](Offices.md#rooms), including at least one complete workstation with a desk, a connected computer and a connected chair. If any essential is missing, set both actual and target mood to **0** for everyone working in that room at weekly close. Skip all positive modifiers and the usual five-point step. If the last station disappears, losing the assignment cannot preserve the previous mood. A paid employee left without a usable workstation has zero workroom mood until reassigned.
+2. **Share the room score.** Use the [occupied office tier and installed items](Offices.md#shared-room-mood) to calculate up to 60 mood from complete workstations and 40 from supplemental items. Everyone in that room receives the full score. Headcount and publisher prestige have no effect. Spare incomplete desks earn nothing. One equipped editor can fill both categories in a small office.
+3. **Apply individual modifiers.** Start at the shared room score, apply the adjustments below and clamp the target to 0–100. Keep fractions. During the first year a room by itself earns no mood points.
+4. **Move actual mood once per weekly close** by up to 5 points toward the target, stopping at the target. After repair, resume from zero. A temporary problem repaired before close has no effect. Rebuild room totals on load and preserve actual employee mood without replaying the weekly update.
 
-| Mood | State | Productivity | Stress |
-| --- | --- | --- | --- |
-| 70 to 100 | Happy | 110–125% | −1 per week |
-| 30 to 69 | Content | 90–109.5% | No change |
-| 0 to 29 | Upset | 75–89.5% | +1 per week |
+| Modifier | Target adjustment |
+| --- | ---: |
+| First three windows in the workroom | +2 each, up to +6 |
+| Each unmet office need after trait protection | −10 |
+| Overloaded | −10 |
+| Refused raise in the last eight weeks | −10 |
+| Traits and researched Staff comfort | Apply each once when available |
+| Staff room, full model only | +5 once per office |
 
-Each week, mood moves five points toward a target equal to 50 plus the following modifiers.
+**Productivity = 75% + 0.5 percentage points × actual mood.** Evaluate the band before rounding the display.
 
-| Modifier | Mood |
-| --- | --- |
-| First 3 windows in their room | +2 each, up to +6 |
-| Office has a staff room | +5 |
-| Each unmet office need after trait protection | -10 |
-| Overloaded | -10 |
-| Raise refused in the last 8 weeks | -10 |
-| Traits | Set by each trait |
+| Actual mood | State | Productivity | Weekly stress |
+| --- | --- | --- | ---: |
+| Below 30 | Upset | 75% to below 90% | +1 |
+| 30 to below 70 | Content | 90% to below 110% | 0 |
+| 70 to 100 | Happy | 110% to 125% | −1 |
+
+**Example.** Someone at 80 mood loses their room’s only trash can. If it is still missing at close, they drop to 0 even if the furnishings fill both categories. With the bin restored, a target of 100 and no other changes, their mood reaches 5 at the next close and 100 after 20 closes. See the [room comparisons](Changelogs/Skills.md#room-comparison).
 
 ## Stress
 
 Stress runs 0 to 100. It rises from unmet office needs, overload and an Upset mood, and falls with a Happy mood and a staff room. At 100 stress, an employee burns out and takes mandatory paid leave.
 
-**Staff room recovery (6A · B, testing).** One or more functional staff rooms in an office reduce each working employee’s stress by **2 at the weekly close** and add **5 to the mood target**. Apply both effects once per office. Keep stress within 0–100. During burnout leave use only the recovery rule below.
+**Staff room recovery (6A · B, testing).** A functional staff room reduces each working employee’s stress by **2 at weekly close**. The full model also adds **5 to the mood target**. Omit that positive mood bonus during the first-year test. Apply both effects once per office. Keep stress within 0–100. During burnout leave use only the recovery rule below.
 
-🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Balance risk.** With one unprotected shortage, a Content employee gains 1 stress per week (+3 − 2). A Happy employee gains 0 (+3 − 2 − 1) before other modifiers. Check whether the room offsets shortages too easily by comparing weekly stress and burnout frequency with and without it. Mood and relation penalties still apply.
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Balancing</strong></span> **Balance risk.** In the full model, with one unprotected shortage, a Content employee gains 1 stress per week (+3 − 2). A Happy employee gains 0 (+3 − 2 − 1) before other modifiers. Check whether the room offsets shortages too easily by comparing weekly stress and burnout frequency with and without it. Mood and relation penalties still apply.
 
 **Editing team lead.** For the full game, take the [proposed missing-room stress](Teams.md#meeting-rooms) once at weekly close for the working lead only. A room change updates productivity immediately. No workplace penalty applies during burnout leave.
 

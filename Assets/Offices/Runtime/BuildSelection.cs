@@ -44,14 +44,14 @@ namespace MyMangaPublisher.Offices
             if (assetId != null && TryGetDecor(assetId, out var match))
             {
                 choices[match.entry] = match.choice;
-                RevealCard(match.entry, Section.Structure);
+                RevealCard(match.entry, structure.Contains(match.entry) ? Section.Structure : Section.Furnish);
                 return;
             }
-            bool structure = tool is BuildTool.Door or BuildTool.Window or BuildTool.Archway;
-            foreach (var entry in structure ? catalogue.structure : catalogue.items)
+            bool opening = tool is BuildTool.Door or BuildTool.Window or BuildTool.Archway;
+            foreach (var entry in opening ? catalogue.structure : catalogue.items)
                 if (entry.tool == tool)
                 {
-                    RevealCard(entry, structure ? Section.Structure : Section.Furnish);
+                    RevealCard(entry, structure.Contains(entry) ? Section.Structure : Section.Furnish);
                     return;
                 }
         }

@@ -127,7 +127,7 @@ Use the rival’s current prestige × 10. The player’s staffing capacity remai
 
 On relegation, dismiss only editors above the new headcount limit. **Dismissals = max(0, current editor count − 10 × new prestige tier).** For example, a drop to tier 3 dismisses seven editors from a roster of 37 and none from a roster of 28.
 
-Rank editors by the mean of their [eight Editing skills](Employees.md#salary-and-raises) and dismiss the lowest averages first until the roster meets the limit. Exclude genre expertise, overall level and skills from other departments. Return dismissed editors to the shared pool and start their unemployment clock that month. Reassign active titles to qualified slots before pending bids.
+Rank editors by the mean of their [seven Editing skills](Employees.md#salary-and-raises) and dismiss the lowest averages first until the roster meets the limit. Exclude genre expertise, overall level and skills from other departments. Return dismissed editors to the shared pool and start their unemployment clock that month. Reassign active titles to qualified slots before pending bids.
 
 ### Temporary overload after relegation
 

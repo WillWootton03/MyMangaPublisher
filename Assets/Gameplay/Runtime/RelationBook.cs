@@ -96,7 +96,7 @@ namespace MyMangaPublisher.Gameplay
             {
                 if (key.Type == RelationType.MangakaPublisher && !signing && score == 0) return;
                 if (key.Type == RelationType.EditorMangaka)
-                    delta *= 1f + ((person as Employee) ?? (Employee)other).Rating(Skill.Morale)*.005f;
+                    delta *= 1f + ((person as Employee) ?? (Employee)other).Effective(Skill.Morale)*.005f;
                 else if (person.Has("Loyal")) delta *= 1.25f;
                 else if (person.Has("Fickle")) delta *= .75f;
             }

@@ -72,7 +72,7 @@ namespace MyMangaPublisher.Offices
             if (now < tickUntil)
             {
                 float bottom = office.BuildMenuOpen ? layout.Walls.y-8*S : layout.Height-15*S;
-                if (office.BuildMenuOpen && office.Picker?.Open != false && layout.Left < 212*S)
+                if (office.BuildMenuOpen && layout.Left < 212*S)
                     bottom = layout.Top - (preview == null ? 10 : 55)*S;
                 var r = new Rect(layout.Width-(office.BuildMenuOpen ? 200 : 448)*S, bottom-36*S, 188*S, 36*S);
                 Box(r, skin.Trim, skin.Radius*S);

@@ -498,6 +498,7 @@ namespace MyMangaPublisher.Offices
         public void ToggleBuildMenu()
         {
             if (World == null || World.AwaitingEditor || menu.StartMenuOpen) return;
+            CloseRoomDetails();
             BuildMenuOpen = !BuildMenuOpen;
             Clock.TimeLocked = BuildMenuOpen;
             menu.Reset();
@@ -749,11 +750,15 @@ namespace MyMangaPublisher.Offices
             }
             if (BuildMenuOpen)
             {
-                if (control && Input.GetKeyDown(KeyCode.Z)) { UndoBuild(); return; }
-                if (control && Input.GetKeyDown(KeyCode.Y)) { RedoBuild(); return; }
+                if (Input.GetKeyDown(KeyCode.Y) && RoomShortcut(KeyCode.Y, control, false)) return;
+                if (control && Input.GetKeyDown(KeyCode.Z) && RoomShortcut(KeyCode.Z, true,
+                    Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))) return;
+                if (Input.GetKeyDown(KeyCode.Delete) && RoomShortcut(KeyCode.Delete, control, false)) return;
                 if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
                 {
                     if (menu.Dismiss()) return;
+                    if (wallMode && wallTool.RemoveMode) { Cancel(); return; }
+                    if (InspectedRoom != null) { CloseRoomDetails(); return; }
                     if (Input.GetKeyDown(KeyCode.Escape) && !SurfaceToolActive && !IsPlacing && !dragging && movingWallItem == null && !movingOpening.HasValue && !selectedOpening.HasValue && active == null)
                         ToggleBuildMenu();
                     else Cancel();
@@ -795,6 +800,17 @@ namespace MyMangaPublisher.Offices
                 aim.y -= Mathf.Min(view.pixelHeight * .20f, (view.pixelRect.yMax - mouse.y) * .65f);
             var ray = view.ScreenPointToRay(aim);
             ray.origin -= Vector3.up * DestinationHeight;
+            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            bool alt = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
+            Vector2Int? roomTile = overBoard && TryPick(ray, out var picked) ? picked : null;
+            hoveredRoomTile = roomTile;
+            // Ctrl-click removes only a designation. Leave active item gestures alone.
+            if (control && Input.GetMouseButtonDown(0) && roomTile.HasValue && !DraggingItem &&
+                !(wallMode && !wallTool.Manual))
+            {
+                if (Grid.RemoveRoomAt(roomTile.Value)) RoomRemoved();
+                return;
+            }
             if (doorMode || windowMode)
             {
                 bool erase = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
@@ -807,28 +823,45 @@ namespace MyMangaPublisher.Offices
                 PaintWalls(overBoard ? ProjectPoint(ray) : null,
                     overBoard ? ProjectPoint(ray, WallView.Height) : null,
                     Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0), Input.GetMouseButton(0),
-                    control,
-                    Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+                    alt, shift);
                 return;
             }
             if (floorMode)
             {
                 var tileUnderMouse = overBoard ? ProjectCell(ray) : null;
                 PaintFloor(tileUnderMouse, Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0),
-                    Input.GetMouseButton(0), Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl),
-                    Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+                    Input.GetMouseButton(0), alt, shift);
                 return;
             }
             if (wallMode)
             {
-                var before = (wallTool.Preview, wallTool.Removing, wallTool.Blocked);
+                var before = (wallTool.Preview, wallTool.Removing, wallTool.Blocked, wallTool.FillPreview);
                 if (wallTool.Drawing && !Input.GetMouseButton(0) && !Input.GetMouseButtonUp(0))
                     wallTool.Cancel();
-                if (wallTool.PointAt(overBoard ? ProjectPoint(ray) : null,
-                    Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0),
-                    Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) ||
-                    !before.Equals((wallTool.Preview, wallTool.Removing, wallTool.Blocked))) Refresh();
+                bool down = Input.GetMouseButtonDown(0), up = Input.GetMouseButtonUp(0);
+                bool released = up && wallTool.Drawing && !wallTool.Manual;
+                bool erasing = wallTool.Removing;
+                bool changed = wallTool.PointAt(overBoard ? ProjectPoint(ray) : null, down, up, shift, control);
+                if (released && roomTile.HasValue)
+                {
+                    if (changed && erasing) RoomRemoved();
+                    else if (!erasing) inspectedTile = roomTile;
+                }
+                if (changed || !before.Equals((wallTool.Preview, wallTool.Removing, wallTool.Blocked, wallTool.FillPreview))) Refresh();
                 return;
+            }
+            // A direct Shift-click on an existing piece removes it. Holding
+            // Shift on release still repeats placement on clear tiles.
+            if (shift && Input.GetMouseButtonDown(0) && roomTile.HasValue && !DraggingItem && !PlacingWallItem)
+            {
+                var cell = PickFurniture(ray,roomTile.Value,out var attachment);
+                var piece = attachment ?? Grid.ItemAt(cell) ?? Grid.RugAt(cell);
+                if (piece != null && (!IsPlacing || pending.Kind == piece.Kind && invalidCarry))
+                {
+                    if (!IsPlacing) Cancel();
+                    if (Grid.TryRemove(piece)) Refresh();
+                    return;
+                }
             }
             if (!IsPlacing && !dragging && !movingOpening.HasValue &&
                 (PlacingWallItem || Grid.HasWallItems) &&
@@ -845,6 +878,12 @@ namespace MyMangaPublisher.Offices
             if (Input.GetMouseButtonUp(0) || !Input.GetMouseButton(0)) fromMenuDrag = false;
             if (Input.GetMouseButtonDown(0))
             {
+                if (overBoard && !IsPlacing && !dragging && hoveredMount==null &&
+                    Grid.ItemAt(hovered)==null && Grid.RugAt(hovered)==null)
+                {
+                    InspectRoomAt(ray);
+                    if (InspectedRoom!=null) { Cancel(); Refresh(); return; }
+                }
                 if (hovered != None) Press();
                 else if (!overMenu && menu.HasSelection) Cancel();
             }
@@ -1380,10 +1419,12 @@ namespace MyMangaPublisher.Offices
 
         internal BuildRoom SelectedRoomType => wallTool.Type;
 
-        internal void BeginWalls(BuildRoom type = BuildRoom.Office)
+        internal void BeginWalls(BuildRoom type = BuildRoom.Office, bool manual = false)
         {
             Cancel();
             PointAt(null);
+            wallTool.Manual = manual;
+            wallTool.RemoveMode = false;
             wallTool.Type = type;
             wallTool.Cancel();
             wallMode = true;
@@ -1830,11 +1871,12 @@ namespace MyMangaPublisher.Offices
             if (outsideWall) hoverArea = default;
             var selection = editing || selected == None ? default :
                 active?.GroupArea ?? new RectInt(selected, Vector2Int.one);
-            floorView?.SetBrush(colors, floorMode);
+            floorView?.SetBrush(colors, floorMode, wallMode ? wallTool.FillPreview : null,
+                wallMode && wallTool.Removing ? wallTool.Preview : default);
             if (wallMode)
             {
                 hoverArea = wallTool.Removing ? default : wallTool.Preview;
-                if (wallTool.Removing) selection = wallTool.Preview;
+                selection = default;
             }
             colors.SetFloat(ShowGrid, BuildMenuOpen ? 1 : 0);
             colors.SetVector(Hover, BoundsOf(floorMode ? Grid.Flooring.Preview : hoverArea));
@@ -1863,18 +1905,10 @@ namespace MyMangaPublisher.Offices
             colors.SetVector(ChairFacing, facing);
             floor.SetPropertyBlock(colors);
 
-            if (!BuildMenuOpen) return;
+            if (!BuildMenuOpen || !DebugMode) return;
             if (wallMode)
             {
-                var info = !wallTool.Drawing && wallTool.Preview.width > 0 ? current.Inspect(wallTool.Preview.min) : null;
-                readout = info?.Summary ?? RoomInspection.Instructions(wallTool.Type);
-                return;
-            }
-            if (!editing && active == null && SelectedDecor == null && !SurfaceToolActive && hovered != None &&
-                current.Inspect(hovered) is RoomInspection inspection)
-            {
-                readout = inspection.Summary;
-                hint = RoomInspection.Instructions(inspection.Type);
+                readout = wallTool.Manual ? "Wall   ·   $" + TileGrid.WallPrice + " per edge" : null;
                 return;
             }
             if (editing && hasPointer && !Grid.FitsRoom(candidate.Area.min, pending?.AssetId ?? active?.AssetId))
@@ -1945,8 +1979,8 @@ namespace MyMangaPublisher.Offices
                     $"{wallPicker.PatternName}    /    {wallPicker.ColorName}";
                 string scope = paint.PreviewRoom == null ? "" : "Connected   ";
                 readout = count == 0 ? finish : $"{finish}    /    {scope}{count} wall {(count == 1 ? "face" : "faces")}";
-                hint = paint.PreviewRoom != null ? "Click to paint connected walls   ·   Ctrl to restore   ·   Esc to exit" :
-                    "Drag along a wall   ·   Shift for connected walls   ·   Ctrl to restore   ·   5 toggles menu";
+                hint = paint.PreviewRoom != null ? "Click to paint connected walls   ·   Alt to restore   ·   Esc to exit" :
+                    "Drag along a wall   ·   Shift for connected walls   ·   Alt to restore   ·   5 toggles menu";
                 return;
             }
 
@@ -1958,8 +1992,8 @@ namespace MyMangaPublisher.Offices
                     area.width > 0 ? $"    /    {area.width} × {area.height}" : "";
                 readout = Grid.Flooring.Brush.Pattern == 0 && area.width > 0 ? "Restore plain floor" + size :
                     $"{floorPicker.PatternName}    /    {floorPicker.ColorName}{size}";
-                hint = room != null ? "Click to fill this room   ·   Ctrl to restore   ·   Esc to exit" :
-                    "Drag to paint   ·   Shift for room   ·   Ctrl to restore   ·   4 toggles menu";
+                hint = room != null ? "Click to fill this room   ·   Alt to restore   ·   Esc to exit" :
+                    "Drag to paint   ·   Shift for room   ·   Alt to restore   ·   4 toggles menu";
                 return;
             }
 
@@ -2026,11 +2060,12 @@ namespace MyMangaPublisher.Offices
             WallMode.Exterior => "H  Outer",
             _ => "H  Down"
         };
+        internal FloorPicker FinishBrush(bool walls) => walls ? wallPicker : floorPicker;
         internal FloorPicker Picker => floorMode ? floorPicker : wallPaintMode ? wallPicker : null;
         internal void BrushChanged() => Refresh();
 
         internal BuildTool ActiveTool => SelectedDecor != null ? SelectedDecor.tool :
-            wallMode ? BuildTool.Room : doorMode ? BuildTool.Door :
+            wallMode ? (wallTool.Manual ? BuildTool.Wall : wallTool.RemoveMode ? BuildTool.RemoveRoom : BuildTool.Room) : doorMode ? BuildTool.Door :
             windowMode ? BuildTool.Window : wallPaintMode ? BuildTool.WallPaint : floorMode ? BuildTool.Floor :
             BuildTool.Move;
 
@@ -2063,7 +2098,9 @@ namespace MyMangaPublisher.Offices
                 case BuildTool.Door:
                 case BuildTool.Archway:
                 case BuildTool.Window: menu.BeginCard(tool); break;
-                case BuildTool.Room: BeginWalls(); break;
+                case BuildTool.Room: BeginWalls(InspectedRoom?.Type ?? BuildRoom.Office); break;
+                case BuildTool.RemoveRoom: BeginWalls(); wallTool.RemoveMode = true; break;
+                case BuildTool.Wall: BeginWalls(manual:true); break;
                 case BuildTool.Floor: BeginFloors(); break;
                 case BuildTool.WallPaint: BeginWallPaint(); break;
             }
@@ -2073,6 +2110,7 @@ namespace MyMangaPublisher.Offices
         {
             if (loading.Active && Event.current.type != EventType.Repaint) return;
             DrawDepartingFloor();
+            if (BuildMenuOpen && current!=null) DrawRoomLabels();
             menu?.Draw(menuDecade, readout, wallMode ? wallTool.Hint : hint);
             if (loading.Active && Event.current.type == EventType.Repaint)
             {

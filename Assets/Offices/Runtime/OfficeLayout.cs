@@ -24,6 +24,7 @@ namespace MyMangaPublisher.Offices
         {
             public RectInt area;
             public BuildRoom type;
+            public Vector2Int[] tiles;
             public long price;
         }
 
@@ -59,8 +60,13 @@ namespace MyMangaPublisher.Offices
                 cost = Cents(AssetCost), flooring = new int[Width * Depth] };
             foreach (var area in builtRooms)
             {
-                var plan = roomPlans[area];
-                data.rooms.Add(new RoomData { area = area, type = plan.type, price = Cents(plan.cost) });
+                Vector2Int[] tiles = null;
+                if (roomMasks.TryGetValue(area, out var mask))
+                {
+                    tiles = new Vector2Int[mask.Count];
+                    mask.CopyTo(tiles);
+                }
+                data.rooms.Add(new RoomData { area = area, type = roomPlans[area], tiles = tiles });
             }
             foreach (var pair in walls)
             {
@@ -122,13 +128,24 @@ namespace MyMangaPublisher.Offices
                 data.entrance.x < 0 || data.entrance.x >= Width || (data.entrance.y != 0 && data.entrance.y != Depth))
                 throw new InvalidDataException("Invalid office size or entrance.");
             Entrance = data.entrance;
+            // Pre-change saves include the old room fee in the layout checksum.
+            // Validate that original total but grant no resale or collateral for free designations.
+            long legacyFees = 0;
             foreach (var plan in data.rooms)
             {
                 if (!Contains(plan.area) || !Enum.IsDefined(typeof(BuildRoom), plan.type) || plan.price < 0)
                     throw new InvalidDataException("Invalid room.");
                 builtRooms.Add(plan.area);
-                roomPlans.Add(plan.area, (plan.type, plan.price / 100m));
-                AssetCost += plan.price / 100m;
+                roomPlans.Add(plan.area, plan.type);
+                if (plan.tiles != null && plan.tiles.Length > 0)
+                {
+                    var mask = new HashSet<Vector2Int>();
+                    foreach (var cell in plan.tiles)
+                        if (!plan.area.Contains(cell) || !mask.Add(cell))
+                            throw new InvalidDataException("Invalid room footprint.");
+                    roomMasks.Add(plan.area, mask);
+                }
+                legacyFees = checked(legacyFees + plan.price);
             }
             for (int z = 0; z < Depth; z++)
             for (int x = 0; x < Width; x++)
@@ -179,7 +196,7 @@ namespace MyMangaPublisher.Offices
                 Place(item, item.Placement, host, row.slot);
                 restored.Add(item);
             }
-            if (Cents(AssetCost) != data.cost) throw new InvalidDataException("Office asset value mismatch.");
+            if (checked(Cents(AssetCost) + legacyFees) != data.cost) throw new InvalidDataException("Office asset value mismatch.");
             return restored;
         }
     }

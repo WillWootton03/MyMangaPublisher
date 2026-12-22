@@ -151,11 +151,9 @@ namespace MyMangaPublisher.Gameplay
             foreach (var e in game.Employees.Values)
             {
                 if (string.IsNullOrEmpty(e.employer)) continue;
-                if (e.moodRestores>0 && Week>=e.moodRestores)
-                {
-                    e.targetMood+=10;
-                    e.moodRestores=0;
-                }
+                if (Data.checkStations && e.employer==game.Player.id)
+                    e.SettleWorkplace(game.Publishing.Assigned(e)>e.PenaltyFreeSlots);
+                if (e.moodRestores>0 && Week>=e.moodRestores) e.moodRestores=0;
                 if (e.salaryLevel<e.level && e.employer==game.Player.id)
                 {
                     e.salaryLevel=e.level;

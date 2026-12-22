@@ -59,7 +59,8 @@ namespace MyMangaPublisher.Offices.Tests
             while (new OfficeRoutes(grid).Approach(chair, out var from, out _))
                 Assert.True(grid.TryPlace("Crate", 0, new FloorPlacement(from, Vector2Int.one), out block));
             Assert.NotNull(block);
-            Assert.True(new OfficeRoutes(grid).Rooms.Contains(grid.RoomAt(row.min)));
+            var routes = new OfficeRoutes(grid);
+            Assert.That(grid.RoomAt(row.min).Tiles, Has.Some.Matches<Vector2Int>(tile => routes.CanReach(tile)));
             Assert.True(grid.TryRemove(block));
             Assert.True(new OfficeRoutes(grid).Approach(chair, out var reopened, out _));
             Assert.AreEqual(block.Placement.Area.min, reopened);

@@ -48,7 +48,15 @@ Choose a generated or historical world and a separate economic setting. Pitches,
 
 ## Presentation and technology
 
-Most decisions happen in the inbox, staff list, catalog, contracts panel, ledger and calendar. A low-poly 3D office shows employees at work. Covers and portraits use 2D ink illustrations. The existing character model has about 480 triangles and interchangeable parts randomized in C#.
+Most decisions happen in the inbox, staff list, catalog, contracts panel, ledger and calendar. A low-poly 3D office shows employees at work. Covers use 2D ink illustrations. Keep initials for employee icons. The office character set contains 60 outfit combinations with 1,056–1,556 triangles each. Only player hires need a model and an Animator in the office. Remove both when employment ends.
+
+### Shared employee animations
+
+[Shared_Character_Citizen.glb](../Assets/GameAssets/Characters/Shared/Shared_Character_Citizen.glb) supplies the 18 shared clips. Each outfit keeps the same 13 bones, bone names, hierarchy and rest pose. Its mesh has its own skin weights. An individual Animator can play the shared clips at its own time.
+
+- **New outfit** — Export the mesh and armature from Blender with animation export disabled. In the Unity GLB Inspector select **Animation → None** and **Scene Object Creation → Always**, then Apply. This preserves the `Rig/Hips` path even without embedded motion. Keep the GLB and its `.meta` together.
+- **New motion** — Author it once on the master rig. Export the master with the full set of actions and use **Animation → Mecanim** for that file. The original outfit GLBs still contain their standalone animations for external previews. Unity skips those copies.
+- **Check** — Run `EmployeeAnimationTests` in Edit Mode to catch duplicate imports or changed bone paths. When spawning a player hire, put the Animator on the model root above `Rig`.
 
 The 1980s office uses paper folders, stamps, desk calendars and Japanese music from the period. Typewriter, stamp and telephone sounds accompany actions. A fanfare marks the awards. The interface, art and music change each decade.
 

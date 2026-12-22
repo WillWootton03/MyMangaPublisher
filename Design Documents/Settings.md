@@ -200,7 +200,7 @@ Rules in [00 Overview](00%20Overview.md) · [Calendar and Simulation](Calendar%2
 | Company setup | Name, logo, 1 main genre and 1 secondary genre | Choose distinct genres. Start at prestige 1 with one manual team and no signed mangaka or hired staff. |
 | Campaign length | 50 years, 600 months, 2,400 weeks | Derived from the date range. No playable 2030. |
 | Clock | 4 weeks per month, 12 months per year, 12 work ticks per week | Linked simulation constants. Changing them requires recalculating pay, loan periods, deadlines, reports and annual totals. |
-| Playback | Pause, 1×, 2×, 3×. Test with 30 seconds per week at 1×, 15 at 2× and 10 at 3×. Derive all speeds from the 1× duration. | Allow speed selection. Pause on decisions retained by the player. |
+| Playback | Pause, 1×, 2×, 3×. At 1× use 5 seconds for arrival, 30 for work and 5 for departure. Only work advances ticks. Scale the full day to 40, 20 or 13⅓ seconds respectively. | Allow speed selection. Pause on decisions retained by the player. |
 | Reports | Monthly, annual and decade reviews | Five best-selling player titles per month. Close December before year-end rewards. No duplicate decade payouts. |
 | Presentation | Decade changes in 1990, 2000, 2010 and 2020 | Office art, equipment, audio and interface follow the era. Preserve historical records. |
 | History and saves | One saved overall score per chapter, 0–100 | Keep chapter order and closed titles. Keep fractional working values until the specified rounding step. Never reroll on load. |

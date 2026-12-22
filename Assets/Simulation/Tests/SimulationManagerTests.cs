@@ -15,7 +15,7 @@ namespace MyMangaPublisher.Simulation.Tests
             clock.Weekly.WeekEnded += week => order.Add("W"+week);
             clock.Monthly.MonthEnded += week => order.Add("M"+week);
             clock.YearEnd.YearEnded += week => order.Add("Y"+week);
-            clock.Tick(47*30+10);
+            clock.Tick(47*clock.DaySeconds+clock.CommuteSeconds+10);
             Assert.AreEqual(568,steps);
             clock.Pause();
             order.Clear();
@@ -33,7 +33,10 @@ namespace MyMangaPublisher.Simulation.Tests
             var clock = new SimulationManager();
             var samples = new List<StepTiming>();
             clock.StepMeasured += samples.Add;
-            clock.Tick(49*30);
+            var closes = new List<StepTiming>();
+            clock.WeekMeasured += closes.Add;
+            clock.Tick(49*clock.DaySeconds);
+            Assert.AreEqual(49, closes.Count);
             Assert.AreEqual(588, samples.Count);
             double sum = 0;
             for (int i = 0; i < samples.Count; i++)
@@ -44,12 +47,15 @@ namespace MyMangaPublisher.Simulation.Tests
                 Assert.AreEqual((week,step), (sample.AbsoluteWeek,sample.Step));
                 Assert.GreaterOrEqual(sample.StepMs, 0);
                 sum += sample.StepMs;
-                Assert.AreEqual(step == 12, sample.WeekCloseMs.HasValue);
-                Assert.AreEqual(step == 12 && week % 4 == 0, sample.MonthCloseMs.HasValue);
-                Assert.AreEqual(step == 12 && week == 48, sample.YearCloseMs.HasValue);
+                Assert.IsFalse(sample.WeekCloseMs.HasValue);
                 if (step != 12) continue;
-                Assert.AreEqual(sum / 12, sample.AverageStepMs);
-                Assert.AreEqual(sum + sample.WeekCloseMs.Value, sample.WeekTotalMs);
+                var close = closes[week-1];
+                Assert.AreEqual((week,12), (close.AbsoluteWeek,close.Step));
+                Assert.True(close.WeekCloseMs.HasValue);
+                Assert.AreEqual(week % 4 == 0, close.MonthCloseMs.HasValue);
+                Assert.AreEqual(week == 48, close.YearCloseMs.HasValue);
+                Assert.AreEqual(sum / 12, close.AverageStepMs);
+                Assert.AreEqual(sum + close.WeekCloseMs.Value, close.WeekTotalMs);
                 sum = 0;
             }
         }
@@ -66,8 +72,16 @@ namespace MyMangaPublisher.Simulation.Tests
             {
                 Assert.AreEqual(1, week);
                 Assert.AreEqual(++calls, step);
-                Assert.AreEqual(step / 12d, clock.WeekProgress, 1e-9);
+                Assert.AreEqual(OfficePhase.Work, clock.Phase);
+                Assert.AreEqual(step / 12d, clock.PhaseProgress, 1e-9);
             };
+            double commute = 5d / (int)speed;
+            Assert.AreEqual(40,clock.DaySeconds);
+            Assert.AreEqual(OfficePhase.Arrival, clock.Phase);
+            clock.Tick(commute);
+            Assert.AreEqual(OfficePhase.Work, clock.Phase);
+            Assert.AreEqual(.125, clock.WeekProgress, 1e-9);
+            Assert.AreEqual(0, calls);
             for (int i = 1; i <= 12; i++)
             {
                 clock.Tick(duration / 12d - .01);
@@ -75,7 +89,14 @@ namespace MyMangaPublisher.Simulation.Tests
                 clock.Tick(.01);
                 Assert.AreEqual(i, calls);
             }
+            Assert.AreEqual(.875, clock.WeekProgress, 1e-9);
+            Assert.AreEqual(OfficePhase.Departure, clock.Phase);
+            clock.Tick(commute-.01);
+            Assert.AreEqual(1, clock.Week);
+            Assert.AreEqual(12, calls);
+            clock.Tick(.01);
             Assert.AreEqual(2, clock.Week);
+            Assert.AreEqual(OfficePhase.Arrival, clock.Phase);
             Assert.AreEqual(0, clock.WeekProgress, 1e-9);
         }
 
@@ -85,7 +106,7 @@ namespace MyMangaPublisher.Simulation.Tests
         {
             var clock = new SimulationManager();
             clock.SetSpeed(GameSpeed.Double);
-            clock.Tick(59.875); // Just before a month closes.
+            clock.Tick(77.375); // Just before the final work tick of the month.
             if (startPaused) clock.Pause();
             var position = (clock.AbsoluteWeek, clock.WorkStep, clock.ElapsedStepFraction);
             int updates = 0;
@@ -126,17 +147,17 @@ namespace MyMangaPublisher.Simulation.Tests
         public void PauseAndSpeedChangesKeepPartialSteps()
         {
             var clock = new SimulationManager();
-            clock.Tick(7.5);
+            clock.Tick(clock.CommuteSeconds+7.5);
             clock.Pause();
             clock.SetSpeed(GameSpeed.Triple);
             clock.Tick(60);
-            Assert.AreEqual(.25, clock.WeekProgress);
+            Assert.AreEqual(.25, clock.PhaseProgress);
             clock.Resume();
             clock.Tick(.5);
             Assert.AreEqual(3, clock.WorkStep);
             clock.SecondsPerWeek = 60;
             clock.Tick(1);
-            Assert.AreEqual(.35, clock.WeekProgress, 1e-9);
+            Assert.AreEqual(.35, clock.PhaseProgress, 1e-9);
         }
 
         [Test]
@@ -152,17 +173,17 @@ namespace MyMangaPublisher.Simulation.Tests
             clock.Tick(50);
             Assert.AreEqual(5, count);
             clock.Resume();
-            clock.Tick(18.25);
+            clock.Tick(18.25+clock.CommuteSeconds);
             Assert.AreEqual(12, count);
             Assert.AreEqual(2, clock.Week);
-            Assert.AreEqual(.75 / 30, clock.WeekProgress, 1e-9);
+            Assert.AreEqual(.75 / clock.DaySeconds, clock.WeekProgress, 1e-9);
         }
 
         [Test]
         public void CloseWeekThenMonthThenYearBeforeUpdatingDate()
         {
             var clock = new SimulationManager();
-            clock.Tick(47*30);
+            clock.Tick(47*clock.DaySeconds);
             var calls = new List<string>();
             clock.Weekly.StepCompleted += (w, step) => { if (step == 12) calls.Add($"step {w}"); };
             clock.Weekly.WeekEnded += w => calls.Add($"week {w}");
@@ -172,7 +193,9 @@ namespace MyMangaPublisher.Simulation.Tests
                 Assert.AreEqual((4,12,1980), (clock.Week, clock.Month, clock.Year));
                 calls.Add($"year {w}");
             };
-            clock.Tick(30);
+            clock.Tick(35);
+            CollectionAssert.AreEqual(new[] { "step 48" }, calls);
+            clock.Tick(5);
             CollectionAssert.AreEqual(new[] { "step 48", "week 48", "month 48", "year 48" }, calls);
             Assert.AreEqual((1,1,1981), (clock.Week, clock.Month, clock.Year));
         }
@@ -197,11 +220,62 @@ namespace MyMangaPublisher.Simulation.Tests
                 (steps,weeks,months,years));
         }
 
+        [TestCase(2.5, OfficePhase.Arrival, 0)]
+        [TestCase(37.5, OfficePhase.Departure, 12)]
+        public void CommutesSurvivePauseTimeLockAndCheckpoint(double elapsed, OfficePhase phase, int completed)
+        {
+            var clock = new SimulationManager();
+            clock.Tick(elapsed);
+            Assert.AreEqual(phase,clock.Phase);
+            Assert.AreEqual(completed,clock.WorkStep);
+            clock.Pause();
+            clock.Tick(20);
+            clock.Resume();
+            clock.TimeLocked = true;
+            clock.Tick(20);
+            clock.FinishWeek();
+            Assert.AreEqual(.5,clock.PositionFraction,1e-9);
+            var restored = new SimulationManager();
+            restored.RestorePosition(clock.AbsoluteWeek,clock.WorkStep,clock.PositionFraction,clock.Phase);
+            Assert.True(restored.Paused);
+            Assert.AreEqual(clock.WeekProgress,restored.WeekProgress,1e-9);
+            int ticks = 0, closes = 0;
+            restored.Weekly.StepCompleted += (_,_) => ticks++;
+            restored.Weekly.WeekEnded += _ => closes++;
+            restored.SetSpeed(GameSpeed.Double);
+            restored.Resume();
+            restored.Tick(1.25);
+            Assert.AreEqual(0,ticks);
+            Assert.AreEqual(phase == OfficePhase.Departure ? 1 : 0, closes);
+            if (closes == 0) restored.FinishWeek();
+            Assert.AreEqual(12-completed,ticks);
+            Assert.AreEqual(1,closes);
+            Assert.AreEqual(2,restored.AbsoluteWeek);
+        }
+
+        [Test]
+        public void LongFramePausesAtRecapAfterDepartureAndDoesNotSpendNextMorning()
+        {
+            var clock = new SimulationManager { CommuteSeconds = 3, SecondsPerWeek = 12 };
+            int ticks = 0, closes = 0;
+            clock.Weekly.StepCompleted += (_,_) => ticks++;
+            clock.Monthly.MonthEnded += _ => { closes++; clock.Pause(); };
+            clock.Tick(3*18+16);
+            Assert.AreEqual(48,ticks);
+            Assert.AreEqual(0,closes);
+            clock.Tick(100);
+            Assert.AreEqual(1,closes);
+            Assert.AreEqual(48,ticks);
+            Assert.AreEqual(5,clock.AbsoluteWeek);
+            Assert.AreEqual(OfficePhase.Arrival,clock.Phase);
+            Assert.Zero(clock.WeekProgress);
+        }
+
         [Test]
         public void FrameFractionsDoNotDriftAcrossMonths()
         {
             var clock = new SimulationManager();
-            for (int frame = 0; frame < 120*60; frame++) clock.Tick(1d/60);
+            for (int frame = 0; frame < 160*60; frame++) clock.Tick(1d/60);
             Assert.AreEqual((1,2,1980), (clock.Week, clock.Month, clock.Year));
             Assert.AreEqual(0, clock.WeekProgress, 1e-9);
         }

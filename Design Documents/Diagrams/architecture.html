@@ -226,7 +226,7 @@ const DIAGRAMS = [
 },
 { id: "clock", nav: "Game clock", section: "Game loop", kind: "html",
   title: "Game clock: what runs when",
-  desc: "The simulation runs in weeks of 12 work ticks (30 seconds at 1× speed). Finish the week, then close the month, then run year end. December week 4 releases count toward that year’s awards. The game pauses only for decisions the player has not delegated.",
+  desc: "At 1× each week has 5 seconds for arrival, 30 seconds for 12 work ticks and 5 seconds for departure. Only work dispatches ticks. Finish the week, then close the month, then run year end. December week 4 releases count toward that year’s awards. The game pauses only for decisions the player has not delegated.",
   html: `<div class="strip">
     <div class="tile"><b>Settings</b><br>difficulty preset and custom values</div><span class="arr">→</span>
     <div class="tile"><b>Game Modes and Tutorial</b><br>world, economy, 4–10 rivals, two genres, three topics</div><span class="arr">→</span>

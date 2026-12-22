@@ -108,6 +108,34 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
+        public void EveningCheckpointClosesOneReleaseWithoutRepeatingProduction()
+        {
+            var world = WorldGenerator.Generate(new GameSettings());
+            world.Publishing.EventPercent = 0;
+            var title = world.Publishing.Start("Sunset",world.Employees.Values.First(),world.Mangaka.Values.First(),
+                Genre.Shonen,3,10,ReleaseCycle.Weekly,5,1);
+            var clock = new SimulationManager();
+            clock.Weekly.StepCompleted += world.Publishing.AdvanceTick;
+            clock.Weekly.WeekEnded += world.Publishing.CloseWeek;
+            clock.Tick(5);
+            Assert.Zero(world.Publishing.CurrentTick);
+            clock.Tick(32);
+            Assert.AreEqual(12,world.Publishing.CurrentTick);
+            Assert.AreEqual(OfficePhase.Departure,clock.Phase);
+            Assert.Zero(title.scores.Count);
+            var restored = GameState.Restore(JsonUtility.FromJson<RosterSnapshot>(JsonUtility.ToJson(world.Capture())));
+            var resume = new SimulationManager();
+            resume.RestorePosition(clock.AbsoluteWeek,clock.WorkStep,clock.PositionFraction,clock.Phase);
+            resume.Weekly.StepCompleted += restored.Publishing.AdvanceTick;
+            resume.Weekly.WeekEnded += restored.Publishing.CloseWeek;
+            resume.Resume();
+            resume.Tick(3);
+            clock.Tick(3);
+            Assert.AreEqual(1,title.scores.Count);
+            Assert.AreEqual(JsonUtility.ToJson(world.Capture()),JsonUtility.ToJson(restored.Capture()));
+        }
+
+        [Test]
         public void RealTimeAndManualStepsPublishIdenticalResultsBeforeMonthClose()
         {
             string Run(bool manual)
@@ -128,7 +156,7 @@ namespace MyMangaPublisher.Offices.Tests
                     clock.Pause();
                     for (int i=0;i<4;i++) clock.FinishWeek();
                 }
-                else clock.Tick(120);
+                else clock.Tick(4*clock.DaySeconds);
                 Assert.AreEqual(1,duringClose);
                 var json = JsonUtility.ToJson(world.Capture());
                 var restored = GameState.Restore(JsonUtility.FromJson<RosterSnapshot>(json));

@@ -48,7 +48,11 @@ namespace MyMangaPublisher.Offices
             tickLabel = $"Tick {sample.Step}";
             tickTime = Duration(sample.StepMs);
             tickUntil = Time.unscaledTime + .85f;
-            if (!sample.WeekCloseMs.HasValue) return;
+        }
+
+        public void RecordWeekTiming(StepTiming sample)
+        {
+            if (!office.ShowTimingPopups) return;
 
             int week = sample.AbsoluteWeek;
             reportWeek = $"Week {CalendarDate.WeekOfMonth(week)}";

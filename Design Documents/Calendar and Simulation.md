@@ -6,11 +6,13 @@ Each month has four weeks, each quarter 12, each year 48 and each decade 480. Ja
 
 Measure elapsed time in game weeks. A four-week term can cross a reporting boundary without changing length.
 
-For testing, a week takes 30 seconds at 1×, 15 at 2× and 10 at 3×.
+One office day represents one game week. At 1×, allow 5 seconds for arrival, 30 seconds for work and 5 seconds for departure. The sun and progress bar span all 40 seconds. At 2× the full day takes 20 seconds and at 3× it takes 13⅓ seconds. Scale all three periods together. Arrival and departure earn no production, research or event ticks. After departure, close the week, then any due month and year. Begin the next morning after any required pauses.
 
-The top-right controls use the current decade’s theme. Show the week of the month, month, year, a continuous weekly progress bar without tick marks, play/pause, three speed buttons and the game menu. Space toggles pause. The number row and numpad keys 1, 2 and 3 select speed without changing the pause state. In build mode, Ctrl+1, Ctrl+2 and Ctrl+3 select desk, chair and room. Ignore these shortcuts while typing. The game menu and settings suspend time and preserve the player’s pause choice.
+Preserve the office phase and progress through a commute or work step on pause and checkpoint restore. A manual debug step skips travel time. Fast-forwarding through a week runs only its remaining work and closes it once.
 
-Pause automatically for decisions the player must make. [Delegated decisions](Teams.md#delegation) leave the clock running. Fire one work step at each boundary k/12 for k = 1…12, including the final tick at week close. Intervals are 2.5, 1.25 and 5/6 seconds respectively. Keep partial progress through speed changes and pauses. Production advances in full steps. Research uses the same clock and can [complete within a step](Research.md#immediate-completion).
+The top-right controls use the current decade’s theme. Show the week of the month, month, year, a continuous weekly progress bar without tick marks, play/pause, three speed buttons and the game menu. Space or 0 toggles pause. The number row and numpad keys 1, 2 and 3 select speed and resume play. In build mode, Ctrl+1, Ctrl+2 and Ctrl+3 select desk, chair and room. Ignore these shortcuts while typing. The game menu and settings suspend time and preserve the player’s pause choice.
+
+Pause automatically for decisions the player must make. [Delegated decisions](Teams.md#delegation) leave the clock running. Fire one work step at each boundary k/12 of the working period for k = 1…12. At 1× the first tick completes at 7.5 seconds and the last at 35 seconds. Intervals are 2.5, 1.25 and 5/6 seconds respectively. Keep partial progress through speed changes and pauses. Production advances in full steps. Research uses the same clock and can [complete within a step](Research.md#immediate-completion).
 
 | Interval | Scheduled work |
 | --- | --- |

@@ -54,9 +54,9 @@ classDiagram
   SimulationManager --> SimulationScheduler : requests due work
 ```
 
-`Tick` converts elapsed time into steps. One week takes 30 seconds at 1× and contains twelve work ticks at every speed. `GameSpeed` supports Normal (1×), Double (2×) and Triple (3×). Pausing preserves the selected speed. `ClockPauseReason` distinguishes Player, Decision, Ceremony, Report and Warning from a title’s production pause. [Teams](../Teams.md#delegation) routes delegated decisions without stopping the clock. Tutorial prompts and other required choices hold the current phase until resolved.
+`Tick` converts elapsed time into steps. At 1× each week starts with 5 seconds of arrival, runs twelve work ticks over 30 seconds and ends with 5 seconds of departure. Only work dispatches ticks. Close the week after departure. Scale all three periods with game speed. `GameSpeed` supports Normal (1×), Double (2×) and Triple (3×). Pausing preserves the selected speed. `ClockPauseReason` distinguishes Player, Decision, Ceremony, Report and Warning from a title’s production pause. [Teams](../Teams.md#delegation) routes delegated decisions without stopping the clock. Tutorial prompts and other required choices hold the current phase until resolved.
 
-Use named manual saves and a separate monthly autosave per studio. Restore office layout and paid prices with empty Build history. On save, preserve the week, step, elapsed fraction of the step, phase, pending decisions, committed work, random state and due dates that cannot be derived. On restore, rebuild active groups, dated jobs and caches. Resume at the unfinished action without replaying earlier steps or draws.
+Use named manual saves and a separate monthly autosave per studio. Restore office layout and paid prices with empty Build history. On save, preserve the week, office phase, step, fraction of the current commute or step, pending decisions, committed work, random state and due dates that cannot be derived. On restore, rebuild active groups, dated jobs and caches. Resume at the unfinished action without replaying earlier steps or draws.
 
 ### Period processors
 

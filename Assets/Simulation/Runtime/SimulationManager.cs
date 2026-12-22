@@ -5,6 +5,9 @@ namespace MyMangaPublisher.Simulation
 {
     public enum GameSpeed { Normal = 1, Double = 2, Triple = 3 }
 
+    // A visual office day represents one calendar week.
+    public enum OfficePhase { Arrival, Work, Departure }
+
     // Weeks are numbered from one, including across year boundaries.
     public static class CalendarDate
     {
@@ -61,7 +64,11 @@ namespace MyMangaPublisher.Simulation
     {
         public const int StepsPerWeek = 12;
         public const int DefaultSecondsPerWeek = 30;
+        public const int DefaultCommuteSeconds = 5;
         public event Action<StepTiming> StepMeasured;
+        public event Action<StepTiming> WeekMeasured;
+        double commuteSeconds = DefaultCommuteSeconds;
+        double commuteFraction;
         double stepsTotalMs;
         readonly int finalWeek;
         double secondsPerWeek = DefaultSecondsPerWeek;
@@ -76,7 +83,17 @@ namespace MyMangaPublisher.Simulation
         public int Week => CalendarDate.WeekOfMonth(AbsoluteWeek);
         public int WorkStep { get; private set; }
         public double ElapsedStepFraction { get; private set; }
-        public double WeekProgress => (WorkStep + ElapsedStepFraction) / StepsPerWeek;
+        public OfficePhase Phase { get; private set; } = OfficePhase.Arrival;
+        public double PhaseProgress => Phase == OfficePhase.Work
+            ? (WorkStep + ElapsedStepFraction) / StepsPerWeek : commuteFraction;
+        public double DaySeconds => SecondsPerWeek + 2 * CommuteSeconds;
+        // The sun and HUD cover the full day. Only the middle interval earns ticks.
+        public double WeekProgress => (Phase switch
+        {
+            OfficePhase.Arrival => commuteFraction * CommuteSeconds,
+            OfficePhase.Work => CommuteSeconds + PhaseProgress * SecondsPerWeek,
+            _ => CommuteSeconds + SecondsPerWeek + commuteFraction * CommuteSeconds
+        }) / DaySeconds;
         public GameSpeed Speed { get; private set; } = GameSpeed.Normal;
         // A modal lock suspends time without changing the player's pause setting.
         bool paused;
@@ -92,6 +109,13 @@ namespace MyMangaPublisher.Simulation
                 ? value : throw new ArgumentOutOfRangeException(nameof(value));
         }
 
+        public double CommuteSeconds
+        {
+            get => commuteSeconds;
+            set => commuteSeconds = value > 0 && !double.IsInfinity(value)
+                ? value : throw new ArgumentOutOfRangeException(nameof(value));
+        }
+
         public SimulationManager(int endYear = CalendarDate.CampaignEnd)
         {
             if (endYear < CalendarDate.FirstYear || endYear > CalendarDate.CampaignEnd)
@@ -99,15 +123,29 @@ namespace MyMangaPublisher.Simulation
             finalWeek = (endYear - CalendarDate.FirstYear + 1) * CalendarDate.WeeksPerYear;
         }
 
-        public void RestorePosition(int week,int step,double fraction)
+        // Fraction is within the current work step, or within a tick-free commute.
+        public double PositionFraction => Phase == OfficePhase.Work ? ElapsedStepFraction : commuteFraction;
+
+        public void RestorePosition(int week, int step, double fraction, OfficePhase phase = OfficePhase.Work)
         {
-            if (week<1 || week>finalWeek || step<0 || step>=StepsPerWeek || !(fraction>=0 && fraction<1))
-                throw new ArgumentOutOfRangeException(nameof(week));
-            AbsoluteWeek=week;
-            WorkStep=step;
-            ElapsedStepFraction=fraction;
-            stepsTotalMs=0;
-            Finished=false;
+            if (week < 1 || week > finalWeek) throw new ArgumentOutOfRangeException(nameof(week));
+            bool ended = week == finalWeek && phase == OfficePhase.Departure && fraction == 1;
+            if (!ended && !(fraction >= 0 && fraction < 1)) throw new ArgumentOutOfRangeException(nameof(fraction));
+            bool valid = phase switch
+            {
+                OfficePhase.Arrival => step == 0,
+                OfficePhase.Work => step >= 0 && step < StepsPerWeek,
+                OfficePhase.Departure => step == StepsPerWeek,
+                _ => false
+            };
+            if (!valid) throw new ArgumentOutOfRangeException(nameof(step));
+            AbsoluteWeek = week;
+            Phase = phase;
+            WorkStep = step;
+            ElapsedStepFraction = phase == OfficePhase.Work ? fraction : 0;
+            commuteFraction = phase == OfficePhase.Work ? 0 : fraction;
+            stepsTotalMs = 0;
+            Finished = ended;
             Pause();
         }
 
@@ -128,58 +166,74 @@ namespace MyMangaPublisher.Simulation
         {
             if (Paused || deltaSeconds <= 0 || double.IsNaN(deltaSeconds) || double.IsInfinity(deltaSeconds)) return;
 
-            // Spend frame time up to each boundary in order. A slow frame may span
-            // several steps. A pause requested by a step handler stops catch-up.
+            // Spend only the time up to the next phase or tick, carrying the remainder
+            // through long frames unless a handler pauses the clock.
             while (deltaSeconds > 0 && !Paused)
             {
-                double interval = SecondsPerWeek / ((int)Speed * StepsPerWeek);
-                double remaining = (1 - ElapsedStepFraction) * interval;
+                bool working = Phase == OfficePhase.Work;
+                double interval = (working ? SecondsPerWeek / StepsPerWeek : CommuteSeconds) / (int)Speed;
+                double remaining = (1 - PositionFraction) * interval;
                 if (deltaSeconds + 1e-10 < remaining)
                 {
-                    ElapsedStepFraction += deltaSeconds / interval;
+                    if (working) ElapsedStepFraction += deltaSeconds / interval;
+                    else commuteFraction += deltaSeconds / interval;
                     return;
                 }
                 deltaSeconds -= remaining;
-                ElapsedStepFraction = 0;
-                AdvanceStep();
+                if (working) AdvanceStep();
+                else if (Phase == OfficePhase.Arrival) BeginWork();
+                else EndDay();
             }
         }
 
-        // Debug stepping shares every tick and close handler with real time. Keep the player's pause state.
+        void BeginWork()
+        {
+            Phase = OfficePhase.Work;
+            commuteFraction = 0;
+        }
+
+        // Manual stepping skips travel time but runs the same work and close handlers.
         public void FinishStep()
         {
             if (Finished || TimeLocked) return;
-            ElapsedStepFraction = 0;
-            AdvanceStep();
+            if (Phase == OfficePhase.Arrival) BeginWork();
+            if (Phase == OfficePhase.Work) AdvanceStep();
+            if (Phase == OfficePhase.Departure && !TimeLocked) EndDay();
         }
 
         public void FinishWeek()
         {
             if (Finished || TimeLocked) return;
             int week = AbsoluteWeek;
-            ElapsedStepFraction = 0;
-            while (AbsoluteWeek == week && !Finished && !TimeLocked) AdvanceStep();
+            while (AbsoluteWeek == week && !Finished && !TimeLocked) FinishStep();
         }
 
         void AdvanceStep()
         {
+            ElapsedStepFraction = 0;
             var observer = StepMeasured;
+            bool measure = observer != null || WeekMeasured != null;
             var sample = new StepTiming { AbsoluteWeek = AbsoluteWeek, Step = ++WorkStep };
-            // Time synchronous work only. No stopwatch reads without a debug listener.
-            long start = observer == null ? 0 : Stopwatch.GetTimestamp();
+            long start = measure ? Stopwatch.GetTimestamp() : 0;
             Weekly.AdvanceStep(AbsoluteWeek, WorkStep);
-            if (observer != null)
+            if (measure)
             {
                 sample.StepMs = ElapsedMs(start);
                 stepsTotalMs += sample.StepMs;
                 sample.StepsTotalMs = stepsTotalMs;
             }
-            if (WorkStep == StepsPerWeek)
-            {
-                CloseWeek(ref sample, observer != null);
-                stepsTotalMs = 0;
-            }
+            if (WorkStep == StepsPerWeek) Phase = OfficePhase.Departure;
             observer?.Invoke(sample);
+        }
+
+        void EndDay()
+        {
+            commuteFraction = 1;
+            var observer = WeekMeasured;
+            var summary = new StepTiming { AbsoluteWeek = AbsoluteWeek, Step = WorkStep, StepsTotalMs = stepsTotalMs };
+            CloseWeek(ref summary, observer != null);
+            stepsTotalMs = 0;
+            observer?.Invoke(summary);
         }
 
         static double ElapsedMs(long start) =>
@@ -210,6 +264,8 @@ namespace MyMangaPublisher.Simulation
             }
             AbsoluteWeek++;
             WorkStep = 0;
+            commuteFraction = 0;
+            Phase = OfficePhase.Arrival;
         }
     }
 }

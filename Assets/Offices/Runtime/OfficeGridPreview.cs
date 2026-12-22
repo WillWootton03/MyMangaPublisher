@@ -105,7 +105,10 @@ namespace MyMangaPublisher.Offices
         float blockedUntil;
         [SerializeField] VillageSeasons seasons = new();
         [Header("Game clock")]
-        [SerializeField, Min(1)] float secondsPerWeek = SimulationManager.DefaultSecondsPerWeek;
+        [Tooltip("Working time at 1×. All twelve simulation ticks run during this interval.")]
+        [SerializeField, Min(1), InspectorName("Work Seconds Per Week")] float secondsPerWeek = SimulationManager.DefaultSecondsPerWeek;
+        [Tooltip("Time at 1× for each of the arrival and departure periods. Neither runs work ticks.")]
+        [SerializeField, Min(.1f)] float secondsPerCommute = SimulationManager.DefaultCommuteSeconds;
         [Tooltip("End in December 1989 instead of December 2029. Set before entering Play mode.")]
         [SerializeField] bool demoCalendar;
         public bool DebugMode { get; private set; }
@@ -129,10 +132,15 @@ namespace MyMangaPublisher.Offices
             bool enabled = ShowTimingPopups;
             if (enabled == timingAttached) return;
             timingAttached = enabled;
-            if (enabled) Clock.StepMeasured += menu.RecordTiming;
+            if (enabled)
+            {
+                Clock.StepMeasured += menu.RecordTiming;
+                Clock.WeekMeasured += menu.RecordWeekTiming;
+            }
             else
             {
                 Clock.StepMeasured -= menu.RecordTiming;
+                Clock.WeekMeasured -= menu.RecordWeekTiming;
                 menu.ClearTimings();
             }
         }
@@ -158,7 +166,7 @@ namespace MyMangaPublisher.Offices
             PreviewTier = 0;
             if (World.Year!=null)
             {
-                Clock.RestorePosition(1,0,0);
+                Clock.RestorePosition(1,0,0,OfficePhase.Arrival);
                 checkpoint=null;
                 World.Year.Data.checkStations=true;
                 SyncStations();
@@ -317,7 +325,11 @@ namespace MyMangaPublisher.Offices
                 Clock.Weekly.WeekEnded -= ProcessPublishing;
                 if (menu != null) Clock.Monthly.MonthEnded -= menu.OpenMonthRecap;
             }
-            if (menu != null) Clock.StepMeasured -= menu.RecordTiming;
+            if (Clock != null && menu != null)
+            {
+                Clock.StepMeasured -= menu.RecordTiming;
+                Clock.WeekMeasured -= menu.RecordWeekTiming;
+            }
             menu?.Dispose();
             if (outline == null) return;
             if (view != null) view.RemoveCommandBuffer(CameraEvent.AfterForwardOpaque, outline);
@@ -673,10 +685,11 @@ namespace MyMangaPublisher.Offices
             if (!menu.Typing && Input.GetKeyDown(KeyCode.B)) { ToggleBuildMenu(); return; }
             int decade = Clock.Year / 10;
             Clock.SecondsPerWeek = Mathf.Max(1, secondsPerWeek);
+            Clock.CommuteSeconds = Mathf.Max(.1f, secondsPerCommute);
             // Use Unity's bounded game delta so loading stalls cannot spend a week.
             if (World?.Publishing.Pending == null && World?.AwaitingEditor != true && World?.Year?.DecisionRequired!=true) Clock.Tick(Time.deltaTime);
             else Clock.Pause();
-            // The final tick may have raised the recap during this frame.
+            // The end of departure may have raised the recap during this frame.
             if (menu.MonthRecapOpen)
             {
                 SyncDecade(decade);

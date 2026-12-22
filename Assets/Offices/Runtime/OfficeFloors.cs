@@ -10,6 +10,16 @@ namespace MyMangaPublisher.Offices
         sealed class Level
         {
             public TileGrid Grid;
+            Dictionary<FloorRoom,RoomInspection> inspections;
+
+            public void InvalidateRooms() => inspections = null;
+            public RoomInspection Inspect(Vector2Int tile)
+            {
+                var room = Grid.RoomAt(tile);
+                if (room == null) return null;
+                inspections ??= Grid.InspectRooms(Models.Keys);
+                return inspections.TryGetValue(room, out var info) ? info : null;
+            }
             public GameObject Root;
             public WallView Walls;
             public WallTool Tool;
@@ -47,7 +57,9 @@ namespace MyMangaPublisher.Offices
                 if (walls.Windows != null) walls.Windows.ResolveModel = menu.ResolveModel;
                 if (i > 0) level.Wells = new StairwellView(grid, level.Colors, level.Root.transform, floor);
                 level.Root.SetActive(i == 0);
-                grid.ItemChanged += item => SyncLevelItem(level, item);
+                grid.FindCard = id => menu.TryGetDecor(id, out var row) ? row.entry : null;
+                grid.ItemChanged += item => { level.InvalidateRooms(); SyncLevelItem(level, item); };
+                grid.WallsChanged += level.InvalidateRooms;
                 grid.WallsChanged += walls.Rebuild;
                 grid.WallsChanged += () => SyncKitchen(level);
                 grid.WallFinishes.Changed += () => walls.Finishes?.Rebuild(grid.WallFinishes);

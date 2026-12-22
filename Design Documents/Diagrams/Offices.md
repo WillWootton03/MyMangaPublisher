@@ -7,7 +7,7 @@
 The player builds rooms and places furniture on a tile grid. Each building tracks the purchase cost of its current assets.
 
 **Buildings and moving.**
-- **Start:** you begin in your uncle's Tier 1 building (two 20 × 20 floors).
+- **Start:** the Phase 3 test uses one 12 × 12 floor with a free 6 × 6 office in the upper-right corner. Keep two 20 × 20 floors for the full Tier 1 listings.
 - **Tiers:** each prestige tier unlocks the matching office tier, up to a Tokyo high-rise at tier 5. Three listings are generated per tier at game start.
 - **Rent:** $0.60 per tile per week.
 - **Moving.** Moving is optional. A same-tier lease costs two weeks of the destination rent, an upgrade costs four and a downgrade is free. Confirm the sale of all items before moving.
@@ -142,7 +142,7 @@ classDiagram
 
 `OfficeService.BuildWall()` edits a tile edge (north, east, south or west). An edge holds a wall, door or window. Exterior walls come with the building. Charge each room once at $50 × width × depth, including shared-wall and nested rooms. See [room construction](../Offices.md#assets). Count a purchased fixture once even when two rooms share its edge. Stairs and later elevators link floors.
 
-`OfficeService.AssignRoom()` sets the room type. Check enclosure, a door, at least 3 × 3 tiles and the [room checklist](../Offices.md#rooms) shared with the tutorial. Optional objectives never block completion. A staff room requires a couch and an Enrichment item. Vending machines never qualify.
+`OfficeService.AssignRoom()` sets the room type. Select the type before the grid drag. Check enclosure, a door, a clear route to the street entrance, at least 3 × 3 tiles and the [room checklist](../Offices.md#rooms) shared with the tutorial. Optional objectives never block completion. A staff room requires a couch and an Enrichment item. Vending machines never qualify.
 
 `Room.RefreshOpeningCounts()` reads the room’s actual wall edges after edits or on load. Cache [Doors = actual doors and Windows = min(actual windows, 3)](../Offices.md#door-and-window-counts). Keep every opening on the grid. Refresh both rooms for a shared door, retaining one purchase record. Pass the capped window count to Employees at weekly close.
 
@@ -359,5 +359,5 @@ flowchart LR
 | Offices → Research | Research rooms house teams; furnishings add RP |
 | Offices → Marketing | Marketer equipment, the marketing office bonus and the copier discount |
 | Offices → Teams | Meeting rooms for teams with a senior editor |
-| Offices → Finances | Rent, purchases, current resale value and confirmed sale and lease amounts |
+| Offices → Finances | Rent, actual prices paid, resale at 60%, and confirmed sale and lease amounts. Build undo reverses the exact amount. Close or load clears both history stacks. |
 | Offices → Publishers | Rivals use fixed [area and rent](../Offices.md#rival-offices) for the occupied tier |

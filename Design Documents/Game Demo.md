@@ -20,7 +20,7 @@ Apply the [demo locks](Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) befor
 | Topics | Fantasy, Mecha and Monster / Kaiju. Mark these known before audience setup. Reserve Superhero for Mission 11. |
 | Audience | [Zero player fans](Fans.md#starting-fans-and-classification). The standard 1980 market has 10 million readers. |
 | Company | Prestige 1, one manual editing team, no staff, no signed mangaka. Generate [three starting editors](Editors.md#campaign-start) once. Protect all three while [rivals recruit](Publishers.md#editor-slot-reservations) at generation. Hire only the chosen candidate for the player and release the other two. |
-| Office | [Uncle’s Tier 1 building](Offices.md#starting-layout), two 20 × 20 floors. One enclosed office with a door, desk, computer on the desk and chair. No meeting room. No initial lease fee. Rent is $480 per week. |
+| Office | [Uncle’s Tier 1 building](Offices.md#starting-layout), one 12 × 12 floor for Phase 3. A furnished 6 × 6 office in the upper-right corner connects to the street entrance. Its room, door and workstation are free and have zero resale and collateral value. No meeting room. No initial lease fee. Rent is $480 per week. |
 | Financing | $50,000 cash and an equal starting debt. The uncle’s loan uses one of two loan slots. Repay at 0% over 120 monthly installments of about $416.67. Retain precision until final settlement. |
 | Publishing | Start with magazine one-shots. [Self-publishing](Sales.md#publication-format) requires separate Business research at prestige 2. The first publication opens the Business research project for per-chapter contracts. |
 

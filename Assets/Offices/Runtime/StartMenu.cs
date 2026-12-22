@@ -74,7 +74,8 @@ namespace MyMangaPublisher.Offices
             bool title = startPage == StartPage.Title;
             float y = setup ? 20 : 128;
             float h = setup ? 620 : title ? 472 : 404;
-            if (!title && ClickedOutside(StartRect(504,y,552,h)))
+            // Only an in-game debug restart is a dismissible overlay.
+            if (GameMenuOpen && ClickedOutside(StartRect(504,y,552,h)))
             {
                 BackFromStart();
                 return;

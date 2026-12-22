@@ -50,10 +50,9 @@ namespace MyMangaPublisher.Offices
             Rect Part(float x, float y, float width, float height) =>
                 new Rect(left + x*s, top + y*s, width*s, height*s);
 
-            if (ClickedOutside(Part(0,0,w,h)))
+            if (!fromTitle && ClickedOutside(Part(0,0,w,h)))
             {
-                if (fromTitle) BackFromStart();
-                else ShowPage(MenuPage.Closed);
+                ShowPage(MenuPage.Closed);
                 return;
             }
             Box(new Rect(0, 0, layout.Width, layout.Height), new Color(.025f,.04f,.06f,.53f));

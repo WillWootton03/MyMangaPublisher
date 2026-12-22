@@ -47,6 +47,7 @@ namespace MyMangaPublisher.Offices
         static readonly Vector2Int None = new Vector2Int(-1, -1);
         static readonly int ChairFacing = Shader.PropertyToID("_ChairFacing");
         static readonly int Desktop = Shader.PropertyToID("_Desktop");
+        static readonly int ShowGrid = Shader.PropertyToID("_ShowGrid");
         static readonly int Hover = Shader.PropertyToID("_Hover");
         static readonly int Selection = Shader.PropertyToID("_Selection");
         static readonly int HoverSeats = Shader.PropertyToID("_HoverSeats");
@@ -157,7 +158,6 @@ namespace MyMangaPublisher.Offices
                 Clock.RestorePosition(1,0,0);
                 checkpoint=null;
                 World.Year.Data.checkStations=true;
-                trackedCost=Building.AssetCost;
                 SyncStations();
             }
             menu?.ForgetPublishingRoster();
@@ -229,6 +229,7 @@ namespace MyMangaPublisher.Offices
                 if (doorModel == null && row.tool == BuildTool.Door) doorModel = row.ModelAt(0);
                 if (windowModel == null && row.tool == BuildTool.Window) windowModel = row.ModelAt(0);
             }
+            Building.BuildCharge += PostBuildEdit;
             menu = new BuildMenu(this);
             Clock.Weekly.StepCompleted += ProcessProductionTick;
             Clock.Weekly.WeekEnded += ProcessPublishing;
@@ -432,7 +433,12 @@ namespace MyMangaPublisher.Offices
                 Building.StartBuildHistory();
                 history = Grid.History;
             }
-            else SyncStations();
+            else
+            {
+                Building.EndBuildHistory();
+                history = null;
+                SyncStations();
+            }
             Cancel();
             PointAt(null);
         }
@@ -1152,6 +1158,7 @@ namespace MyMangaPublisher.Offices
                 var hit = OpeningHit(ray, overBoard, out _, wallView.Visibility, allowNear: false);
                 if (!hit.HasValue) return false;
                 var face = hit.Value;
+                if (Grid.IsEntrance(face)) return false;
                 var door = Grid.DoorAt(face);
                 if (!door.HasValue && !Grid.HasWindow(face.Origin, face.Horizontal)) return false;
                 Cancel();
@@ -1229,11 +1236,16 @@ namespace MyMangaPublisher.Offices
             return true;
         }
 
-        void BeginWalls()
+        internal BuildRoom SelectedRoomType => wallTool.Type;
+
+        internal void BeginWalls(BuildRoom type = BuildRoom.Office)
         {
             Cancel();
             PointAt(null);
+            wallTool.Type = type;
+            wallTool.Cancel();
             wallMode = true;
+            Refresh();
             Sound?.PickUp(BuildTool.Room);
         }
 
@@ -1640,6 +1652,7 @@ namespace MyMangaPublisher.Offices
                 hoverArea = wallTool.Removing ? default : wallTool.Preview;
                 if (wallTool.Removing) selection = wallTool.Preview;
             }
+            colors.SetFloat(ShowGrid, BuildMenuOpen ? 1 : 0);
             colors.SetVector(Hover, BoundsOf(floorMode ? Grid.Flooring.Preview : hoverArea));
             colors.SetVector(Selection, BoundsOf(selection));
             var hoverItem = editing ? active : pointedItem;
@@ -1667,6 +1680,25 @@ namespace MyMangaPublisher.Offices
             floor.SetPropertyBlock(colors);
 
             if (!BuildMenuOpen) return;
+            if (wallMode)
+            {
+                var info = !wallTool.Drawing && wallTool.Preview.width > 0 ? current.Inspect(wallTool.Preview.min) : null;
+                readout = info?.Summary ?? RoomInspection.Instructions(wallTool.Type);
+                return;
+            }
+            if (!editing && active == null && SelectedDecor == null && !SurfaceToolActive && hovered != None &&
+                current.Inspect(hovered) is RoomInspection inspection)
+            {
+                readout = inspection.Summary;
+                hint = RoomInspection.Instructions(inspection.Type);
+                return;
+            }
+            if (editing && hasPointer && !Grid.FitsRoom(candidate.Area.min, pending?.AssetId ?? active?.AssetId))
+            {
+                readout = current.Inspect(candidate.Area.min)?.Name;
+                hint = "This item belongs in a different room";
+                return;
+            }
             bool covered = editing && (plan.TargetSurface?.Surface == SurfaceType.Counter
                 ? Grid.CoveredCounter(plan.TargetSurface.Placement.Area)
                 : dragging && active?.Surface == SurfaceType.Counter && active.MountedItem != null &&

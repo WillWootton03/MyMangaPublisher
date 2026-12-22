@@ -290,6 +290,7 @@ namespace MyMangaPublisher.Gameplay.Tests
         {
             var game=WorldGenerator.Generate(new GameSettings { mode=RosterMode.CampaignStart });
             var editor=game.Employees.Values.First(e=>e.openingCandidate);
+            editor.traits=Array.Empty<string>();
             game.ChooseOpeningEditor(editor);
             var artist=game.Mangaka.Values.First();
             artist.traits=Array.Empty<string>();

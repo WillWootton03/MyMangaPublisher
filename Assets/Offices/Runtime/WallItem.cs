@@ -171,6 +171,7 @@ namespace MyMangaPublisher.Offices
         public bool CanMount(WallFace first, int width, WallItem moving = null, MountLevel? level = null,
             string assetId = null, WallFixture fixture = WallFixture.Decoration)
         {
+            if (!FitsRoom(first.AdjacentTile, moving?.AssetId ?? assetId)) return false;
             fixture = moving?.Fixture ?? fixture;
             var target = level ?? moving?.Level ?? MountLevel.Full;
             bool shelf = target != MountLevel.Full;

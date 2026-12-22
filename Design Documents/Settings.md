@@ -221,7 +221,7 @@ Rules in [Game Modes and Tutorial](Game%20Modes%20and%20Tutorial.md) · [Researc
 | --- | --- | --- |
 | Tutorial switch | On until first completion, then off by default | Player may override in Campaign. Demo always on and locked to Normal. |
 | Demo roster | Dynamic world, 10–200 rivals, Shonen primary and Kodomo secondary | Fantasy, Mecha and Monster / Kaiju. Only Superhero is researchable as a topic. Per-chapter research enabled. Marketing disabled. |
-| Starting building | Tier 1 with two 20 × 20 floors | Tutorial and demo add a furnished office. Ordinary start has no rooms. No starting meeting room. |
+| Starting building | Phase 3 uses one 12 × 12 floor. Campaign plans two 20 × 20 floors. | Tutorial starts with a free 6 × 6 corner office, door and workstation. Ordinary start has no rooms. No starting meeting room. |
 | Stage gates | 1–15 linear, 16–18 checklist, 19–22 checklist | Require all mandatory objectives in a stage. Bind objectives by mission number. Optional furniture never blocks progression. |
 | End conditions | Finish 22 missions, fail mandatory setup or reach 1990 | Unlock achievement only for completion. Bankruptcy is separate. |
 | First two signings | Missions 9 and 11, up to 3 attempts | Guide the last attempt to 100 points. Intervene before a −100 walk-away. Require manual acceptance. |
@@ -350,7 +350,7 @@ Rules in [Employees](Employees.md) · [Editors](Editors.md) · [Marketing](Marke
 | --- | --- |
 | Loyal | Employee–publisher relation gains increase by 25% |
 | Workaholic | One extra assignment without the overload penalty. The usual overall-level raise rule applies. More frequent requests are a future balance idea. |
-| Ambitious | Earns XP faster. Multiply resignation chance by 1.5 after a refused raise. |
+| Ambitious | Grants +20% departmental skill XP, including its contribution to overall level. Genre XP stays separate. Multiply resignation chance by 1.5 after a refused raise. |
 | Brings Lunch | Counts toward demand but avoids all penalties from a kitchen shortage |
 | Eats at Desk | Counts toward demand but avoids all penalties from a dining hall shortage |
 | Iron Bladder | Counts toward demand but avoids all penalties from a bathroom shortage |
@@ -1707,11 +1707,11 @@ Rules in [Offices](Offices.md) · [Employees](Employees.md) · [Teams](Teams.md)
 | Control | Normal or current test value | Customization and limits |
 | --- | --- | --- |
 | Listings | 3 buildings per tier, 5 tiers | Prestige unlocks the matching tier. Rivals use fixed base sizes. Moving is optional. |
-| Tier 1 | 2 floors of 20 × 20 tiles | 800 total tiles, $480 weekly rent on Normal. Furnishings depend on tutorial selection. |
+| Tier 1 | Phase 3 uses a 12 × 12 floor. Full design uses two 20 × 20 floors. | Keep $480 weekly rent on Normal during the size test. See [starting layout](Offices.md#starting-layout). |
 | Building generation | Floor count up to 10, shape ratio 1.0–2.0 | Roll area in tier range. Use feasible whole floor counts. Round dimensions and reroll invalid totals. |
 | Rent | $0.60 per tile per week | Apply difficulty once. Lease fee uses destination weekly rent. 🔴 <span style="color:#FF5252;background-color:#161B22"><strong>High · Balancing</strong></span> Flag rent at all tiers for balance testing. |
 | [Rival offices](Offices.md#rival-offices) | 12B · A. Tier 1–5 areas of 800 / 1,500 / 3,250 / 8,000 / 44,500 tiles | Midpoints of the tier ranges. Base weekly rent $480 / $900 / $1,950 / $4,800 / $26,700. Change at actual relocation. |
-| Lease and resale | 0 weeks for initial or downward move, 2 same tier, 4 upward | Sell at 60% of purchase price. Confirm [automatic sale of all items](Offices.md#moving-buildings) before moving. Use current resale value for bank rules. |
+| Lease and resale | 0 weeks for initial or downward move, 2 same tier, 4 upward | Sell at 60% of price paid. Free assets contribute $0. Undo reverses the original amount until Build closes. Confirm [automatic sale of all items](Offices.md#moving-buildings) before moving. Use current resale value for bank rules. |
 | Room validity | At least 3 × 3 tiles, enclosed, with door and required assets | Walls use tile edges. Optional assets never block completion. Each complete workstation seats one employee. |
 | [Stored counts per room](Offices.md#door-and-window-counts) | All doors, up to 3 windows | Only the stored window count is capped. Keep all physical openings. Windows add +2 each to target mood, up to +6. Doors add none. |
 | Workstation | Desk, chair and computer, $880 at base prices | Editors and marketers use offices. Marketers also need phone and fax. Researchers use research rooms. Founder off-map. Mangaka work from home. |

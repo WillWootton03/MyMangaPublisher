@@ -43,7 +43,7 @@ namespace MyMangaPublisher.Offices
     {
         enum Section { Furnish, Structure, Finishes }
         enum Popup { None, Room, Type, Era, Variant, Style }
-        static readonly string[] Tabs = { "FURNISH", "STRUCTURE", "FINISHES" };
+        static readonly string[] Tabs = { "FURNISH", "ROOMS", "FINISHES" };
         static readonly Icon[] TabIcons = { Icon.Chair, Icon.Room, Icon.Roller };
         static readonly Color Shade = new Color(0,0,0,.32f);
         readonly OfficeGridPreview office;
@@ -98,7 +98,22 @@ namespace MyMangaPublisher.Offices
             this.office = office;
             catalogue = Resources.Load<BuildCatalogue>("BuildCatalogue");
             // Share each card and its selected row across Structure and Furnish search.
-            structure.AddRange(catalogue.structure);
+            string[] examples = { null, "Office desk", "Computer", "Meeting table", "Sofa", "Fridge",
+                "Dining table", "Bathroom sink", "Bookshelf", "Reception desk" };
+            foreach (var entry in catalogue.structure)
+            {
+                if (entry.tool != BuildTool.Room) { structure.Add(entry); continue; }
+                for (int i = 1; i < BuildFilter.Rooms.Length; i++)
+                {
+                    var example = System.Array.Find(catalogue.items, item => item.label == examples[i]);
+                    var room = new BuildCatalogue.Entry {
+                        label = BuildFilter.Rooms[i], tool = BuildTool.Room, thumbnail = example?.ThumbnailAt(0) ?? -1,
+                        rooms = (BuildRoom)(1 << (i - 1)), price = entry.price
+                    };
+                    structure.Add(room);
+                    prices.Add(room, Price(room));
+                }
+            }
             var searchable = new List<BuildCatalogue.Entry>(catalogue.items);
             if (office.Building.Count == 1) searchable.RemoveAll(item => item.propKind == FurnitureKind.Stairs);
             foreach (var item in searchable)
@@ -141,7 +156,7 @@ namespace MyMangaPublisher.Offices
         string Price(BuildCatalogue.Entry entry)
         {
             if (entry.tool == BuildTool.Move) return "Tool";
-            if (entry.tool == BuildTool.Room) return "$" + TileGrid.RoomTilePrice + " / tile";
+            if (entry.tool == BuildTool.Room) return "$" + TileGrid.RoomTilePrice + " per tile";
             var amount = office.Price(entry.tool) ?? entry.price;
             return amount < 0 ? "TBD" : "$" + amount;
         }
@@ -605,7 +620,8 @@ namespace MyMangaPublisher.Offices
                 choices.TryGetValue(entry, out int choice);
                 bool locked = !office.Available(entry.tool) || (decor && entry.ModelAt(choice) == null);
                 bool selected = HasSelection ? entry == selectedCard : locked ? preview == entry : decor ? office.SelectedDecor == entry :
-                    office.ActiveTool == entry.tool && preview == null;
+                    office.ActiveTool == entry.tool && preview == null &&
+                    (entry.tool != BuildTool.Room || entry.rooms == office.SelectedRoomType);
                 skin.CardFace(tile,Hot(tile),selected);
                 var art = R(x+step/2-34,102,68,53);
                 if (entry.HasVariants) skin.Thumbnail(art,entry.variants[choice].thumbnail);
@@ -631,6 +647,7 @@ namespace MyMangaPublisher.Offices
                     preview = selected ? null : entry;
                 }
                 else if (decor) office.BeginDecor(entry, choice);
+                else if (entry.tool == BuildTool.Room) office.BeginWalls(entry.rooms);
                 else office.Activate(entry.tool);
             }
             if (interactive && preview != null)

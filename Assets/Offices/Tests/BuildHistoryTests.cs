@@ -43,7 +43,78 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
-        public void HistoryStartsAfterSetupAndReopeningUsesTheSameStacks()
+        public void SaleAndReplacementAreSeparateTransactionsAndReplayAtTheirOriginalAmounts()
+        {
+            var building = new OfficeBuilding(12, 12, count: 1);
+            var floor = building[0];
+            var place = new FloorPlacement(new Vector2Int(3, 3), new Vector2Int(2, 1));
+            decimal spent = 0;
+            building.BuildCharge += amount => spent += amount;
+            var edits = floor.StartBuildHistory();
+            Assert.True(floor.TryPlace("Desk", 1000, place, out var desk, FurnitureKind.Desk));
+            Assert.AreEqual(1000, spent);
+            Assert.True(edits.Undo());
+            Assert.AreEqual(0, spent);
+            Assert.True(edits.Redo());
+            building.EndBuildHistory();
+            edits = floor.StartBuildHistory();
+            Assert.False(edits.Undo());
+            Assert.True(floor.TryRemove(desk));
+            Assert.AreEqual(400, spent);
+            Assert.True(floor.TryPlace("Desk", 1000, place, out _, FurnitureKind.Desk));
+            Assert.AreEqual(1400, spent);
+            Assert.AreEqual(1000, floor.AssetCost);
+            Assert.True(edits.Undo());
+            Assert.True(edits.Undo());
+            Assert.AreEqual(1000, spent);
+            Assert.True(edits.Redo());
+            Assert.AreEqual(400, spent);
+        }
+
+        [Test]
+        public void ClosingBuildForgetsUndoAndRedoOnEveryFloor()
+        {
+            var building = new OfficeBuilding(12, 12);
+            building.StartBuildHistory();
+            var first = building[0].StartBuildHistory();
+            var second = building[1].StartBuildHistory();
+            var room = new RectInt(1, 1, 4, 4);
+            Assert.True(building[0].TryEditRoom(room, type: BuildRoom.Research));
+            Assert.True(building[1].TryEditRoom(room));
+            Assert.True(second.Undo());
+            Assert.True(first.CanUndo);
+            Assert.True(second.CanRedo);
+            building.EndBuildHistory();
+            Assert.False(first.Undo());
+            Assert.False(second.Redo());
+            building.StartBuildHistory();
+            Assert.False(building[0].StartBuildHistory().CanUndo);
+            Assert.False(building[1].StartBuildHistory().CanRedo);
+            Assert.AreEqual(BuildRoom.Research, building[0].RoomTypeAt(room.min));
+            Assert.AreEqual(BuildRoom.All, building[1].RoomTypeAt(room.min));
+        }
+
+        [Test]
+        public void TypedInnerRoomKeepsItsUseWhenAnOuterRoomIsRemovedAndRestored()
+        {
+            var outer = new RectInt(1, 1, 9, 9);
+            var inner = new RectInt(2, 2, 4, 4);
+            Assert.True(grid.TryEditRoom(outer, type: BuildRoom.Office));
+            Assert.True(grid.TryEditRoom(inner, type: BuildRoom.Kitchen));
+            Assert.True(grid.TryEditRoom(outer, true));
+            Assert.AreEqual(BuildRoom.All, grid.RoomTypeAt(outer.min));
+            Assert.AreEqual(BuildRoom.Kitchen, grid.RoomTypeAt(inner.min));
+            Assert.True(history.Undo());
+            Assert.AreEqual(BuildRoom.Office, grid.RoomTypeAt(outer.min));
+            Assert.AreEqual(BuildRoom.Kitchen, grid.RoomTypeAt(inner.min));
+            Assert.True(history.Undo());
+            Assert.AreEqual(BuildRoom.Office, grid.RoomTypeAt(inner.min));
+            Assert.True(history.Redo());
+            Assert.AreEqual(BuildRoom.Kitchen, grid.RoomTypeAt(inner.min));
+        }
+
+        [Test]
+        public void HistoryStartsAfterSetupAndRetainsEditsWithinOneBuildSession()
         {
             var floor = new TileGrid(20, 20);
             Assert.IsTrue(floor.TryEditRoom(new RectInt(2, 2, 4, 4)));

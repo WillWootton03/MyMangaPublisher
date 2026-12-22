@@ -35,9 +35,33 @@ namespace MyMangaPublisher.Offices
             }
         }
 
+        public event Action<decimal> BuildCharge;
+        decimal lastCost;
         public void StartBuildHistory()
         {
+            lastCost = AssetCost;
             foreach (var grid in floors) grid.EnsureHistory();
+        }
+
+        public void EndBuildHistory()
+        {
+            foreach (var grid in floors) grid.EndHistory();
+        }
+
+        // A recorded edit includes its attachments and any shared floor transfer.
+        // Charge each edit separately, even when purchases and sales cancel in asset value.
+        internal decimal AccountForEdit()
+        {
+            var difference = AssetCost - lastCost;
+            var charge = difference < 0 ? difference * .60m : difference;
+            Post(charge);
+            return charge;
+        }
+
+        internal void Post(decimal charge)
+        {
+            lastCost = AssetCost;
+            if (charge != 0) BuildCharge?.Invoke(charge);
         }
     }
 

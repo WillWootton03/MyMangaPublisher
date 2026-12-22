@@ -257,7 +257,7 @@ Any employee type can roll these traits. See the individual roles for their othe
 | --- | --- |
 | Loyal | Employee–publisher relation gains increase by 25% |
 | Workaholic | One extra assignment without the overload penalty. The usual overall-level raise rule applies. More frequent requests are a future balance idea. |
-| Ambitious | Earns XP faster. Multiply resignation chance by 1.5 after a refused raise. |
+| Ambitious | Grants +20% departmental skill XP. A 10 XP award gives 12 skill XP and 1.2 overall XP. Genre XP stays separate. Multiply resignation chance by 1.5 after a refused raise. |
 | Brings Lunch | Counts toward demand but avoids all penalties from a kitchen shortage |
 | Eats at Desk | Counts toward demand but avoids all penalties from a dining hall shortage |
 | Iron Bladder | Counts toward demand but avoids all penalties from a bathroom shortage |

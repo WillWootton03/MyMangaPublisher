@@ -11,11 +11,13 @@ namespace MyMangaPublisher.Offices
         {
             public readonly Action Undo, Redo;
             public readonly BuildHistory Peer;
-            public Edit(Action undo, Action redo, BuildHistory peer)
+            public readonly decimal Charge;
+            public Edit(Action undo, Action redo, BuildHistory peer, decimal charge)
             {
                 Undo = undo;
                 Redo = redo;
                 Peer = peer;
+                Charge = charge;
             }
         }
 
@@ -23,7 +25,15 @@ namespace MyMangaPublisher.Offices
         readonly Stack<Edit> redo = new();
         int linkedRedos;
 
-        internal BuildHistory() { }
+        readonly OfficeBuilding building;
+        internal BuildHistory(OfficeBuilding building) => this.building = building;
+
+        internal void Clear()
+        {
+            undo.Clear();
+            redo.Clear();
+            linkedRedos = 0;
+        }
         public int UndoCount => undo.Count;
         public int RedoCount => redo.Count;
         public bool CanUndo => Ready(false);
@@ -32,10 +42,11 @@ namespace MyMangaPublisher.Offices
         internal void Record(Action reverse, Action repeat, BuildHistory peer = null)
         {
             ClearRedo();
-            undo.Push(new Edit(reverse, repeat, peer));
+            var charge = building?.AccountForEdit() ?? 0m;
+            undo.Push(new Edit(reverse, repeat, peer, charge));
             if (peer == null) return;
             peer.ClearRedo();
-            peer.undo.Push(new Edit(reverse, repeat, this));
+            peer.undo.Push(new Edit(reverse, repeat, this, charge));
         }
 
         void ClearRedo()
@@ -72,6 +83,7 @@ namespace MyMangaPublisher.Offices
             var edit = (forward ? redo : undo).Peek();
             if (forward) edit.Redo();
             else edit.Undo();
+            building?.Post(forward ? edit.Charge : -edit.Charge);
             Advance(forward);
             edit.Peer?.Advance(forward);
             return true;

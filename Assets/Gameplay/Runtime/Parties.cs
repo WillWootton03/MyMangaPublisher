@@ -100,6 +100,8 @@ namespace MyMangaPublisher.Gameplay
         {
             int i = (int)skill;
             if (amount <= 0 || !float.IsFinite(amount)) throw new ArgumentOutOfRangeException(nameof(amount));
+            // The overall level uses the same credited points. Genre XP is a separate award.
+            if (traits != null && Has("Ambitious")) amount *= 1.2f;
             if (skills[i] < 100)
             {
                 xp[i] += amount;

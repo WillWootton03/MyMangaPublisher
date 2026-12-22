@@ -40,7 +40,9 @@ Generate three buildings per tier. Every Tier 1 building has two 20 × 20 floors
 
 ### Starting layout
 
-The [tutorial setting](Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) determines the initial furnishings. All starts use the Tier 1 dimensions above.
+**Phase 3 playtest.** Use a single 12 × 12 floor on the Tier 1 village plot. The 6 × 6 furnished office occupies the upper-right corner, leaving 108 tiles outside it. The door on the street side is the fixed building entrance. The starter room, entrance, interior door, desk, chair and computer cost $0 and contribute $0 to resale and bank collateral. A replacement bought by the player uses its actual purchase price. Keep the $480 weekly Normal rent for this layout test. The full campaign keeps the planned building sizes.
+
+The [tutorial setting](Game%20Modes%20and%20Tutorial.md#tutorial-and-demo) determines the initial furnishings. Outside this playtest, starts use the Tier 1 dimensions above.
 
 | Start | Rooms and furnishings |
 | --- | --- |
@@ -82,7 +84,9 @@ Example above assumes $10,000 in purchases and a same-tier move to another $480/
 
 In the Furnish tab, search by item name, item type or assigned room. Partial words and minor spelling mistakes are accepted. Search narrows the selected room and item type. Clearing the search preserves those filters.
 
-Each floor has a tile grid. Item dimensions are listed in tiles in the asset table.
+Show the grid only while Build is open. In **Build → Rooms**, choose a room type and drag a rectangle of at least 3 × 3 tiles. Existing perimeter and shared walls count toward enclosure on all four sides. Hover a room in Build to check missing requirements. Keep a walkable route from the street entrance through doors to the room. A blocked route suspends use until the path reopens.
+
+**Build history.** Ctrl+Z reverses the full original transaction within the current Build session, even if a week ends. Ctrl+Y repeats it. Closing Build clears both stacks on every floor. Loading starts a fresh history. Buying a desk for $1,000 and undoing it returns $1,000. Selling that desk pays $600. Undoing the sale restores the desk and takes back the $600. A move is free.
 
 - **Walls** sit on the edges between tiles, so they don't use up floor tiles. The building's outer walls come with the office.
 - **Room construction** costs $50 × width × depth. A 3 × 4 room costs $600 regardless of how many walls already exist. Building a nested room leaves the original room’s purchase cost unchanged. Removing a room subtracts its own cost and any fixtures lost with its walls from the asset total.
@@ -94,7 +98,7 @@ Each floor has a tile grid. Item dimensions are listed in tiles in the asset tab
 
 ### Changing floors
 
-The demo has two 20 × 20 floors. Page Up, Page Down and the right-hand stair control select one floor at a time without wrapping. Show the current floor and total. Keep the camera, wall display mode, build menu and music in place. Switching views does not require a staircase.
+The Phase 3 playtest uses one floor and hides floor controls. The following rules apply when two 20 × 20 floors are enabled. Page Up, Page Down and the right-hand stair control select one floor at a time without wrapping. Show the current floor and total. Keep the camera, wall display mode, build menu and music in place. Switching views does not require a staircase.
 
 Keep both floors loaded. Only the visible floor accepts placement and renders its contents. Each grid owns its occupancy, rooms, finishes, items and undo history. A hidden workstation still counts toward the building's totals. See [performance checks](Performance.md#office-floor-switching).
 

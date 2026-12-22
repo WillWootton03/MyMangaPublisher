@@ -8,12 +8,15 @@ namespace MyMangaPublisher.Offices
 {
     public sealed partial class OfficeGridPreview
     {
-        decimal trackedCost;
+        void PostBuildEdit(decimal charge) =>
+            World?.Year?.BuildingCost((long)decimal.Round(charge*100,0,MidpointRounding.AwayFromZero), (long)(Building.AssetCost*60));
         readonly List<PlacedItem> desks=new();
         internal IEnumerable<string> Seats(Role role)
         {
             foreach (var d in desks)
             {
+                var type = d.Owner.RoomTypeAt(d.Placement.Area.min);
+                if (type != (role == Role.Researcher ? BuildRoom.Research : BuildRoom.Office)) continue;
                 if (role==Role.Marketer)
                 {
                     var room=d.Owner.RoomAt(d.Placement.Area.min);
@@ -34,14 +37,12 @@ namespace MyMangaPublisher.Offices
         internal void SyncStations()
         {
             if (levels==null || World?.Year==null) return;
-            var total=Building.AssetCost;
-            World.Year.BuildingCost((long)((total-trackedCost)*100),(long)(total*60));
-            trackedCost=total;
+            World.Year.BuildingCost(0,(long)(Building.AssetCost*60));
             desks.Clear();
             foreach (var level in levels)
                 foreach (var d in level.Models.Keys)
-                    if (d.Kind==FurnitureKind.Desk && d.ConnectedChair!=null && d.ConnectedComputer!=null &&
-                        level.Grid.RoomAt(d.Placement.Area.min).DoorCount>0) desks.Add(d);
+                    if (RoomInspection.CompleteDesk(d) && level.Inspect(d.Placement.Area.min)?.Ready == true)
+                        desks.Add(d);
             var employees=World.Employees.Values.Where(e=>e.employer==World.Player.id).OrderBy(e=>e.RosterOrder).ToList();
             var occupied=new HashSet<string>();
             foreach (var e in employees)
@@ -55,19 +56,17 @@ namespace MyMangaPublisher.Offices
         {
             var grid=Building[0];
             if (grid.Width<10 || grid.Depth<10 || grid.AssetCost!=0) return;
-            var origin=new Vector2Int(grid.Width/2-2,grid.Depth/2-2);
-            if (!grid.TryEditRoom(new RectInt(origin,new Vector2Int(6,6)))) return;
-            grid.TryEditDoor(new WallFace(origin+Vector2Int.right,true,true));
+            var origin=new Vector2Int(grid.Width-6,grid.Depth-6);
+            if (!grid.InstallStarterOffice(new RectInt(origin,new Vector2Int(6,6)))) return;
             var tile=origin+new Vector2Int(2,3);
             foreach (var kind in new[]{FurnitureKind.Desk,FurnitureKind.Chair,FurnitureKind.Computer})
             {
                 var tool=kind==FurnitureKind.Desk ? BuildTool.Desk : kind==FurnitureKind.Chair ? BuildTool.Chair : BuildTool.Computer;
                 var entry=Array.Find(catalogue.items,x=>x.tool==tool && x.ModelAt(0)!=null);
-                if (entry==null || !grid.TryPlace(entry.ModelAt(0).name,entry.price,
+                if (entry==null || !grid.TryPlace(entry.ModelAt(0).name,0,
                     new FloorPlacement(tile,entry.SizeAt(0)),out _,kind))
                     Debug.LogWarning("Could not place starter "+kind+". Complete the workstation in Build.");
             }
-            trackedCost=Building.AssetCost;
             SyncStations();
         }
 

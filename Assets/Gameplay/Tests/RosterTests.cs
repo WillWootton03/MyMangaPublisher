@@ -66,6 +66,22 @@ namespace MyMangaPublisher.Gameplay.Tests
         }
 
         [Test]
+        public void AmbitiousBoostsDepartmentAndDerivedLevelXpButNotGenreExpertise()
+        {
+            var game = Generate();
+            var editor = game.Employees[EditorId];
+            editor.traits = new[] { "Ambitious" };
+            editor.skills[(int)Skill.Negotiation] = 30;
+            editor.CreditSkill(Skill.Negotiation, 10);
+            Assert.AreEqual(12, editor.xp[(int)Skill.Negotiation]);
+            Assert.AreEqual(1.2f, editor.overallXp, .0001f);
+            editor.expertise[0] = 10;
+            editor.CreditGenre(Genre.Kodomo, 5, game.Settings);
+            Assert.AreEqual(5, editor.genreXp[0]);
+            Assert.AreEqual(1.2f, editor.overallXp, .0001f);
+        }
+
+        [Test]
         public void SnapshotRestoresChangedStateWithoutRerolling()
         {
             var game = Generate();
@@ -79,7 +95,7 @@ namespace MyMangaPublisher.Gameplay.Tests
             Assert.AreEqual(json,JsonUtility.ToJson(copy.Capture()));
             Assert.AreSame(copy.Employees[EditorId],copy.Relations.Partners(m.Id).Single(x=>x.Partner is Employee).Partner);
             Assert.AreEqual(game.Random.NextId(),copy.Random.NextId());
-            Assert.AreEqual(.6f,copy.Employees[EditorId].overallXp);
+            Assert.AreEqual(e.Has("Ambitious") ? .72f : .6f,copy.Employees[EditorId].overallXp,.00001f);
         }
 
         [Test]

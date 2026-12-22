@@ -30,18 +30,22 @@ namespace MyMangaPublisher.Offices
         public string AssetId { get; }
         public bool IsArchway { get; }
 
-        public DoorPlacement(WallFace face, bool handleAtEnd, string assetId = null, bool isArchway = false)
+        public decimal PurchasePrice { get; }
+
+        public DoorPlacement(WallFace face, bool handleAtEnd, string assetId = null, bool isArchway = false,
+            decimal purchasePrice = TileGrid.DoorPrice)
         {
             Face = face;
             HandleAtEnd = !isArchway && handleAtEnd;
             AssetId = assetId;
             IsArchway = isArchway;
+            PurchasePrice = purchasePrice;
         }
 
         public bool Equals(DoorPlacement other) => Face.Equals(other.Face) && HandleAtEnd == other.HandleAtEnd &&
-            AssetId == other.AssetId && IsArchway == other.IsArchway;
+            AssetId == other.AssetId && IsArchway == other.IsArchway && PurchasePrice == other.PurchasePrice;
         public override bool Equals(object obj) => obj is DoorPlacement other && Equals(other);
-        public override int GetHashCode() => HashCode.Combine(Face, HandleAtEnd, AssetId, IsArchway);
+        public override int GetHashCode() => HashCode.Combine(Face, HandleAtEnd, AssetId, IsArchway, PurchasePrice);
     }
 
     internal enum WallBlock { None, Boundary, Overlap, Crossing, Furniture }
@@ -88,7 +92,13 @@ namespace MyMangaPublisher.Offices
         public event Action<BuildTool> StructurePlaced;
 
         // Scene setup is not a player action. Start tracking on the first menu open.
-        internal void EnsureHistory() => History ??= new BuildHistory();
+        internal void EnsureHistory() => History ??= new BuildHistory(building);
+
+        internal void EndHistory()
+        {
+            History?.Clear();
+            History = null;
+        }
 
         public BuildHistory StartBuildHistory()
         {
@@ -207,9 +217,9 @@ namespace MyMangaPublisher.Offices
             }
             else
             {
-                if (DoorAt(face) is not DoorPlacement door || door.IsArchway != (entry.tool == BuildTool.Archway) ||
+                if (IsEntrance(face) || DoorAt(face) is not DoorPlacement door || door.IsArchway != (entry.tool == BuildTool.Archway) ||
                     door.AssetId == id) return false;
-                CommitDoor(door, new DoorPlacement(door.Face, door.HandleAtEnd, id, door.IsArchway));
+                CommitDoor(door, new DoorPlacement(door.Face, door.HandleAtEnd, id, door.IsArchway, door.PurchasePrice));
             }
             return true;
         }
@@ -242,6 +252,7 @@ namespace MyMangaPublisher.Offices
         public bool TryEditDoor(WallFace face, bool erase = false, bool handleAtEnd = false,
             string assetId = null, bool isArchway = false)
         {
+            if (IsEntrance(face)) return false;
             var current = DoorAt(face);
             if (erase ? !current.HasValue : !CanPlaceDoor(face)) return false;
             CommitDoor(current, erase ? null : new DoorPlacement(face, handleAtEnd, assetId, isArchway));
@@ -251,6 +262,7 @@ namespace MyMangaPublisher.Offices
 
         public bool TryMoveDoor(WallFace from, WallFace target, bool handleAtEnd)
         {
+            if (IsEntrance(from)) return false;
             var original = DoorAt(from);
             if (!original.HasValue) return false;
             if (from.Origin == target.Origin && from.Horizontal == target.Horizontal)
@@ -261,7 +273,7 @@ namespace MyMangaPublisher.Offices
                 target = original.Value.Face;
             }
             else if (!CanPlaceDoor(target)) return false;
-            CommitDoor(original, new DoorPlacement(target, handleAtEnd, original.Value.AssetId, original.Value.IsArchway));
+            CommitDoor(original, new DoorPlacement(target, handleAtEnd, original.Value.AssetId, original.Value.IsArchway, original.Value.PurchasePrice));
             StructurePlaced?.Invoke(original.Value.IsArchway ? BuildTool.Archway : BuildTool.Door);
             return true;
         }
@@ -308,8 +320,8 @@ namespace MyMangaPublisher.Offices
             else doors.Add(key, door);
             var (first, second) = DoorTiles(door.Face);
             UpdateAccess(first, remove);
-            UpdateAccess(second, remove);
-            AssetCost += remove ? -DoorPrice : DoorPrice;
+            if (!IsEntrance(door.Face)) UpdateAccess(second, remove);
+            AssetCost += remove ? -door.PurchasePrice : door.PurchasePrice;
         }
 
         // A room can be built inside another, so the newest rectangle at a tile
@@ -413,12 +425,12 @@ namespace MyMangaPublisher.Offices
             return count;
         }
 
-        public bool TryEditRoom(RectInt area, bool erase = false)
+        public bool TryEditRoom(RectInt area, bool erase = false, BuildRoom type = BuildRoom.Office)
         {
             var edits = new List<WallRun>(4);
             int count = RoomChanges(area, erase, edits, out var block);
             if (block != WallBlock.None) return false;
-            CommitWalls(edits, count, erase, area);
+            CommitWalls(edits, count, erase, area, type);
             if (!erase) StructurePlaced?.Invoke(BuildTool.Room);
             return true;
         }
@@ -501,9 +513,11 @@ namespace MyMangaPublisher.Offices
             return true;
         }
 
-        void CommitWalls(List<WallRun> edits, int count, bool erase, RectInt? room)
+        void CommitWalls(List<WallRun> edits, int count, bool erase, RectInt? room,
+            BuildRoom type = BuildRoom.All, bool furnishedAtStart = false)
         {
-            decimal cost = room.HasValue ? RoomCost(room.Value) : count * WallPrice;
+            decimal cost = furnishedAtStart ? 0 : room.HasValue ? RoomCost(room.Value) : count * WallPrice;
+            if (room.HasValue && erase) (type, cost) = roomPlans[room.Value];
             var decor = erase ? CaptureMounts(edits) : null;
             // Preserve the original nesting order even if an outer room was
             // removed first. Revalidating a new drag around a child would fail.
@@ -524,8 +538,16 @@ namespace MyMangaPublisher.Offices
             {
                 if (room.HasValue)
                 {
-                    if (remove) builtRooms.RemoveAt(index);
-                    else builtRooms.Insert(index, room.Value);
+                    if (remove)
+                    {
+                        builtRooms.RemoveAt(index);
+                        roomPlans.Remove(room.Value);
+                    }
+                    else
+                    {
+                        builtRooms.Insert(index, room.Value);
+                        roomPlans.Add(room.Value, (type, cost));
+                    }
                 }
                 foreach (var run in edits) ApplyRun(run, remove, source);
                 if (openings != null)
@@ -674,6 +696,7 @@ namespace MyMangaPublisher.Offices
             WallItem shelf = null, SurfaceType? surfaces = null, string assetId = null, int slot = -1)
         {
             assetId ??= moving?.AssetId;
+            if (!FitsRoom(target.Area.min, assetId)) return new PlacementPlan(false, target.Area);
             if (moving != null && (!CanReceive(moving) || moving.Kind != kind || moving.Placement.Size != target.Size))
                 return new PlacementPlan(false, target.Area);
 

@@ -415,7 +415,7 @@ All IDs are `Guid` (`System.Guid`). Role data (`Editor`, marketer and researcher
 | `StartBurnoutLeave()` | At 100 stress, suspend workplace effects, work and XP. Pay normal wages. Recover 20 stress weekly with no additional staff room recovery. Return at 30 or lower. |
 | `AgingRules.AnnualSkillLoss()` | Under 55: none; 55–59: 0–1; 60–64: 0–2; 65+: 1–3 points per skill per year, never below 1. Genre expertise is exempt |
 | `RetirementChance()` | Checked six months before each birthday: 55–59 5%, 60–64 15%, 65–69 30%, 70 100%; the employee keeps working during the notice |
-| Shared traits | Loyal: +25% relation gains. Workaholic allows one extra assignment without overload penalty. The same overall-level raise rule applies. Ambitious grants faster XP and multiplies resignation chance by 1.5 after a refused raise. Brings Lunch, Eats at Desk and Iron Bladder prevent kitchen, dining hall and bathroom penalties respectively. All holders count toward demand |
+| Shared traits | Loyal: +25% relation gains. Workaholic allows one extra assignment without overload penalty. The same overall-level raise rule applies. Ambitious multiplies departmental XP by 1.2 before overall XP conversion, leaves genre XP unchanged and multiplies resignation chance by 1.5 after a refused raise. Brings Lunch, Eats at Desk and Iron Bladder prevent kitchen, dining hall and bathroom penalties respectively. All holders count toward demand |
 
 ---
 

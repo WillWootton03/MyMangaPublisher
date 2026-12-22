@@ -14,6 +14,7 @@ Shader "My Manga Publisher/Office Grid"
         [HideInInspector] _StairDrop ("Distance to floor below", Float) = 0
         [HideInInspector] _StairGrid ("Lower floor size and origin", Vector) = (0,0,0,0)
         [HideInInspector] _Wall ("Wall display", Float) = 0
+        [HideInInspector] _ShowGrid ("Show build guides", Float) = 0
         [HideInInspector] _Hover ("Hover cell", Vector) = (-1,-1,0,0)
         [HideInInspector] _Selection ("Pinned cell", Vector) = (-1,-1,0,0)
         [HideInInspector] _HoverSeats ("Hovered chair rows", Vector) = (0,0,0,0)
@@ -35,7 +36,7 @@ Shader "My Manga Publisher/Office Grid"
             float4 _Tile, _Line, _Major, _Cursor, _Pin;
             float4 _Hover, _Selection, _ChairFacing;
             float4 _HoverSeats, _SelectionSeats;
-            float _Blocked, _Wall, _StairDrop;
+            float _Blocked, _Wall, _StairDrop, _ShowGrid;
             float4 _StairGrid;
             UNITY_DECLARE_TEX2DARRAY(_FloorPatterns);
             sampler2D _FloorMap, _RoomMask, _Openings;
@@ -140,13 +141,15 @@ Shader "My Manga Publisher/Office Grid"
                         opacity = _FloorSettings.y;
                     }
                 }
+                // Keep painted finishes and stair cutouts even when guides are hidden.
+                if (_ShowGrid < 0.5 && _StairDrop <= 0) return float4(surface, 1);
                 float3 color = surface;
                 color = lerp(color, _Line.rgb, gridLine(p, 1, pixel, 0.52));
                 color = lerp(color, _Major.rgb, gridLine(p, 5, pixel, 0.83));
                 float2 edge = min(p, i.size - p) / pixel;
                 color = lerp(color, _Major.rgb, saturate(2.5 - min(edge.x,edge.y)));
 
-                color = lerp(surface, color, opacity);
+                color = lerp(surface, color, opacity * _ShowGrid);
                 if (_StairDrop > 0)
                 {
                     // Dim the lower level and fade the far boundary in shallow views.

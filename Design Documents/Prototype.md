@@ -16,14 +16,14 @@ See the [system overview](00%20Overview.md) for dependencies.
 
 Open **OfficeGrid** and enter Play mode. Choose **New Game → Tutorial**, name the company and set 10–200 rival publishers. Tutorial uses Normal difficulty, a dynamic roster, Shonen as the main genre and Kodomo as the secondary. Continue, Load, Campaign and Sandbox are unavailable in this build.
 
-Choose **Start Tutorial** and hire one of the three starting editors. The office opens paused in January 1980, week 1. Press **Space** or click Play to start time.
+Choose **Start Tutorial** and hire one of the three starting editors. The office opens paused in January 1980, week 1. The [12 × 12 test floor](Offices.md#starting-layout) has a free 6 × 6 office in the upper-right corner and a fixed street entrance. Press **Space** or click Play to start time.
 
 | Office control | Opens |
 | --- | --- |
 | Roster (F2) | My staff, including the opening editor. Employees shows the entire market. |
 | Hiring (F5) | Vacancy postings and applicants with weekly pay |
 | Publish (F4) | Publishing inbox, or the current arc decision |
-| Build (B) | Construction and furnishings |
+| Build (B) | Show the grid and drag a room in **Rooms**. Closing Build clears undo and redo. |
 | Walls (H) | Wall visibility at the lower right |
 
 | Rivals | Editors | Marketers | Researchers | Mangaka |
@@ -37,7 +37,7 @@ Choose **Start Tutorial** and hire one of the three starting editors. The office
 
 1. Pick a starting editor. Green highlights every tied highest editing skill. Yellow marks the remaining editing skills. Hiring, profiles, raise offers and payroll all use [weekly pay](Employees.md#salary-and-raises). Open **F4 → Inbox** and advance four weeks. A working editor with every slot free has a guaranteed monthly roll. A full editor has none. Eligible artists and topics still have to exist.
 2. Accept a pitch, choose terms and submit up to three offers. Use **Titles** for production pace, editor changes, covers and arc choices. **Company** returns to management. **Contracts** shows the next installment and cancellation cost.
-3. Use **Hiring** to post an opening and advance one or two weeks. Check **Staff** for assignments, pay requests and vacancies. Each working employee needs a desk with a chair and a computer in a room with a door. Add a workstation before relying on another employee. Use **Research** for publishing unlocks.
+3. Use **Hiring** to post an opening and advance one or two weeks. Check **Staff** for assignments, pay requests and vacancies. Editors need a desk with an attached chair and computer in a reachable Office. Researchers need a separate Research room with the same equipment. Keep a door and a clear path to the street entrance. Add a workstation before relying on another employee. Use **Research** for publishing unlocks.
 4. Compare **Sales** with **Finance** and **Reports** at each four-week close. Check the first year after week 48. A session checkpoint restores the clock, offers, contracts and ledgers. Keep the layout unchanged for a like-for-like comparison. The checkpoint ends when Play mode stops.
 5. For the regression pass, run the Unity EditMode fixtures `FirstYearTests` and `FirstYearOfficeTests`. They cover the slider, fixed researcher pool, reservations, interrupted releases, payroll, rivals, loan decisions and restore.
 

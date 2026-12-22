@@ -10,6 +10,7 @@ namespace MyMangaPublisher.Offices
         readonly List<WallRun> edits = new List<WallRun>(4);
         Vector2Int? anchor;
         bool erasing;
+        public BuildRoom Type { get; set; } = BuildRoom.Office;
         public bool Drawing => anchor.HasValue;
         public RectInt Preview { get; private set; }
         public bool Blocked { get; private set; }
@@ -61,7 +62,7 @@ namespace MyMangaPublisher.Offices
             if (up && Drawing)
             {
                 Cancel();
-                return onTarget && grid.TryEditRoom(area, erasing);
+                return onTarget && (erasing || area.width >= 3 && area.height >= 3) && grid.TryEditRoom(area, erasing, Type);
             }
 
             if (!onTarget)
@@ -79,12 +80,13 @@ namespace MyMangaPublisher.Offices
             if (!down && Preview.Equals(area)) return false;
             Preview = area;
             grid.RoomChanges(area, erasing, edits, out var block);
-            Blocked = block != WallBlock.None;
+            bool tooSmall = !erasing && (area.width < 3 || area.height < 3);
+            Blocked = tooSmall || block != WallBlock.None;
             if (Blocked)
             {
                 edits.Clear();
                 for (int i = 0; i < 4; i++) edits.Add(WallRun.Side(area, i));
-                Hint = block switch
+                Hint = tooSmall ? "Rooms need at least 3 × 3 tiles" : block switch
                 {
                     WallBlock.Overlap => "Place the room fully inside or alongside an existing room",
                     WallBlock.Crossing => "Room would cross an existing wall",

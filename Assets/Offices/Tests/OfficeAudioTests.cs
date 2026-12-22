@@ -52,16 +52,78 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.NotNull(library);
             var clips = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/GameAssets" })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(guid)));
-            CollectionAssert.AreEquivalent(clips, library.tracks.Select(t => t.clip).Concat(library.effects),
+            CollectionAssert.AreEquivalent(clips, library.tracks.Concat(library.personalTracks).Select(t => t.clip).Concat(library.effects),
                 "Run Tools / My Manga Publisher / Refresh Audio Library after adding sound assets.");
             foreach (var clip in library.effects)
                 Assert.AreSame(clip, library.Effect(GameAudioLibrary.EffectId(clip.name)));
             Assert.NotNull(library.Effect("ui_key"), "Game menu feedback");
+            Assert.NotNull(library.Effect("Sell Item_Room"), "Item and room sales and placement refunds");
             Assert.NotNull(library.Effect("page_turn_02"), "Floor up");
             Assert.NotNull(library.Effect("page_turn_03"), "Floor down");
             foreach (var size in new[] { "small", "large" })
                 foreach (var variation in new[] { "01", "02" })
                     Assert.NotNull(library.Effect($"place_{size}_{variation}"));
+        }
+
+        [Test]
+        public void MonthRecapReversesWholeStereoFramesAndOfficeHasItsOwnCue()
+        {
+            const string folder = "Assets/GameAssets/Audio/My Sounds/";
+            var library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
+            AudioClip Cue(string name)
+            {
+                var clip = library.Effect(name);
+                Assert.NotNull(clip, name);
+                Assert.AreEqual(folder+name+".wav", AssetDatabase.GetAssetPath(clip));
+                Assert.AreEqual(2, clip.channels);
+                return clip;
+            }
+            var opening = Cue("End of Month");
+            var closing = Cue("End of Month Reverse");
+            var newOffice = Cue("New Office");
+            Assert.AreNotSame(opening, newOffice);
+            Assert.AreEqual(opening.frequency, closing.frequency);
+            Assert.AreEqual(opening.samples, closing.samples);
+            var a = new float[opening.samples*opening.channels];
+            var b = new float[a.Length];
+            Assert.True(opening.GetData(a,0));
+            Assert.True(closing.GetData(b,0));
+            Assert.True(System.Array.Exists(a, sample => Mathf.Abs(sample)>.01f));
+            for (int i=0; i<a.Length; i+=2)
+            {
+                int j = b.Length-2-i;
+                if (a[i]!=b[j] || a[i+1]!=b[j+1]) Assert.Fail($"Reversed stereo frame mismatch at {i/2}.");
+            }
+        }
+
+        [Test]
+        public void PersonalPlaylistContainsOnlyStreamedSongsFromMySongs()
+        {
+            var library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
+            const string folder = "Assets/GameAssets/Audio/My Sounds/My Songs";
+            var paths = AssetDatabase.FindAssets("t:AudioClip", new[] { folder }).Select(AssetDatabase.GUIDToAssetPath);
+            CollectionAssert.AreEquivalent(paths, library.personalTracks.Select(t => AssetDatabase.GetAssetPath(t.clip)));
+            foreach (var song in library.personalTracks)
+            {
+                Assert.AreEqual(AudioClipLoadType.Streaming, song.clip.loadType);
+                CollectionAssert.DoesNotContain(library.effects, song.clip);
+            }
+        }
+
+        [Test]
+        public void LocalSoundsKeepTheCarAndStreamBothFullRecordings()
+        {
+            var library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
+            Assert.NotNull(library.Effect("Car Driving"));
+            AudioClip ambience = library.Effect("Office Sounds");
+            Assert.NotNull(ambience);
+            Assert.AreEqual(AudioClipLoadType.Streaming, ambience.loadType);
+            Assert.AreEqual(600, ambience.length, .1f);
+            var nature = library.Effect("Basic Nature Ambiance");
+            Assert.NotNull(nature);
+            Assert.AreEqual(AudioClipLoadType.Streaming, nature.loadType);
+            Assert.AreEqual(6000f, nature.length, .1f);
+            Assert.AreEqual(2, nature.channels);
         }
 
         [Test]

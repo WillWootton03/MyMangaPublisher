@@ -36,6 +36,73 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
+        public void VillageCanFrameTheHorizonWithoutChangingItsOpeningView()
+        {
+            controls = new OfficeCamera(view, new Bounds(new Vector3(6, -.19f, 6), new Vector3(12, .38f, 12)));
+            float opening = view.orthographicSize;
+            Aim(10);
+            controls.Zoom(-100, view.pixelRect.center);
+            Settle();
+            var top = view.ViewportPointToRay(new Vector3(.5f, 1, 0));
+            Assert.Greater(top.direction.y, 0, "The top of the frame must reach above the horizon.");
+            Assert.Less(view.ViewportPointToRay(new Vector3(.5f, .5f, 0)).direction.y, 0);
+            controls.FrameFloor();
+            Assert.AreEqual(opening, view.orthographicSize, .001f);
+        }
+
+        [Test]
+        public void AobashiCanSeePastTheRidgeAndLeaveItsWideZoomBehind()
+        {
+            controls.ChangeOffice(new Bounds(new Vector3(12, -.19f, 12), new Vector3(24, .38f, 24)), 4);
+            controls.FrameFloor();
+            float opening = view.orthographicSize;
+            Aim(10);
+            controls.Zoom(-100, view.pixelRect.center);
+            Settle();
+            Assert.Greater(view.orthographicSize, opening);
+            var sky = view.ViewportPointToRay(new Vector3(.5f, 1, 0));
+            Assert.Greater(sky.direction.y, .05f);
+            var bottom = view.ViewportPointToRay(new Vector3(.5f, 0, 0));
+            Assert.Greater(bottom.origin.y, -15.2f * 24 / 28);
+
+            float NearPlanePosition() => Vector3.Dot(view.transform.position, view.transform.forward) + view.nearClipPlane;
+            float plane = NearPlanePosition();
+            controls.Move(Vector2.down, 0, 1);
+            Assert.AreEqual(plane, NearPlanePosition(), .001f);
+            controls.Move(Vector2.up, 0, 1);
+            Assert.AreEqual(plane, NearPlanePosition(), .001f);
+            controls.FrameFloor();
+            Assert.AreEqual(opening, view.orthographicSize, .001f);
+            controls.Zoom(-100, view.pixelRect.center);
+            Settle();
+            controls.ChangeOffice(new Bounds(new Vector3(6, -.19f, 6), new Vector3(12, .38f, 12)), 1);
+            Assert.LessOrEqual(view.orthographicSize, 22f);
+        }
+
+        [TestCase(12, 0f)]
+        [TestCase(16, -3.2f)]
+        [TestCase(20, -6f)]
+        public void LowOrbitKeepsForegroundStreetInFrontOfNearPlane(int side, float streetY)
+        {
+            var bounds = new Bounds(new Vector3(side / 2f, -.19f, side / 2f), new Vector3(side, .38f, side));
+            controls = new OfficeCamera(view, bounds);
+            Aim(10);
+            controls.Zoom(-100, view.pixelRect.center);
+            Settle();
+            var street = new Plane(Vector3.up, new Vector3(0, streetY, 0));
+            for (int i = 0; i < 8; i++)
+            {
+                foreach (float x in new[] { 0f, .5f, 1f })
+                {
+                    var bottom = view.ViewportPointToRay(new Vector3(x, 0, 0));
+                    Assert.IsTrue(street.Raycast(bottom, out var distance) && distance > 0,
+                        $"Near plane cuts off the street at heading {45 * i}, viewport x {x}");
+                }
+                controls.Orbit(Vector2.right * (45 * view.pixelHeight / 160f));
+            }
+        }
+
+        [Test]
         public void FloorTransitionHasDedicatedLayerAndRevealShader()
         {
             Assert.That(LayerMask.NameToLayer("OfficeTransition"), Is.GreaterThan(0));

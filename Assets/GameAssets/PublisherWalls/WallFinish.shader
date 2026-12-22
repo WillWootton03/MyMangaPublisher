@@ -26,6 +26,7 @@ Shader "My Manga Publisher/Wall Finish"
             #pragma multi_compile_instancing
             #pragma multi_compile_fog
             #include "UnityCG.cginc"
+            #include "Assets/GameAssets/Environments/WeeklyLight.cginc"
             sampler2D _MainTex, _DetailMap;
             float _RepeatMetres, _Rotate, _Mapping, _Contrast, _Relief, _Sheen;
             float4 _Offset;
@@ -79,13 +80,14 @@ Shader "My Manga Publisher/Wall Finish"
                 #if !defined(UNITY_COLORSPACE_GAMMA)
                     color = LinearToGammaSpace(color);
                 #endif
-                // Directional shading follows the office grid's fixed isometric lighting.
-                float3 L = normalize(float3(-.5,1,-.6));
+                // Keep the wall relief and glint aligned with the current light.
+                float3 L = _WeekActive > .5 ? _WeekSun.xyz : normalize(float3(-.5,1,-.6));
                 float light = .887 + .15*saturate(dot(n,L)) + .052*n.y;
                 float3 view = unity_OrthoParams.w > .5 ? UNITY_MATRIX_V[2].xyz : normalize(_WorldSpaceCameraPos-i.world);
                 float glint = pow(saturate(dot(n,normalize(L+view))),12.0);
                 float pattern = max(.05,1.0 + (neutral-.86)*_Contrast);
                 color *= pattern*light;
+                if (_WeekActive > .5) color *= WeekIndoor(i.world,n);
                 color += _Sheen*(1-detail.b)*(.018+.092*glint);
                 #if !defined(UNITY_COLORSPACE_GAMMA)
                     color = GammaToLinearSpace(color);
@@ -96,7 +98,7 @@ Shader "My Manga Publisher/Wall Finish"
             }
             ENDCG
         }
-        UsePass "Legacy Shaders/VertexLit/SHADOWCASTER"
+        UsePass "Hidden/My Manga Publisher/Office Sun Depth/CAMERADEPTH"
     }
     Fallback "Unlit/Texture"
 }

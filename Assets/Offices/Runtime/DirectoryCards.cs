@@ -26,26 +26,6 @@ namespace MyMangaPublisher.Offices
                 pos<name.Length ? char.ToUpperInvariant(name[pos]).ToString() : null);
         }
 
-        static void Flame(Rect rect,bool burning)
-        {
-            if (Event.current.type!=EventType.Repaint) return;
-            var ink=burning ? new Color32(207,65,31,255) : new Color32(239,145,25,255);
-            float u=rect.height/20;
-            void Tongue(float x,float y,float w,float h)
-            {
-                for(int i=0;i<8;i++)
-                {
-                    float t=(i+1)/8f;
-                    Box(new Rect(rect.x+(x-w*t/2)*u,rect.y+(y+h*i/8)*u,w*t*u,h*u/8+1),ink);
-                }
-            }
-            float width=burning ? 16 : 10;
-            if (burning) { Tongue(4,5,7,8); Tongue(16,4,7,9); }
-            Tongue(10,burning ? 0 : 4,10,burning ? 14 : 10);
-            Box(new Rect(rect.x+(10-width/2)*u,rect.y+10*u,width*u,10*u),ink,6*u);
-            Box(new Rect(rect.x+7*u,rect.y+12*u,6*u,7*u),new Color32(255,204,76,255),4*u);
-        }
-
         void DrawPublisher(Publisher p)
         {
             Chip(Dir(432,234,134,32),"Tier "+p.tier);

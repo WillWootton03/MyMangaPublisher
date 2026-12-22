@@ -19,12 +19,19 @@ namespace MyMangaPublisher.Offices
         const float ZoomStep = 1.2f;
 
         readonly Camera view;
-        readonly Bounds floor;
-        readonly Vector3 extent;
+        Bounds floor;
+        Vector3 extent;
         Vector3 focus;
         float yaw, targetSize;
         float pitch = DefaultTilt;
         float distance;
+        int districtTier = 1;
+        bool Riverside => districtTier == 3;
+        // A little over ten degrees above the centre ray reveals the sky at low orbit.
+        const float TownHalfHeight = 22f;
+        const float RiversideHalfHeight = 67f;
+        const float AobashiHalfHeight = 29f;
+        const float RiversideOverview = 1.55f;
         bool buildMenu;
         float overviewOffset;
         Vector2 zoomAnchor;
@@ -32,16 +39,44 @@ namespace MyMangaPublisher.Offices
         // The V preset switches between the normal orbit and the steepest allowed tilt.
         public bool Angled => pitch < MaximumTilt;
         public bool InOverview { get; private set; }
+        internal Vector3 Focus => focus;
 
         public OfficeCamera(Camera view, Bounds floor)
         {
             this.view = view;
             view.orthographic = false;
+            MeasureFloor(floor);
+            FrameFloor();
+        }
+
+        // Keep a desk at the same apparent size and offset from the starter corner.
+        // Home remains the explicit full-floor overview.
+        public void ChangeOffice(Bounds next, int tier)
+        {
+            // Preserve a close inspection. A wide meadow shot would exceed a smaller district.
+            bool leavingAobashi = districtTier == 4 && tier != 4;
+            bool reframe = (tier == 3 && InOverview) ||
+                (Riverside && tier != 3 && view.orthographicSize > extent.magnitude / .82f);
+            districtTier = tier;
+            var shift = next.max - floor.max;
+            MeasureFloor(next);
+            if (reframe || (leavingAobashi && view.orthographicSize > ZoomLimit()))
+            {
+                FrameFloor();
+                return;
+            }
+            ShiftFocus(shift);
+            InOverview = false;
+            StopZoom();
+            SetProjection();
+        }
+
+        void MeasureFloor(Bounds floor)
+        {
             this.floor = floor;
             extent = new Vector3(floor.extents.x + WallView.Thickness * .5f,
                 Mathf.Max(floor.size.y, WallView.Height), floor.extents.z + WallView.Thickness * .5f);
             view.farClipPlane = Mathf.Max(view.farClipPlane, 4 * PerspectiveDistance + 2 * extent.magnitude + 5);
-            FrameFloor();
         }
 
         float Aspect => Mathf.Max(.01f, view.aspect);
@@ -76,6 +111,7 @@ namespace MyMangaPublisher.Offices
             float bottom = buildMenu ? 1 - new BuildMenuLayout(view.pixelWidth, view.pixelHeight).Top / Mathf.Max(1, view.pixelHeight) + .005f : .09f;
             overviewOffset = bottom - .09f;
             targetSize = size / (.91f - bottom);
+            if (Riverside && !buildMenu && Angled) targetSize *= RiversideOverview;
             SetSize(targetSize);
             ApplyPose();
         }
@@ -93,17 +129,16 @@ namespace MyMangaPublisher.Offices
 
         void SetProjection()
         {
-            // Retain a little perspective even at the steepest angle.
-            float strength = Mathf.Lerp(1f, .25f, Mathf.InverseLerp(60, 90, pitch));
-            distance = PerspectiveDistance / strength;
-            // Keep depth precision for the thin wall finishes as the camera backs away.
-            view.nearClipPlane = Mathf.Max(.1f, distance - 2 * extent.magnitude - 5);
-            ApplyPose();
             SetSize(view.orthographicSize);
+            ApplyPose();
         }
 
         void SetSize(float halfHeight)
         {
+            // Back away on wide river shots to avoid stretching the foreground.
+            float strength = Mathf.Lerp(1f, .25f, Mathf.InverseLerp(60, 90, pitch));
+            float arm = Riverside ? Mathf.Max(PerspectiveDistance, halfHeight * 3.5f) : PerspectiveDistance;
+            distance = arm / strength;
             // Keep using the half-height at the focus point for zoom and pan speed.
             view.orthographicSize = halfHeight;
             view.fieldOfView = 2 * Mathf.Rad2Deg * Mathf.Atan(halfHeight / distance);
@@ -114,6 +149,19 @@ namespace MyMangaPublisher.Offices
             var rotation = Quaternion.Euler(pitch, yaw, 0);
             var offset = new Vector3(0, overviewOffset * view.orthographicSize, distance);
             view.transform.SetPositionAndRotation(focus - rotation * offset, rotation);
+
+            // Small floors still have foreground streets. Reserve enough depth for
+            // the outer houses, including a diagonal view panned to the far corner.
+            float foreground = 2 * extent.magnitude + 5;
+            if (districtTier <= 2) foreground = Mathf.Max(foreground, 86);
+            if (Riverside) foreground = Mathf.Max(64, 2.4f * view.orthographicSize + 10);
+            if (districtTier == 4)
+            {
+                // Anchor the wide view to the block so panning cannot bring a tower in front of the office.
+                float advance = Vector3.Dot(focus - floor.center, view.transform.forward);
+                foreground = Mathf.Max(foreground, 2.1f * view.orthographicSize + advance);
+            }
+            view.nearClipPlane = Mathf.Max(.1f, distance - foreground);
         }
 
         // Project camera-plane motion onto the floor along the viewing direction.
@@ -146,14 +194,22 @@ namespace MyMangaPublisher.Offices
             SetProjection();
         }
 
-        public void Zoom(float wheel, Vector2 pointer)
+        float ZoomLimit()
         {
-            if (wheel == 0) return;
             // Use the same vertical space as FrameFloor. With the build menu open,
             // the angled overview can already be wider than the old zoom-out limit.
             float limit = extent.magnitude / Mathf.Min(.82f - overviewOffset, .82f * Aspect);
+            if (districtTier <= 2) limit = Mathf.Max(limit, TownHalfHeight);
+            if (Riverside) limit = Mathf.Max(limit, RiversideHalfHeight * Mathf.Min(1f, 2.2f / Aspect));
+            if (districtTier == 4) limit = Mathf.Max(limit, AobashiHalfHeight);
+            return limit;
+        }
+
+        public void Zoom(float wheel, Vector2 pointer)
+        {
+            if (wheel == 0) return;
             zoomAnchor = pointer;
-            targetSize = Mathf.Clamp(targetSize * Mathf.Pow(ZoomStep, -wheel), ClosestSize, limit);
+            targetSize = Mathf.Clamp(targetSize * Mathf.Pow(ZoomStep, -wheel), ClosestSize, ZoomLimit());
         }
 
         bool FloorPoint(out Vector3 point)
@@ -189,7 +245,7 @@ namespace MyMangaPublisher.Offices
                 // with depth, particularly near the horizon at shallow tilt.
                 bool hit = FloorPoint(out var before);
                 SetSize(next);
-                if (overviewOffset != 0) ApplyPose();
+                if (Riverside || overviewOffset != 0) ApplyPose();
                 if (hit && before.x >= floor.min.x && before.x <= floor.max.x &&
                     before.z >= floor.min.z && before.z <= floor.max.z && FloorPoint(out var after))
                     ShiftFocus(before - after);

@@ -1,0 +1,182 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4000}
+  - component: {fileID: 11401}
+  - component: {fileID: 11402}
+  - component: {fileID: 11403}
+  m_Layer: 0
+  m_Name: Tier3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4000
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 10, y: -6.0000000, z: 10}
+  m_LocalScale: {x: 0.83333333, y: 0.83333333, z: 0.83333333}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &11401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22e7a3fc4f374174b60ec31474e59615, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.OfficeDistrict
+  size: 20
+  entranceColumn: 9
+  northEntrance: 1
+  spring: {fileID: 4629085923890569129, guid: 32dc1dfe8f2f3e446be8062a81de0b46, type: 3}
+  summer: {fileID: 5073463650668641464, guid: 4503ca5d97549234886f08287ff9567c, type: 3}
+  fall: {fileID: 7377460566572147758, guid: 7702a310b569fbf46bd04515525a268f, type: 3}
+  winter: {fileID: 6544624941365598172, guid: e753ac555df4434429efa10450ec5a3d, type: 3}
+--- !u!114 &11402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21a57942b5b849448344688109c26028, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.VillageTraffic
+  tier: 3
+  vehicles:
+  - prefab: {fileID: 7667118684847024927, guid: d27498a3884f2ba4d992fc317a9beae6, type: 3}
+    speed: 5.25
+    wheelbase: 2.066
+  - prefab: {fileID: 7136533504884904113, guid: 833cf188492d6f24ab1d84e4d6d27540, type: 3}
+    speed: 6
+    wheelbase: 2.066
+  - prefab: {fileID: 3917230650220239462, guid: 52cd71d167bd0414e9f5b18152ff4d27, type: 3}
+    speed: 5.25
+    wheelbase: 2.066
+  - prefab: {fileID: 1077026950199154678, guid: 6798bf07d67f81e4c99f3262ef06df80, type: 3}
+    speed: 6
+    wheelbase: 2.066
+  - prefab: {fileID: 8313200564682848441, guid: 0caf03c34f1cdb6438bcc1aba831bff0, type: 3}
+    speed: 6.75
+    wheelbase: 2.174
+  minimumInterval: 45
+  maximumInterval: 75
+--- !u!114 &11403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 269e8bab28d84fafa0946b0757c9816d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.VillageLeaves
+  leafShader: {fileID: 4800000, guid: 8a615243da56481dbb85f4bd5dd73ae5, type: 3}
+  canopies:
+  - center: {x: -32.029, y: 3.379, z: -57.076}
+    radius: 1.328
+    springBlossoms: 1
+  - center: {x: -32.75, y: 3.478, z: -50.98}
+    radius: 1.304
+    springBlossoms: 1
+  - center: {x: -33.934, y: 3.539, z: -45.067}
+    radius: 1.344
+    springBlossoms: 1
+  - center: {x: -34.794, y: 3.616, z: -39.028}
+    radius: 1.356
+    springBlossoms: 1
+  - center: {x: -35.845, y: 3.744, z: -32.974}
+    radius: 1.404
+    springBlossoms: 0
+  - center: {x: -37.433, y: 3.833, z: -27.348}
+    radius: 1.527
+    springBlossoms: 1
+  - center: {x: -14.221, y: 3.9, z: -58.074}
+    radius: 1.743
+    springBlossoms: 1
+  - center: {x: -14.841, y: 3.948, z: -52.005}
+    radius: 1.693
+    springBlossoms: 1
+  - center: {x: -15.964, y: 3.901, z: -45.999}
+    radius: 1.798
+    springBlossoms: 0
+  - center: {x: -16.846, y: 3.922, z: -40.61}
+    radius: 1.799
+    springBlossoms: 1
+  - center: {x: -41.63, y: 3.185, z: -11.295}
+    radius: 1.314
+    springBlossoms: 1
+  - center: {x: -41.079, y: 2.61, z: -6.774}
+    radius: 1.037
+    springBlossoms: 0
+  - center: {x: -33.724, y: 2.511, z: 8.56}
+    radius: 0.919
+    springBlossoms: 1
+  - center: {x: -24.075, y: 3.752, z: -11.194}
+    radius: 1.699
+    springBlossoms: 1
+  - center: {x: -23.593, y: 4.159, z: -6.564}
+    radius: 1.859
+    springBlossoms: 0
+  - center: {x: -21.615, y: 3.65, z: -2.395}
+    radius: 1.641
+    springBlossoms: 1
+  - center: {x: -17.661, y: 3.296, z: 4.918}
+    radius: 1.387
+    springBlossoms: 1
+  - center: {x: -16.92, y: 3.927, z: 9.084}
+    radius: 1.666
+    springBlossoms: 0
+  - center: {x: -16.568, y: 3.378, z: 13.328}
+    radius: 1.459
+    springBlossoms: 1
+  - center: {x: -19.941, y: 3.334, z: -12.401}
+    radius: 1.421
+    springBlossoms: 1
+  - center: {x: -19.78, y: 3.502, z: -6.032}
+    radius: 1.614
+    springBlossoms: 1
+  - center: {x: -14.843, y: 2.464, z: -11.973}
+    radius: 0.763
+    springBlossoms: 1
+  - center: {x: -14.935, y: 2.66, z: -6.149}
+    radius: 0.864
+    springBlossoms: 1
+  - center: {x: -8.377, y: 2.402, z: -14.712}
+    radius: 0.641
+    springBlossoms: 1
+  - center: {x: -4.455, y: 2.437, z: -14.728}
+    radius: 0.639
+    springBlossoms: 0
+  - center: {x: 4.559, y: 2.487, z: -14.739}
+    radius: 0.67
+    springBlossoms: 0
+  - center: {x: 10.177, y: 2.545, z: -14.729}
+    radius: 0.705
+    springBlossoms: 1
+  secondsPerTree: 0.78

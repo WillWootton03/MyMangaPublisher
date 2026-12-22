@@ -33,8 +33,6 @@ namespace MyMangaPublisher.Offices.Tests
         [TestCase("Company logo sign", 15)]
         [TestCase("Stairs", 15)]
         [TestCase("Elevator", 9)]
-        [TestCase("Radiator", 1)]
-        [TestCase("Space heater", 2)]
         public void CatalogueHasUniqueSelectableModels(string label, int count)
         {
             var card = Card(label);
@@ -48,6 +46,14 @@ namespace MyMangaPublisher.Offices.Tests
                 StringAssert.EndsWith("_Open", row.model.name);
                 StringAssert.DoesNotContain("Umevelvet", row.model.name);
             }
+        }
+
+        [Test]
+        public void DatedWindowsKeepTheirClassicStyles()
+        {
+            var windows = Card("Window").variants;
+            Assert.IsTrue(windows.Any(v => v.era == "1980s" && v.variant == "Slider Classic"));
+            Assert.IsFalse(catalogue.items.Any(c => c.label == "Radiator" || c.label == "Space heater"));
         }
 
         [Test]

@@ -29,13 +29,10 @@ namespace MyMangaPublisher.Offices
 
         public DoorView Doors { get; private set; }
         public WindowView Windows { get; private set; }
-        public WallFinishView Finishes { get; private set; }
+        public WallFinishView Finishes { get; }
         public WallVisibility Visibility { get; private set; }
 
-        public void EnableFinishes(FloorPalette palette) =>
-            Finishes ??= new WallFinishView(groups, palette, this);
-
-        public WallView(MeshRenderer floor, TileGrid grid, GameObject door = null, Material furniture = null,
+        public WallView(MeshRenderer floor, TileGrid grid, FloorPalette palette, GameObject door = null, Material furniture = null,
             GameObject window = null)
         {
             this.grid = grid;
@@ -52,6 +49,7 @@ namespace MyMangaPublisher.Offices
                 groups[i].transform.localScale = new Vector3(1, Height, 1);
                 strips[i] = new List<CombineInstance>();
             }
+            Finishes = new WallFinishView(groups, palette, this);
             if (door != null) Doors = new DoorView(grid, origin, door, furniture, floor.sharedMaterial);
             if (window != null) Windows = new WindowView(grid, origin, window, furniture, floor.sharedMaterial);
             previewMesh.MarkDynamic();
@@ -258,7 +256,7 @@ namespace MyMangaPublisher.Offices
             }
             Doors?.Sync(Visibility);
             Windows?.Sync(Visibility);
-            Finishes?.Rebuild(grid.WallFinishes);
+            Finishes.Rebuild(grid);
         }
 
         public void Show(List<WallRun> runs, bool valid, bool erase)
@@ -290,7 +288,7 @@ namespace MyMangaPublisher.Offices
         {
             Doors?.Dispose();
             Windows?.Dispose();
-            Finishes?.Dispose();
+            Finishes.Dispose();
             foreach (var mesh in meshes) Object.Destroy(mesh);
             foreach (var group in groups)
                 if (group != null) Object.Destroy(group.gameObject);

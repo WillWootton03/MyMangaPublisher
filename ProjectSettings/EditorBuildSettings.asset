@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Offices/Scenes/Loading.unity
+    guid: 5de7e3594f7c47cb82b5f552b0eb614b
+  - enabled: 1
     path: Assets/Offices/Scenes/OfficeGrid.unity
     guid: 2f32eeba3a566bc4d87a49019038727f
   m_configObjects: {}

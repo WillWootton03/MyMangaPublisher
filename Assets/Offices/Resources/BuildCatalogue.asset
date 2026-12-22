@@ -590,31 +590,6 @@ MonoBehaviour:
       style: "Walnut"
       thumbnail: 421
       model: {fileID: 3342544338010634182, guid: 2a6afc7ca0e2bb54c957d66c98a4ec01, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Blush"
-      thumbnail: 422
-      model: {fileID: 5420368094520705720, guid: 427ebdc4448b9694594f42e0f30e7ade, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Maple"
-      thumbnail: 423
-      model: {fileID: -7573096948081947823, guid: 98a95db319e98204c8e4524f19a39c49, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Navy"
-      thumbnail: 424
-      model: {fileID: -419531896686598884, guid: d549e683ea31ea248b5380728359c168, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Seafoam"
-      thumbnail: 425
-      model: {fileID: -3738819638506665863, guid: 06f1270483ace7c42b59f5febb4a7b1b, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Walnut"
-      thumbnail: 426
-      model: {fileID: -4006430301396889199, guid: 7f6f98238c6210040b2ed40144430683, type: 3}
   - label: "Office chair"
     tool: 2
     rooms: 259
@@ -875,31 +850,6 @@ MonoBehaviour:
       style: "Seafoam"
       thumbnail: 475
       model: {fileID: 4878364036588842269, guid: 1fdffbc3458fbc0459f5c0be303e75b6, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Charcoal"
-      thumbnail: 476
-      model: {fileID: 398812865741077042, guid: b978cc93df6e3de4f93f161b6469ca6a, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Honey"
-      thumbnail: 477
-      model: {fileID: -6615857111772629601, guid: 251c57120713e8441b92feeb1e899721, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Indigo"
-      thumbnail: 478
-      model: {fileID: 5286063255500733595, guid: 9ece8deaa1716d247bdb559325e7d5d3, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Lagoon"
-      thumbnail: 479
-      model: {fileID: 6981045419938267158, guid: e0462f32a7cd4b743838889ecfee1c32, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Terracotta"
-      thumbnail: 480
-      model: {fileID: -1578957857413723587, guid: d15669a479ff5194cab2aa9070d20f51, type: 3}
   - label: "Computer"
     tool: 3
     rooms: 3
@@ -976,20 +926,10 @@ MonoBehaviour:
       thumbnail: 492
       model: {fileID: 7578985250790438108, guid: ee3353d782b5b8b42853da3688119158, type: 3}
     - era: "2010s"
-      variant: "Canvas"
-      style: "Modular"
-      thumbnail: 493
-      model: {fileID: 7578985250790438108, guid: 1302de9bf2682df4e83e40d1700282be, type: 3}
-    - era: "2010s"
       variant: "Proof Pair"
       style: "Full"
       thumbnail: 494
       model: {fileID: 430893693380828629, guid: 1de71f623f34719448c5cc2f36cecc31, type: 3}
-    - era: "2010s"
-      variant: "Proof Pair"
-      style: "Modular"
-      thumbnail: 495
-      model: {fileID: 430893693380828629, guid: aed366e0f9f62974184625e7158c3af1, type: 3}
     - era: "2020s"
       variant: "Matcha"
       style: "Full"
@@ -1000,21 +940,6 @@ MonoBehaviour:
       style: "Full"
       thumbnail: 498
       model: {fileID: 1128722327799013180, guid: c7fcc03f2ab929843b213906d957f1a6, type: 3}
-    - era: "2020s"
-      variant: "Panorama"
-      style: "Modular"
-      thumbnail: 499
-      model: {fileID: 1128722327799013180, guid: 2bc9604fb3f11a64f8e8865cad2ac4a5, type: 3}
-    - era: "Classic"
-      variant: "Classic PC"
-      style: "Standard"
-      thumbnail: 500
-      model: {fileID: 8771091787928289351, guid: 9685205aab48d534a87f62137fadd4bc, type: 3}
-    - era: "Classic"
-      variant: "Word processor"
-      style: "Standard"
-      thumbnail: 501
-      model: {fileID: -5182645618314183918, guid: 56a0e5f1a9b5d33439b2029bafbedd1c, type: 3}
     - era: "1980s"
       variant: "Pocket Press"
       style: "Essentials"
@@ -1045,67 +970,6 @@ MonoBehaviour:
       style: "Essentials"
       thumbnail: 521
       model: {fileID: 7212016990050279791, guid: 382f9bac9d16cf941b689190703ea252, type: 3}
-    - era: "2010s"
-      variant: "Canvas"
-      style: "Essentials"
-      thumbnail: 523
-      model: {fileID: 7578985250790438108, guid: e0a75eba2092b7443947bedc5c51d3af, type: 3}
-    - era: "2010s"
-      variant: "Proof Pair"
-      style: "Essentials"
-      thumbnail: 524
-      model: {fileID: 430893693380828629, guid: 631a622072a578b4d90f8877f98feca3, type: 3}
-    - era: "2020s"
-      variant: "Matcha"
-      style: "Essentials"
-      thumbnail: 526
-      model: {fileID: 1621016697273604576, guid: e3cfdc9cabd2a2641bcfe195fb3aa958, type: 3}
-    - era: "2020s"
-      variant: "Panorama"
-      style: "Essentials"
-      thumbnail: 527
-      model: {fileID: 1128722327799013180, guid: 4689dfde7c6b2804bbf05876456b07d7, type: 3}
-  - label: "Desk preset"
-    tool: 13
-    rooms: 3
-    category: 3
-    thumbnail: 512
-    placement: "Empty desk"
-    price: 500
-    size: {x: 1, y: 1}
-    propKind: 13
-    variants:
-    - era: "1980s"
-      variant: "Inking"
-      style: "Standard"
-      thumbnail: 512
-      model: {fileID: 5906496360022044530, guid: 2904001355e484546b5006b169c7f637, type: 3}
-    - era: "1980s"
-      variant: "Manuscript"
-      style: "Standard"
-      thumbnail: 515
-      model: {fileID: -3683551315564526901, guid: 1124052db9d57e04b8e26e2b37779493, type: 3}
-    - era: "1990s"
-      variant: "Editorial OA"
-      style: "Standard"
-      thumbnail: 519
-      model: {fileID: -1926923159274224186, guid: fcc500f6e54b480479617aa10dec2ffd, type: 3}
-    - era: "2000s"
-      variant: "Island"
-      style: "Standard"
-      thumbnail: 522
-      model: {fileID: -8798754069771813351, guid: 6fd042ec52df3ae48a3d192686139687, type: 3}
-      mountOrigin: 0.76
-    - era: "2010s"
-      variant: "Studio"
-      style: "Standard"
-      thumbnail: 525
-      model: {fileID: 6601800469971381084, guid: 5d3c6fa411f438d4fa969547c72af6cc, type: 3}
-    - era: "2020s"
-      variant: "Focus"
-      style: "Standard"
-      thumbnail: 528
-      model: {fileID: -7563294950177079640, guid: 677734eaf39703241b626324100eb287, type: 3}
   - label: "Filing cabinet"
     tool: 12
     rooms: 259
@@ -1511,21 +1375,6 @@ MonoBehaviour:
       style: "Standard"
       thumbnail: 287
       model: {fileID: -8839525455394633992, guid: 8fac5c14d91e133488e439625a0de87c, type: 3}
-    - era: "Classic"
-      variant: "Dispenser"
-      style: "Standard"
-      thumbnail: 288
-      model: {fileID: 5268536420260212948, guid: 55399ec3bdc440645b1884cec28410bb, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Standard"
-      thumbnail: 294
-      model: {fileID: -4267492895392623601, guid: 4ef57e40fc3f8e04785084a12e9c6201, type: 3}
-    - era: "Classic"
-      variant: "Standard"
-      style: "Standard"
-      thumbnail: 295
-      model: {fileID: -4267492895392623601, guid: 71660df6f6717e740839a3f5d8e6c13d, type: 3}
   - label: "Floor plant"
     tool: 12
     rooms: 0
@@ -1636,11 +1485,6 @@ MonoBehaviour:
       style: "Standard"
       thumbnail: 283
       model: {fileID: -1843503716363478348, guid: e11b8f2c926d631448591232d3f422ed, type: 3}
-    - era: "Classic"
-      variant: "Fig Classic"
-      style: "Standard"
-      thumbnail: 289
-      model: {fileID: 9126841478883339765, guid: 815092b9a3315bd49a0fcd822f5ba914, type: 3}
   - label: "1×9 rug"
     tool: 10
     rooms: 0
@@ -1842,11 +1686,6 @@ MonoBehaviour:
       style: "Stripe 20s B"
       thumbnail: 169
       model: {fileID: -5783441030963803574, guid: f6600892214323c4b9a1ba8d29044601, type: 3}
-    - era: "Classic"
-      variant: "3 × 2 tiles"
-      style: "Stripe rug"
-      thumbnail: 39
-      model: {fileID: 5713843267808986861, guid: d89479d5b037c744f80afcb53f043f24, type: 3}
   - label: "3×3 rug"
     tool: 10
     rooms: 0
@@ -2038,11 +1877,6 @@ MonoBehaviour:
       style: "Print 20s B"
       thumbnail: 176
       model: {fileID: -8268293328668270835, guid: 2e2925c142034524c9b7428eee240edb, type: 3}
-    - era: "Classic"
-      variant: "Print"
-      style: "Classic print"
-      thumbnail: 182
-      model: {fileID: 2012179386372033573, guid: 805ce167d2bb38c4bae47b2ec72c9cc0, type: 3}
   - label: "Fuji print"
     tool: 11
     isPainting: 1
@@ -2145,11 +1979,6 @@ MonoBehaviour:
       style: "Standard"
       thumbnail: 275
       model: {fileID: 863427352892067189, guid: 3ac64cb6c8d8713438e7cb1cca36186f, type: 3}
-    - era: "Classic"
-      variant: "Small pot"
-      style: "Standard"
-      thumbnail: 291
-      model: {fileID: 5610610151336681305, guid: b66469defaa30c1408771664bdf7071c, type: 3}
   - label: "Trash can"
     tool: 12
     rooms: 0
@@ -2420,31 +2249,6 @@ MonoBehaviour:
       style: "Clay"
       thumbnail: 285
       model: {fileID: 7766830092441813789, guid: d6caefcf1a7a42549bc5e8e7bd29ce35, type: 3}
-    - era: "Classic"
-      variant: "Recycling"
-      style: "Standard"
-      thumbnail: 292
-      model: {fileID: -7085682466351301499, guid: b6101fabbe40a284f836bb8a17c6d036, type: 3}
-  - label: "Wastebasket"
-    tool: 12
-    rooms: 0
-    category: 11
-    thumbnail: 14
-    placement: "Floor · 1 × 1"
-    price: 25
-    size: {x: 1, y: 1}
-    propKind: 11
-    variants:
-    - era: "Classic"
-      variant: "Basket"
-      style: "Empty"
-      thumbnail: 14
-      model: {fileID: 1968887351558190447, guid: 82fd1d731ce970046b30aafa6c6b7519, type: 3}
-    - era: "Classic"
-      variant: "Basket"
-      style: "Full"
-      thumbnail: 293
-      model: {fileID: -7299053171344600772, guid: ee83258c6dc6034469320d5f95cd7c17, type: 3}
   - label: "Coffee table"
     tool: 12
     rooms: 8
@@ -7893,11 +7697,6 @@ MonoBehaviour:
       style: "Standard"
       thumbnail: 281
       model: {fileID: -1295560571363118857, guid: 7765f333c6d9f4c43ba3e6eea72c3d8d, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Standard"
-      thumbnail: 290
-      model: {fileID: -4680187384214459969, guid: 8d45d51a045ff2a45bad12bc516ea507, type: 3}
   - label: "Wall clock"
     alsoArchitecture: 1
     tool: 11
@@ -7958,21 +7757,6 @@ MonoBehaviour:
       style: "Standard"
       thumbnail: 174
       model: {fileID: 5631890701232341478, guid: eb79da7bca11bb04c90c580498a58659, type: 3}
-    - era: "Classic"
-      variant: "Toki"
-      style: "Standard"
-      thumbnail: 180
-      model: {fileID: 7294463463929069673, guid: c30821a60384cc44288c6ab8a25cf0f9, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Standard"
-      thumbnail: 181
-      model: {fileID: -3360031486854258156, guid: a9d7289a8645f7a4381bb57da5a810ea, type: 3}
-    - era: "Classic"
-      variant: "Toki"
-      style: "Live"
-      thumbnail: 1963
-      model: {fileID: 8771091787928289351, guid: 4c3bec4b1432c654fbd8a8aa12ba778c, type: 3}
   - label: "Noticeboard"
     tool: 11
     rooms: 15
@@ -8032,11 +7816,6 @@ MonoBehaviour:
       style: "Standard"
       thumbnail: 162
       model: {fileID: -2241683435562601136, guid: 93ba8f6bebdf19946930e284c7f13ff0, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Standard"
-      thumbnail: 179
-      model: {fileID: 7385702048488659339, guid: b85f8108ac1f5cd4cbd80f855bedfe6e, type: 3}
   - label: "Pen cup"
     tool: 12
     rooms: 259
@@ -8205,11 +7984,6 @@ MonoBehaviour:
       style: "Standard"
       thumbnail: 178
       model: {fileID: 3186675339490521231, guid: 547043bfca943a441b091c6f681c5e4f, type: 3}
-    - era: "Classic"
-      variant: "Classic"
-      style: "Standard"
-      thumbnail: 183
-      model: {fileID: 9000426819476054858, guid: c6e81b17e6ea0fe429262065e40640b1, type: 3}
   - label: "Coffee mug"
     tool: 12
     rooms: 59
@@ -10537,45 +10311,6 @@ MonoBehaviour:
       style: "Standard"
       thumbnail: 2002
       model: {fileID: 8771091787928289351, guid: 4cbf0e24075b4b64b3bea0437f051e68, type: 3}
-  - label: "Radiator"
-    searchTerms: "heating"
-    tool: 12
-    rooms: 0
-    category: 17
-    thumbnail: 1960
-    placement: "Floor · 1 × 1"
-    price: 150
-    size: {x: 1, y: 1}
-    propKind: 0
-    fixture: 0
-    variants:
-    - era: "Classic"
-      variant: "Standard"
-      style: "Standard"
-      thumbnail: 1960
-      model: {fileID: -9063511675840848630, guid: df3c025c03c809342a16a627e7b2eef2, type: 3}
-  - label: "Space heater"
-    searchTerms: "heating quartz"
-    tool: 12
-    rooms: 0
-    category: 17
-    thumbnail: 1961
-    placement: "Floor · 1 × 1"
-    price: 90
-    size: {x: 1, y: 1}
-    propKind: 0
-    fixture: 0
-    variants:
-    - era: "Classic"
-      variant: "Standard"
-      style: "Off"
-      thumbnail: 1961
-      model: {fileID: -7361901258940850915, guid: 162071fc14420614b9f37616f8ce3615, type: 3}
-    - era: "Classic"
-      variant: "Standard"
-      style: "On"
-      thumbnail: 1962
-      model: {fileID: -6262357224636990366, guid: e62cb760a7a400f4c94f39583e95661f, type: 3}
   - label: "Company logo sign"
     searchTerms: "publisher signage emblem"
     tool: 11

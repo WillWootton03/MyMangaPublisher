@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MyMangaPublisher.Offices
 {
-    // Pattern 0 is the original unpainted board. Other patterns use the palette's
+    // Pattern 0 inherits the base floor. Other patterns use the palette's
     // one-based IDs. Color 0 keeps the imported finish in its original colors.
     public readonly struct FloorFinish
     {

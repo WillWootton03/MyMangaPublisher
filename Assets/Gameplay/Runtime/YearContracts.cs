@@ -143,12 +143,16 @@ namespace MyMangaPublisher.Gameplay
             b.price=cents; b.length=length;
             b.score=ScoreBid(o,b);
             b.attempts++;
-            o.feedback=$"Offer {b.attempts} scored {b.score:0.0}. {3-b.attempts} left.";
+            o.feedback=$"Offer declined. Score {b.score:0.0}. {3-b.attempts} offers left.";
             if (b.score<=-100) game.Relations.Change(a,game.Player,-10);
             if (o.contest)
             {
                 if (b.score<=-100) Decline(o);
-                else b.submitted=true;
+                else
+                {
+                    b.submitted=true;
+                    o.feedback="Bid submitted. Waiting for the weekly decision.";
+                }
                 return true;
             }
             if (b.score>=100 || b.attempts<3 && b.score>0 && rng.Next(1000000)<b.score*10000)
@@ -171,6 +175,7 @@ namespace MyMangaPublisher.Gameplay
 
         void Sign(Opportunity o,Offer b)
         {
+            if (b.player) o.feedback="Offer accepted.";
             if (b.player && !o.renewal && NeedsResearch(o))
             {
                 o.signed=true;

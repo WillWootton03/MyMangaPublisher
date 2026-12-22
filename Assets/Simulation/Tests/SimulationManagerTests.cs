@@ -79,6 +79,49 @@ namespace MyMangaPublisher.Simulation.Tests
             Assert.AreEqual(0, clock.WeekProgress, 1e-9);
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TimeLockBlocksPlaybackSpeedAndManualProgressWithoutLosingState(bool startPaused)
+        {
+            var clock = new SimulationManager();
+            clock.SetSpeed(GameSpeed.Double);
+            clock.Tick(59.875); // Just before a month closes.
+            if (startPaused) clock.Pause();
+            var position = (clock.AbsoluteWeek, clock.WorkStep, clock.ElapsedStepFraction);
+            int updates = 0;
+            clock.Weekly.StepCompleted += (_, _) => updates++;
+            clock.TimeLocked = true;
+            foreach (var speed in new[] { GameSpeed.Normal, GameSpeed.Triple, GameSpeed.Double })
+            {
+                clock.SetSpeed(speed);
+                clock.Resume();
+                clock.Tick(600);
+                clock.FinishStep();
+                clock.FinishWeek();
+                Assert.IsTrue(clock.Paused);
+                Assert.AreEqual(GameSpeed.Double, clock.Speed);
+                Assert.AreEqual(position, (clock.AbsoluteWeek, clock.WorkStep, clock.ElapsedStepFraction));
+            }
+            Assert.Zero(updates);
+            clock.TimeLocked = false;
+            Assert.AreEqual(startPaused, clock.Paused);
+            clock.Tick(.125);
+            Assert.AreEqual(startPaused ? 0 : 1, updates);
+            clock.SetSpeed(GameSpeed.Triple);
+            Assert.AreEqual(GameSpeed.Triple, clock.Speed);
+        }
+
+        [Test]
+        public void TimeLockStopsManualFastForwardIfActivatedByAStep()
+        {
+            var clock = new SimulationManager();
+            clock.Weekly.StepCompleted += (_, _) => clock.TimeLocked = true;
+            clock.FinishWeek();
+            Assert.IsTrue(clock.Paused);
+            Assert.AreEqual(1, clock.WorkStep);
+            Assert.AreEqual(1, clock.AbsoluteWeek);
+        }
+
         [Test]
         public void PauseAndSpeedChangesKeepPartialSteps()
         {

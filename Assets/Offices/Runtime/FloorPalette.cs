@@ -20,6 +20,10 @@ namespace MyMangaPublisher.Offices
             public Color color;
         }
 
+        // One-based pattern IDs, original tint. Defaults do not count as player paint.
+        public static readonly FloorFinish BaseFloor = new(1, 0); // 1980s Plum Plaid
+        public static readonly FloorFinish BaseWall = new(1, 0);  // Wallpaper
+
         public string[] categories;
         public Pattern[] patterns;
         public Pattern[] walls;

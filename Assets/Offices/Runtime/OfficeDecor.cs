@@ -14,14 +14,17 @@ namespace MyMangaPublisher.Offices
         [SerializeField, Min(.01f)] float deskItemScale = 1.25f;
         [SerializeField, Min(.01f)] float shelfItemScale = 1.65f;
         readonly Dictionary<Mesh, Mesh> curtainPanels = new();
+        readonly FurnitureMeshes furnitureMeshes = new();
+        static readonly int OfficeFinish = Shader.PropertyToID("_OfficeFinish");
         readonly Dictionary<GameObject, Vector3> accessorySizes = new();
         readonly Dictionary<GameObject, float> surfaceHeights = new();
+        readonly Dictionary<GameObject, float> keyboardOffsets = new();
         readonly HashSet<GameObject> raisedDesks = new();
         GameObject decorPreview;
         WallItem movingWallItem;
         bool draggingNewShelf;
 
-        internal void BeginDecor(BuildCatalogue.Entry entry, int variant = 0)
+        internal void BeginDecor(BuildCatalogue.Entry entry, int variant = 0, bool menuDrag = false)
         {
             if (!BuildMenuOpen) return;
             var source = entry.ModelAt(variant);
@@ -53,7 +56,9 @@ namespace MyMangaPublisher.Offices
                 pivot = hovered;
                 candidate = new FloorPlacement(pivot, size, rotation);
             }
-            Sound?.PickUp(entry.propKind, size);
+            menuLift = Swinging;
+            fromMenuDrag = menuDrag && menuLift;
+            if (!menuLift) Sound?.PickUp(entry.propKind, size);
             decorPreview = model;
             SelectedDecor = entry;
             Refresh();
@@ -73,6 +78,7 @@ namespace MyMangaPublisher.Offices
         {
             if (model == null) return;
             raisedDesks.Remove(model);
+            keyboardOffsets.Remove(model);
             accessorySizes.Remove(model);
             surfaceHeights.Remove(model);
             surfaces.Remove(model);
@@ -158,14 +164,46 @@ namespace MyMangaPublisher.Offices
                 art.localPosition = Vector3.back * .24f;
             }
             var parts = art.GetComponentsInChildren<MeshRenderer>(true);
+            if (entry.tool == BuildTool.Computer && entry.variants[choice].era is "2010s" or "2020s")
+            {
+                // These kits also contain optional peripherals. Exclude them before fitting and picking.
+                foreach (var part in parts)
+                    if (part.name.EndsWith("_Portrait") || part.name.EndsWith("_Tower") ||
+                        part.name.EndsWith("_PenTablet") || part.name.EndsWith("_MiniPC") ||
+                        part.name.EndsWith("_NotebookBase") || part.name.EndsWith("_NotebookLid") ||
+                        part.name.EndsWith("_Riser"))
+                        part.gameObject.SetActive(false);
+                parts = art.GetComponentsInChildren<MeshRenderer>();
+            }
             surfaces.Add(root, parts);
+            // The source GLBs use .72 for painted desks, .64 for computer housings
+            // and .58 to .86 for upholstery. Keep labels and screens uncoated.
+            float roughness = entry.tool switch
+            {
+                BuildTool.Computer => .64f,
+                BuildTool.Chair => .58f,
+                _ when entry.IsStation => .72f,
+                _ when entry.category == BuildCategory.Seating => .82f,
+                _ when entry.category == BuildCategory.Equipment => .64f,
+                _ when entry.category is BuildCategory.Tables or BuildCategory.Storage => .72f,
+                _ => 0
+            };
             var bounds = parts[0].bounds;
             foreach (var part in parts)
             {
                 bounds.Encapsulate(part.bounds);
                 var slots = part.sharedMaterials;
+                var filter = part.GetComponent<MeshFilter>();
+                if (roughness > 0)
+                {
+                    filter.sharedMesh = furnitureMeshes.Smooth(filter.sharedMesh);
+                    part.GetPropertyBlock(modelColors);
+                    bool hardware = entry.tool is BuildTool.Desk or BuildTool.Chair;
+                    modelColors.SetVector(OfficeFinish, new Vector4(roughness, hardware ? 1 : 0, 0, 0));
+                    part.SetPropertyBlock(modelColors);
+                }
                 // Printed book spines combine a texture with the shelf’s vertex palette.
-                bool tinted = (prop || entry.fixture != WallFixture.Decoration || entry.category == BuildCategory.Architecture) && part.GetComponent<MeshFilter>().sharedMesh.HasVertexAttribute(
+                bool tinted = (prop || entry.fixture != WallFixture.Decoration || entry.category == BuildCategory.Architecture) && filter.sharedMesh.HasVertexAttribute(
                     UnityEngine.Rendering.VertexAttribute.Color);
                 for (int i = 0; i < slots.Length; i++) slots[i] = DecorMaterial(slots[i], tinted);
                 part.sharedMaterials = slots;
@@ -173,7 +211,7 @@ namespace MyMangaPublisher.Offices
 
             if (entry.IsStation)
             {
-                FitStation(root, art, entry, choice, bounds, parts);
+                FitStation(root, art, entry, bounds, parts);
                 return root;
             }
 
@@ -350,7 +388,7 @@ namespace MyMangaPublisher.Offices
             }
         }
 
-        void FitStation(GameObject root, Transform art, BuildCatalogue.Entry entry, int choice,
+        void FitStation(GameObject root, Transform art, BuildCatalogue.Entry entry,
             Bounds bounds, MeshRenderer[] parts)
         {
             // Desks and chairs are authored at game scale, facing local +Z.
@@ -362,27 +400,28 @@ namespace MyMangaPublisher.Offices
                 else foreach (var surface in parts)
                 {
                     var mesh = surface.GetComponent<MeshFilter>().sharedMesh.bounds;
-                    modelColors.Clear();
+                    surface.GetPropertyBlock(modelColors);
                     modelColors.SetVector(Desktop, new Vector4(mesh.extents.x, mesh.extents.z, mesh.max.y, 0));
                     surface.SetPropertyBlock(modelColors);
                 }
             }
-            else if (entry.tool == BuildTool.Computer || entry.tool == BuildTool.DeskPreset)
+            else if (entry.tool == BuildTool.Computer)
             {
-                // Reserve the seated worker's right corner for the accessory. A full layout
-                // owns both slots and can use the entire desk. Leave space behind for dividers.
-                bool preset = entry.tool == BuildTool.DeskPreset;
-                // Some layouts were exported at desk height. A tower can extend below that plane.
-                float origin = Mathf.Max(bounds.min.y, entry.variants[choice].mountOrigin);
-                float fit = Mathf.Min(1f, (preset ? 1.45f : 1.10f) / bounds.size.x);
-                fit = Mathf.Min(fit, .65f / bounds.size.z, .51f / (top - origin));
-                var pivot = new Vector3(bounds.center.x, origin, bounds.center.z);
+                // Reserve the seated worker's right corner for a separate accessory.
+                float fit = Mathf.Min(1f, 1.10f / bounds.size.x, .65f / bounds.size.z, .51f / bounds.size.y);
+                var pivot = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
                 art.localScale *= fit;
-                art.localPosition = (art.localPosition - pivot) * fit + new Vector3(preset ? 0 : .145f, 0, .045f);
-                top = (top - origin) * fit;
+                art.localPosition = (art.localPosition - pivot) * fit + new Vector3(.145f, 0, .045f);
+                top = bounds.size.y * fit;
+                foreach (var part in parts)
+                    if (part.name.EndsWith("_Keyboard") || part.name.EndsWith("_NotebookBase"))
+                    {
+                        keyboardOffsets[root] = root.transform.InverseTransformPoint(part.bounds.center).x;
+                        break;
+                    }
             }
 
-            maxHeight = Mathf.Max(maxHeight, entry.tool == BuildTool.Computer || entry.tool == BuildTool.DeskPreset
+            maxHeight = Mathf.Max(maxHeight, entry.tool == BuildTool.Computer
                 ? DeskLayout.DesktopHeight + top : top);
             Grid.RegisterHeight(root.name, top);
         }

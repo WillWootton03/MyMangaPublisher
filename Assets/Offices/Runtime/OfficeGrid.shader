@@ -27,11 +27,14 @@ Shader "My Manga Publisher/Office Grid"
         Tags { "RenderType"="Opaque" }
         Pass
         {
+            // Mark the office silhouette for weather even behind furniture. Hover uses bit 0.
+            Stencil { Ref 2 WriteMask 2 Comp Always Pass Replace ZFail Replace }
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.5
             #include "UnityCG.cginc"
+            #include "Assets/GameAssets/Environments/WeeklyLight.cginc"
 
             float4 _Tile, _Line, _Major, _Cursor, _Pin;
             float4 _Hover, _Selection, _ChairFacing;
@@ -48,12 +51,16 @@ Shader "My Manga Publisher/Office Grid"
                 float3 local : TEXCOORD0;
                 float2 size : TEXCOORD1;
                 float3 normal : TEXCOORD2;
+                float3 world : TEXCOORD3;
+                float3 wn : TEXCOORD4;
             };
             Varyings vert(appdata_base v)
             {
                 Varyings o;
                 o.position = UnityObjectToClipPos(v.vertex);
                 o.local = v.vertex.xyz;
+                o.world = mul(unity_ObjectToWorld,v.vertex).xyz;
+                o.wn = UnityObjectToWorldNormal(v.normal);
                 o.size = float2(length(unity_ObjectToWorld._m00_m10_m20), length(unity_ObjectToWorld._m02_m12_m22));
                 o.normal = v.normal;
                 if (_StairDrop > 0)
@@ -92,6 +99,7 @@ Shader "My Manga Publisher/Office Grid"
                 if (_Wall > 0)
                 {
                     float3 paint = _Tile.rgb;
+                    if (_WeekActive > .5) paint *= WeekIndoor(i.world,i.wn);
                     if (_Wall > 1) paint = _Wall == 2 ? _Cursor.rgb :
                         (_Wall == 3 ? float3(0.95, 0.17, 0.14) : _Pin.rgb);
                     if (i.normal.y > 0.5)
@@ -141,6 +149,7 @@ Shader "My Manga Publisher/Office Grid"
                         opacity = _FloorSettings.y;
                     }
                 }
+                if (_WeekActive > .5 && _StairDrop <= 0) surface *= WeekIndoor(i.world,float3(0,1,0));
                 // Keep painted finishes and stair cutouts even when guides are hidden.
                 if (_ShowGrid < 0.5 && _StairDrop <= 0) return float4(surface, 1);
                 float3 color = surface;
@@ -185,5 +194,6 @@ Shader "My Manga Publisher/Office Grid"
             }
             ENDCG
         }
+        UsePass "Hidden/My Manga Publisher/Office Sun Depth/CAMERADEPTH"
     }
 }

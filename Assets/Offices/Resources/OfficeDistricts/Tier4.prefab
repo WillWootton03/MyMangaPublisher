@@ -1,0 +1,380 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4000}
+  - component: {fileID: 11401}
+  - component: {fileID: 11402}
+  - component: {fileID: 11403}
+  m_Layer: 0
+  m_Name: Tier4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4000
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 12, y: -13.0285714, z: 12}
+  m_LocalScale: {x: 0.85714286, y: 0.85714286, z: 0.85714286}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &11401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22e7a3fc4f374174b60ec31474e59615, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.OfficeDistrict
+  size: 24
+  entranceColumn: 11
+  northEntrance: 1
+  spring: {fileID: 4391646225333698048, guid: 18dd5d2b236317147a5055618b15a644, type: 3}
+  summer: {fileID: 3039741018698328245, guid: b4a8609fff3a100488571daa0e359dd9, type: 3}
+  fall: {fileID: 5388589513888631515, guid: bb484d162eaa63a40928a5d0d6067e1d, type: 3}
+  winter: {fileID: 7476027183258137749, guid: baaad03f61a4a0c40b4018db6c116022, type: 3}
+--- !u!114 &11402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21a57942b5b849448344688109c26028, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.VillageTraffic
+  tier: 4
+  mistShader: {fileID: 4800000, guid: 4846bc4547ef4807a5b1c80f5f1fef7f, type: 3}
+  vehicles:
+  - prefab: {fileID: 9138760509096409439, guid: 403a1ee888c35d54ca77b3e5d60d3c7d, type: 3}
+    speed: 11
+    wheelbase: 2.722
+    halfTrack: 0.779
+    rearOverhang: 0.97
+  - prefab: {fileID: 8776978424778808218, guid: ca070154100f84545b425ed502279e0d, type: 3}
+    speed: 8
+    wheelbase: 5.562
+    halfTrack: 1.099
+    rearOverhang: 2.489
+  - prefab: {fileID: 2973262896802109883, guid: e6098864d62edc74b99e7a09e9e805be, type: 3}
+    speed: 11
+    wheelbase: 2.868
+    halfTrack: 0.807
+    rearOverhang: 0.991
+  - prefab: {fileID: 6426524693277341945, guid: ed52df0f0fd88c24090cc264c7741929, type: 3}
+    speed: 10
+    wheelbase: 2.538
+    halfTrack: 0.764
+    rearOverhang: 0.736
+  minimumInterval: 45
+  maximumInterval: 75
+--- !u!114 &11403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 269e8bab28d84fafa0946b0757c9816d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.VillageLeaves
+  leafShader: {fileID: 4800000, guid: 8a615243da56481dbb85f4bd5dd73ae5, type: 3}
+  canopies:
+  - center: {x: -26.673, y: 4.786, z: -54.868}
+    radius: 2.434
+    springBlossoms: 1
+  - center: {x: -26.691, y: 5.119, z: -46.0}
+    radius: 2.611
+    springBlossoms: 1
+  - center: {x: -26.629, y: 5.409, z: -16.064}
+    radius: 2.699
+    springBlossoms: 1
+  - center: {x: -26.611, y: 4.837, z: -9.434}
+    radius: 2.274
+    springBlossoms: 1
+  - center: {x: -26.378, y: 5.145, z: -2.703}
+    radius: 2.602
+    springBlossoms: 1
+  - center: {x: -26.484, y: 5.459, z: 3.121}
+    radius: 2.728
+    springBlossoms: 1
+  - center: {x: -26.701, y: 4.754, z: 13.202}
+    radius: 2.382
+    springBlossoms: 1
+  - center: {x: -26.377, y: 5.271, z: 19.478}
+    radius: 2.515
+    springBlossoms: 1
+  - center: {x: -26.619, y: 5.414, z: 36.95}
+    radius: 2.721
+    springBlossoms: 1
+  - center: {x: -26.561, y: 4.824, z: 45.006}
+    radius: 2.271
+    springBlossoms: 1
+  - center: {x: -26.494, y: 5.12, z: 53.224}
+    radius: 2.682
+    springBlossoms: 1
+  - center: {x: -45.451, y: 4.759, z: -55.071}
+    radius: 2.397
+    springBlossoms: 1
+  - center: {x: -45.518, y: 5.126, z: -45.922}
+    radius: 2.635
+    springBlossoms: 1
+  - center: {x: -45.428, y: 5.402, z: -16.321}
+    radius: 2.883
+    springBlossoms: 1
+  - center: {x: -45.364, y: 4.821, z: -9.321}
+    radius: 2.269
+    springBlossoms: 1
+  - center: {x: -45.484, y: 5.089, z: -2.73}
+    radius: 2.614
+    springBlossoms: 1
+  - center: {x: -45.414, y: 5.396, z: 3.232}
+    radius: 2.757
+    springBlossoms: 1
+  - center: {x: -45.568, y: 4.811, z: 13.236}
+    radius: 2.435
+    springBlossoms: 1
+  - center: {x: -45.704, y: 5.122, z: 19.307}
+    radius: 2.658
+    springBlossoms: 1
+  - center: {x: -45.564, y: 5.506, z: 37.044}
+    radius: 2.454
+    springBlossoms: 1
+  - center: {x: -45.556, y: 4.762, z: 45.057}
+    radius: 2.381
+    springBlossoms: 1
+  - center: {x: -45.336, y: 5.229, z: 53.278}
+    radius: 2.542
+    springBlossoms: 1
+  - center: {x: -18.934, y: 3.319, z: -19.732}
+    radius: 1.705
+    springBlossoms: 0
+  - center: {x: -12.462, y: 3.453, z: -19.942}
+    radius: 1.679
+    springBlossoms: 0
+  - center: {x: -5.7, y: 3.735, z: -20.142}
+    radius: 1.843
+    springBlossoms: 0
+  - center: {x: 5.629, y: 3.123, z: -19.956}
+    radius: 1.562
+    springBlossoms: 0
+  - center: {x: 12.385, y: 3.407, z: -19.939}
+    radius: 1.634
+    springBlossoms: 0
+  - center: {x: 18.684, y: 3.35, z: -19.954}
+    radius: 1.709
+    springBlossoms: 0
+  - center: {x: 19.145, y: 3.513, z: -11.038}
+    radius: 1.671
+    springBlossoms: 0
+  - center: {x: 19.124, y: 3.401, z: -0.035}
+    radius: 1.704
+    springBlossoms: 0
+  - center: {x: 18.802, y: 3.442, z: 11.075}
+    radius: 1.791
+    springBlossoms: 0
+  - center: {x: 18.831, y: 3.473, z: 19.249}
+    radius: 1.738
+    springBlossoms: 0
+  - center: {x: -20.499, y: 3.019, z: -11.901}
+    radius: 1.469
+    springBlossoms: 0
+  - center: {x: -20.658, y: 2.945, z: 2.301}
+    radius: 1.581
+    springBlossoms: 0
+  - center: {x: -20.796, y: 3.033, z: 14.95}
+    radius: 1.468
+    springBlossoms: 0
+  - center: {x: -12.06, y: 3.555, z: 22.534}
+    radius: 1.78
+    springBlossoms: 0
+  - center: {x: 2.154, y: 3.795, z: 22.506}
+    radius: 1.841
+    springBlossoms: 0
+  - center: {x: 10.576, y: 3.031, z: 22.521}
+    radius: 1.492
+    springBlossoms: 0
+  - center: {x: -13.991, y: 2.949, z: 34.024}
+    radius: 1.532
+    springBlossoms: 0
+  - center: {x: 4.386, y: 3.038, z: 34.075}
+    radius: 1.514
+    springBlossoms: 0
+  - center: {x: 15.586, y: 3.492, z: 34.026}
+    radius: 1.653
+    springBlossoms: 0
+  - center: {x: 34.916, y: 3.264, z: 20.882}
+    radius: 1.592
+    springBlossoms: 0
+  - center: {x: 45.039, y: 3.742, z: 21.449}
+    radius: 1.808
+    springBlossoms: 0
+  - center: {x: 58.939, y: 3.738, z: 22.048}
+    radius: 1.731
+    springBlossoms: 0
+  - center: {x: 32.715, y: 3.841, z: 6.104}
+    radius: 1.878
+    springBlossoms: 0
+  - center: {x: 33.536, y: 3.724, z: 14.059}
+    radius: 1.871
+    springBlossoms: 0
+  - center: {x: -20.938, y: 3.056, z: -39.051}
+    radius: 1.484
+    springBlossoms: 0
+  - center: {x: -10.865, y: 3.817, z: -39.059}
+    radius: 1.839
+    springBlossoms: 0
+  - center: {x: -0.103, y: 3.376, z: -38.998}
+    radius: 1.741
+    springBlossoms: 0
+  - center: {x: 10.926, y: 2.971, z: -39.073}
+    radius: 1.437
+    springBlossoms: 0
+  - center: {x: 18.975, y: 3.409, z: -38.949}
+    radius: 1.784
+    springBlossoms: 0
+  - center: {x: 36.013, y: 2.95, z: -39.004}
+    radius: 1.45
+    springBlossoms: 0
+  - center: {x: 50.981, y: 3.654, z: -39.045}
+    radius: 1.921
+    springBlossoms: 0
+  - center: {x: 63.121, y: 3.471, z: -38.927}
+    radius: 1.82
+    springBlossoms: 0
+  - center: {x: 35.332, y: 3.847, z: -17.044}
+    radius: 1.818
+    springBlossoms: 0
+  - center: {x: 35.232, y: 3.883, z: -2.922}
+    radius: 1.8
+    springBlossoms: 0
+  - center: {x: 41.344, y: 4.455, z: -17.09}
+    radius: 2.271
+    springBlossoms: 0
+  - center: {x: 41.393, y: 4.451, z: -2.831}
+    radius: 2.11
+    springBlossoms: 0
+  - center: {x: 47.212, y: 4.472, z: -17.14}
+    radius: 2.272
+    springBlossoms: 0
+  - center: {x: 47.47, y: 4.538, z: -3.018}
+    radius: 2.068
+    springBlossoms: 0
+  - center: {x: 53.333, y: 4.01, z: -17.112}
+    radius: 1.967
+    springBlossoms: 0
+  - center: {x: 53.337, y: 3.949, z: -2.921}
+    radius: 1.976
+    springBlossoms: 0
+  - center: {x: 59.29, y: 3.324, z: -17.048}
+    radius: 1.509
+    springBlossoms: 0
+  - center: {x: 59.383, y: 3.305, z: -2.879}
+    radius: 1.507
+    springBlossoms: 0
+  - center: {x: -65.643, y: 4.111, z: -41.995}
+    radius: 2.066
+    springBlossoms: 0
+  - center: {x: -65.725, y: 4.137, z: 11.075}
+    radius: 2.091
+    springBlossoms: 0
+  - center: {x: -65.8, y: 4.143, z: 20.056}
+    radius: 2.078
+    springBlossoms: 0
+  - center: {x: -65.87, y: 4.169, z: 35.049}
+    radius: 1.985
+    springBlossoms: 0
+  - center: {x: -65.855, y: 4.094, z: 51.975}
+    radius: 2.043
+    springBlossoms: 0
+  - center: {x: 73.951, y: 4.127, z: -41.9}
+    radius: 2.093
+    springBlossoms: 0
+  - center: {x: 74.055, y: 4.228, z: 11.054}
+    radius: 1.988
+    springBlossoms: 0
+  - center: {x: 73.936, y: 4.052, z: 19.883}
+    radius: 2.118
+    springBlossoms: 0
+  - center: {x: 73.916, y: 4.13, z: 35.04}
+    radius: 2.183
+    springBlossoms: 0
+  - center: {x: 74.149, y: 4.107, z: 51.873}
+    radius: 2.079
+    springBlossoms: 0
+  - center: {x: 95.019, y: 4.176, z: -42.067}
+    radius: 2.075
+    springBlossoms: 0
+  - center: {x: 94.933, y: 4.195, z: 11.025}
+    radius: 2.07
+    springBlossoms: 0
+  - center: {x: 95.045, y: 4.071, z: 19.947}
+    radius: 2.093
+    springBlossoms: 0
+  - center: {x: 94.964, y: 4.191, z: 34.912}
+    radius: 2.039
+    springBlossoms: 0
+  - center: {x: 94.862, y: 4.171, z: 52.071}
+    radius: 2.108
+    springBlossoms: 0
+  - center: {x: 34.066, y: 3.862, z: 35.004}
+    radius: 1.789
+    springBlossoms: 0
+  - center: {x: 33.988, y: 3.857, z: 55.277}
+    radius: 1.769
+    springBlossoms: 0
+  - center: {x: 39.962, y: 3.822, z: 35.046}
+    radius: 1.817
+    springBlossoms: 0
+  - center: {x: 40.04, y: 3.86, z: 55.291}
+    radius: 1.767
+    springBlossoms: 0
+  - center: {x: 46.04, y: 3.888, z: 35.17}
+    radius: 1.743
+    springBlossoms: 0
+  - center: {x: 45.948, y: 3.874, z: 55.293}
+    radius: 1.746
+    springBlossoms: 0
+  - center: {x: 51.953, y: 3.898, z: 35.184}
+    radius: 1.765
+    springBlossoms: 0
+  - center: {x: 52.057, y: 3.821, z: 55.242}
+    radius: 1.837
+    springBlossoms: 0
+  - center: {x: 57.908, y: 3.789, z: 35.057}
+    radius: 1.887
+    springBlossoms: 0
+  - center: {x: 58.067, y: 3.817, z: 55.185}
+    radius: 1.824
+    springBlossoms: 0
+  - center: {x: 34.949, y: 4.906, z: 74.91}
+    radius: 2.318
+    springBlossoms: 0
+  - center: {x: 50.918, y: 4.918, z: 75.079}
+    radius: 2.314
+    springBlossoms: 0
+  secondsPerTree: 0.78

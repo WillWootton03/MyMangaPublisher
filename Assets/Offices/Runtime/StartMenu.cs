@@ -9,9 +9,28 @@ namespace MyMangaPublisher.Offices
         enum StartPage { Title, Mode, Tutorial, Sound, Difficulty, Closed }
         StartPage startPage = StartPage.Title;
         public bool StartMenuOpen => startPage != StartPage.Closed;
+        internal bool TitleReady => GameMenuOpen || studio?.Image != null || studio?.Unavailable == true;
         GameSettings tutorial;
         string setupError;
         MangaCover titleCover;
+        StudioBackdrop studio;
+        Texture2D folio;
+
+        public void TickTitle()
+        {
+            if (GameMenuOpen) return;
+            studio ??= new StudioBackdrop(office.gameObject);
+            studio.Tick();
+        }
+
+        public void ReleaseTitle()
+        {
+            studio?.Dispose();
+            studio = null;
+            if (folio != null) Resources.UnloadAsset(folio);
+            folio = null;
+            titleCover = null;
+        }
 
         void SetupTutorial(GameSettings source, int seed)
         {
@@ -52,28 +71,54 @@ namespace MyMangaPublisher.Offices
             }
             if (!GameMenuOpen) office.StarterOffice(catalogue);
             startPage = StartPage.Closed;
-            titleCover = null;
+            ReleaseTitle();
             ClearTimings();
             EnterRoster();
         }
 
-        Rect StartRect(float x, float y, float w, float h) =>
-            new(layout.Width/2f+(x-540)*S,layout.Height/2f+(y-330)*S,w*S,h*S);
+        Rect StartRect(float x, float y, float w, float h)
+        {
+            // The studio activity is framed on the left. Anchor the controls at the right
+            // while retaining the centered two-column layout for the illustrated fallback.
+            float left = GameMenuOpen || studio?.Unavailable == true
+                ? layout.Width/2f + (x-540)*S
+                : layout.Width*.95f + (x-1056)*S;
+            return new Rect(left, layout.Height/2f+(y-330)*S, w*S, h*S);
+        }
 
         void DrawStartMenu()
         {
-            // Finish rendering the book offscreen before painting the page on the active target.
-            var cover = TitleArtwork();
-            Box(new Rect(0,0,layout.Width,layout.Height),skin.Tab);
-            Box(new Rect(0,0,layout.Width,8*S),skin.Trim);
-            Box(new Rect(0,layout.Height-8*S,layout.Width,8*S),skin.Trim);
-            DrawTitleCover(cover);
+            // Keep the studio and paper colors independent of the Editor play-mode tint.
+            Color previous = GUI.color;
+            GUI.color = Color.white;
+            try { DrawLaunchPage(); }
+            finally { GUI.color = previous; }
+        }
 
+        void DrawLaunchPage()
+        {
+            var screen = new Rect(0,0,layout.Width,layout.Height);
+            if (studio?.Image != null)
+            {
+                if (Event.current.type == EventType.Repaint)
+                    GUI.DrawTexture(screen, studio.Image, ScaleMode.ScaleAndCrop, false);
+            }
+            else
+            {
+                // Keep the original illustrated cover for debug restarts and unsupported video.
+                bool fallback = GameMenuOpen || studio?.Unavailable == true;
+                var cover = fallback ? TitleArtwork() : null;
+                Box(screen,skin.Tab);
+                Box(new Rect(0,0,layout.Width,8*S),skin.Trim);
+                Box(new Rect(0,layout.Height-8*S,layout.Width,8*S),skin.Trim);
+                if (fallback) DrawTitleCover(cover);
+            }
+
+            if (startPage == StartPage.Title) { DrawTitleFolio(screen); return; }
             if (startPage==StartPage.Sound) { DrawGameMenu(true); return; }
             bool setup = startPage is StartPage.Tutorial or StartPage.Difficulty;
-            bool title = startPage == StartPage.Title;
             float y = setup ? 20 : 128;
-            float h = setup ? 620 : title ? 472 : 404;
+            float h = setup ? 620 : 404;
             // Only an in-game debug restart is a dismissible overlay.
             if (GameMenuOpen && ClickedOutside(StartRect(504,y,552,h)))
             {
@@ -84,7 +129,7 @@ namespace MyMangaPublisher.Offices
             Box(StartRect(504,y,552,h),skin.Trim,6*S);
             Box(StartRect(507,y+3,546,h-6),skin.Paper,4*S);
             skin.Symbol(StartRect(540,y+27,30,30),Icon.Nib,skin.Accent);
-            skin.Text(StartRect(585,y+16,430,50),startPage==StartPage.Difficulty ? "Difficulty Settings" : setup ? "Tutorial Setup" : title ? "My Manga Publisher" : "Choose a game mode",
+            skin.Text(StartRect(585,y+16,430,50),startPage==StartPage.Difficulty ? "Difficulty Settings" : setup ? "Tutorial Setup" : "Choose a game mode",
                 30*S,skin.Ink,false,TextAnchor.MiddleLeft);
             Box(StartRect(540,y+76,480,2),skin.Edge);
             if (setup)
@@ -95,25 +140,51 @@ namespace MyMangaPublisher.Offices
                 return;
             }
 
-            if (title)
+            if (MenuRow(0,"Tutorial",true))
             {
-                if (MenuRow(0,"New Game",true)) startPage = StartPage.Mode;
-                MenuRow(1,"Continue",false,false);
-                MenuRow(2,"Load",false,false);
-                if (MenuRow(3,"Settings")) startPage=StartPage.Sound;
-                if (MenuRow(4,"Exit Game")) ExitGame();
+                var defaults = office.RosterDefaults;
+                SetupTutorial(defaults,defaults.seed);
             }
-            else
+            MenuRow(1,"Campaign",false,false);
+            MenuRow(2,"Sandbox",false,false);
+            if (MenuRow(3,"Back")) startPage = StartPage.Title;
+        }
+
+        // TitleFolio contains the original launch screen artwork at twice its design size.
+        // Button text and hit areas stay live. The lower strip holds the vignette and hover faces.
+        void DrawTitleFolio(Rect screen)
+        {
+            folio ??= Resources.Load<Texture2D>("TitleFolio");
+            float s = Mathf.Min(screen.height/810f, Mathf.Max(screen.width/1440f,
+                Mathf.Min(screen.width/600f,screen.height/910f)));
+            float left = screen.width*.9435f - 532*s;
+            float top = screen.center.y - 339*s;
+            Rect Part(float x,float y,float w,float h) => new(left+x*s,top+y*s,w*s,h*s);
+            void Art(Rect dest, float x, float y, float w, float h)
             {
-                if (MenuRow(0,"Tutorial",true))
-                {
-                    var defaults = office.RosterDefaults;
-                    SetupTutorial(defaults,defaults.seed);
-                }
-                MenuRow(1,"Campaign",false,false);
-                MenuRow(2,"Sandbox",false,false);
-                if (MenuRow(3,"Back")) BackFromStart();
+                if (Event.current.type == EventType.Repaint)
+                    GUI.DrawTextureWithTexCoords(dest,folio,new Rect(x/608,1-(y+h)/960,w/608,h/960));
             }
+
+            Art(screen,7,749,86,47);
+            Art(Part(0,0,608,728),0,0,608,728);
+            bool Row(int index, string label, int hover = -1)
+            {
+                var hit = Part(109,257.75f+index*67.95f,386.3f,55.2f);
+                if (hover>=0 && Hot(hit)) Art(hit,109,736+70*hover,386.3f,55.2f);
+                var ink = index==0 ? skin.AccentText : hover<0 ? new Color32(128,125,115,255) : skin.Ink;
+                var rect = hit;
+                rect.xMin += 64*s;
+                rect.xMax -= 46*s;
+                skin.Text(rect,label,22*s,ink,false,TextAnchor.MiddleLeft);
+                return hover>=0 && RosterClick(hit);
+            }
+            if (Row(0,"New Game",0)) startPage = StartPage.Mode;
+            Row(1,"Continue");
+            Row(2,"Load Game");
+            if (Row(3,"Settings",1)) startPage = StartPage.Sound;
+            if (Row(4,"Quit",2)) ExitGame();
+            DebugToggle(Part(111,601,148,34),s);
         }
 
         bool MenuRow(int index, string label, bool primary = false, bool enabled = true)
@@ -173,6 +244,17 @@ namespace MyMangaPublisher.Offices
         void SetupLabel(int y,string text,int size=16) =>
             skin.Text(StartRect(549,y,465,31),text,size*S,skin.Ink,false,TextAnchor.MiddleLeft);
 
+        void DebugToggle(Rect row, float scale)
+        {
+            var box = new Rect(row.x,row.y+6*scale,22*scale,22*scale);
+            FramedBox(box,Hot(row) ? skin.Accent : skin.Edge,office.DebugMode ? skin.Accent : skin.Card,scale,3*scale);
+            if (office.DebugMode) skin.Symbol(Inset(box,4*scale),Icon.Check,skin.AccentText);
+            var label=row;
+            label.xMin+=31*scale;
+            skin.Text(label,"Debug mode",16*scale,skin.Ink,false,TextAnchor.MiddleLeft);
+            if (Click(row)) office.ToggleDebugMode();
+        }
+
         void DrawDifficulty()
         {
             SetupCard(118,93);
@@ -184,7 +266,8 @@ namespace MyMangaPublisher.Offices
             SetupLabel(234,"Rival AI",18);
             skin.Text(StartRect(837,234,171,31),RivalDifficulty,16*S,skin.Ink,false,TextAnchor.MiddleRight);
             DrawRivalProduction();
-            SetupLabel(505,"Rival settings lock when the tutorial begins.",15);
+            SetupLabel(505,"Rival settings lock at game start.",15);
+            if (!GameMenuOpen) DebugToggle(StartRect(861,503,159,34),S);
             if (DirButton(StartRect(540,566,155,48),"Back")) { BackFromStart(); return; }
             if (DirButton(StartRect(710,566,310,48),"Create Studio",true))
             {
@@ -221,7 +304,7 @@ namespace MyMangaPublisher.Offices
             SetupLabel(514,!ready ? "Enter your company name." : setupError ?? (GameMenuOpen ?
                 "Restarts the year and keeps your office layout." : "Choose one of three editors. The tutorial starts paused."));
             if (DirButton(StartRect(540,566,135,48),"Back")) { BackFromStart(); return; }
-            if (DirButton(StartRect(690,566,330,48),"Choose First Editor",ready,ready)) BeginTutorial();
+            if (DirButton(StartRect(690,566,330,48),"Choose First Editor",ready,ready)) office.WithLoadingScreen(BeginTutorial);
         }
     }
 }

@@ -31,7 +31,6 @@ namespace MyMangaPublisher.Offices
 
         Level[] levels;
         Level current;
-        FloorView sharedPatterns;
         public OfficeBuilding Building { get; private set; }
         public int FloorNumber => Grid.FloorIndex + 1;
         public void FloorUp() => ChangeFloor(1);
@@ -40,11 +39,14 @@ namespace MyMangaPublisher.Offices
         void CreateLevels()
         {
             transitionLayer = LayerMask.NameToLayer("OfficeTransition");
+            var palette = Resources.Load<FloorPalette>("OfficeFloors");
+            floorPicker = new FloorPicker(palette);
+            wallPicker = new FloorPicker(palette, true);
             levels = new Level[Building.Count];
             for (int i = 0; i < levels.Length; i++)
             {
                 var grid = Building[i];
-                var walls = new WallView(floor, grid, doorModel, furnitureMaterial, windowModel);
+                var walls = new WallView(floor, grid, palette, doorModel, furnitureMaterial, windowModel);
                 var level = levels[i] = new Level
                 {
                     Grid = grid,
@@ -52,6 +54,9 @@ namespace MyMangaPublisher.Offices
                     Walls = walls,
                     Tool = new WallTool(grid, walls)
                 };
+                // Every room starts finished, even before the player opens the Finishes tab.
+                level.Finish = new FloorView(grid, palette, level.Colors, i == 0 ? null : levels[0].Finish);
+                grid.Flooring.Changed += level.Finish.Paint;
                 walls.ParentTo(level.Root.transform);
                 if (walls.Doors != null) walls.Doors.ResolveModel = menu.ResolveModel;
                 if (walls.Windows != null) walls.Windows.ResolveModel = menu.ResolveModel;
@@ -62,7 +67,7 @@ namespace MyMangaPublisher.Offices
                 grid.WallsChanged += level.InvalidateRooms;
                 grid.WallsChanged += walls.Rebuild;
                 grid.WallsChanged += () => SyncKitchen(level);
-                grid.WallFinishes.Changed += () => walls.Finishes?.Rebuild(grid.WallFinishes);
+                grid.WallFinishes.Changed += () => walls.Finishes.Rebuild(grid);
             }
             Building.Transferred += SyncTransfer;
             Bind(levels[0]);
@@ -87,8 +92,14 @@ namespace MyMangaPublisher.Offices
             if (floorReveal != null) Destroy(floorReveal);
             if (transitionCamera != null) Destroy(transitionCamera.gameObject);
             if (transitionFloor != null) Destroy(transitionFloor.gameObject);
-            Building.Transferred -= SyncTransfer;
-            foreach (var level in levels)
+            DisposeBuilding(Building, levels);
+        }
+
+        void DisposeBuilding(OfficeBuilding owner, Level[] stored)
+        {
+            owner.BuildCharge -= PostBuildEdit;
+            owner.Transferred -= SyncTransfer;
+            foreach (var level in stored)
             {
                 level.Walls.Dispose();
                 level.Finish?.Dispose();
@@ -239,6 +250,7 @@ namespace MyMangaPublisher.Offices
 
         void OnPreCull()
         {
+            RenderDaylight();
             if (departing == null) return;
 
             // One camera path in world units. View-space translations keep the
@@ -265,7 +277,11 @@ namespace MyMangaPublisher.Offices
             raisedView = false;
         }
 
-        void OnPostRender() => RestoreCamera();
+        void OnPostRender()
+        {
+            RestoreCamera();
+            loading?.Rendered(this);
+        }
 
         void DrawDepartingFloor()
         {

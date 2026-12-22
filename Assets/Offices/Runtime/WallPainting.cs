@@ -42,7 +42,16 @@ namespace MyMangaPublisher.Offices
 
         internal WallPainting(TileGrid grid) => this.grid = grid;
         public FloorFinish At(WallFace face) => finishes.TryGetValue(face, out var finish) ? finish : default;
-        internal Dictionary<WallFace, FloorFinish> Painted => finishes;
+        // Wallpaper belongs on both sides of a partition and the inside of the perimeter.
+        // Only explicit overrides are stored, so a newly built room inherits the same finish.
+        public FloorFinish VisibleFinish(WallFace face, FloorFinish? previewFinish = null)
+        {
+            var finish = previewFinish ?? At(face);
+            if (finish.Pattern != 0) return finish;
+            var cell = face.AdjacentTile;
+            return cell.x >= 0 && cell.y >= 0 && cell.x < grid.Width && cell.y < grid.Depth
+                ? FloorPalette.BaseWall : default;
+        }
 
         internal event Action Changed;
 

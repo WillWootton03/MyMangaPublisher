@@ -13,7 +13,7 @@ namespace MyMangaPublisher.Offices
         MangaTitle expanded;
         Vector2 trackerScroll;
         static readonly string[] DashboardActionNames={"Available roster","Manga and mangaka","Employees","Rival publishers","Build"};
-        enum DashboardAction { Pool, Books, Team, Rivals, Build, Expand, Walls }
+        enum DashboardAction { Pool, Books, Team, Rivals, Build, Expand, Walls, CloseWalls }
 
         const float WheelScale = .75f;
         static Rect WheelButton(BuildMenuLayout b,DashboardAction key)
@@ -21,7 +21,7 @@ namespace MyMangaPublisher.Offices
             float s=b.Scale*WheelScale;
             float x=b.Width-91*s, y=b.Height-91*s;
             if (key==DashboardAction.Build) return new Rect(x-75*s,y-75*s,150*s,150*s);
-            if (key>=DashboardAction.Expand) return new Rect(b.Width-62*s,b.Height-(key==DashboardAction.Walls ? 271 : 216)*s,46*s,42*s);
+            if (key>=DashboardAction.Expand) return new Rect(b.Width-62*s,b.Height-(key==DashboardAction.CloseWalls ? 326 : key==DashboardAction.Walls ? 271 : 216)*s,46*s,42*s);
             float angle=(203-34*(int)key)*Mathf.Deg2Rad;
             return new Rect(x+(110*Mathf.Cos(angle)-28)*s,y-(110*Mathf.Sin(angle)+28)*s,56*s,56*s);
         }
@@ -35,17 +35,24 @@ namespace MyMangaPublisher.Offices
             return new Rect(Math.Min((b.Width-w)*.5f,b.Clock.x-w-10*b.Scale),10*b.Scale,w,72*b.Scale);
         }
 
-        float TrackerHeight(int count) => count==0 ? 49 : count*55+(expanded==null ? 0 : 148);
+        const float TrackerRow = 55;
+        string expandedName;
+        float expandedHeight;
+        bool revealExpanded;
+
+        float TrackerHeight(int count) => count==0 ? 49 : count*TrackerRow+(expanded==null ? 0 : expandedHeight);
+
         Rect TrackerBounds(BuildMenuLayout b)
         {
-            float content=folded ? 0 : Math.Min(390,TrackerHeight(office.World.Publishing.Active.Count)+10);
-            return new Rect(14*b.Scale,14*b.Scale,267*b.Scale,(48+content)*b.Scale);
+            float top=14*b.Scale;
+            float height=(folded ? 48 : 58+TrackerHeight(office.World.Publishing.Active.Count))*b.Scale;
+            return new Rect(14*b.Scale,top,267*b.Scale,Mathf.Min(height,b.Height*.75f-top));
         }
 
         bool CoversDashboard(BuildMenuLayout b,Vector2 point)
         {
             if (TrackerBounds(b).Contains(point) || BannerBounds(b).Contains(point)) return true;
-            for (var k=DashboardAction.Pool;k<=(showWalls ? DashboardAction.Walls : DashboardAction.Expand);k++)
+            for (var k=DashboardAction.Pool;k<=(showWalls ? DashboardAction.CloseWalls : DashboardAction.Expand);k++)
                 if (HitsDashboardAction(WheelButton(b,k),k,point)) return true;
             return false;
         }
@@ -59,22 +66,25 @@ namespace MyMangaPublisher.Offices
                 !string.IsNullOrEmpty(year.Data.notice) || year.Data.inbox.Exists(o=>o.PlayerBid!=null));
             string hint=null;
             float unit=S*WheelScale;
-            for (var key=DashboardAction.Pool;key<=(showWalls ? DashboardAction.Walls : DashboardAction.Expand);key++)
+            for (var key=DashboardAction.Pool;key<=(showWalls ? DashboardAction.CloseWalls : DashboardAction.Expand);key++)
             {
                 Rect r=WheelButton(layout,key);
                 bool hot=HitsDashboardAction(r,key,Event.current.mousePosition);
                 bool big=key==DashboardAction.Build;
+                bool highlighted=big || (key==DashboardAction.CloseWalls && office.ShowCloseWalls);
                 float radius=key>=DashboardAction.Expand ? skin.Radius*S : r.width/2;
-                Color fill=big ? skin.Accent : key==DashboardAction.Expand ? skin.Tab : skin.Card;
+                Color fill=highlighted ? skin.Accent : key==DashboardAction.Expand ? skin.Tab : skin.Card;
                 FramedBox(r,skin.Trim,hot ? skin.Hover : fill,2*S,radius);
-                Color ink=hot ? skin.Ink : big ? skin.AccentText : key==DashboardAction.Expand ? skin.Head : skin.Ink;
+                Color ink=hot ? skin.Ink : highlighted ? skin.AccentText : key==DashboardAction.Expand ? skin.Head : skin.Ink;
                 var picture=Inset(r,(big ? 39 : key>=DashboardAction.Expand ? 10 : 13)*unit);
                 if (key==DashboardAction.Build) skin.Symbol(picture,Icon.Hammer,ink);
                 else if (key==DashboardAction.Expand) Chevron(picture,showWalls,ink);
+                else if (key==DashboardAction.CloseWalls) skin.Symbol(picture,Icon.View,ink);
                 else if (key==DashboardAction.Walls) skin.Symbol(picture,Icon.Walls,ink);
                 else DrawBadge(picture,key,ink);
                 if (alert && key==DashboardAction.Books) Box(new Rect(r.xMax-12*unit,r.y,14*unit,14*unit),skin.Accent,8*unit);
-                if (hot) hint=key==DashboardAction.Walls ? office.WallLabel : key==DashboardAction.Expand ? "Wall controls" : DashboardActionNames[(int)key];
+                if (hot) hint=key==DashboardAction.CloseWalls ? office.CloseWallsLabel :
+                    key==DashboardAction.Walls ? office.WallLabel : key==DashboardAction.Expand ? "Wall controls" : DashboardActionNames[(int)key];
                 if (!RosterClick(r) || !hot) continue;
                 switch (key)
                 {
@@ -85,6 +95,7 @@ namespace MyMangaPublisher.Offices
                     case DashboardAction.Build: office.ToggleBuildMenu(); break;
                     case DashboardAction.Expand: ToggleWallTools(); break;
                     case DashboardAction.Walls: office.ToggleWallHeight(); break;
+                    case DashboardAction.CloseWalls: office.ToggleCloseWalls(); break;
                 }
                 return;
             }
@@ -179,30 +190,30 @@ namespace MyMangaPublisher.Offices
             if(year==null || !(Hot(funds)||Hot(fans))) return;
             bool money=Hot(funds);
             var history=year.Data.recent;
-            int n=Math.Min(2,history.Count);
+            int n=Math.Min(3,history.Count);
+            if (n==0) return;
             Rect item=money ? funds : fans;
-            var panel=new Rect(item.center.x-138*S,item.yMax+3*S,276*S,(12+30*(n+2))*S);
+            var panel=new Rect(item.center.x-138*S,item.yMax+3*S,276*S,(12+30*n)*S);
             Box(panel,skin.Trim,skin.Radius*S);
             Box(Inset(panel,S),skin.Paper,skin.Radius*S);
-            void Entry(int row,int week,long value,bool projected=false)
-            {
-                var rect=new Rect(panel.x+6*S,panel.y+(6+row*30)*S,264*S,30*S);
-                if(projected) Box(rect,skin.Card,skin.Radius*S);
-                string date=MonthNames[CalendarDate.MonthOfYear(week)-1]+"  W"+CalendarDate.WeekOfMonth(week);
-                string formatted=(value>0 ? "+" : value<0 ? "−" : "")+(money ? Cash(Math.Abs(value)) : Math.Abs(value).ToString("N0"));
-                skin.Text(new Rect(rect.x+5*S,rect.y,145*S,rect.height),projected ? "Projected   "+date : date,14*S,skin.Ink,false,TextAnchor.MiddleLeft);
-                skin.Text(new Rect(rect.x+153*S,rect.y,106*S,rect.height),formatted,14*S,skin.Ink,true,TextAnchor.MiddleRight);
-            }
             for(int i=0;i<n;i++)
             {
                 var change=history[history.Count-n+i];
-                Entry(i,change.week,money ? change.funds : change.fans);
+                long value=money ? change.funds : change.fans;
+                var rect=new Rect(panel.x+6*S,panel.y+(6+i*30)*S,264*S,30*S);
+                string date=MonthNames[CalendarDate.MonthOfYear(change.week)-1]+"  W"+CalendarDate.WeekOfMonth(change.week);
+                string formatted=(value>0 ? "+" : value<0 ? "−" : "")+(money ? Cash(Math.Abs(value)) : Math.Abs(value).ToString("N0"));
+                Color ink=skin.Ink;
+                if (value!=0)
+                {
+                    bool dark=skin.Paper.grayscale<.5f;
+                    ink=value>0 ? (dark ? new Color32(106,229,146,255) : new Color32(24,114,59,255))
+                                : (dark ? new Color32(255,142,130,255) : new Color32(174,50,41,255));
+                    Box(Inset(rect,S),Color.Lerp(skin.Paper,ink,.13f),skin.Radius*S);
+                }
+                skin.Text(new Rect(rect.x+7*S,rect.y,116*S,rect.height),date,14*S,skin.Ink,false,TextAnchor.MiddleLeft);
+                skin.Text(new Rect(rect.x+126*S,rect.y,131*S,rect.height),formatted,14*S,ink,true,TextAnchor.MiddleRight);
             }
-            Entry(n,year.Week+1,money ? player.cashCents-year.Data.openingCash : player.fans-year.Data.openingFans);
-            // Rolling revenue and fan trend, less scheduled payroll, contracts, rent and loan payments.
-            long forecast=history.Count==0 ? 0 : (long)Math.Round(history.Average(m=>money ? m.sales : m.fans));
-            if (money) forecast-=year.Expenses+((year.Week+2)%4==0 ? year.Data.loans.Sum(l=>l.Payment) : 0);
-            Entry(n+1,year.Week+2,forecast,true);
         }
 
         void RollingValue(Rect area,string before,string after,long change,float elapsed)
@@ -241,7 +252,13 @@ namespace MyMangaPublisher.Offices
         void DrawTracker()
         {
             var titles=office.World.Publishing.Active;
-            if (expanded!=null && expanded.completed) expanded=null;
+            if (expanded!=null && (expanded.completed || !titles.Contains(expanded))) expanded=null;
+            if (expanded!=null)
+            {
+                // Reserve room for a vertical scrollbar when measuring a long name.
+                expandedName=skin.FitTitle(expanded.name,239*S-GUI.skin.verticalScrollbar.fixedWidth-4,16*S,true);
+                expandedHeight=148+22*(1+expandedName.Count(c=>c=='\n'))+(expanded.secondTopic<0 ? 54 : 78);
+            }
             var r=TrackerBounds(layout);
             var header=new Rect(r.x,r.y,r.width,48*S);
             Box(r,skin.Trim,skin.Radius*S);
@@ -261,15 +278,40 @@ namespace MyMangaPublisher.Offices
             covers ??= Resources.Load<CoverLibrary>("CoverLibrary");
             var view=new Rect(r.x+6*S,header.yMax+5*S,r.width-12*S,r.height-header.height-10*S);
             float total=TrackerHeight(titles.Count)*S;
-            float width=view.width-(total>view.height+1 ? 19 : 0);
-            trackerScroll=GUI.BeginScrollView(view,trackerScroll,new Rect(0,0,width,total));
+            bool scroll=total>view.height+.01f;
+            float width=view.width;
+            if (scroll)
+            {
+                var bar=GUI.skin.verticalScrollbar;
+                width-=Mathf.Ceil(bar.fixedWidth+bar.margin.left)+2;
+                trackerScroll.x=0;
+                if (revealExpanded && expanded!=null)
+                {
+                    float top=0;
+                    foreach(var title in titles)
+                    {
+                        if (title==expanded) break;
+                        top+=TrackerRow*S;
+                    }
+                    float bottom=top+(TrackerRow+expandedHeight)*S;
+                    trackerScroll.y=Mathf.Min(top,Mathf.Max(trackerScroll.y,bottom-view.height));
+                }
+                trackerScroll.y=Mathf.Clamp(trackerScroll.y,0,total-view.height);
+                trackerScroll=GUI.BeginScrollView(view,trackerScroll,new Rect(0,0,width,total),false,true,GUIStyle.none,bar);
+            }
+            else
+            {
+                trackerScroll=Vector2.zero;
+                GUI.BeginGroup(view);
+            }
+            revealExpanded=false;
             try
             {
                 float y=0;
                 foreach(var t in titles)
                 {
                     bool open=expanded==t;
-                    float h=(open ? 203 : 55)*S;
+                    float h=(TrackerRow+(open ? expandedHeight : 0))*S;
                     if (y+h<trackerScroll.y || y>trackerScroll.y+view.height) { y+=h; continue; }
                     Rect At(float x,float top,float w,float height)=>new(x*S,y+top*S,w*S,height*S);
                     float w=width/S;
@@ -278,33 +320,57 @@ namespace MyMangaPublisher.Offices
                     if (open || Hot(row)) Box(row,skin.Hover,skin.Radius*S);
                     PrepareCover(t);
                     DrawCover(At(6,5,26,39),t.cover,t.name,false);
-                    string name=t.name.Length>16 ? t.name.Substring(0,15)+"…" : t.name;
-                    skin.Text(At(39,0,w-116,49),name,16*S,skin.Ink,false,TextAnchor.MiddleLeft);
+                    if (Event.current.type==EventType.Repaint)
+                    {
+                        var name=At(39,0,w-116,49);
+                        skin.Text(name,skin.FitTitle(t.name,name.width,16*S,false),16*S,skin.Ink,false,TextAnchor.MiddleLeft);
+                    }
                     Box(At(w-71,10,1,29),skin.Edge);
                     skin.Text(At(w-66,0,43,49),t.scores.Count==0 ? "—" : t.scores[^1]+"%",15*S,skin.Ink,true);
                     Chevron(At(w-20,19,12,12),!open,skin.Ink);
                     Box(At(40,43,w-51,3),skin.Edge);
                     if (office.World.Publishing.CurrentTick>0 && t.ticksUsed>0 && t.budget>0)
                         Box(At(40,43,(w-51)*Mathf.Clamp01((float)t.ticksUsed/t.budget),3),new Color32(37,165,97,255));
-                    if(RosterClick(row)){ expanded=open ? null : t; return; }
+                    if(RosterClick(row))
+                    {
+                        expanded=open ? null : t;
+                        revealExpanded=!open;
+                        return;
+                    }
                     if(open)
                     {
                         var l=t.ledger;
+                        float extra=expandedHeight-148;
+                        float nameH=extra-(t.secondTopic<0 ? 54 : 78);
+                        skin.Text(At(8,52,w-16,nameH),expandedName,16*S,skin.Ink,false,TextAnchor.MiddleLeft);
+                        void Detail(float top,string label,string value)
+                        {
+                            skin.Text(At(8,top,54,23),label,13*S,skin.Ink,false,TextAnchor.MiddleLeft,false);
+                            skin.Text(At(65,top,w-73,23),value,14*S,skin.Ink,false,TextAnchor.MiddleRight);
+                        }
+                        Detail(52+nameH,"Genre",t.genre.ToString());
+                        Detail(76+nameH,"Topic",StoryRules.Topics[t.topic]);
+                        if (t.secondTopic>=0) Detail(100+nameH,"Topic 2",StoryRules.Topics[t.secondTopic]);
+                        Box(At(8,48+extra,w-16,1),skin.Edge);
                         void Count(int i,string label,long value)
                         {
-                            skin.Text(At(8,52+i*24,w-89,23),label,13*S,skin.Ink,false,TextAnchor.MiddleLeft,false);
-                            skin.Text(At(w-81,52+i*24,73,23),value.ToString("N0"),14*S,skin.Ink,true,TextAnchor.MiddleRight);
+                            skin.Text(At(8,52+extra+i*24,w-89,23),label,13*S,skin.Ink,false,TextAnchor.MiddleLeft,false);
+                            skin.Text(At(w-81,52+extra+i*24,73,23),value.ToString("N0"),14*S,skin.Ink,true,TextAnchor.MiddleRight);
                         }
                         Count(0,"Series fans",l?.seriesFans ?? 0);
                         Count(1,"Total fans gained",l?.grossFans ?? 0);
                         Count(2,"Last chapter gained",l?.lastGain ?? 0);
                         Count(3,"Publisher fans credited",l==null ? 0 : System.Linq.Enumerable.Sum(l.credit));
-                        if (DirButton(At(7,153,w-14,37),"View manga")) { OpenManga(t); return; }
+                        if (DirButton(At(7,153+extra,w-14,37),"View manga")) { OpenManga(t); return; }
                     }
                     y+=h;
                 }
             }
-            finally { GUI.EndScrollView(); }
+            finally
+            {
+                if (scroll) GUI.EndScrollView();
+                else GUI.EndGroup();
+            }
         }
 
         public void OpenManga(MangaTitle title=null)

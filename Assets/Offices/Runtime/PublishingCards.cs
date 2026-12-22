@@ -210,7 +210,7 @@ namespace MyMangaPublisher.Offices
 
         enum Emphasis { Main, Secondary, Other }
 
-        void CardStat(int x, int y, int width, string label, int value, Emphasis emphasis)
+        void CardStat(int x, int y, int width, string label, int value, Emphasis emphasis, Passion passion = Passion.Neutral)
         {
             var box = Dir(x,y,width,29);
             Color fill, text;
@@ -231,7 +231,7 @@ namespace MyMangaPublisher.Offices
             }
             Box(box,Color.Lerp(fill,text,.28f),3*S);
             Box(Inset(box,1),fill,3*S);
-            skin.Text(Dir(x+8,y,width-45,29),label,14*S,text,false,TextAnchor.MiddleLeft,false);
+            skin.SkillLabel(Dir(x+8,y,width-45,29),label,14*S,text,passion);
             skin.Text(Dir(x+width-36,y,29,29),value.ToString(),16*S,text,true,TextAnchor.MiddleRight);
         }
 
@@ -258,7 +258,7 @@ namespace MyMangaPublisher.Offices
             skin.Text(tier,$"Tier {person.tier}",14*S,selected ? skin.AccentText : skin.Ink);
         }
 
-        void ArtistCard(int x, int y, int w, Mangaka artist, Genre genre, bool selected)
+        void ArtistCard(int x, int y, int w, Mangaka artist, Genre genre, bool selected, bool profileLink = false)
         {
             OrderSkills(genre);
             CardHeader(x,y,w,artist,selected);
@@ -270,7 +270,12 @@ namespace MyMangaPublisher.Offices
                 var skill = orderedSkills[index];
                 int row = index/2;
                 CardStat(x+10+(index%2)*(half+6),y+69+row*33,half,skill.ToString(),artist.skills[(int)skill],
-                    row==0 ? Emphasis.Main : row==1 ? Emphasis.Secondary : Emphasis.Other);
+                    row==0 ? Emphasis.Main : row==1 ? Emphasis.Secondary : Emphasis.Other,artist.passions[(int)skill]);
+            }
+            if (profileLink)
+            {
+                skin.Text(Dir(x+10,y+166,w-20,28),"View mangaka profile",14*S,skin.Ink);
+                return;
             }
             Line(x+13,y+166,132,$"Stress {artist.stress:0.#}",14);
             if (picking==PublishPick.Mangaka && artistOrder.field==CardOrder.GenreSkills)

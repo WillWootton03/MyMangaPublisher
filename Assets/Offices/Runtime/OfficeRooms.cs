@@ -14,15 +14,16 @@ namespace MyMangaPublisher.Offices
         public Vector2Int? Entrance { get; private set; }
         internal bool IsEntrance(WallFace face) => face.Horizontal && Entrance == face.Origin;
 
-        internal bool InstallStarterOffice(RectInt area)
+        internal bool InstallStarterOffice(RectInt area, WallFace? threshold = null)
         {
             if (Entrance.HasValue || builtRooms.Count != 0 || History != null) return false;
             var edits = new List<WallRun>();
             int count = RoomChanges(area, false, edits, out var block);
             if (block != WallBlock.None) return false;
             CommitWalls(edits, count, false, area, BuildRoom.Office, furnishedAtStart: true);
-            Entrance = new Vector2Int((Width - 1) / 2, 0);
-            CommitDoor(null, new DoorPlacement(new WallFace(Entrance.Value, true, true), false, purchasePrice: 0));
+            var entrance = threshold ?? new WallFace(new Vector2Int((Width - 1) / 2, 0), true, true);
+            Entrance = entrance.Origin;
+            CommitDoor(null, new DoorPlacement(entrance, false, purchasePrice: 0));
             CommitDoor(null, new DoorPlacement(new WallFace(area.min + Vector2Int.right * ((area.width - 1) / 2), true, true), false, purchasePrice: 0));
             return true;
         }
@@ -75,7 +76,8 @@ namespace MyMangaPublisher.Offices
                 visited[tile.x,tile.y] = true;
                 queue.Enqueue(tile);
             }
-            Visit(Entrance.Value, Entrance.Value, true);
+            var edge = Entrance.Value;
+            Visit(edge.y == Depth ? edge - Vector2Int.up : edge, edge, true);
             while (queue.Count > 0)
             {
                 var tile = queue.Dequeue();

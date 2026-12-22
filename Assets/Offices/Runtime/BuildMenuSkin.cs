@@ -1,3 +1,4 @@
+using MyMangaPublisher.Gameplay;
 using UnityEngine;
 
 namespace MyMangaPublisher.Offices
@@ -13,7 +14,8 @@ namespace MyMangaPublisher.Offices
         readonly Font face, mono;
         readonly GUIContent content = new GUIContent();
         GUIStyle label;
-        Texture2D playSymbol;
+        Texture2D playSymbol, passionIcon, burningPassionIcon, buildSide, buildEdge;
+        public static readonly Color BuildYellow = new Color(1f, .89f, .44f);
         public bool PaperStyle => index == 0;
         public float Radius => index == 1 ? 0 : index == 4 ? 9 : 4;
 
@@ -43,7 +45,11 @@ namespace MyMangaPublisher.Offices
 
         public void Dispose()
         {
+            if (buildSide != null) Object.Destroy(buildSide);
+            if (buildEdge != null) Object.Destroy(buildEdge);
             if (playSymbol != null) Object.Destroy(playSymbol);
+            if (passionIcon != null) Object.Destroy(passionIcon);
+            if (burningPassionIcon != null) Object.Destroy(burningPassionIcon);
             if (face != null) Object.Destroy(face);
             if (mono != null) Object.Destroy(mono);
         }
@@ -63,6 +69,72 @@ namespace MyMangaPublisher.Offices
             float inset = Mathf.Max(1,Mathf.Round(thickness));
             Box(outer,edge,radius);
             Box(Inset(outer,inset),fill,Mathf.Max(0,radius-inset));
+        }
+
+        // Repeat a single column of the menu's dot pattern along each edge.
+        // Transpose the same samples for the sides. The long axis fades inward.
+        const int DotPitch = 12, DotRows = 6;
+        void MakeBuildEdges()
+        {
+            const int depth = DotPitch * DotRows;
+            buildEdge = new Texture2D(DotPitch, depth, TextureFormat.RGBA32, false)
+            {
+                wrapModeU = TextureWrapMode.Repeat, wrapModeV = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            buildSide = new Texture2D(depth, DotPitch, TextureFormat.RGBA32, false)
+            {
+                wrapModeU = TextureWrapMode.Clamp, wrapModeV = TextureWrapMode.Repeat,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            for (int y = 0; y < depth; y++)
+            for (int x = 0; x < DotPitch; x++)
+            {
+                float fade = 1 - (y + .5f) / depth;
+                float dx = x + .5f - DotPitch / 2;
+                float dy = y % DotPitch + .5f - DotPitch / 2;
+                float dot = Mathf.Clamp01(2.8f - Mathf.Sqrt(dx*dx + dy*dy));
+                var color = new Color(1, 1, 1, .20f*fade*fade + .76f*fade*dot);
+                buildEdge.SetPixel(x, y, color);
+                buildSide.SetPixel(y, x, color);
+            }
+            buildEdge.Apply(false, true);
+            buildSide.Apply(false, true);
+        }
+
+        public void DrawBuildFrame(BuildMenuLayout layout)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            if (buildEdge == null) MakeBuildEdges();
+            float w = layout.Width, h = layout.Height, s = layout.Scale;
+            float stroke = Mathf.Max(2, Mathf.Round(3*s));
+            float pitch = Mathf.Max(4, Mathf.Round(6*s));
+            float depth = pitch * DotRows;
+            float across = w - 2*stroke, down = h - 2*stroke;
+            float columns = Mathf.Round(across / pitch), rows = Mathf.Round(down / pitch);
+            Slice(new Rect(stroke,stroke,across,depth), buildEdge, new Rect(0,1,columns,-1), BuildYellow);
+            Slice(new Rect(stroke,h-stroke-depth,across,depth), buildEdge, new Rect(0,0,columns,1), BuildYellow);
+            Slice(new Rect(stroke,stroke,depth,down), buildSide, new Rect(0,0,1,rows), BuildYellow);
+            Slice(new Rect(w-stroke-depth,stroke,depth,down), buildSide, new Rect(1,0,-1,rows), BuildYellow);
+            Box(new Rect(0,0,w,stroke), BuildYellow);
+            Box(new Rect(0,h-stroke,w,stroke), BuildYellow);
+            Box(new Rect(0,stroke,stroke,down), BuildYellow);
+            Box(new Rect(w-stroke,stroke,stroke,down), BuildYellow);
+
+            // A close outline keeps the gold letters readable over both snow and grass.
+            float weight = Mathf.Max(1, Mathf.Round(s));
+            var ink = new Color(.12f, .10f, .05f, .90f);
+            void Caption(float x, float y, Color color)
+            {
+                var rect = new Rect(w-114*s+x*weight, h-49*s+y*weight, 96*s, 37*s);
+                Text(rect, "Build", 28*s, color, false, TextAnchor.MiddleRight, true);
+            }
+            Caption(-1, 0, ink);
+            Caption(0, -1, ink);
+            Caption(2, 0, ink);
+            Caption(1, 2, ink);
+            Caption(0, 0, BuildYellow);
+            Caption(1, 0, BuildYellow);
         }
 
         public void Monogram(Rect area, string first, string second)
@@ -125,6 +197,55 @@ namespace MyMangaPublisher.Offices
                 playSymbol.Apply(true, true);
             }
             Slice(r, playSymbol, reverse ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1), color);
+        }
+
+        public void SkillLabel(Rect area, string name, float size, Color ink, Passion passion)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            bool burning = passion == Passion.BurningPassion;
+            bool show = burning || passion == Passion.Passion;
+            float side = burning ? size : size * .86f;
+            float gap = size * .24f;
+            if (show) area.width -= side + gap;
+            Text(area, name, size, ink, false, TextAnchor.MiddleLeft, false);
+            if (!show) return;
+            ref var icon = ref (burning ? ref burningPassionIcon : ref passionIcon);
+            if (icon == null) icon = FlameOutline(burning);
+            float left = area.x + Mathf.Min(area.width, label.CalcSize(content).x) + gap;
+            Texture(new Rect(left,area.center.y-side/2,side,side), icon,
+                burning ? new Color32(207,65,31,255) : new Color32(239,145,25,255));
+        }
+
+        // Cache both outlines across the roster and publishing cards.
+        static Texture2D FlameOutline(bool burning)
+        {
+            Vector2[] path = burning ? new Vector2[] {
+                new(12,22), new(8,21.4f), new(5,19), new(3.5f,15), new(4,8), new(8,12),
+                new(10,8), new(10.5f,2), new(14,5.5f), new(16,11), new(20,7),
+                new(20.5f,14), new(19,18.5f), new(16,21), new(12,22)
+            } : new Vector2[] {
+                new(12,22), new(8,21), new(5.5f,18), new(5,14), new(6,11), new(9.5f,6),
+                new(10,2), new(15,6), new(18,11), new(19,15), new(18,18.5f), new(15,21), new(12,22)
+            };
+            const int size = 48;
+            var icon = new Texture2D(size, size, TextureFormat.RGBA32, true)
+                { name = burning ? "Burning passion" : "Passion", wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                var point = new Vector2((x + .5f)/2, (size - y - .5f)/2);
+                float distance = 24;
+                for (int i = 1; i < path.Length; i++)
+                {
+                    var start = path[i-1];
+                    var step = path[i] - start;
+                    float t = Mathf.Clamp01(Vector2.Dot(point - start, step) / step.sqrMagnitude);
+                    distance = Mathf.Min(distance, Vector2.Distance(point, start + step*t));
+                }
+                icon.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(2.6f - 2*distance)));
+            }
+            icon.Apply(true, true);
+            return icon;
         }
 
         public void Symbol(Rect r, Icon id, Color color) =>
@@ -218,6 +339,59 @@ namespace MyMangaPublisher.Offices
         {
             if (!PaperStyle && !hot) Texture(r, controls.primary, Color.white);
             else Box(r, hot ? Color.Lerp(Accent, Color.white, .14f) : Accent, Radius);
+        }
+
+        // Fit dashboard titles in the current decade's font, including single long words.
+        readonly System.Collections.Generic.Dictionary<(string,int,int,bool),string> fittedTitles = new();
+        public string FitTitle(string value, float width, float size, bool wrap)
+        {
+            int pixels=Mathf.FloorToInt(width);
+            int fontSize=Mathf.Max(8,Mathf.RoundToInt(size));
+            var key=(value,pixels,fontSize,wrap);
+            if (fittedTitles.TryGetValue(key,out string fitted)) return fitted;
+            if (fittedTitles.Count>=64) fittedTitles.Clear();
+            return fittedTitles[key]=MeasureTitle(value,pixels,fontSize,wrap);
+        }
+
+        string MeasureTitle(string value, float width, int fontSize, bool wrap)
+        {
+            int Fit(string text, float available)
+            {
+                int lo=0, hi=text.Length;
+                while (lo<hi)
+                {
+                    int mid=(lo+hi+1)/2;
+                    content.text=text.Substring(0,mid);
+                    if (label.CalcSize(content).x<=available) lo=mid;
+                    else hi=mid-1;
+                }
+                return lo;
+            }
+            label ??= new GUIStyle(GUIStyle.none) { clipping = TextClipping.Clip };
+            label.font = face;
+            label.fontStyle = FontStyle.Bold;
+            label.fontSize = fontSize;
+            content.text = value;
+            if (label.CalcSize(content).x <= width) return value;
+            if (!wrap)
+            {
+                content.text = "â€¦";
+                int end = Fit(value, width - label.CalcSize(content).x);
+                if (end > 0 && char.IsHighSurrogate(value[end-1])) end--;
+                return value.Substring(0, end).TrimEnd() + "â€¦";
+            }
+            var lines = new System.Text.StringBuilder();
+            while (value.Length > 0)
+            {
+                int count = Mathf.Max(1, Fit(value, width));
+                if (count >= value.Length) break;
+                int space = value.LastIndexOf(' ', count);
+                if (space > 0) count = space;
+                if (count > 1 && char.IsHighSurrogate(value[count-1])) count--;
+                lines.Append(value, 0, count).Append('\n');
+                value = value.Substring(count).TrimStart();
+            }
+            return lines.Append(value).ToString();
         }
 
         public void Text(Rect r, string value, float size, Color color, bool code = false,

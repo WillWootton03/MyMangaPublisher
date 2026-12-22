@@ -8,8 +8,14 @@ namespace MyMangaPublisher.Offices
 {
     public sealed partial class OfficeGridPreview
     {
-        void PostBuildEdit(decimal charge) =>
-            World?.Year?.BuildingCost((long)decimal.Round(charge*100,0,MidpointRounding.AwayFromZero), (long)(Building.AssetCost*60));
+        void PostBuildEdit(decimal charge)
+        {
+            long cents = (long)decimal.Round(charge * 100, 0, MidpointRounding.AwayFromZero);
+            World?.Year?.BuildingCost(cents, (long)(Building.AssetCost * 60));
+            // One credit covers the entire sale or placement refund, including attachments.
+            if (cents < 0) Sound?.PlayEffect("Sell Item_Room");
+        }
+
         readonly List<PlacedItem> desks=new();
         internal IEnumerable<string> Seats(Role role)
         {
@@ -57,7 +63,7 @@ namespace MyMangaPublisher.Offices
             var grid=Building[0];
             if (grid.Width<10 || grid.Depth<10 || grid.AssetCost!=0) return;
             var origin=new Vector2Int(grid.Width-6,grid.Depth-6);
-            if (!grid.InstallStarterOffice(new RectInt(origin,new Vector2Int(6,6)))) return;
+            if (!grid.InstallStarterOffice(new RectInt(origin,new Vector2Int(6,6)), district?.Entrance)) return;
             var tile=origin+new Vector2Int(2,3);
             foreach (var kind in new[]{FurnitureKind.Desk,FurnitureKind.Chair,FurnitureKind.Computer})
             {
@@ -84,7 +90,11 @@ namespace MyMangaPublisher.Offices
 
         internal void LoadCompany()
         {
-            if (!HasCheckpoint) return;
+            if (HasCheckpoint) WithLoadingScreen(RestoreCheckpoint);
+        }
+
+        void RestoreCheckpoint()
+        {
             var restored=GameState.Restore(JsonUtility.FromJson<RosterSnapshot>(checkpoint));
             Clock.RestorePosition(checkpointWeek,checkpointStep,checkpointFraction);
             World=restored;

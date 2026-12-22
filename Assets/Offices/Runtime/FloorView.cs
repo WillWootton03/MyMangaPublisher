@@ -49,8 +49,7 @@ namespace MyMangaPublisher.Offices
                 name = "Floor tile finishes", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
             };
             roomPixels = new Color32[grid.Width * grid.Depth];
-            map.SetPixels32(roomPixels);
-            map.Apply(false);
+            Paint(new RectInt(0, 0, grid.Width, grid.Depth));
             roomMask = new Texture2D(grid.Width, grid.Depth, TextureFormat.RGBA32, false, true)
             {
                 name = "Room preview", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
@@ -68,6 +67,8 @@ namespace MyMangaPublisher.Offices
 
         Color32 Encode(FloorFinish finish)
         {
+            // Pattern zero is a free base finish. Erase and undo resolve to it too.
+            if (finish.Pattern == 0) finish = FloorPalette.BaseFloor;
             Color32 tint = palette.colors[finish.Color].color;
             tint.a = finish.Pattern;
             return tint;

@@ -31,6 +31,8 @@ namespace MyMangaPublisher.Offices
         void ResetYearPanel()
         {
             yearTab=1;
+            seenTitles=office.World?.Publishing.Catalog.Count ?? 0;
+            showingAcceptance=false;
             hiring=Role.Editor;
             yearly=scheduleMenu=agreementMenu=false;
             researchChoice=null;
@@ -39,6 +41,23 @@ namespace MyMangaPublisher.Offices
             minTier=maxTier=1;
             applicants=10;
             confirmation=offerId=companyFeedback=null;
+        }
+
+        // In a playable year only activated player pitches append to this catalog.
+        // This includes deferred signings and salary deals. Bids and renewals add nothing.
+        int seenTitles;
+        bool showingAcceptance;
+        bool HasNewTitle => office.World?.Year!=null && seenTitles<office.World.Publishing.Catalog.Count;
+
+        void OpenSignedTitle()
+        {
+            GUI.FocusControl(null);
+            Typing=false;
+            companyFeedback=offerId=confirmation=null;
+            scheduleMenu=agreementMenu=false;
+            OpenManga(office.World.Publishing.Catalog[seenTitles]);
+            seenTitles++;
+            showingAcceptance=true;
         }
 
         void RefreshStaff()
@@ -170,8 +189,12 @@ namespace MyMangaPublisher.Offices
             }
             if (o.pending || o.signed)
             {
-                Line(26,170,980,o.pending ? "Advance won. Waiting for the current agreement to end." :
-                    $"Waiting for research. Topics due W{o.accepted+1}, genre W{o.accepted+3}.",16,true);
+                string waiting=o.pending ? "Waiting for the current agreement to end." :
+                    !y.Known(o.topic) || !y.Known(o.second) || !y.Known(o.genre)
+                        ? $"Waiting for research. Topics due W{o.accepted+1}, genre W{o.accepted+3}."
+                        : y.CanWork(y.Staff(b.editor)) ? "Production starts at the next weekly review." :
+                            "Restore the editor’s workstation to start production.";
+                Line(26,170,980,"Offer accepted. "+waiting,16,true);
                 return;
             }
             if (o.accepted==0)

@@ -49,8 +49,9 @@ namespace MyMangaPublisher.Offices
         }
     }
 
+    // ID 13 was the retired desk preset. Preserve the serialized values after it.
     public enum FurnitureKind { Other, Desk, Chair, Computer, Table, Bookshelf, SurfaceItem, Rug, WallItem,
-        FloorPlant, WaterCooler, Bin, MangaRack, DeskPreset, ReceptionDesk,
+        FloorPlant, WaterCooler, Bin, MangaRack, ReceptionDesk = 14,
         CoffeeTable, TVStand, Sofa, ReadingChair, Television, DiningTable, DiningChair, Counter, Oven,
         Fridge, MiniFridge, KitchenSink, Dishwasher, VendingMachine,
         Toilet, ToiletStall, BathroomSink, Shower, BathroomLocker, CeilingLight, Stairs, Elevator }
@@ -124,7 +125,7 @@ namespace MyMangaPublisher.Offices
         // Any nonempty mask requires a matching host for both purchase and movement.
         public static SurfaceType AllowedSurfaces(this FurnitureKind kind) => kind switch
         {
-            FurnitureKind.Computer or FurnitureKind.DeskPreset => SurfaceType.Desk,
+            FurnitureKind.Computer => SurfaceType.Desk,
             FurnitureKind.SurfaceItem => SurfaceType.Desk | SurfaceType.Table | SurfaceType.Bookshelf |
                 SurfaceType.WallShelf | SurfaceType.CoffeeTable | SurfaceType.TVStand | SurfaceType.DiningTable | SurfaceType.Counter,
             _ => SurfaceType.None

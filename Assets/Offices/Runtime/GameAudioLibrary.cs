@@ -16,6 +16,7 @@ namespace MyMangaPublisher.Offices
         }
 
         public Track[] tracks = Array.Empty<Track>();
+        public Track[] personalTracks = Array.Empty<Track>();
         public AudioClip[] effects = Array.Empty<AudioClip>();
         Dictionary<string, AudioClip> byId;
 

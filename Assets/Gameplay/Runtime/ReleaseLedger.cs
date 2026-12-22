@@ -8,7 +8,7 @@ namespace MyMangaPublisher.Gameplay
     public sealed class TitleLedger
     {
         public int expected, lastCopies, lastGain, lastLoss, lastPublisherGain, lastLate, seriesFans;
-        public long copies, revenue, grossFans, yearCopies;
+        public long copies, revenue, lastRevenue, grossFans, yearCopies;
         public bool direct, qualified, invited, artworkReady;
         public string ending;
         public int[] fans=new int[8], both=new int[8], credit=new int[8], arcEligible=new int[8];
@@ -118,6 +118,7 @@ namespace MyMangaPublisher.Gameplay
             l.copies+=sold;
             l.yearCopies+=sold;
             long cash=sold*(l.direct ? 100L : 50L);
+            l.lastRevenue=cash;
             l.revenue+=cash;
             p.cashCents+=cash;
             book.current.sales+=cash;

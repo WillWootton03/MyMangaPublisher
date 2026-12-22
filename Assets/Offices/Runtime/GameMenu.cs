@@ -9,7 +9,7 @@ namespace MyMangaPublisher.Offices
     {
         enum MenuPage { Closed, Game, Settings }
         MenuPage menuPage;
-        enum SettingsTab { Sound, Debug }
+        enum SettingsTab { Sound, Weather, Debug }
         SettingsTab settingsTab;
         string seedText;
         int? sliding;
@@ -45,7 +45,7 @@ namespace MyMangaPublisher.Offices
             bool settings = fromTitle || menuPage == MenuPage.Settings;
             float s = Mathf.Min(Mathf.Max(.84f, S), Mathf.Min(layout.Width/680f, layout.Height/440f));
             float w = settings ? 640 : 306;
-            float h = settings ? 316 : 400;
+            float h = settings ? 394 : 400;
             float left = (layout.Width - w*s)/2, top = (layout.Height - h*s)/2;
             Rect Part(float x, float y, float width, float height) =>
                 new Rect(left + x*s, top + y*s, width*s, height*s);
@@ -134,8 +134,14 @@ namespace MyMangaPublisher.Offices
                     office.Sound?.PlayEffect("ui_key");
                 }
             }
-            if (!office.DebugMode || StartMenuOpen) settingsTab=SettingsTab.Sound;
+            if (StartMenuOpen || (!office.DebugMode && settingsTab == SettingsTab.Debug))
+                settingsTab=SettingsTab.Sound;
             Tab("Sound",SettingsTab.Sound);
+            if (!StartMenuOpen)
+            {
+                tab.y+=48*s;
+                Tab("Weather",SettingsTab.Weather);
+            }
             if (office.DebugMode && !StartMenuOpen)
             {
                 tab.y+=48*s;
@@ -147,6 +153,33 @@ namespace MyMangaPublisher.Offices
                 }
             }
 
+            if (settingsTab == SettingsTab.Weather)
+            {
+                float x = body.x + sidebar + 26*s;
+                var weather = office.Weather;
+                skin.Text(new Rect(x,body.y+25*s,440*s,34*s),$"{weather.Season}   {weather.Mode}",20*s,skin.Ink,true,TextAnchor.MiddleLeft);
+                void Option(int index, WeatherMode? mode, string label)
+                {
+                    var button = new Rect(x+index*117*s,body.y+82*s,107*s,46*s);
+                    bool active = mode.HasValue ? !weather.Automatic && weather.Mode == mode : weather.Automatic;
+                    if (active) skin.Primary(button, Hot(button));
+                    else skin.CardFace(button, Hot(button), false, true);
+                    skin.Text(button,label,18*s,active ? skin.AccentText : skin.Ink,true);
+                    if (!Click(button) || active) return;
+                    weather.Select(mode);
+                    office.Sound?.PlayEffect("ui_key");
+                }
+                Option(0, null, "Seasonal");
+                Option(1, WeatherMode.Clear, "Clear");
+                Option(2, WeatherMode.Rain, "Rain");
+                Option(3, WeatherMode.Snow, "Snow");
+                skin.Text(new Rect(x,body.y+142*s,460*s,30*s),"Rain in February and March. Snow in November and December.",15*s,
+                    skin.Ink,false,TextAnchor.MiddleLeft);
+                skin.Text(new Rect(x,body.y+174*s,460*s,30*s),"Manual weather resets at the next season.",16*s,
+                    skin.Ink,false,TextAnchor.MiddleLeft);
+                return;
+            }
+
             var audio = office.Sound;
             if (audio == null) return;
             var row = new Rect(body.x + sidebar + 26*s, body.y + 18*s, body.width - sidebar - 52*s, 68*s);
@@ -155,6 +188,8 @@ namespace MyMangaPublisher.Offices
             DrawLevel(row, s, audio, AudioChannel.UI, "UI");
             row.y += 78*s;
             DrawLevel(row, s, audio, AudioChannel.Music, "Music");
+            row.y += 78*s;
+            DrawLevel(row, s, audio, AudioChannel.Ambiance, "Ambiance");
         }
 
         void DrawDebugSettings(Rect body, float s)
@@ -190,7 +225,17 @@ namespace MyMangaPublisher.Offices
             else if (DirButton(At(173,141,150),"Publishing test",false,valid)) LoadRoster(seed,RosterMode.PublishingTest);
             else if (DirButton(At(333,141,149),"World preview",false,valid)) LoadRoster(seed,RosterMode.WorldPreview);
             else if (DirButton(At(25,187,138),"Test seed")) LoadRoster(GameSettings.TestSeed,RosterMode.PublishingTest,true);
-            skin.Text(At(25,221,456),valid ? "Replay or changing modes replaces the current roster." :
+            for (int tier = 0; tier <= 5; tier++)
+            {
+                string label = tier == 0 ? "Auto" : "T" + tier;
+                if (DirButton(At(173 + 52*tier,187,47),label,office.PreviewTier == tier))
+                {
+                    office.PreviewOffice(tier);
+                    menuPage = MenuPage.Closed;
+                    return;
+                }
+            }
+            skin.Text(At(25,221,456),valid ? "F6 cycles offices. Replay and mode changes reset the roster." :
                 "Enter a signed 32-bit integer.",14*s,skin.Ink,false,TextAnchor.MiddleLeft,false);
         }
 
@@ -203,9 +248,12 @@ namespace MyMangaPublisher.Offices
             settings.mode = mode;
             if (settings.IsStart) settings.SetWorldSize(Mathf.Clamp(settings.rivals,10,200));
             else settings.playableYear=false;
-            office.GenerateRoster(settings);
-            ClearTimings();
-            EnterRoster();
+            office.WithLoadingScreen(() =>
+            {
+                office.GenerateRoster(settings);
+                ClearTimings();
+                EnterRoster();
+            });
         }
 
         static int RivalPreset(RivalProductionRates rates)

@@ -12,6 +12,7 @@ Shader "My Manga Publisher/Office Furniture"
         Tags { "RenderType"="Opaque" }
         CGINCLUDE
         #include "UnityCG.cginc"
+        #include "Assets/GameAssets/Environments/WeeklyLight.cginc"
         float2 _OfficeOutlineOffset;
         half4 _OfficeOutlineColor;
         half4 _OpeningPreview;
@@ -42,14 +43,7 @@ Shader "My Manga Publisher/Office Furniture"
         }
 
         half4 rimFrag() : SV_Target { return _OfficeOutlineColor; }
-        ENDCG
-
-        Pass
-        {
-            CGPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
-
+        #include "OfficeSurfaces.cginc"
             sampler2D _DisplayTex;
             // -1 = texture × vertex colors, 0 = vertex colors, 1 = texture, 2 = opening.
             float _UseDisplay;
@@ -61,6 +55,9 @@ Shader "My Manga Publisher/Office Furniture"
                 half3 color : TEXCOORD0;
                 float3 local : TEXCOORD1;
                 float2 uv : TEXCOORD2;
+                float3 world : TEXCOORD3;
+                float3 wn : TEXCOORD4;
+                half2 finish : TEXCOORD5;
             };
 
             // The optimized office GLBs carry their palette in linear COLOR_0.
@@ -71,7 +68,11 @@ Shader "My Manga Publisher/Office Furniture"
                 o.local = v.vertex.xyz;
                 o.uv = v.texcoord.xy;
                 float3 n = UnityObjectToWorldNormal(v.normal);
+                o.world = mul(unity_ObjectToWorld,v.vertex).xyz;
+                o.wn = n;
+                o.finish = SurfaceFinish(v.color.rgb);
                 float light = 0.48 + 0.25 * n.y + 0.38 * saturate(dot(n, normalize(float3(-0.5, 1, -0.6))));
+                if (_WeekActive > .5) light = .88;
                 o.color = _UseDisplay > 1.5 ? (0.84 + .12 * n.y + .08 * n.x + .04 * n.z).xxx : v.color.rgb * _SurfaceTint.rgb * light;
                 #ifdef UNITY_COLORSPACE_GAMMA
                     o.color = LinearToGammaSpace(o.color);
@@ -81,6 +82,7 @@ Shader "My Manga Publisher/Office Furniture"
 
             half4 frag(Varyings i) : SV_Target
             {
+                if (_WeekActive > .5) i.color *= WeekIndoor(i.world,i.wn);
                 if (_UseDisplay > 1.5)
                 {
                     half3 paint = tex2D(_DisplayTex, i.uv).rgb * i.color;
@@ -89,25 +91,52 @@ Shader "My Manga Publisher/Office Furniture"
                 }
                 if (_UseDisplay < 0) i.color *= tex2D(_DisplayTex, i.uv).rgb;
                 else if (_UseDisplay > 0) i.color = tex2D(_DisplayTex, i.uv).rgb;
-                if (_Desktop.z <= 0)
-                    return half4(lerp(i.color, _BlockedTint.rgb, _BlockedTint.a * _Blocked), 1);
-
-                // Outline the desktop and mark the front edge so half turns are visible from above.
-                float2 inset = _Desktop.xy - abs(i.local.xz);
-                float2 pixels = inset / max(fwidth(i.local.xz), 0.0001);
-                float rim = saturate(1.45 - min(pixels.x, pixels.y));
-                float mark = step(abs(i.local.x), 0.15) * step(_Desktop.y - 0.12, i.local.z);
-                float top = step(_Desktop.z - 0.02, i.local.y);
-                // Keep the grain in desk space, including during rotation. Fade fine detail at a distance.
-                float2 wood = i.local.xz;
-                float layer = wood.y * 42.0 + 1.35 * sin(wood.x * 3.4 + wood.y * 8.0)
-                              + 0.4 * sin(wood.x * 9.0 - wood.y * 6.0);
-                float grain = 0.085 * sin(layer) + 0.045 * sin(layer * 2.21) * saturate(1 - fwidth(layer) / 2);
-                half3 finish = i.color * (1 + top * grain * saturate(1 - fwidth(layer) / 4));
-                half3 color = lerp(finish, half3(0.13, 0.24, 0.26), top * max(0.85 * rim, mark));
+                half3 color = i.color;
+                if (_Desktop.z > 0) color = DesktopFinish(color, i.local, _Desktop);
+                if (i.finish.x > 0 && _UseDisplay <= 0)
+                    color = SoftFinish(color, i.wn, i.finish);
                 color = lerp(color, _BlockedTint.rgb, _BlockedTint.a * _Blocked);
                 return half4(color, 1);
             }
+
+        half4 carryFrag(Varyings i) : SV_Target
+        {
+            half3 base = frag(i).rgb;
+            half3 blue = lerp(base, half3(.12,.43,.88), .46);
+            return half4(lerp(blue, base, saturate(_Blocked)), .73);
+        }
+        ENDCG
+
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            ENDCG
+        }
+        // Pre-fill depth to tint only the nearest face, even on multipart kits.
+        Pass
+        {
+            Name "CarryDepth"
+            Tags { "LightMode"="CarryDepth" }
+            ColorMask 0
+            ZWrite On
+            Stencil { Ref 1 WriteMask 1 Comp Always Pass Replace }
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            ENDCG
+        }
+        Pass
+        {
+            Name "CarryTint"
+            Tags { "LightMode"="CarryTint" }
+            ZWrite Off
+            ZTest Equal
+            Blend SrcAlpha OneMinusSrcAlpha
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment carryFrag
             ENDCG
         }
 
@@ -138,5 +167,6 @@ Shader "My Manga Publisher/Office Furniture"
             #pragma fragment rimFrag
             ENDCG
         }
+        UsePass "Hidden/My Manga Publisher/Office Sun Depth/CAMERADEPTH"
     }
 }

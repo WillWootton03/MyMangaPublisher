@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 305436627}
   - component: {fileID: 305436626}
   - component: {fileID: 305436625}
+  - component: {fileID: 305436628}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -149,6 +150,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 160d44d97b9e8dd4792257770b43b9d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.OfficeGridPreview
+  seasons:
+    village: {fileID: 2089835122}
+    spring: {fileID: 6470145445787479301, guid: ade641fe2196fad46a7db9fe20181ea8, type: 3}
+    summer: {fileID: 7189550371860540578, guid: 677ac07034f6c544d9be3730ff4686a8, type: 3}
+    fall: {fileID: 595211903334196280, guid: fe8b65b3ebecae74b87a3c731a42b94f, type: 3}
+    winter: {fileID: 441317603989651814, guid: 78f4dfb657ed5244f81483545cc84d14, type: 3}
   floor: {fileID: 1811164035}
   deskModel: {fileID: 3710508286095983393, guid: 3f404d3f6fa58d24e9c6a6fa39c297fb, type: 3}
   doorModel: {fileID: 8771091787928289351, guid: 49116e185db2e3e48b3e3ea76f536c87, type: 3}
@@ -165,7 +172,7 @@ Camera:
   m_GameObject: {fileID: 305436624}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 2
+  m_ClearFlags: 1
   m_BackGroundColor: {r: 0.11372549, g: 0.2, b: 0.23137255, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
@@ -222,6 +229,15 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!45 &305436628
+Skybox:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 305436624}
+  m_Enabled: 1
+  m_CustomSkybox: {fileID: 2100000, guid: bcf02b07d1c710e4f9e0454d9fcf1695, type: 2}
 --- !u!1 &1811164034
 GameObject:
   m_ObjectHideFlags: 0

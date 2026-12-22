@@ -21,7 +21,7 @@ namespace MyMangaPublisher.Offices
 
         public void ToggleClock()
         {
-            if (office.Clock.Finished) return;
+            if (office.BuildMenuOpen || office.Clock.Finished) return;
             if (office.Clock.Paused) office.Clock.Resume();
             else office.Clock.Pause();
             office.Sound?.PlayEffect("ui_key");
@@ -29,8 +29,9 @@ namespace MyMangaPublisher.Offices
 
         void SelectSpeed(GameSpeed speed)
         {
-            if (office.Clock.Finished) return;
+            if (office.BuildMenuOpen || office.Clock.Finished) return;
             office.Clock.SetSpeed(speed);
+            office.Clock.Resume();
             office.Sound?.PlayEffect("ui_key");
         }
 
@@ -123,26 +124,36 @@ namespace MyMangaPublisher.Offices
                 Box(Part(15,9,193*(float)clock.WeekProgress,9), skin.Trim, 2*S);
             DrawTimings();
 
-            var play = Part(222,-21,42,42);
-            if (clock.Finished) Box(play, skin.Tab, radius);
-            else skin.Primary(play, Hot(play));
-            if (clock.Finished) skin.Symbol(Inset(play,10*S),Icon.Check,skin.Trim);
-            else if (clock.Paused) skin.PlaySymbol(Part(237,-9,15,18),false,skin.AccentText);
+            if (office.BuildMenuOpen)
+            {
+                var status = Part(222,-18,159,36);
+                Box(status, Color.Lerp(skin.Tab, skin.Trim, .10f), radius);
+                skin.Symbol(Part(246,-10,20,20), Icon.Lock, BuildYellow);
+                skin.Text(Part(272,-16,88,32), "Paused", 17*S, BuildYellow, false, TextAnchor.MiddleLeft);
+            }
             else
             {
-                Box(Part(236,-9,5,18),skin.AccentText);
-                Box(Part(245,-9,5,18),skin.AccentText);
-            }
-            if (!clock.Finished && Click(play)) ToggleClock();
+                var play = Part(222,-21,42,42);
+                if (clock.Finished) Box(play, skin.Tab, radius);
+                else skin.Primary(play, Hot(play));
+                if (clock.Finished) skin.Symbol(Inset(play,10*S),Icon.Check,skin.Trim);
+                else if (clock.Paused) skin.PlaySymbol(Part(237,-9,15,18),false,skin.AccentText);
+                else
+                {
+                    Box(Part(236,-9,5,18),skin.AccentText);
+                    Box(Part(245,-9,5,18),skin.AccentText);
+                }
+                if (!clock.Finished && Click(play)) ToggleClock();
 
-            for (int i = 0; i < SpeedLabels.Length; i++)
-            {
-                var speed = (GameSpeed)(i+1);
-                var r = Part(270+i*39,-18,36,36);
-                bool active = clock.Speed == speed;
-                Box(r, active ? skin.Trim : Color.Lerp(skin.Tab,skin.Trim,Hot(r) ? .28f : .09f),radius);
-                skin.Text(r,SpeedLabels[i],18*S,active ? skin.Tab : skin.Head,true);
-                if (!clock.Finished && Click(r)) SelectSpeed(speed);
+                for (int i = 0; i < SpeedLabels.Length; i++)
+                {
+                    var speed = (GameSpeed)(i+1);
+                    var r = Part(270+i*39,-18,36,36);
+                    bool active = clock.Speed == speed;
+                    Box(r, active ? skin.Trim : Color.Lerp(skin.Tab,skin.Trim,Hot(r) ? .28f : .09f),radius);
+                    skin.Text(r,SpeedLabels[i],18*S,active ? skin.Tab : skin.Head,true);
+                    if (!clock.Finished && Click(r)) SelectSpeed(speed);
+                }
             }
 
             var menuButton = Part(392,-21,42,42);
@@ -150,6 +161,14 @@ namespace MyMangaPublisher.Offices
             Box(Inset(menuButton,S),Hot(menuButton) ? Color.Lerp(skin.Tab,skin.Trim,.22f) : skin.Tab,radius);
             for (int i = -1; i <= 1; i++) Box(Part(403,i*6-1,20,2),skin.Head);
             if (Click(menuButton)) ShowPage(MenuPage.Game);
+
+            if (!office.DebugMode || office.BuildMenuOpen) return;
+            var next = layout.NextBackground;
+            FramedBox(next, skin.Trim, Hot(next) ? Color.Lerp(skin.Tab,skin.Trim,.22f) : skin.Tab, S, radius);
+            skin.Text(new Rect(next.x, next.y, 36*S, next.height), "T" + office.ActiveTier, 15*S, skin.Trim, true);
+            skin.Text(next, "Next background", 15*S, skin.Head, true);
+            skin.Text(new Rect(next.xMax-36*S, next.y, 36*S, next.height), "F6", 14*S, skin.Trim, true);
+            if (Click(next)) office.NextBackground();
         }
     }
 }

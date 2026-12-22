@@ -41,7 +41,7 @@ namespace MyMangaPublisher.Offices
 
         void OpenStaffList() => ResetDirectory(office.World.Settings.mode == RosterMode.WorldPreview ? Pool.Employees : Pool.MyStaff);
 
-        public void OpenDirectory(Pool pool)
+        public void OpenDirectory(Pool pool, Mangaka artist = null)
         {
             if (office.World.AwaitingEditor) return;
             if (PublishingOpen) TogglePublishing();
@@ -51,12 +51,12 @@ namespace MyMangaPublisher.Offices
                 Dismiss();
                 Typing=false;
             }
-            ResetDirectory(pool);
+            ResetDirectory(pool, artist: artist);
         }
 
         readonly HashSet<string> myArtists=new();
         bool onlyMyArtists;
-        void ResetDirectory(Pool pool, bool allArtists = false)
+        void ResetDirectory(Pool pool, bool allArtists = false, Mangaka artist = null)
         {
             DismissRosterDropdown();
             onlyMyArtists=false;
@@ -67,13 +67,15 @@ namespace MyMangaPublisher.Offices
                     foreach(var contract in office.World.Year.Data.deals)
                         if(contract.publisher==office.World.Player.id) myArtists.Add(contract.artist);
                 foreach(var book in office.World.Publishing.Active) myArtists.Add(book.artistId);
+                // A completed title can link to a former collaborator outside the current roster.
+                if (artist!=null) myArtists.Add(artist.id);
                 onlyMyArtists=!allArtists && office.World.Year!=null;
             }
             bool recruiting=pool==Pool.Employees || pool==Pool.Mangaka && !onlyMyArtists;
             search.Reset(pool,recruiting ? office.World.Player.tier : null);
             if (pool is Pool.MyStaff or Pool.Employees) search.Department=Role.Editor;
             if (office.World.AwaitingEditor) InspectParty(null);
-            else FilterRoster();
+            else FilterRoster(artist);
         }
 
         bool Listed(Party party) => party switch
@@ -445,11 +447,11 @@ namespace MyMangaPublisher.Offices
                 for (int i = 0; i < artist.skills.Length; i++)
                 {
                     float y = 327+i*27;
-                    Line(432,y,206,((ProductionSkill)i).ToString(),15);
+                    var interest = artist.passions[i];
+                    skin.SkillLabel(Dir(432,y,206,28),((ProductionSkill)i).ToString(),15*S,skin.Ink,interest);
                     Line(646,y,46,artist.skills[i].ToString(),16,true,true);
-                    if (artist.passions[i] is Passion.BurningPassion or Passion.Passion)
-                        Flame(Dir(745,y+2,24,23),artist.passions[i]==Passion.BurningPassion);
-                    else Line(733,y,265,artist.passions[i].ToString(),15);
+                    if (interest != Passion.BurningPassion && interest != Passion.Passion)
+                        Line(733,y,265,interest.ToString(),15);
                 }
             }
             string genres = "";

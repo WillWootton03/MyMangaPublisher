@@ -28,10 +28,20 @@ namespace MyMangaPublisher.Offices
 
         int Group(WallFace face) => (int)structure.Group(face.Origin, face.Horizontal);
 
-        public void Rebuild(WallPainting paint)
+        public void Rebuild(TileGrid grid)
         {
             foreach (var layer in committed) layer.Clear();
-            foreach (var pair in paint.Painted) committed[Group(pair.Key)].Add(pair.Key, pair.Value, structure);
+            var paint = grid.WallFinishes;
+            void Add(WallFace face)
+            {
+                var finish = paint.VisibleFinish(face);
+                if (finish.Pattern != 0) committed[Group(face)].Add(face, finish, structure);
+            }
+            foreach (var (origin, horizontal) in grid.Walls)
+            {
+                Add(new WallFace(origin, horizontal, true));
+                Add(new WallFace(origin, horizontal, false));
+            }
             foreach (var layer in committed) layer.Show(palette, plain);
             Hide();
         }
@@ -39,7 +49,7 @@ namespace MyMangaPublisher.Offices
         public void Preview(WallPainting paint)
         {
             foreach (var layer in preview) layer.Clear();
-            foreach (var face in paint.Preview) preview[Group(face)].Add(face, paint.Brush, structure);
+            foreach (var face in paint.Preview) preview[Group(face)].Add(face, paint.VisibleFinish(face, paint.Brush), structure);
             foreach (var layer in preview) layer.Show(palette, plain);
         }
 

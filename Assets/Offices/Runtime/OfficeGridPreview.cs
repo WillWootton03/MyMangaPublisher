@@ -103,6 +103,7 @@ namespace MyMangaPublisher.Offices
         bool MovingToilet => pending?.Kind == FurnitureKind.Toilet || (dragging && active?.Kind == FurnitureKind.Toilet);
         bool MovingSurfaceItem => MovingSurfaces != SurfaceType.None;
         float blockedUntil;
+        [SerializeField] VillageSeasons seasons = new();
         [Header("Game clock")]
         [SerializeField, Min(1)] float secondsPerWeek = SimulationManager.DefaultSecondsPerWeek;
         [Tooltip("End in December 1989 instead of December 2029. Set before entering Play mode.")]
@@ -112,6 +113,7 @@ namespace MyMangaPublisher.Offices
         internal void ToggleDebugMode()
         {
             DebugMode = !DebugMode;
+            if (!DebugMode) PreviewTier = 0;
             SyncDiagnostics();
             Sound?.PlayEffect("ui_key");
         }
@@ -153,6 +155,7 @@ namespace MyMangaPublisher.Offices
                 settings.SetWorldSize(Mathf.Clamp(settings.rivals,10,200));
             }
             World = WorldGenerator.Generate(settings);
+            PreviewTier = 0;
             if (World.Year!=null)
             {
                 Clock.RestorePosition(1,0,0);
@@ -163,6 +166,15 @@ namespace MyMangaPublisher.Offices
             menu?.ForgetPublishingRoster();
         }
 
+        [Header("Local sounds")]
+        [Tooltip("Camera half-height in world units. Full office sound up to this zoom, then crossfade into nature.")]
+        [SerializeField, Min(0)] float closeZoom = 4;
+        [Tooltip("Nature fully replaces office sounds here. Traffic fades over the wider views.")]
+        [SerializeField, Min(.1f)] float silentZoom = 8;
+        [SerializeField, Range(0, 1)] float officeVolume = .85f;
+        internal CameraWeather Weather { get; private set; }
+        VillageTraffic traffic;
+        bool trafficMoving;
         BuildMenu menu;
         string readout, hint;
 
@@ -174,6 +186,8 @@ namespace MyMangaPublisher.Offices
         Vector3? pausedBrush;
 
         bool returningToTitle;
+        OfficeLoading loading;
+        internal void WithLoadingScreen(System.Action change) => loading.Show(change);
 
         internal void ReturnToTitle()
         {
@@ -187,12 +201,18 @@ namespace MyMangaPublisher.Offices
             returningToTitle=true;
             Clock.Pause();
             Sound?.PlayEffect("ui_key");
-            // Reload the boot scene so placed objects, history, roster and subscriptions all
-            // have exactly the same lifetime. Only carry the three sound preferences across.
+            loading.Show(() => ReloadTitle(index));
+        }
+
+        void ReloadTitle(int index)
+        {
+            // Reload the office scene so placed objects, history, roster and subscriptions all
+            // have exactly the same lifetime. Carry the sound preferences across.
             var sound=Sound;
             int effects=sound?.GetVolume(AudioChannel.Effects) ?? 100;
             int ui=sound?.GetVolume(AudioChannel.UI) ?? 100;
             int music=sound?.GetVolume(AudioChannel.Music) ?? 100;
+            int ambiance=sound?.GetVolume(AudioChannel.Ambiance) ?? OfficeAudio.DefaultAmbiance;
             AsyncOperation load;
 #if UNITY_EDITOR
             // An editor scene opened directly in Play Mode may have no build index.
@@ -209,6 +229,7 @@ namespace MyMangaPublisher.Offices
                 next.Sound.SetVolume(AudioChannel.Effects,effects);
                 next.Sound.SetVolume(AudioChannel.UI,ui);
                 next.Sound.SetVolume(AudioChannel.Music,music);
+                next.Sound.SetVolume(AudioChannel.Ambiance,ambiance);
             };
         }
 
@@ -217,11 +238,18 @@ namespace MyMangaPublisher.Offices
             Clock = new SimulationManager(demoCalendar ? CalendarDate.DemoEnd : CalendarDate.CampaignEnd);
             Clock.Pause();
             view = GetComponent<Camera>();
+            Weather = new CameraWeather(view);
+            traffic = villageTraffic = FindAnyObjectByType<VillageTraffic>();
+            starterPosition = floor.transform.position;
+            starterScale = floor.transform.localScale;
+            normalFarClip = view.farClipPlane;
             outline = new CommandBuffer { name = "Office furniture hover" };
             view.AddCommandBuffer(CameraEvent.AfterForwardOpaque, outline);
+            InitCarry();
             modelColors = new MaterialPropertyBlock();
             Vector3 size = floor.bounds.size;
             var catalogue = Resources.Load<BuildCatalogue>("BuildCatalogue");
+            loading = OfficeLoading.Attach(this, catalogue.symbols);
             Building = new OfficeBuilding(Mathf.RoundToInt(size.x), Mathf.RoundToInt(size.z), catalogue.surfaceSlots, count: 1);
             // Older scenes may lack a serialized default. Use the catalogue in player builds too.
             foreach (var row in catalogue.structure)
@@ -233,10 +261,15 @@ namespace MyMangaPublisher.Offices
             menu = new BuildMenu(this);
             Clock.Weekly.StepCompleted += ProcessProductionTick;
             Clock.Weekly.WeekEnded += ProcessPublishing;
+            Clock.Monthly.MonthEnded += menu.OpenMonthRecap;
             SyncDiagnostics();
             CreateLevels();
             var library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
-            if (library != null) Sound = new OfficeAudio(gameObject, Grid, library);
+            if (library != null)
+            {
+                Sound = new OfficeAudio(gameObject, Grid, library) { TryAnimateDrop = StartDrop };
+                if (traffic != null) traffic.DrivingClip = library.Effect("Car Driving");
+            }
             else Debug.LogError("Missing GameAudioLibrary. Run Tools / My Manga Publisher / Refresh Audio Library.");
             menu.SetDefault(doorModel);
             menu.SetDefault(windowModel);
@@ -251,6 +284,11 @@ namespace MyMangaPublisher.Offices
 
         void OnDisable()
         {
+            StopCarry();
+            sunlight?.Disable();
+            menu?.ReleaseTitle();
+            Sound?.MixAmbiance(false, 0, 0);
+            if (traffic != null) traffic.MixAudio(default, default, 0);
             EndFloorSlide();
             orbitPointer = null;
             wallTool?.Cancel();
@@ -265,20 +303,27 @@ namespace MyMangaPublisher.Offices
 
         void OnDestroy()
         {
+            sunlight?.Dispose();
             DisposeLevels();
+            DisposeLocations();
             foreach (var material in decorMaterials.Values) Destroy(material);
             foreach (var mesh in curtainPanels.Values) Destroy(mesh);
+            furnitureMeshes.Dispose();
+            Weather?.Dispose();
             Sound?.Dispose();
             if (Clock != null)
             {
                 Clock.Weekly.StepCompleted -= ProcessProductionTick;
                 Clock.Weekly.WeekEnded -= ProcessPublishing;
+                if (menu != null) Clock.Monthly.MonthEnded -= menu.OpenMonthRecap;
             }
             if (menu != null) Clock.StepMeasured -= menu.RecordTiming;
             menu?.Dispose();
             if (outline == null) return;
             if (view != null) view.RemoveCommandBuffer(CameraEvent.AfterForwardOpaque, outline);
             outline.Release();
+            if (view != null && carryBuffer != null) view.RemoveCommandBuffer(CameraEvent.AfterForwardOpaque, carryBuffer);
+            carryBuffer?.Release();
         }
 
         // Only rebuild the draw commands when the item changes. The floor still highlights
@@ -333,6 +378,8 @@ namespace MyMangaPublisher.Offices
                 models[item].transform.SetParent(current.Root.transform, true);
             }
             ShowCommitted(item);
+            if (item.Kind == FurnitureKind.Computer && item.AttachedTo?.ConnectedChair is PlacedItem chair &&
+                models.ContainsKey(chair)) ShowCommitted(chair);
         }
 
         void FrameFloor()
@@ -367,7 +414,7 @@ namespace MyMangaPublisher.Offices
             navigation.Move(pan, Axis(KeyCode.E, KeyCode.Q), Mathf.Min(Time.unscaledDeltaTime, .05f));
         }
 
-        // Keep the raw cell even beyond the floor so an invalid preview follows the cursor.
+        // Keep the raw cell for validation. Presentation handles the exterior walls.
         Vector2Int? ProjectCell(Ray ray, float height = 0)
         {
             var point = ProjectPoint(ray, height);
@@ -393,6 +440,15 @@ namespace MyMangaPublisher.Offices
             return OnFloor(tile);
         }
 
+        internal bool ShowCloseWalls { get; private set; }
+        internal string CloseWallsLabel => ShowCloseWalls ? "Hide close walls" : "Show close walls";
+
+        internal void ToggleCloseWalls()
+        {
+            ShowCloseWalls = !ShowCloseWalls;
+            UpdateWallVisibility();
+        }
+
         internal void ToggleWallHeight()
         {
             wallHeight = wallHeight switch
@@ -408,7 +464,7 @@ namespace MyMangaPublisher.Offices
         {
             var delta = view.transform.position - floor.bounds.center;
             var offset = new Vector2(delta.x, delta.z);
-            var visibility = new WallVisibility(wallHeight, offset, Grid.Width, Grid.Depth);
+            var visibility = new WallVisibility(wallHeight, offset, Grid.Width, Grid.Depth, ShowCloseWalls);
             if (visibility.Matches(wallView.Visibility)) return;
             wallView.SetVisibility(visibility);
             if (Grid.HasWallItems)
@@ -426,6 +482,7 @@ namespace MyMangaPublisher.Offices
         {
             if (World == null || World.AwaitingEditor || menu.StartMenuOpen) return;
             BuildMenuOpen = !BuildMenuOpen;
+            Clock.TimeLocked = BuildMenuOpen;
             menu.Reset();
             navigation.SetBuildMenu(BuildMenuOpen);
             if (BuildMenuOpen)
@@ -475,6 +532,7 @@ namespace MyMangaPublisher.Offices
 
         internal void FinishPublishingTick()
         {
+            if (BuildMenuOpen || menu.MonthRecapOpen) return;
             int decade=Clock.Year/10;
             Clock.FinishStep();
             SyncDecade(decade);
@@ -509,6 +567,7 @@ namespace MyMangaPublisher.Offices
 
         internal void FinishPublishingWeek()
         {
+            if (BuildMenuOpen || menu.MonthRecapOpen) return;
             int decade = Clock.Year / 10;
             Clock.FinishWeek();
             SyncDecade(decade);
@@ -519,10 +578,42 @@ namespace MyMangaPublisher.Offices
             if (Clock.Year / 10 != previous) menuDecade = (BuildDecade)(Clock.Year / 10 * 10);
         }
 
+        void LateUpdate()
+        {
+            AnimateCarry(Input.mousePosition, Time.unscaledDeltaTime);
+            // Read the final calendar position after normal play, a debug jump or a restored save.
+            seasons.Sync(Clock.Month, Weather, district);
+            if (traffic != null) traffic.UpdateDetail(view);
+            if (Sound == null) return;
+            // Use the current, smoothed camera size after this frame's pan, zoom and orbit.
+            // Keep the mix live in Sound settings so the slider can be heard while dragging.
+            bool inOffice = !returningToTitle && World != null && !World.AwaitingEditor && !menu.StartMenuOpen;
+            float size = view.orthographicSize;
+            Sound.MixAmbiance(inOffice, ProximityLoop.Falloff(size, closeZoom, silentZoom), officeVolume);
+            if (traffic != null)
+            {
+                float road = inOffice && trafficMoving && !Clock.Paused
+                    ? ProximityLoop.Falloff(size, silentZoom, silentZoom * 2.5f) : 0;
+                traffic.MixAudio(navigation.Focus, view.transform.right, road * Sound.AmbianceLevel);
+            }
+        }
+
         void Update()
         {
+            trafficMoving = false;
             if (returningToTitle) return;
+            SyncOfficeTier();
             Sound?.Tick();
+            if (loading.Active)
+            {
+                if (menu.StartMenuOpen) menu.TickTitle();
+                return;
+            }
+            if (menu.MonthRecapOpen)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape)) menu.CloseMonthRecap();
+                return;
+            }
             if (departingFloor != null && (SlideTime >= 1 || !departingFloor.IsCreated() ||
                 screenSize.x != view.pixelWidth || screenSize.y != view.pixelHeight))
                 EndFloorSlide();
@@ -531,6 +622,7 @@ namespace MyMangaPublisher.Offices
             SyncDiagnostics();
             if (menu.StartMenuOpen)
             {
+                menu.TickTitle();
                 if (Input.GetKeyDown(KeyCode.Escape)) menu.BackFromStart();
                 return;
             }
@@ -546,6 +638,7 @@ namespace MyMangaPublisher.Offices
             }
             if (!BuildMenuOpen && !menu.RosterOpen && !menu.GameMenuOpen && !Input.GetMouseButton(0))
             {
+                if (DebugMode && Input.GetKeyDown(KeyCode.F6)) { NextBackground(); return; }
                 if (Input.GetKeyDown(KeyCode.R)) { menu.OpenDirectory(RosterPool.Employees); return; }
                 if (Input.GetKeyDown(KeyCode.P)) { menu.OpenDirectory(RosterPool.Publishers); return; }
                 if (Input.GetKeyDown(KeyCode.M)) { menu.OpenManga(); return; }
@@ -576,24 +669,38 @@ namespace MyMangaPublisher.Offices
                 return;
             }
             if (menu.GameMenuOpen) return;
-            // Keep time independent of mouse tools, build search and audio playback.
+            // Enter Build before this frame can cross a tick or week boundary.
+            if (!menu.Typing && Input.GetKeyDown(KeyCode.B)) { ToggleBuildMenu(); return; }
             int decade = Clock.Year / 10;
             Clock.SecondsPerWeek = Mathf.Max(1, secondsPerWeek);
             // Use Unity's bounded game delta so loading stalls cannot spend a week.
             if (World?.Publishing.Pending == null && World?.AwaitingEditor != true && World?.Year?.DecisionRequired!=true) Clock.Tick(Time.deltaTime);
             else Clock.Pause();
+            // The final tick may have raised the recap during this frame.
+            if (menu.MonthRecapOpen)
+            {
+                SyncDecade(decade);
+                return;
+            }
+            trafficMoving = traffic != null && !Clock.Paused && !Clock.Finished;
+            if (trafficMoving)
+            {
+                traffic.Raining = Weather.Mode == WeatherMode.Rain;
+                traffic.Advance(Time.deltaTime);
+                if (district != null) district.AdvanceTrain(Time.deltaTime);
+            }
             SyncDecade(decade);
 
             // IMGUI owns text editing while the search field has keyboard focus.
             if (BuildMenuOpen && menu.Typing && !Input.GetMouseButtonDown(0) && !Input.GetMouseButtonDown(1))
                 return;
-            if (Input.GetKeyDown(KeyCode.B)) { ToggleBuildMenu(); return; }
             if (Input.GetKeyDown(KeyCode.H)) ToggleWallHeight();
             if (Input.GetKeyDown(KeyCode.V)) ChangeView();
             bool control = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
-            if (!menu.Typing && Input.anyKeyDown)
+            if (!menu.Typing && Input.anyKeyDown && (!BuildMenuOpen || control))
             {
-                if (!control && Input.GetKeyDown(KeyCode.Space)) menu.ToggleClock();
+                if (!control && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Alpha0) ||
+                    Input.GetKeyDown(KeyCode.Keypad0))) menu.ToggleClock();
                 if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1)) menu.NumberShortcut(1, control);
                 if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2)) menu.NumberShortcut(2, control);
                 if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3)) menu.NumberShortcut(3, control);
@@ -640,7 +747,11 @@ namespace MyMangaPublisher.Offices
             // Settle a quick drop before committing to the final tile.
             if (departing != null && (Input.GetMouseButtonDown(0) && overBoard ||
                 DraggingItem && Input.GetMouseButtonUp(0))) EndFloorSlide();
-            var ray = view.ScreenPointToRay(mouse);
+            // Keep the intended footprint below a new item. Preserve the grabbed tile when moving existing furniture.
+            var aim = mouse;
+            if (IsPlacing && Swinging)
+                aim.y -= Mathf.Min(view.pixelHeight * .20f, (view.pixelRect.yMax - mouse.y) * .65f);
+            var ray = view.ScreenPointToRay(aim);
             ray.origin -= Vector3.up * DestinationHeight;
             if (doorMode || windowMode)
             {
@@ -687,6 +798,9 @@ namespace MyMangaPublisher.Offices
             if (dragging && overMenu) PointAt(null);
             else PointFurniture(ray, overBoard);
 
+            if (fromMenuDrag && IsPlacing && overBoard && hovered != None && !dragging &&
+                (Input.GetMouseButton(0) || Input.GetMouseButtonUp(0))) Press();
+            if (Input.GetMouseButtonUp(0) || !Input.GetMouseButton(0)) fromMenuDrag = false;
             if (Input.GetMouseButtonDown(0))
             {
                 if (hovered != None) Press();
@@ -1000,14 +1114,6 @@ namespace MyMangaPublisher.Offices
             }
             Cancel();
             PointAt(null);
-            if (floorView == null)
-            {
-                var palette = Resources.Load<FloorPalette>("OfficeFloors");
-                current.Finish = floorView = new FloorView(Grid, palette, colors, sharedPatterns);
-                sharedPatterns ??= floorView;
-                Grid.Flooring.Changed += floorView.Paint;
-                floorPicker ??= new FloorPicker(palette);
-            }
             floorPicker.Open = true;
             floorMode = true;
             Refresh();
@@ -1043,12 +1149,6 @@ namespace MyMangaPublisher.Offices
             }
             Cancel();
             PointAt(null);
-            if (wallView.Finishes == null)
-            {
-                var palette = Resources.Load<FloorPalette>("OfficeFloors");
-                wallView.EnableFinishes(palette);
-                wallPicker ??= new FloorPicker(palette, true);
-            }
             wallPicker.Open = true;
             wallPaintMode = true;
             Refresh();
@@ -1290,6 +1390,7 @@ namespace MyMangaPublisher.Offices
                 selected = hovered;
                 active = hoveredMount ?? Grid.ItemAt(selected) ?? Grid.RugAt(selected);
                 if (active == null) { Refresh(); return; }
+                FinishRelatedDrops(active);
                 Sound?.PickUp(active);
                 pivot = selected;
                 attachmentLifted = false;
@@ -1306,28 +1407,43 @@ namespace MyMangaPublisher.Offices
 
         internal void Rotate()
         {
+            bool rotated = false;
             if (IsPlacing || dragging)
             {
                 if (MovingAccessory) attachmentLifted = true;
                 else if (HoldingAttachment || MovingSurfaceItem || MovingChair && Grid.ItemAt(pivot)?.Kind == FurnitureKind.Desk ||
                     MovingDiningChair && Grid.ItemAt(pivot)?.Kind == FurnitureKind.DiningTable) return;
                 candidate = candidate.RotateClockwise(pivot);
+                rotated = true;
             }
             else if (active is SurfaceItem item)
             {
                 var next = new FloorPlacement(item.Placement.Area.min, Vector2Int.one, (item.RotationOffset + 90) % 360);
-                Grid.TryMove(item, next, item.AttachedTo as WallItem, item.MountSlot);
+                rotated = RotatePlaced(item, next, item.AttachedTo as WallItem, item.MountSlot);
             }
             else if (active != null && active is not WallItem && active.AttachedTo == null)
             {
-                var rotated = active.Placement.RotateClockwise(selected);
-                if (Grid.TryMove(active, rotated)) blockedUntil = 0;
-                else blockedUntil = Time.unscaledTime + 1.2f;
+                rotated = RotatePlaced(active, active.Placement.RotateClockwise(selected));
+                blockedUntil = rotated ? 0 : Time.unscaledTime + 1.2f;
+            }
+            if (rotated)
+            {
+                travel = default;
+                Sound?.PlaySwing();
             }
             Refresh();
         }
 
-        void Release()
+        bool RotatePlaced(PlacedItem item, FloorPlacement pose, WallItem shelf = null, int slot = -1)
+        {
+            rotatingSelection = true;
+            try { return Grid.TryMove(item, pose, shelf, slot); }
+            finally { rotatingSelection = false; }
+        }
+
+        void Release() => CommitGesture(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+
+        void CommitGesture(bool repeatPlacement)
         {
             bool existing = !IsPlacing;
             bool keepAttachment = HoldingAttachment;
@@ -1337,8 +1453,20 @@ namespace MyMangaPublisher.Offices
                 if (hovered != None && Grid.TryPlace(pending.AssetId, pending.Price, candidate, out active,
                     pending.Kind, targetShelf, pending.AllowedSurfaces, targetSlot))
                 {
-                    ClearPreview();
-                    selected = active.AttachedTo == null ? pivot : active.Placement.Area.position;
+                    if (repeatPlacement)
+                    {
+                        // Keep the uncommitted preview, variant and rotation. Each click still pays for one item.
+                        travel = default;
+                        active = null;
+                        selected = None;
+                        targetShelf = null;
+                        targetSlot = -1;
+                    }
+                    else
+                    {
+                        ClearPreview();
+                        selected = active.AttachedTo == null ? pivot : active.Placement.Area.position;
+                    }
                 }
             }
             else if (keepAttachment) ShowCommitted(active);
@@ -1360,6 +1488,9 @@ namespace MyMangaPublisher.Offices
 
         void ClearPreview()
         {
+            travel = default;
+            menuLift = fromMenuDrag = false;
+            ResetHold();
             targetShelf = null;
             targetSlot = -1;
             ClearDecor();
@@ -1532,6 +1663,10 @@ namespace MyMangaPublisher.Offices
         {
             var seat = new SeatLayout(pose, side);
             Vector2 center = seat.Footprint.center;
+            // Follow the keyboard, even when the tower or mouse shifts the kit's centre.
+            if (host.ConnectedComputer is PlacedItem computer && models.TryGetValue(computer, out var kit) &&
+                keyboardOffsets.TryGetValue(kit, out float offset))
+                center += new Vector2(pose.Forward.y, -pose.Forward.x) * offset;
             if (host.Kind == FurnitureKind.DiningTable)
             {
                 // Round and rectangular tables share a footprint but have different edges.
@@ -1602,11 +1737,13 @@ namespace MyMangaPublisher.Offices
 
         void Refresh()
         {
+            wallNormal = default;
             bool editing = (IsPlacing || dragging) && !HoldingAttachment;
             var plan = editing && hasPointer
                 ? Grid.Plan(pending?.Kind ?? active.Kind, candidate, active, targetShelf, pending?.AllowedSurfaces, pending?.AssetId, targetSlot)
                 : default;
             bool valid = editing && hovered != None && plan.Valid;
+            invalidCarry = !valid;
             bool snapping = valid && plan.TargetSurface != null;
             bool diningSeat = MovingDiningChair && plan.TargetSurface != null;
             bool mountedPreview = MovingSurfaceItem || (MovingTV || MovingToilet) && plan.TargetSurface != null;
@@ -1622,7 +1759,7 @@ namespace MyMangaPublisher.Offices
                         var cell = blockedPreviewCell ?? candidate.Area.position;
                         model.SetActive(true);
                         ScaleAccessory(model, MovingSurfaces == SurfaceType.Counter ? SurfaceType.Counter : SurfaceType.Desk, candidate.Rotation);
-                        ShowAt(model, new FloorPlacement(cell, candidate.Size, candidate.Rotation), invalid: true);
+                        ShowAt(model, PreviewPose(new FloorPlacement(cell, candidate.Size, candidate.Rotation)), invalid: true);
                     }
                     else model.SetActive(false);
                 }
@@ -1634,8 +1771,12 @@ namespace MyMangaPublisher.Offices
                         if (MovingTV) model.transform.localScale = Vector3.one;
                         if (snapping || diningSeat)
                             ShowSeat(model, plan.TargetSurface, plan.TargetSurface.Placement, plan.Slot, !valid);
-                        else ShowAt(model, candidate, !valid, kind: pending?.Kind ?? active.Kind);
-                        if (active != null) ShowAttachments(active, candidate, !valid);
+                        else
+                        {
+                            var preview = PreviewPose(candidate);
+                            ShowAt(model, preview, !valid, kind: pending?.Kind ?? active.Kind);
+                            if (active != null) ShowAttachments(active, preview, !valid);
+                        }
                     }
                 }
             }
@@ -1644,6 +1785,7 @@ namespace MyMangaPublisher.Offices
             Outline(IsPlacing || dragging ? null : pointedItem ?? (menu.HasSelection ? active : null));
             var hoverArea = editing && hasPointer ? plan.Area : hovered == None ? default :
                 pointedItem?.GroupArea ?? new RectInt(hovered, Vector2Int.one);
+            if (outsideWall) hoverArea = default;
             var selection = editing || selected == None ? default :
                 active?.GroupArea ?? new RectInt(selected, Vector2Int.one);
             floorView?.SetBrush(colors, floorMode);
@@ -1783,6 +1925,7 @@ namespace MyMangaPublisher.Offices
             string angle = editing || active != null ? $"   {pose.Rotation}°" : "";
             readout = $"{Grid.Width} × {Grid.Depth}    /    X, Z   {position}    /    Items   {models.Count}    /    Walls   {Grid.WallCount}    /    Doors   {Grid.DoorCount}    /    Windows   {Grid.WindowCount}    /    ${Building.AssetCost:0}{angle}";
             hint = blockedUntil > 0 ? "Blocked   ·   Item unchanged" :
+                outsideWall ? "Outside the building   ·   Move back inside to place" :
                 covered ? "Blocked   ·   Clear the wall above the entire worktop" :
                 Grid.HasHood(active) ? "Move or remove the range hood before moving or deleting this oven" :
                 menu.HasSelection ? menu.SelectionHint :
@@ -1791,12 +1934,7 @@ namespace MyMangaPublisher.Offices
                 MovingSurfaceItem && !hasPointer && dragging ? "Release to return   ·   Delete to remove this item" :
                 MovingAccessory && snapping ? "Release to place   ·   R to rotate" :
                 MovingSurfaceItem && snapping ? "Release to place on this surface" :
-                MovingSurfaceItem && plan.TargetSurface != null && !valid &&
-                    (pending?.Kind == FurnitureKind.DeskPreset || active?.Kind == FurnitureKind.DeskPreset ||
-                     plan.TargetSurface.PrimaryMount?.Kind == FurnitureKind.DeskPreset) ?
-                    "Blocked   ·   A desk preset needs the entire desktop" :
                 MovingSurfaceItem && hasPointer && plan.TargetSurface != null ? "Blocked   ·   Check the slot and clearance" :
-                pending?.Kind == FurnitureKind.DeskPreset ? "Choose an empty desk   ·   Esc or Delete to cancel" :
                 MovingSurfaceItem && IsPlacing ? "Choose a compatible surface   ·   Esc or Delete to cancel" :
                 MovingSurfaceItem ? "Drag to a free surface   ·   Release elsewhere to return   ·   Delete to remove" :
                 MovingToilet && plan.TargetSurface != null ? ToiletHint(valid) :
@@ -1880,7 +2018,6 @@ namespace MyMangaPublisher.Offices
                 case BuildTool.Computer:
                 case BuildTool.ReceptionDesk:
                 case BuildTool.MeetingTable:
-                case BuildTool.DeskPreset:
                 case BuildTool.Door:
                 case BuildTool.Archway:
                 case BuildTool.Window: menu.BeginCard(tool); break;
@@ -1892,8 +2029,18 @@ namespace MyMangaPublisher.Offices
 
         void OnGUI()
         {
+            if (loading.Active && Event.current.type != EventType.Repaint) return;
             DrawDepartingFloor();
             menu?.Draw(menuDecade, readout, wallMode ? wallTool.Hint : hint);
+            if (loading.Active && Event.current.type == EventType.Repaint)
+            {
+                bool ready = !returningToTitle && !switchingOffice && activeTier == RequestedTier &&
+                    gameObject.scene.isLoaded && view.pixelWidth > 0 && view.pixelHeight > 0 &&
+                    (menu.StartMenuOpen ? menu.TitleReady : World != null && World.Player != null &&
+                        Grid != null && current.Root.activeInHierarchy && floor.enabled && floor.gameObject.activeInHierarchy &&
+                        (activeTier == 1 ? seasons.VillageReady : district != null && district.Ready));
+                loading.Presented(this, ready);
+            }
         }
     }
 }

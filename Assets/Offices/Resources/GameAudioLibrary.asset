@@ -43,6 +43,10 @@ MonoBehaviour:
   - title: Final Proof
     period: 2020s  /  NIGHT
     clip: {fileID: 8300000, guid: a0357488b641f6843ad3b214f554a712, type: 3}
+  personalTracks:
+  - title: April Showers
+    period: My Music
+    clip: {fileID: 8300000, guid: dc3492449d1371043bcb8484867cd0fc, type: 3}
   effects:
   - {fileID: 8300000, guid: 283549cfab6259640a4d47d94bca4aca, type: 3}
   - {fileID: 8300000, guid: 026bcfd6e74dbe942b916e120e2cfc88, type: 3}
@@ -384,6 +388,17 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 7a6ca5cf071f3cb4e9bbaec3fd6f3c5a, type: 3}
   - {fileID: 8300000, guid: 5d9048c6d925a5a46ae89a7659e52b3a, type: 3}
   - {fileID: 8300000, guid: 5385a2af416ffbb488714d00e1a79952, type: 3}
+  - {fileID: 8300000, guid: 9c17e90b19e54673b916dc9a151ef873, type: 3}
+  - {fileID: 8300000, guid: 3ee62589eb8b2e0449064a2a0b779a9b, type: 3}
+  - {fileID: 8300000, guid: 11963fbf930b454897b71c134bb57881, type: 3}
+  - {fileID: 8300000, guid: 6b36c3ff40e848bc99bb58674683c17b, type: 3}
+  - {fileID: 8300000, guid: 33da76bd86777684e963523b00fb8396, type: 3}
+  - {fileID: 8300000, guid: 79794aed48d8f3045890eb806ee0c215, type: 3}
+  - {fileID: 8300000, guid: 1b4fd9cdabf64f008aaa668e56639720, type: 3}
+  - {fileID: 8300000, guid: 8a303a68928283a4da3ee558bfb69d4b, type: 3}
+  - {fileID: 8300000, guid: dcb5b8982a29baf47bb152581a59fc27, type: 3}
+  - {fileID: 8300000, guid: 693514f479ba494468517d5e137ab2c2, type: 3}
+  - {fileID: 8300000, guid: 6d0ff7704954c2846910a20eef88b448, type: 3}
   - {fileID: 8300000, guid: 25628461d1904e84bb78e251233a606d, type: 3}
   - {fileID: 8300000, guid: 0e3f1c5a7a5bd5742ae253137aac8e40, type: 3}
   - {fileID: 8300000, guid: 23ff0834e3fd0334ebb6fb5ccf033938, type: 3}

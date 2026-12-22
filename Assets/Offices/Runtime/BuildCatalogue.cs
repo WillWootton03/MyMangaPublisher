@@ -13,7 +13,8 @@ namespace MyMangaPublisher.Offices
         [InspectorName("2020s")] TwentyTwenties = 2020
     }
 
-    public enum BuildTool { Preview, Desk, Chair, Computer, Move, Room, Door, Window, Floor, WallPaint, Rug, WallItem, Prop, DeskPreset, ReceptionDesk, MeetingTable, Archway }
+    // ID 13 was the retired desk preset. Preserve the serialized values after it.
+    public enum BuildTool { Preview, Desk, Chair, Computer, Move, Room, Door, Window, Floor, WallPaint, Rug, WallItem, Prop, ReceptionDesk = 14, MeetingTable, Archway }
 
     [Flags]
     public enum BuildRoom
@@ -53,8 +54,6 @@ namespace MyMangaPublisher.Offices
             [Tooltip("Leave at zero to use the item's usual footprint.")]
             public Vector2Int size;
             public int thumbnail;
-            [Tooltip("Local Y at the work surface for sets that include under-desk parts.")]
-            public float mountOrigin;
             public GameObject model;
             [Tooltip("Optional second piece included with the same purchase. A counter slab uses its companion as the base.")]
             public GameObject companion;
@@ -114,7 +113,7 @@ namespace MyMangaPublisher.Offices
             public bool IsWallShelf => tool == BuildTool.WallItem && category == BuildCategory.Storage &&
                 fixture == WallFixture.Decoration;
             public bool IsStation => tool == BuildTool.Desk || tool == BuildTool.Chair ||
-                tool == BuildTool.Computer || tool == BuildTool.DeskPreset ||
+                tool == BuildTool.Computer ||
                 tool == BuildTool.ReceptionDesk || tool == BuildTool.MeetingTable;
             public bool IsOpening => tool is BuildTool.Door or BuildTool.Window or BuildTool.Archway;
             public bool UsesModel => IsOpening || IsStation || tool == BuildTool.Rug || tool == BuildTool.WallItem || tool == BuildTool.Prop;

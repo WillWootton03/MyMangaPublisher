@@ -11,13 +11,20 @@ namespace MyMangaPublisher.Offices
         const float BottomMargin = 20f;
         public readonly int Width, Height, Columns;
         public readonly float Scale, Left, Top;
-        public BuildMenuLayout(int width, int height)
+        public BuildMenuLayout(int width, int height, bool building = false)
         {
             Width = width;
             Height = height;
             Scale = Mathf.Min(width / 1140f, Mathf.Min(height / 745f, Mathf.Max(width / 1440f, .82f)));
             Left = (width - 1088 * Scale) / 2;
             Top = height - (DockHeight + BottomMargin) * Scale;
+            // Keep the same camera clearance. On compact displays move the dock
+            // left first, then shrink only if the Build label still needs space.
+            if (building && Left < 114 * Scale)
+            {
+                Scale = Mathf.Min(Scale, width / (14f + 1088 + 114));
+                Left = width - (1088 + 114) * Scale;
+            }
             Columns = width < 880 ? 6 : 8;
         }
 
@@ -28,8 +35,10 @@ namespace MyMangaPublisher.Offices
 
         // Keep the closed controls anchored to the bottom as the expanded menu changes size.
         public Rect Footer(float x, float y, float w, float h) => R(x, DockHeight - 57 + y, w, h);
-        public Rect Walls => new(Width-153*Scale,Height-68*Scale,137*Scale,40*Scale);
+        public Rect CloseWalls => new(Width-153*Scale,Height-139*Scale,137*Scale,40*Scale);
+        public Rect Walls => new(Width-153*Scale,Height-94*Scale,137*Scale,40*Scale);
         public Rect Clock => new(Width-458*Scale,12*Scale,444*Scale,60*Scale);
+        public Rect NextBackground => new(Clock.xMax-198*Scale,Clock.yMax+7*Scale,198*Scale,32*Scale);
         public Rect History(int index) => new(14*Scale,(12+34*index)*Scale,135*Scale,30*Scale);
         public static float RowHeight(bool room) => room ? 32 : 27;
         public Rect Popup(bool room, int count)
@@ -211,12 +220,13 @@ namespace MyMangaPublisher.Offices
 
         public bool Covers(Vector3 mouse)
         {
-            if (StartMenuOpen || GameMenuOpen || RosterOpen || PublishingOpen) return true;
-            var bounds = new BuildMenuLayout(Screen.width, Screen.height);
+            if (StartMenuOpen || MonthRecapOpen || GameMenuOpen || RosterOpen || PublishingOpen) return true;
+            var bounds = new BuildMenuLayout(Screen.width, Screen.height, office.BuildMenuOpen);
             var point = new Vector2(mouse.x, Screen.height - mouse.y);
             if (bounds.Clock.Contains(point)) return true;
             if (!office.BuildMenuOpen)
             {
+                if (office.DebugMode && bounds.NextBackground.Contains(point)) return true;
                 if (CoversDashboard(bounds,point)) return true;
             }
             else if (bounds.History(0).Contains(point) || bounds.History(1).Contains(point)) return true;
@@ -224,7 +234,7 @@ namespace MyMangaPublisher.Offices
             if (!office.BuildMenuOpen) return false;
             if (office.Picker?.Open == false)
                 return bounds.Footer(421,7,196,43).Contains(point) || bounds.Footer(628,7,138,43).Contains(point)
-                    || bounds.Walls.Contains(point);
+                    || bounds.Walls.Contains(point) || bounds.CloseWalls.Contains(point);
             // The first outside click dismisses the menu without also placing the current brush.
             if (popup != Popup.None) return true;
             return bounds.Dock.Contains(point) || (preview != null && bounds.R(673,-45,415,43).Contains(point));
@@ -244,7 +254,7 @@ namespace MyMangaPublisher.Offices
 
         public void Draw(BuildDecade decade, string readout, string hint)
         {
-            var next = new BuildMenuLayout(Screen.width, Screen.height);
+            var next = new BuildMenuLayout(Screen.width, Screen.height, office.BuildMenuOpen);
             if (layout.Columns != next.Columns && HasSelection)
                 page = Mathf.Max(0, IndexOfCard(selectedCard)) / next.Columns;
             layout = next;
@@ -254,11 +264,21 @@ namespace MyMangaPublisher.Offices
                 era = decade;
                 skin = new BuildMenuSkin(catalogue, era);
             }
+            if (office.BuildMenuOpen) skin.DrawBuildFrame(layout);
             if (StartMenuOpen)
             {
                 DrawStartMenu();
                 return;
             }
+            if (MonthRecapOpen)
+            {
+                DrawMonthRecap();
+                return;
+            }
+            // Wait for an unobstructed view so a weekly signing cannot interrupt a build or a dialog.
+            if (HasNewTitle && CanPublish && !showingAcceptance && !office.BuildMenuOpen && !RosterOpen &&
+                !GameMenuOpen && editingCover==null && picking==PublishPick.Closed && researchChoice==null)
+                OpenSignedTitle();
             if (PublishingOpen)
             {
                 DrawPublishing();
@@ -284,6 +304,7 @@ namespace MyMangaPublisher.Offices
             if (popup == Popup.None) DrawToolHint(readout, hint);
             if (office.Picker?.Open == false)
             {
+                DrawCloseWalls(layout.CloseWalls);
                 DrawWalls(layout.Walls);
                 if (Utility(layout.Footer(421,7,196,43),Icon.Roller,"Show finishes")) office.Picker.Open = true;
                 if (Utility(layout.Footer(628,7,138,43),Icon.Close,"B  Close")) office.ToggleBuildMenu();
@@ -352,6 +373,12 @@ namespace MyMangaPublisher.Offices
             return enabled && Click(r);
         }
 
+        void DrawCloseWalls(Rect rect)
+        {
+            if (Utility(rect,Icon.View,office.ShowCloseWalls ? "Hide near" : "Show near"))
+                office.ToggleCloseWalls();
+        }
+
         void DrawWalls(Rect rect)
         {
             if (Utility(rect,Icon.Walls,office.WallLabel)) office.ToggleWallHeight();
@@ -393,6 +420,7 @@ namespace MyMangaPublisher.Offices
             }
             if (Utility(R(601,0,98,31),Icon.Move,"Move")) { Dismiss(); office.Activate(BuildTool.Move); }
             if (Utility(R(704,0,119,31),Icon.Rotate,"R  Rotate",office.CanRotate)) office.Rotate();
+            DrawCloseWalls(R(828,0,122,31));
             DrawWalls(R(955,0,133,31));
         }
 
@@ -485,7 +513,7 @@ namespace MyMangaPublisher.Offices
                     Box(R(232,67+3*i,74,1),skin.Trim);
                     Box(R(329,67+3*i,74,1),skin.Trim);
                 }
-                skin.Text(R(308,57,20,22),"◆",11*S,skin.Trim,true);
+                skin.Text(R(308,57,20,22),"Ã¢â€”â€ ",11*S,skin.Trim,true);
             }
             if (tab == Section.Furnish && entry?.HasVariants != true)
             {
@@ -607,6 +635,9 @@ namespace MyMangaPublisher.Offices
             GUI.EndGroup();
         }
 
+        BuildCatalogue.Entry pressedCard;
+        Vector2 cardPress;
+
         void DrawPage(int number, bool interactive)
         {
             float step = 1062f / layout.Columns;
@@ -639,7 +670,26 @@ namespace MyMangaPublisher.Offices
                     Box(badge,selected ? skin.Accent : skin.Paper,3*S);
                     skin.Symbol(Inset(badge,3*S),locked ? Icon.Lock : Icon.Check,selected ? skin.AccentText : skin.Ink);
                 }
-                if (!interactive || !Click(tile)) continue;
+                if (!interactive) continue;
+                var ev = Event.current;
+                if (ev.rawType == EventType.MouseUp) pressedCard = null;
+                if (ev.type == EventType.MouseDown && ev.button == 0 && Hot(tile))
+                {
+                    pressedCard = decor && !locked && !entry.IsOpening &&
+                        entry.tool != BuildTool.WallItem && entry.tool != BuildTool.Rug ? entry : null;
+                    cardPress = ev.mousePosition;
+                }
+                if (ev.type == EventType.MouseDrag && ev.button == 0 && pressedCard == entry &&
+                    cardPress.y - ev.mousePosition.y > 12 * S)
+                {
+                    pressedCard = null;
+                    GUIUtility.hotControl = 0;
+                    Dismiss();
+                    office.BeginDecor(entry, choice, menuDrag: true);
+                    ev.Use();
+                    continue;
+                }
+                if (!Click(tile)) continue;
                 Dismiss();
                 if (locked)
                 {
@@ -713,7 +763,7 @@ namespace MyMangaPublisher.Offices
                 var r=R(772+i*step,46,step-6,27);
                 Box(r,Hot(r) || picker.Finish.Color==i ? skin.Trim : skin.Tab,4*S);
                 Box(Inset(r,3*S),i==0 ? Color.white : palette.colors[i].color,2*S);
-                if (i==0) skin.Text(r,"×",19*S,new Color32(171,52,35,255));
+                if (i==0) skin.Text(r,"Ãƒâ€”",19*S,new Color32(171,52,35,255));
                 if (Click(r)) picker.SelectColor(i);
             }
             skin.Text(R(772,74,240,19),picker.ColorName,14*S,skin.Head,true);

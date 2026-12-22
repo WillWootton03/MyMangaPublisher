@@ -415,21 +415,18 @@ namespace MyMangaPublisher.Offices.Tests
         {
             var filter = new BuildFilter(catalogue.items);
             filter.SetType(BuildCategory.Bins);
-            Assert.AreEqual(3, filter.Results.Count);
+            Assert.AreEqual(2, filter.Results.Count);
             var bin = Card("Trash can");
             var recycling = Card("Recycling bin");
-            var basket = Card("Wastebasket");
             Assert.AreEqual(40, bin.ChoiceCount);
-            Assert.AreEqual(11, recycling.ChoiceCount);
-            Assert.AreEqual(2, basket.ChoiceCount);
+            Assert.AreEqual(10, recycling.ChoiceCount);
             foreach (var row in bin.variants) StringAssert.Contains("_Bin_", row.model.name);
             foreach (var row in recycling.variants) StringAssert.Contains("_RecyclingBin_", row.model.name);
-            foreach (var row in basket.variants) StringAssert.Contains("_Wastebasket_", row.model.name);
             int style = bin.Resolve("2000s", "Box", "Honey");
             Assert.AreEqual("2000s_Bin_Line_Honey", bin.ModelAt(style).name);
             Assert.AreEqual(-1, bin.Resolve("Classic", "Box", "Honey"));
             Assert.AreEqual(-1, bin.Resolve("1970s", "Round", "Cherry"));
-            Assert.AreEqual("Shared_RecyclingBin_Classic", recycling.ModelAt(recycling.Resolve("Classic", "Recycling", "Teal")).name);
+            Assert.AreEqual(-1, recycling.Resolve("Classic", "Recycling", "Teal"));
 
             var ids = new HashSet<string>();
             foreach (var entry in catalogue.items)
@@ -443,7 +440,7 @@ namespace MyMangaPublisher.Offices.Tests
                     Assert.AreEqual(i, entry.Resolve(row.era, row.variant, row.style), entry.label);
                 }
             }
-            Assert.AreEqual(1865, ids.Count);
+            Assert.AreEqual(1821, ids.Count);
         }
 
         BuildCatalogue.Entry Card(string label) =>
@@ -548,7 +545,7 @@ namespace MyMangaPublisher.Offices.Tests
         [TestCase(1, 9, 2, "Long rug")]
         [TestCase(2, 1, 7, "Small rug")]
         [TestCase(2, 2, 3, "Medium rug")]
-        [TestCase(3, 2, 22, "Large rug")]
+        [TestCase(3, 2, 21, "Large rug")]
         [TestCase(3, 3, 4, "Extra large rug")]
         public void RugCardContainsOneSizeAndSwapsStylesInPlace(int width, int depth, int count, string name)
         {

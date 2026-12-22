@@ -549,6 +549,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8443762611461286956}
+  - component: {fileID: 4862096984377023208}
   m_Layer: 0
   m_Name: Mountain village
   m_TagString: Untagged
@@ -582,6 +583,36 @@ Transform:
   - {fileID: 7995782205970625496}
   m_Father: {fileID: 3873496448067529934}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4862096984377023208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4010675021729131206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21a57942b5b849448344688109c26028, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.VillageTraffic
+  vehicles:
+  - prefab: {fileID: 7667118684847024927, guid: d27498a3884f2ba4d992fc317a9beae6, type: 3}
+    speed: 5.25
+    wheelbase: 2.066
+  - prefab: {fileID: 7136533504884904113, guid: 833cf188492d6f24ab1d84e4d6d27540, type: 3}
+    speed: 6
+    wheelbase: 2.066
+  - prefab: {fileID: 3917230650220239462, guid: 52cd71d167bd0414e9f5b18152ff4d27, type: 3}
+    speed: 5.25
+    wheelbase: 2.066
+  - prefab: {fileID: 1077026950199154678, guid: 6798bf07d67f81e4c99f3262ef06df80, type: 3}
+    speed: 6
+    wheelbase: 2.066
+  - prefab: {fileID: 8313200564682848441, guid: 0caf03c34f1cdb6438bcc1aba831bff0, type: 3}
+    speed: 6.75
+    wheelbase: 2.174
+  minimumInterval: 45
+  maximumInterval: 75
 --- !u!1 &4456160750348062160
 GameObject:
   m_ObjectHideFlags: 0
@@ -985,6 +1016,7 @@ GameObject:
   - component: {fileID: 1955661525101523290}
   - component: {fileID: 3991067975787484351}
   - component: {fileID: 3411938115843084019}
+  - component: {fileID: 3101841176836925728}
   m_Layer: 0
   m_Name: Maples
   m_TagString: Untagged
@@ -1064,3 +1096,69 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &3101841176836925728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7606258927212810956}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 269e8bab28d84fafa0946b0757c9816d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MyMangaPublisher.Offices::MyMangaPublisher.Offices.VillageLeaves
+  leafShader: {fileID: 4800000, guid: 8a615243da56481dbb85f4bd5dd73ae5, type: 3}
+  canopies:
+  - center: {x: -17.61, y: 3.95, z: 4.67}
+    radius: 2.37
+    springBlossoms: 0
+  - center: {x: -18.30, y: 2.70, z: -9.32}
+    radius: 1.70
+    springBlossoms: 0
+  - center: {x: 2.52, y: 4.14, z: 20.27}
+    radius: 2.50
+    springBlossoms: 0
+  - center: {x: 10.90, y: 2.99, z: 16.16}
+    radius: 1.81
+    springBlossoms: 0
+  - center: {x: -10.79, y: 4.34, z: 13.16}
+    radius: 2.67
+    springBlossoms: 0
+  - center: {x: -10.57, y: 4.09, z: 19.44}
+    radius: 2.49
+    springBlossoms: 0
+  - center: {x: 17.53, y: 3.10, z: 3.17}
+    radius: 1.89
+    springBlossoms: 0
+  - center: {x: 26.55, y: 3.02, z: -6.73}
+    radius: 1.80
+    springBlossoms: 0
+  - center: {x: 17.02, y: 3.67, z: -17.01}
+    radius: 2.21
+    springBlossoms: 0
+  - center: {x: 7.85, y: 3.48, z: -16.84}
+    radius: 2.10
+    springBlossoms: 0
+  - center: {x: -18.40, y: 3.92, z: -20.70}
+    radius: 2.38
+    springBlossoms: 0
+  - center: {x: -11.52, y: 4.79, z: -24.51}
+    radius: 2.89
+    springBlossoms: 0
+  - center: {x: 17.11, y: 2.95, z: -4.75}
+    radius: 1.81
+    springBlossoms: 1
+  - center: {x: -18.59, y: 3.50, z: -16.30}
+    radius: 2.13
+    springBlossoms: 1
+  - center: {x: -33.95, y: 3.91, z: 4.32}
+    radius: 2.34
+    springBlossoms: 1
+  - center: {x: -24.85, y: 2.99, z: 8.41}
+    radius: 1.80
+    springBlossoms: 1
+  secondsPerTree: 0.78
+  pink: {r: 1, g: 0.616, b: 0.753, a: 1}
+  green: {r: 0.51, g: 0.66, b: 0.24, a: 1}
+  orange: {r: 0.92, g: 0.396, b: 0.169, a: 1}

@@ -319,8 +319,12 @@ namespace MyMangaPublisher.Offices
             }
             else doors.Add(key, door);
             var (first, second) = DoorTiles(door.Face);
-            UpdateAccess(first, remove);
-            if (!IsEntrance(door.Face)) UpdateAccess(second, remove);
+            if (IsEntrance(door.Face)) UpdateAccess(door.Face.AdjacentTile, remove);
+            else
+            {
+                UpdateAccess(first, remove);
+                UpdateAccess(second, remove);
+            }
             AssetCost += remove ? -door.PurchasePrice : door.PurchasePrice;
         }
 
@@ -747,10 +751,6 @@ namespace MyMangaPublisher.Offices
                     return new PlacementPlan(false, default);
                 var occupant = host.Mounts[slot];
                 bool free = occupant == null || occupant == moving;
-                if (kind == FurnitureKind.DeskPreset)
-                    foreach (var child in host.Mounts)
-                        if (child != null && child != moving) free = false;
-                if (host.PrimaryMount?.Kind == FurnitureKind.DeskPreset && host.PrimaryMount != moving) free = false;
                 if (free && host.Surface == SurfaceType.Counter && CoveredCounter(host.Placement.Area))
                     free = false;
                 if (free && shelf == null && (lowerShelves.Count > 0 || lightCount > 0))
@@ -936,7 +936,7 @@ namespace MyMangaPublisher.Offices
             }
         }
 
-        static void Disconnect(PlacedItem attachment)
+        void Disconnect(PlacedItem attachment)
         {
             var host = attachment.AttachedTo;
             if (host == null) return;
@@ -944,6 +944,8 @@ namespace MyMangaPublisher.Offices
             slots[attachment.AttachmentSlot] = null;
             attachment.AttachmentSlot = -1;
             attachment.AttachedTo = null;
+            if (attachment.Kind == FurnitureKind.Computer && host.ConnectedChair != null)
+                ItemChanged?.Invoke(host.ConnectedChair);
         }
 
         // Swap the artwork on the existing purchase. Only resize when the new model needs it.

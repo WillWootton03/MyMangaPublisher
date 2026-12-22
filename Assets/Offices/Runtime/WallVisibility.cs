@@ -19,11 +19,11 @@ namespace MyMangaPublisher.Offices
 
         // Offset is measured from the plot centre in floor coordinates. The
         // centre-to-camera ray hits a side at a normalized coordinate of +/-1.
-        public WallVisibility(WallMode mode, Vector2 cameraOffset, int width, int depth)
+        public WallVisibility(WallMode mode, Vector2 cameraOffset, int width, int depth, bool showCloseWalls = false)
         {
             Mode = mode;
             hiddenX = hiddenZ = Section.Interior;
-            if (mode == WallMode.Down) return;
+            if (mode == WallMode.Down || showCloseWalls) return;
             float x = 2f * Mathf.Abs(cameraOffset.x) / width;
             float z = 2f * Mathf.Abs(cameraOffset.y) / depth;
             float farthest = Mathf.Max(x, z);

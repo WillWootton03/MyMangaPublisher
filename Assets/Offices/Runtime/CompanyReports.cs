@@ -43,7 +43,7 @@ namespace MyMangaPublisher.Offices
             Line(26,80,960,t.name+"     "+(string.IsNullOrEmpty(l.ending) ? "Ongoing" : l.ending),19,true);
             Line(26,122,970,$"{t.genre}     {t.cycle}     {t.scores.Count} releases     {(l.direct ? "Self-published" : "Magazine")}");
             Line(26,173,974,$"Lifetime    {l.copies:N0} copies     •     {Cash(l.revenue)}     •     {l.grossFans:N0} new fans",17,true);
-            Line(26,209,970,$"Last chapter    {l.lastCopies:N0} copies     •     {10*l.lastLate}% delay penalty     •     {l.lastPublisherGain:N0} publisher gains");
+            Line(26,209,970,$"Last chapter    {l.lastCopies:N0} copies     •     {ChapterCash(l)}     •     {10*l.lastLate}% delay penalty     •     {l.lastPublisherGain:N0} publisher gains");
             Line(26,247,975,$"{l.seriesFans:N0} series fans     •     +{l.lastGain:N0} gained     •     −{l.lastLoss:N0} lost     •     {l.both.Sum():N0} follow both");
             Line(26,288,977,$"Publisher fans credited to this title    {l.credit.Sum():N0}     "+(l.qualified ? "Eligible one-shot" :
                 t.completed ? "Closed" : $"Next release due week {l.expected}"));

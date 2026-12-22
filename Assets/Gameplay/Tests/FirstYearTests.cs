@@ -75,6 +75,7 @@ namespace MyMangaPublisher.Gameplay.Tests
             {
                 var l=t.ledger;
                 Assert.AreEqual(l.seriesFans,l.fans.Sum());
+                Assert.AreEqual(l.lastCopies*(l.direct ? 100L : 50L),l.lastRevenue);
                 for (int i=0;i<8;i++) Assert.True(l.both[i]>=0 && l.both[i]<=l.fans[i]);
             }
             var restored=Reload(g);
@@ -225,6 +226,21 @@ namespace MyMangaPublisher.Gameplay.Tests
         }
 
         [Test]
+        public void LastChapterRevenueSurvivesDistributionChangeAndReload()
+        {
+            var game=Start();
+            Through(game,5);
+            var title=game.Publishing.Active[0];
+            title.ledger.direct=true;
+            Through(game,8);
+            var copies=title.ledger.lastCopies;
+            Assert.Greater(copies,0);
+            title.ledger.direct=false;
+            var saved=Reload(game).Publishing.Catalog.Single(t=>t.id==title.id);
+            Assert.AreEqual(copies*100L,saved.ledger.lastRevenue);
+        }
+
+        [Test]
         public void LateLossAndInstallmentsAreIndependentOfReload()
         {
             Assert.AreEqual(.15,FirstYear.LossRate(5,20,70,true),1e-7);
@@ -276,6 +292,35 @@ namespace MyMangaPublisher.Gameplay.Tests
             Assert.AreEqual(4,agreement.paid);
             Assert.AreEqual(agreement.price,agreement.totalPaid);
             Assert.AreEqual(1,t.ledger.lastLate);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AcceptedPitchAddsOnePlayerTitleOnlyWhenReady(bool research)
+        {
+            var game=Start();
+            Through(game,4);
+            var year=game.Year;
+            var pitch=year.Data.inbox.Single(o=>o.PlayerBid!=null);
+            if (research) year.Data.knownTopics &= ~(1<<pitch.topic);
+            year.AcceptPitch(pitch);
+            var bid=pitch.PlayerBid;
+            Assert.IsTrue(year.Submit(pitch,bid.ask/2,bid.request));
+            StringAssert.Contains("declined",pitch.feedback);
+            Assert.IsEmpty(game.Publishing.Catalog);
+            Assert.IsTrue(year.Submit(pitch,bid.ask*2,bid.request));
+            StringAssert.Contains("accepted",pitch.feedback);
+            if (research)
+            {
+                Assert.IsTrue(pitch.signed);
+                Assert.IsEmpty(game.Publishing.Catalog);
+                year.Data.knownTopics |= 1<<pitch.topic;
+                year.CloseWeek(5);
+            }
+            var title=game.Publishing.Catalog.Single();
+            Assert.AreEqual(pitch.artist,title.artistId);
+            Assert.AreEqual(pitch.name,title.name);
+            Assert.IsFalse(year.OpportunitiesById.ContainsKey(pitch.id));
         }
 
         [Test]

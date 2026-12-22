@@ -32,6 +32,7 @@ namespace MyMangaPublisher.Offices
 
         void OpenStudio()
         {
+            if (selectedTitle?.completed==true) return;
             editingCover = (selectedTitle?.cover ?? draftCover).Copy();
             SetLayer(editingCover.layers.Count-1);
             ShowElements(false);
@@ -39,7 +40,7 @@ namespace MyMangaPublisher.Offices
 
         void CloseStudio(bool save)
         {
-            if (save)
+            if (save && selectedTitle?.completed!=true)
             {
                 if (selectedTitle==null) { draftCover = editingCover; customArtwork = true; }
                 else selectedTitle.cover = editingCover;
@@ -97,7 +98,8 @@ namespace MyMangaPublisher.Offices
                 var band = new Rect(area.x+22*k,area.y+y,556*k,120*k);
                 Box(band,colors[0]);
                 Box(new Rect(band.x,band.yMax,556*k,8*k),colors[2]);
-                skin.Text(Inset(band,12*k),title,74*k,colors[3]);
+                var textArea=Inset(band,12*k);
+                skin.Text(textArea,skin.FitTitle(title,textArea.width,8,false),74*k,colors[3]);
             }
         }
 

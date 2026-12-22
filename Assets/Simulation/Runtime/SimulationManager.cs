@@ -78,7 +78,10 @@ namespace MyMangaPublisher.Simulation
         public double ElapsedStepFraction { get; private set; }
         public double WeekProgress => (WorkStep + ElapsedStepFraction) / StepsPerWeek;
         public GameSpeed Speed { get; private set; } = GameSpeed.Normal;
-        public bool Paused { get; private set; }
+        // A modal lock suspends time without changing the player's pause setting.
+        bool paused;
+        public bool TimeLocked { get; set; }
+        public bool Paused => paused || TimeLocked;
         public bool Finished { get; private set; }
 
         // Changing pacing preserves the fraction already earned in the current step.
@@ -112,11 +115,14 @@ namespace MyMangaPublisher.Simulation
         {
             if (speed < GameSpeed.Normal || speed > GameSpeed.Triple)
                 throw new ArgumentOutOfRangeException(nameof(speed));
-            Speed = speed;
+            if (!TimeLocked) Speed = speed;
         }
 
-        public void Pause() => Paused = true;
-        public void Resume() => Paused = Finished;
+        public void Pause() => paused = true;
+        public void Resume()
+        {
+            if (!TimeLocked) paused = Finished;
+        }
 
         public void Tick(double deltaSeconds)
         {
@@ -142,17 +148,17 @@ namespace MyMangaPublisher.Simulation
         // Debug stepping shares every tick and close handler with real time. Keep the player's pause state.
         public void FinishStep()
         {
-            if (Finished) return;
+            if (Finished || TimeLocked) return;
             ElapsedStepFraction = 0;
             AdvanceStep();
         }
 
         public void FinishWeek()
         {
-            if (Finished) return;
+            if (Finished || TimeLocked) return;
             int week = AbsoluteWeek;
             ElapsedStepFraction = 0;
-            while (AbsoluteWeek == week && !Finished) AdvanceStep();
+            while (AbsoluteWeek == week && !Finished && !TimeLocked) AdvanceStep();
         }
 
         void AdvanceStep()

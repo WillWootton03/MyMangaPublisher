@@ -59,7 +59,6 @@ namespace MyMangaPublisher.Offices.Tests
             {
                 var spot = new FloorPlacement(cell, Vector2Int.one);
                 Assert.False(grid.TryPlace("pc", 500, spot, out _, FurnitureKind.Computer));
-                Assert.False(grid.TryPlace("kit", 500, spot, out _, FurnitureKind.DeskPreset));
                 Assert.False(grid.TryPlace("chair", 80, spot, out _, FurnitureKind.Chair));
                 Assert.AreSame(desk, grid.ItemAt(cell));
             }
@@ -108,10 +107,9 @@ namespace MyMangaPublisher.Offices.Tests
 
         [TestCase(BuildTool.ReceptionDesk, 20, 3, 2)]
         [TestCase(BuildTool.MeetingTable, 20, 3, 4)]
-        [TestCase(BuildTool.Desk, 105, 2, 1)]
-        [TestCase(BuildTool.Chair, 55, 1, 1)]
-        [TestCase(BuildTool.Computer, 31, 1, 1)]
-        [TestCase(BuildTool.DeskPreset, 6, 1, 1)]
+        [TestCase(BuildTool.Desk, 100, 2, 1)]
+        [TestCase(BuildTool.Chair, 50, 1, 1)]
+        [TestCase(BuildTool.Computer, 22, 1, 1)]
         public void WorkstationCardsHaveDistinctSelectableModels(BuildTool tool, int count, int width, int depth)
         {
             var cards = System.Array.FindAll(catalogue.items, c => c.tool == tool);
@@ -130,32 +128,38 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
-        public void FullDeskLayoutsNeedBothSlotsAndFollowTheDesk()
+        public void BuildChoicesExcludeRetiredErasAndDeskLayouts()
+        {
+            foreach (var card in catalogue.items)
+            {
+                Assert.AreNotEqual("Desk preset", card.label);
+                if (!card.HasVariants) continue;
+                foreach (var variant in card.variants) Assert.AreNotEqual("Classic", variant.era, card.label);
+            }
+        }
+
+        [Test]
+        public void ComputerAndIndependentAccessoryFollowDeskOnUndo()
         {
             var grid = new TileGrid(10, 10);
             var history = grid.StartBuildHistory();
             var pos = new Vector2Int(2, 2);
             var spot = new FloorPlacement(pos, Vector2Int.one);
             var pose = new FloorPlacement(pos, new Vector2Int(2, 1));
-            Assert.False(grid.TryPlace("layout", 500, spot, out _, FurnitureKind.DeskPreset));
             Assert.True(grid.TryPlace("desk", 300, pose, out var desk, FurnitureKind.Desk));
             Assert.True(grid.TryPlace("computer", 500, spot, out var pc, FurnitureKind.Computer));
-            Assert.False(grid.TryPlace("layout", 500, spot, out _, FurnitureKind.DeskPreset));
-            Assert.True(grid.TryRemove(pc));
             Assert.True(grid.TryPlace("plant", 30, spot, out var plant, FurnitureKind.SurfaceItem));
-            Assert.False(grid.TryPlace("layout", 500, spot, out _, FurnitureKind.DeskPreset));
-            Assert.True(grid.TryRemove(plant));
-            Assert.True(grid.TryPlace("layout", 500, spot, out var layout, FurnitureKind.DeskPreset));
             Assert.False(grid.TryPlace("computer", 500, spot, out _, FurnitureKind.Computer));
             Assert.False(grid.TryPlace("plant", 30, spot, out _, FurnitureKind.SurfaceItem));
             Assert.True(grid.TryPlace("chair", 80, spot, out _, FurnitureKind.Chair));
             Assert.True(grid.TryMove(desk, pose.RotateClockwise(pos)));
-            Assert.AreEqual(90, layout.Placement.Rotation);
+            Assert.AreEqual(90, pc.Placement.Rotation);
             Assert.True(grid.TryRemove(desk));
             Assert.Zero(grid.AssetCost);
             Assert.True(history.Undo());
-            Assert.AreSame(desk, layout.AttachedTo);
-            Assert.AreEqual(880m, grid.AssetCost);
+            Assert.AreSame(desk, pc.AttachedTo);
+            Assert.AreSame(desk, plant.AttachedTo);
+            Assert.AreEqual(910m, grid.AssetCost);
         }
 
         [Test]

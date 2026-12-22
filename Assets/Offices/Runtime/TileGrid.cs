@@ -242,7 +242,7 @@ namespace MyMangaPublisher.Offices
             return Walkable(first) && Walkable(second);
         }
 
-        bool Walkable(Vector2Int tile, PlacedItem moving = null)
+        internal bool Walkable(Vector2Int tile, PlacedItem moving = null)
         {
             if (!TryGetTile(tile, out _) || UnderShelf(tile) || IsStairOpening(tile)) return false;
             var occupant = ItemAt(tile);

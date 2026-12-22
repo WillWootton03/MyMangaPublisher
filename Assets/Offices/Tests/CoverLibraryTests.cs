@@ -117,9 +117,9 @@ namespace MyMangaPublisher.Offices.Tests
             var clock = new SimulationManager();
             clock.Weekly.StepCompleted += world.Publishing.AdvanceTick;
             clock.Weekly.WeekEnded += world.Publishing.CloseWeek;
-            clock.Tick(5);
+            clock.Tick(clock.CommuteSeconds);
             Assert.Zero(world.Publishing.CurrentTick);
-            clock.Tick(32);
+            clock.Tick(clock.SecondsPerWeek + 2);
             Assert.AreEqual(12,world.Publishing.CurrentTick);
             Assert.AreEqual(OfficePhase.Departure,clock.Phase);
             Assert.Zero(title.scores.Count);
@@ -129,8 +129,8 @@ namespace MyMangaPublisher.Offices.Tests
             resume.Weekly.StepCompleted += restored.Publishing.AdvanceTick;
             resume.Weekly.WeekEnded += restored.Publishing.CloseWeek;
             resume.Resume();
-            resume.Tick(3);
-            clock.Tick(3);
+            resume.Tick(resume.CommuteSeconds - 2);
+            clock.Tick(clock.CommuteSeconds - 2);
             Assert.AreEqual(1,title.scores.Count);
             Assert.AreEqual(JsonUtility.ToJson(world.Capture()),JsonUtility.ToJson(restored.Capture()));
         }

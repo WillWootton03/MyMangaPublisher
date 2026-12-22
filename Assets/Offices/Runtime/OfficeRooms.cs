@@ -36,7 +36,7 @@ namespace MyMangaPublisher.Offices
             return card == null || card.Matches(RoomTypeAt(tile), BuildCategory.All);
         }
 
-        internal Dictionary<FloorRoom,RoomInspection> InspectRooms(IEnumerable<PlacedItem> items)
+        internal Dictionary<FloorRoom,RoomInspection> InspectRooms(IEnumerable<PlacedItem> items, OfficeRoutes routes = null)
         {
             var result = new Dictionary<FloorRoom,RoomInspection>();
             foreach (var area in builtRooms)
@@ -55,38 +55,9 @@ namespace MyMangaPublisher.Offices
                 if (room != null && result.TryGetValue(room, out var inspection))
                     inspection.Include(item, FindCard?.Invoke(item.AssetId));
             }
-            var reachable = ReachableRooms();
+            var reachable = (routes ?? new OfficeRoutes(this)).Rooms;
             foreach (var pair in result)
                 pair.Value.Finish(pair.Key, !Entrance.HasValue || reachable.Contains(pair.Key));
-            return result;
-        }
-
-        // Flood the walkable tiles once for the entire floor, crossing walls only at doors.
-        // No pathfinding is needed during simulation steps or between layout changes.
-        internal HashSet<FloorRoom> ReachableRooms()
-        {
-            var result = new HashSet<FloorRoom>();
-            if (!Entrance.HasValue) return result;
-            var visited = new bool[Width,Depth];
-            var queue = new Queue<Vector2Int>();
-            void Visit(Vector2Int tile, Vector2Int edge, bool horizontal)
-            {
-                if (tile.x < 0 || tile.x >= Width || tile.y < 0 || tile.y >= Depth || visited[tile.x,tile.y]) return;
-                if (HasWall(edge,horizontal) && !HasDoor(edge,horizontal) || !Walkable(tile)) return;
-                visited[tile.x,tile.y] = true;
-                queue.Enqueue(tile);
-            }
-            var edge = Entrance.Value;
-            Visit(edge.y == Depth ? edge - Vector2Int.up : edge, edge, true);
-            while (queue.Count > 0)
-            {
-                var tile = queue.Dequeue();
-                result.Add(RoomAt(tile));
-                Visit(tile + Vector2Int.right, tile + Vector2Int.right, false);
-                Visit(tile + Vector2Int.left, tile, false);
-                Visit(tile + Vector2Int.up, tile + Vector2Int.up, true);
-                Visit(tile + Vector2Int.down, tile, true);
-            }
             return result;
         }
     }

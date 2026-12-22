@@ -75,12 +75,12 @@ namespace MyMangaPublisher.Simulation.Tests
                 Assert.AreEqual(OfficePhase.Work, clock.Phase);
                 Assert.AreEqual(step / 12d, clock.PhaseProgress, 1e-9);
             };
-            double commute = 5d / (int)speed;
-            Assert.AreEqual(40,clock.DaySeconds);
+            double commute = 8d / (int)speed;
+            Assert.AreEqual(46,clock.DaySeconds);
             Assert.AreEqual(OfficePhase.Arrival, clock.Phase);
             clock.Tick(commute);
             Assert.AreEqual(OfficePhase.Work, clock.Phase);
-            Assert.AreEqual(.125, clock.WeekProgress, 1e-9);
+            Assert.AreEqual(8d/46, clock.WeekProgress, 1e-9);
             Assert.AreEqual(0, calls);
             for (int i = 1; i <= 12; i++)
             {
@@ -89,7 +89,7 @@ namespace MyMangaPublisher.Simulation.Tests
                 clock.Tick(.01);
                 Assert.AreEqual(i, calls);
             }
-            Assert.AreEqual(.875, clock.WeekProgress, 1e-9);
+            Assert.AreEqual(38d/46, clock.WeekProgress, 1e-9);
             Assert.AreEqual(OfficePhase.Departure, clock.Phase);
             clock.Tick(commute-.01);
             Assert.AreEqual(1, clock.Week);
@@ -106,7 +106,7 @@ namespace MyMangaPublisher.Simulation.Tests
         {
             var clock = new SimulationManager();
             clock.SetSpeed(GameSpeed.Double);
-            clock.Tick(77.375); // Just before the final work tick of the month.
+            clock.Tick((4 * clock.DaySeconds - clock.CommuteSeconds) / 2 - .125); // Just before the final work tick of the month.
             if (startPaused) clock.Pause();
             var position = (clock.AbsoluteWeek, clock.WorkStep, clock.ElapsedStepFraction);
             int updates = 0;
@@ -193,9 +193,9 @@ namespace MyMangaPublisher.Simulation.Tests
                 Assert.AreEqual((4,12,1980), (clock.Week, clock.Month, clock.Year));
                 calls.Add($"year {w}");
             };
-            clock.Tick(35);
+            clock.Tick(clock.CommuteSeconds + clock.SecondsPerWeek);
             CollectionAssert.AreEqual(new[] { "step 48" }, calls);
-            clock.Tick(5);
+            clock.Tick(clock.CommuteSeconds);
             CollectionAssert.AreEqual(new[] { "step 48", "week 48", "month 48", "year 48" }, calls);
             Assert.AreEqual((1,1,1981), (clock.Week, clock.Month, clock.Year));
         }
@@ -210,7 +210,7 @@ namespace MyMangaPublisher.Simulation.Tests
             clock.Weekly.WeekEnded += _ => weeks++;
             clock.Monthly.MonthEnded += _ => months++;
             clock.YearEnd.YearEnded += _ => years++;
-            clock.Tick(100000);
+            clock.Tick(expectedWeeks * clock.DaySeconds + 1);
             clock.Resume();
             clock.Tick(30);
             Assert.True(clock.Finished && clock.Paused);
@@ -220,8 +220,8 @@ namespace MyMangaPublisher.Simulation.Tests
                 (steps,weeks,months,years));
         }
 
-        [TestCase(2.5, OfficePhase.Arrival, 0)]
-        [TestCase(37.5, OfficePhase.Departure, 12)]
+        [TestCase(4, OfficePhase.Arrival, 0)]
+        [TestCase(42, OfficePhase.Departure, 12)]
         public void CommutesSurvivePauseTimeLockAndCheckpoint(double elapsed, OfficePhase phase, int completed)
         {
             var clock = new SimulationManager();
@@ -244,7 +244,7 @@ namespace MyMangaPublisher.Simulation.Tests
             restored.Weekly.WeekEnded += _ => closes++;
             restored.SetSpeed(GameSpeed.Double);
             restored.Resume();
-            restored.Tick(1.25);
+            restored.Tick(restored.CommuteSeconds / 4);
             Assert.AreEqual(0,ticks);
             Assert.AreEqual(phase == OfficePhase.Departure ? 1 : 0, closes);
             if (closes == 0) restored.FinishWeek();
@@ -275,7 +275,7 @@ namespace MyMangaPublisher.Simulation.Tests
         public void FrameFractionsDoNotDriftAcrossMonths()
         {
             var clock = new SimulationManager();
-            for (int frame = 0; frame < 160*60; frame++) clock.Tick(1d/60);
+            for (int frame = 0; frame < 4*clock.DaySeconds*60; frame++) clock.Tick(1d/60);
             Assert.AreEqual((1,2,1980), (clock.Week, clock.Month, clock.Year));
             Assert.AreEqual(0, clock.WeekProgress, 1e-9);
         }

@@ -160,7 +160,7 @@ The manager runs the [period processors](../Calendar%20and%20Simulation.md#perio
 
 ## Game clock: what runs when
 
-At 1× each week has 5 seconds for arrival, 30 seconds for 12 work ticks and 5 seconds for departure. Only work dispatches ticks. Finish the week, then close the month, then run year end. December week 4 releases count toward that year’s awards. The game pauses only for decisions the player has not delegated.
+At 1× each week has 8 seconds for arrival, 30 seconds for 12 work ticks and 8 seconds for departure. Only work dispatches ticks. Finish the week, then close the month, then run year end. December week 4 releases count toward that year’s awards. The game pauses only for decisions the player has not delegated.
 
 **Setup:** Settings (difficulty) → Game Modes and Tutorial (world, economy, rivals, genres, topics) → Calendar (January 1980, prestige 1, uncle's office, pick 1 of 3 editors)
 

@@ -107,6 +107,14 @@ namespace MyMangaPublisher.Offices
             }
 
             if (isPreview) return;
+            if (!placement.IsArchway)
+                foreach (var part in parts)
+                    if (part.name.EndsWith("_Leaf"))
+                    {
+                        door.Leaf = part.transform;
+                        door.Closed = door.Leaf.localRotation;
+                        break;
+                    }
             if (!bases.TryGetValue(door.Source, out var lowered))
             {
                 lowered = BuildDoorBase(model, WallVisibility.Lowered / model.transform.localScale.y);
@@ -119,6 +127,22 @@ namespace MyMangaPublisher.Offices
             section.AddComponent<MeshFilter>().sharedMesh = lowered;
             section.AddComponent<MeshRenderer>().sharedMaterial = door.Finish;
             door.Base = section;
+        }
+
+        internal void OpenFor(List<Vector3> walkers)
+        {
+            foreach (var door in Installed)
+            {
+                if (door.Leaf == null) continue;
+                float open = 0;
+                foreach (var position in walkers)
+                {
+                    Vector3 local = door.Pivot.InverseTransformPoint(position);
+                    if (Mathf.Abs(local.x) > .52f) continue;
+                    open = Mathf.Max(open, Mathf.Clamp01((1.3f - Mathf.Abs(local.z)) / .74f));
+                }
+                door.Leaf.localRotation = Quaternion.Euler(0, 90 * open, 0) * door.Closed;
+            }
         }
 
         protected override void Display(Instance door, DoorPlacement placement, float height, bool isPreview, bool erase)

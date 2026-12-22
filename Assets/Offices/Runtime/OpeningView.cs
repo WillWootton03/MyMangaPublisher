@@ -19,6 +19,7 @@ namespace MyMangaPublisher.Offices
         readonly Material wall;
         readonly string label;
         readonly Dictionary<WallFace, Instance> placed = new Dictionary<WallFace, Instance>();
+        protected Dictionary<WallFace, Instance>.ValueCollection Installed => placed.Values;
         readonly List<WallFace> removed = new List<WallFace>();
         Instance ghost, held;
         T? preview;
@@ -28,7 +29,8 @@ namespace MyMangaPublisher.Offices
 
         protected sealed class Instance
         {
-            public Transform Pivot;
+            public Transform Pivot, Leaf;
+            public Quaternion Closed;
             public GameObject Model, Base, Source;
             public Material Finish;
             public MeshRenderer Marker;

@@ -19,6 +19,7 @@ Shader "My Manga Publisher/Tier 3/Riverside Daylight"
             #pragma target 3.0
             #include "UnityCG.cginc"
             #include "Assets/GameAssets/Environments/WeeklyLight.cginc"
+            #include "Assets/Offices/Runtime/EmployeeOpenings.cginc"
             struct inputData { float4 vertex:POSITION; float3 normal:NORMAL; float4 color:COLOR; };
             struct v2f { float4 pos:SV_POSITION; half3 rgb:COLOR0; half3 normal:TEXCOORD0; float3 local:TEXCOORD1; float3 light:TEXCOORD2; float3 world:TEXCOORD5; float3 wn:TEXCOORD6; float backdrop:TEXCOORD4; float2 rail:TEXCOORD3; };
             sampler2D _RiverSun;
@@ -62,6 +63,7 @@ Shader "My Manga Publisher/Tier 3/Riverside Daylight"
             }
             half4 frag(v2f v):SV_Target
             {
+                StaffOpenings(v.world);
                 clip(v.rail);
                 clip(v.backdrop);
                 float3 uv=v.light;

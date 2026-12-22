@@ -255,6 +255,7 @@ namespace MyMangaPublisher.Gameplay
                     if (t.nextEditorId==e.id) t.nextEditorId=null;
                 if (!game.ReleaseEditor(e)) return false;
             }
+            else game.PlayerStaffVersion++;
             e.employer=e.station=e.team=null;
             e.salaryCents=0;
             e.raiseRequest=0;

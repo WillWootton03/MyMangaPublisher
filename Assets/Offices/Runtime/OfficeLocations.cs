@@ -63,6 +63,7 @@ namespace MyMangaPublisher.Offices
             selected = hovered = None;
             hasPointer = false;
             orbitPointer = null;
+            ClearEmployees();
             locations[activeTier] = (Building, levels);
             current.Root.SetActive(false);
             if (district != null)

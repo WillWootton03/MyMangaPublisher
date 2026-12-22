@@ -48,7 +48,8 @@ namespace MyMangaPublisher.Offices
             desks.Clear();
             foreach (var level in levels)
                 foreach (var d in level.Models.Keys)
-                    if (RoomInspection.CompleteDesk(d) && level.Inspect(d.Placement.Area.min)?.Ready == true)
+                    if (RoomInspection.CompleteDesk(d) && level.Inspect(d.Placement.Area.min)?.Ready == true &&
+                        level.Routes.Approach(d.ConnectedChair, out _, out _))
                         desks.Add(d);
             var employees=World.Employees.Values.Where(e=>e.employer==World.Player.id).OrderBy(e=>e.RosterOrder).ToList();
             var occupied=new HashSet<string>();
@@ -57,6 +58,7 @@ namespace MyMangaPublisher.Offices
             foreach (var e in employees)
                 if (string.IsNullOrEmpty(e.station))
                     e.station=Seats(e.role).FirstOrDefault(id=>occupied.Add(id));
+            SyncEmployees(employees);
         }
 
         internal void StarterOffice(BuildCatalogue catalogue)
@@ -100,6 +102,7 @@ namespace MyMangaPublisher.Offices
         {
             var restored=GameState.Restore(JsonUtility.FromJson<RosterSnapshot>(checkpoint));
             Clock.RestorePosition(checkpointWeek,checkpointStep,checkpointFraction,checkpointPhase);
+            ClearEmployees();
             World=restored;
             menu.ForgetPublishingRoster();
             SyncStations();

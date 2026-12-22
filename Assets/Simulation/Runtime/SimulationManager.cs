@@ -64,7 +64,7 @@ namespace MyMangaPublisher.Simulation
     {
         public const int StepsPerWeek = 12;
         public const int DefaultSecondsPerWeek = 30;
-        public const int DefaultCommuteSeconds = 5;
+        public const int DefaultCommuteSeconds = 8;
         public event Action<StepTiming> StepMeasured;
         public event Action<StepTiming> WeekMeasured;
         double commuteSeconds = DefaultCommuteSeconds;

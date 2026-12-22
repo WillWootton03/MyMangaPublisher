@@ -15,6 +15,7 @@ Shader "My Manga Publisher/Tier 5/Blue Hour"
             #pragma target 3.0
             #include "UnityCG.cginc"
             #include "Assets/GameAssets/Environments/WeeklyLight.cginc"
+            #include "Assets/Offices/Runtime/EmployeeOpenings.cginc"
             struct a {float4 vertex:POSITION; float3 normal:NORMAL; float2 uv:TEXCOORD0; half4 rgb:COLOR;};
             struct v {float4 p:SV_POSITION; float2 uv:TEXCOORD0; half3 rgb:COLOR0; float2 rail:TEXCOORD1; float3 world:TEXCOORD2; float3 n:TEXCOORD3;};
             sampler2D _MainTex;
@@ -47,6 +48,7 @@ Shader "My Manga Publisher/Tier 5/Blue Hour"
                 return o;
             }
             half4 frag(v i):SV_Target{
+                StaffOpenings(i.world);
                 clip(i.rail);
                 float3 rgb=tex2D(_MainTex,i.uv).rgb*i.rgb*_Brightness;
                 if (_WeekActive > .5) rgb *= lerp(1,WeekIndoor(i.world,i.n),.82);

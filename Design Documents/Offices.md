@@ -144,6 +144,14 @@ Refresh capacity counts when rooms or staff change. At weekly close, [WeeklyProc
 
 **Example.** With 10 employees and 9 kitchen places, kitchen demand is 10. If two employees have Brings Lunch, the other eight receive the kitchen penalties.
 
+## Employee arrivals and departures
+
+Each office day represents one game week. Only employees hired by the player have a physical model. Dismissing an employee removes the model. Rehiring that person restores their appearance. The founder, mangaka, rival staff and hiring pool stay off the office floor.
+
+- During the eight-second morning at normal speed, staff fade in one at a time. Employees with the longest walks start first. They start just outside the front door in tiers 1 and 2 and inside the elevator in tiers 3–5. They follow open aisles and doors to their assigned chairs.
+- During work, seated staff type and use the mouse. New hires enter during the day. Employees without an accessible, compatible workstation wait off the main path if space permits. Waiting does not count as working.
+- During the eight-second evening, employees stand, retrace their routes and fade out. At 1× the entrance stays empty for 0.75 seconds between the last departure and the first arrival. That interval is split between evening and morning. Speed and pause apply to the entire [office day](Calendar%20and%20Simulation.md). Entering Build temporarily hides the team and restores each chair for editing. Closing Build rechecks the routes and assignments.
+
 ## Workstation assignments
 
 A workstation is a desk with its chair and computer. Use the desk’s GUID as the workstation ID. Store the assignment once on the employee. Replacing the computer or chair keeps the same station ID. Removing the desk invalidates the assignment. Use an explicit selection when supplied. Otherwise select a random free, compatible station in the intended room or team area, save the assignment and keep it until it changes or becomes invalid. A station seats one employee. Check eligibility on hire, transfer, reassignment and layout changes.

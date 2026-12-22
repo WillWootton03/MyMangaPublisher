@@ -48,7 +48,7 @@ namespace MyMangaPublisher.Offices.Tests
             clock.SetSpeed(GameSpeed.Triple);
             clock.Resume();
             clock.Tick(seconds/12);
-            Assert.That(clock.WeekProgress, Is.EqualTo((5 + 5.75*2.5)/40).Within(.00001));
+            Assert.That(clock.WeekProgress, Is.EqualTo((clock.CommuteSeconds + 5.75*2.5)/clock.DaySeconds).Within(.00001));
             Assert.Greater(Read().Direction.y,start.Direction.y);
             clock.Tick(seconds*.18 + clock.CommuteSeconds/3);
             Assert.AreEqual(2,clock.AbsoluteWeek);

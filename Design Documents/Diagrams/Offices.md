@@ -221,6 +221,27 @@ classDiagram
 - **Research** owns equipment progression. The purchased asset identifies its model. Check its research requirement or starting availability. Never save a decade per item or replace placed equipment automatically. A later unlock cannot change an earlier purchase price.
 - **Costs** use `decimal`. Unknown prices and footprints stay [deferred](../Offices.md#office-build-checklist). Use the same resale rate for an individual sale and a whole-building sale.
 
+### Employee movement
+
+```mermaid
+flowchart LR
+  A[Player hire] --> B[Create model from shared rig and employee ID]
+  B --> C{Arrival point}
+  C -->|Tiers 1 and 2| D[Front door]
+  C -->|Tiers 3 to 5| E[Elevator and landing]
+  E --> D
+  D --> F{Accessible assigned chair?}
+  F -->|Yes| G[Walk to chair, sit and work]
+  F -->|No| H[Wait in free space]
+  G --> I[Stand and retrace route]
+  H --> J[Retrace route]
+  I --> K[Leave until next morning]
+  J --> K
+  K --> C
+```
+
+`OfficeRoutes` shares one search from the front door between room checks and staff paths. A layout change invalidates that search. `OfficeGridPreview` checks the player's staff revision so hires and departures do not require scanning the global employee pool every frame. The simulation clock drives staggered arrivals, work poses and departures. Routes share a walking speed. The longest route starts first, with space between employees at the door. Each employee fades in and out at the entrance. Reserve 0.375 seconds inside each eight-second commute for an empty entrance between days. The animation system awards no production ticks. Dismissal and office teardown release the model and animation graph.
+
 ### Workstations and assignments
 
 ```mermaid

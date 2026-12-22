@@ -12,12 +12,19 @@ namespace MyMangaPublisher.Offices
             public TileGrid Grid;
             Dictionary<FloorRoom,RoomInspection> inspections;
 
-            public void InvalidateRooms() => inspections = null;
+            OfficeRoutes routes;
+            public OfficeRoutes Routes => routes ??= new OfficeRoutes(Grid);
+
+            public void InvalidateRooms()
+            {
+                inspections = null;
+                routes = null;
+            }
             public RoomInspection Inspect(Vector2Int tile)
             {
                 var room = Grid.RoomAt(tile);
                 if (room == null) return null;
-                inspections ??= Grid.InspectRooms(Models.Keys);
+                inspections ??= Grid.InspectRooms(Models.Keys, Routes);
                 return inspections.TryGetValue(room, out var info) ? info : null;
             }
             public GameObject Root;

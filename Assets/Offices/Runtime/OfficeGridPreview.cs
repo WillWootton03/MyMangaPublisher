@@ -163,6 +163,7 @@ namespace MyMangaPublisher.Offices
                 settings.SetWorldSize(Mathf.Clamp(settings.rivals,10,200));
             }
             World = WorldGenerator.Generate(settings);
+            ClearEmployees();
             PreviewTier = 0;
             if (World.Year!=null)
             {
@@ -311,6 +312,7 @@ namespace MyMangaPublisher.Offices
 
         void OnDestroy()
         {
+            ClearEmployees();
             sunlight?.Dispose();
             DisposeLevels();
             DisposeLocations();
@@ -499,6 +501,7 @@ namespace MyMangaPublisher.Offices
             navigation.SetBuildMenu(BuildMenuOpen);
             if (BuildMenuOpen)
             {
+                PrepareBuild();
                 Building.StartBuildHistory();
                 history = Grid.History;
             }
@@ -506,9 +509,9 @@ namespace MyMangaPublisher.Offices
             {
                 Building.EndBuildHistory();
                 history = null;
-                SyncStations();
             }
             Cancel();
+            if (!BuildMenuOpen) SyncStations();
             PointAt(null);
         }
 
@@ -595,6 +598,7 @@ namespace MyMangaPublisher.Offices
             AnimateCarry(Input.mousePosition, Time.unscaledDeltaTime);
             // Read the final calendar position after normal play, a debug jump or a restored save.
             seasons.Sync(Clock.Month, Weather, district);
+            UpdateEmployees();
             if (traffic != null) traffic.UpdateDetail(view);
             if (Sound == null) return;
             // Use the current, smoothed camera size after this frame's pan, zoom and orbit.

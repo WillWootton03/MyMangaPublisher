@@ -33,6 +33,8 @@ namespace MyMangaPublisher.Gameplay
         public FirstYear Year { get; }
         public RosterMarket Market { get; }
         public Publisher Player { get; private set; }
+        // Lets the office refresh its models without polling the entire hiring pool.
+        public int PlayerStaffVersion { get; internal set; }
         public bool AwaitingEditor { get; private set; }
         public RelationBook Relations { get; }
         int nextOrder;
@@ -114,6 +116,7 @@ namespace MyMangaPublisher.Gameplay
             employee.salaryLevel = employee.level;
             employee.raiseRequest = 0;
             employee.employer = company.id;
+            if (company.IsPlayer) PlayerStaffVersion++;
             if (company.IsPlayer && employee.role == Role.Editor) employee.team = "Editorial";
             employee.salaryCents = employee.WeeklyBenchmarkCents(Settings);
             if (employee.role==Role.Editor) Market.RefreshEditor(employee);
@@ -129,6 +132,7 @@ namespace MyMangaPublisher.Gameplay
             foreach (var title in Publishing.Active)
                 if (title.nextEditorId==editor.id) return false;
             editor.team = editor.station = null;
+            if (editor.employer == Player.id) PlayerStaffVersion++;
             editor.employer = null;
             editor.salaryCents = 0;
             editor.raiseRequest = 0;

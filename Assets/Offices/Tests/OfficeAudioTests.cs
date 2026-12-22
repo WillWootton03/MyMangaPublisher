@@ -111,7 +111,7 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
-        public void LocalSoundsKeepTheCarAndStreamBothFullRecordings()
+        public void LocalSoundsKeepTheCarAndStreamOfficeAndFiveMinuteNatureLoop()
         {
             var library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
             Assert.NotNull(library.Effect("Car Driving"));
@@ -122,7 +122,7 @@ namespace MyMangaPublisher.Offices.Tests
             var nature = library.Effect("Basic Nature Ambiance");
             Assert.NotNull(nature);
             Assert.AreEqual(AudioClipLoadType.Streaming, nature.loadType);
-            Assert.AreEqual(6000f, nature.length, .1f);
+            Assert.AreEqual(300f, nature.length, .1f);
             Assert.AreEqual(2, nature.channels);
         }
 

@@ -78,35 +78,5 @@ namespace MyMangaPublisher.Offices
             }
             SyncStations();
         }
-
-        string checkpoint;
-        int checkpointWeek,checkpointStep;
-        double checkpointFraction;
-        OfficePhase checkpointPhase;
-        internal bool HasCheckpoint => !string.IsNullOrEmpty(checkpoint);
-        internal void SaveCompany()
-        {
-            checkpoint=JsonUtility.ToJson(World.Capture());
-            checkpointWeek=Clock.AbsoluteWeek;
-            checkpointStep=Clock.WorkStep;
-            checkpointFraction=Clock.PositionFraction;
-            checkpointPhase=Clock.Phase;
-        }
-
-        internal void LoadCompany()
-        {
-            if (HasCheckpoint) WithLoadingScreen(RestoreCheckpoint);
-        }
-
-        void RestoreCheckpoint()
-        {
-            var restored=GameState.Restore(JsonUtility.FromJson<RosterSnapshot>(checkpoint));
-            Clock.RestorePosition(checkpointWeek,checkpointStep,checkpointFraction,checkpointPhase);
-            ClearEmployees();
-            World=restored;
-            menu.ForgetPublishingRoster();
-            SyncStations();
-            menu.TogglePublishing();
-        }
     }
 }

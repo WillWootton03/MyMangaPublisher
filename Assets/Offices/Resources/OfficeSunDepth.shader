@@ -22,7 +22,14 @@ Shader "Hidden/My Manga Publisher/Office Sun Depth"
         {
             CGPROGRAM
             #pragma vertex vert
-            #pragma fragment frag
+            #pragma fragment sunDepth
+            // Decorative surfaces still contribute to the player's CAMERADEPTH pass.
+            float _SkipSunDepth;
+            float sunDepth(Varying i):SV_Target
+            {
+                clip(.001 - _SkipSunDepth);
+                return frag(i);
+            }
             ENDCG
         }
         Pass

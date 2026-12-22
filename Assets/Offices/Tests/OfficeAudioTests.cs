@@ -15,7 +15,7 @@ namespace MyMangaPublisher.Offices.Tests
             var data = new float[512];
             System.Array.Fill(data, .125f);
             limiter.Process(data, 1);
-            Assert.AreEqual(.25f, data[data.Length - 1], .0001f);
+            Assert.AreEqual(.3375f, data[data.Length - 1], .0001f);
             System.Array.Clear(data, 0, data.Length);
             limiter.Process(data, 1);
             Assert.AreEqual(0, data[data.Length - 1]);
@@ -46,23 +46,21 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
-        public void LibraryIncludesEachGameClipOnceAndEachEffectIsAddressable()
+        public void OnlyMySoundsAreIncludedAndEachClipIsAddressable()
         {
             var library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
             Assert.NotNull(library);
-            var clips = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/GameAssets" })
+            var clips = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/GameAssets/Audio/My Sounds" })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(guid)));
-            CollectionAssert.AreEquivalent(clips, library.tracks.Concat(library.personalTracks).Select(t => t.clip).Concat(library.effects),
+            CollectionAssert.AreEquivalent(clips, library.personalTracks.Select(t => t.clip).Concat(library.effects),
                 "Run Tools / My Manga Publisher / Refresh Audio Library after adding sound assets.");
             foreach (var clip in library.effects)
-                Assert.AreSame(clip, library.Effect(GameAudioLibrary.EffectId(clip.name)));
-            Assert.NotNull(library.Effect("ui_key"), "Game menu feedback");
-            Assert.NotNull(library.Effect("Sell Item_Room"), "Item and room sales and placement refunds");
-            Assert.NotNull(library.Effect("page_turn_02"), "Floor up");
-            Assert.NotNull(library.Effect("page_turn_03"), "Floor down");
-            foreach (var size in new[] { "small", "large" })
-                foreach (var variation in new[] { "01", "02" })
-                    Assert.NotNull(library.Effect($"place_{size}_{variation}"));
+                Assert.AreSame(clip, library.Effect(clip.name));
+            foreach (var name in new[] { "Item Swing", "Item Place", "Sell Item_Room", "Old Keyboard Typing",
+                "Office Sounds", "Basic Nature Ambiance", "Car Driving", "New Office", "End of Month", "End of Month Reverse" })
+                Assert.NotNull(library.Effect(name), name);
+            foreach (var name in new[] { "ui_key", "place_small_01", "place_large_02", "page_turn_02" })
+                Assert.IsNull(library.Effect(name));
         }
 
         [Test]
@@ -101,10 +99,13 @@ namespace MyMangaPublisher.Offices.Tests
         {
             var library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
             const string folder = "Assets/GameAssets/Audio/My Sounds/My Songs";
+            Assert.IsNotEmpty(library.personalTracks);
             var paths = AssetDatabase.FindAssets("t:AudioClip", new[] { folder }).Select(AssetDatabase.GUIDToAssetPath);
             CollectionAssert.AreEquivalent(paths, library.personalTracks.Select(t => AssetDatabase.GetAssetPath(t.clip)));
             foreach (var song in library.personalTracks)
             {
+                Assert.IsNotEmpty(song.title);
+                Assert.Greater(song.clip.length, 0);
                 Assert.AreEqual(AudioClipLoadType.Streaming, song.clip.loadType);
                 CollectionAssert.DoesNotContain(library.effects, song.clip);
             }
@@ -127,20 +128,20 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
-        public void PlaylistStreamsDayThenNightForEveryDecade()
+        public void AmbianceCrossfadesWithoutASilentMiddle()
         {
-            var songs = Resources.Load<GameAudioLibrary>("GameAudioLibrary").tracks;
-            CollectionAssert.IsOrdered(songs.Select(t => t.period).ToArray());
-            foreach (var era in System.Enum.GetValues(typeof(BuildDecade)).Cast<BuildDecade>())
+            Vector2 At(float size) => OfficeAudio.AmbianceGains(ProximityLoop.Falloff(size, 10, 18));
+            Assert.AreEqual(Vector2.right, At(9.48f));
+            Assert.AreEqual(Vector2.up, At(18));
+            Assert.AreEqual(At(14).x, At(14).y, .0001f);
+            var previous = At(0);
+            for (float z = 0; z <= 24; z += .25f)
             {
-                Assert.True(songs.Any(t => t.period == $"{(int)era}s  /  DAY"));
-                Assert.True(songs.Any(t => t.period == $"{(int)era}s  /  NIGHT"));
-            }
-            foreach (var song in songs)
-            {
-                Assert.IsNotEmpty(song.title);
-                Assert.AreEqual(AudioClipLoadType.Streaming, song.clip.loadType);
-                Assert.Greater(song.clip.length, 0);
+                var levels = At(z);
+                Assert.LessOrEqual(levels.x, previous.x);
+                Assert.GreaterOrEqual(levels.y, previous.y);
+                Assert.AreEqual(1, levels.sqrMagnitude, .0001f);
+                previous = levels;
             }
         }
 

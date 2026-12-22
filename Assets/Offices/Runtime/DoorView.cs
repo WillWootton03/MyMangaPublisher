@@ -125,7 +125,11 @@ namespace MyMangaPublisher.Offices
             section.transform.localPosition = model.transform.localPosition;
             section.transform.localScale = model.transform.localScale;
             section.AddComponent<MeshFilter>().sharedMesh = lowered;
-            section.AddComponent<MeshRenderer>().sharedMaterial = door.Finish;
+            var renderer = section.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = door.Finish;
+            // The low door marker stays closed even when the real leaf swings open.
+            props.SetFloat(WeeklySun.SkipSunDepth, 1);
+            renderer.SetPropertyBlock(props);
             door.Base = section;
         }
 
@@ -156,6 +160,7 @@ namespace MyMangaPublisher.Offices
             {
                 if (Moving.HasValue && Moving.Value.Equals(face))
                 {
+                    door.HiddenByView = false;
                     door.Pivot.gameObject.SetActive(false);
                     return;
                 }

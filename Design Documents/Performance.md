@@ -502,6 +502,14 @@ Keep one row per reviewed run or issue. Store raw samples with the test artifact
 | Standalone C#, .NET 11 and Mono | 300 titles × 120 chapters, plus 10,000-title .NET comparison | [Sales storage and rankings](#sales-storage-and-ranking-comparison) | Allocations and 101 timing samples per query | Isolated experiment | Check player-build costs and menu usage before expanding optional history or caches. |
 | Design stage | Integrated simulation | All | Unmeasured | Pending | Add the first player-build capture when available. |
 
+### Persistent save memory
+
+🟠 <span style="color:#FF9800;background-color:#161B22"><strong>Medium · Performance</strong></span> **Memory and save size.** Accumulated manga and chapter history for player and rival publishers is the primary long-term memory risk to investigate. This flag covers retained simulation data, peak memory during save and load, and file growth. Elapsed time is outside its scope.
+
+Across 10 matched seeds with 200 rivals, 1,600 employees and 3,000 mangaka, compressed saves for an empty 28×28 office grew by 408 KB on average over 48 weeks with 14,531–18,103 chapters recorded. Filling all 784 tiles added 23 KB on average at week 48. The largest layered office save reached 1,009,279 bytes. These measurements cover whole files on disk. They do not isolate chapter data or measure RAM.
+
+At year and decade boundaries, hold the office layout fixed and record active and completed manga counts, chapter counts, compressed bytes, retained heap and peak memory during save and load. Compare against a test copy with historical chapter records excluded to isolate their contribution. Verify that the full save restores chapter history and the next weekly results.
+
 ### Weekly chapter production benchmark
 
 Unity 6000.5.6f1 Edit Mode, seed 19800101. Compare the previous weekly calculation with all 12 clock ticks plus weekly close. Each title has its own editor and a weekly chapter due. Full Production, default swing, random events off. Average six four-week runs after one warm-up run. Exclude roster creation, rendering and unrelated simulation. These measurements include the new participant reference cache and release work, including XP. They measure the publishing system, not a whole frame.

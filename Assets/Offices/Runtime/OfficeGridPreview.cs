@@ -168,7 +168,8 @@ namespace MyMangaPublisher.Offices
             if (World.Year!=null)
             {
                 Clock.RestorePosition(1,0,0,OfficePhase.Arrival);
-                checkpoint=null;
+                studioId = System.Guid.NewGuid().ToString("N");
+                AutosaveStatus = null;
                 World.Year.Data.checkStations=true;
                 SyncStations();
             }
@@ -177,13 +178,13 @@ namespace MyMangaPublisher.Offices
 
         [Header("Local sounds")]
         [Tooltip("Camera half-height in world units. Full office sound up to this zoom, then crossfade into nature.")]
-        [SerializeField, Min(0)] float closeZoom = 4;
+        [SerializeField, Min(0)] float fullOfficeZoom = 10;
         [Tooltip("Nature fully replaces office sounds here. Traffic fades over the wider views.")]
-        [SerializeField, Min(.1f)] float silentZoom = 8;
-        [SerializeField, Range(0, 1)] float officeVolume = .85f;
+        [SerializeField, Min(.1f)] float fullNatureZoom = 18;
+        [SerializeField, Range(0, 1)] float officeAmbienceLevel = 1f;
         internal CameraWeather Weather { get; private set; }
         VillageTraffic traffic;
-        bool trafficMoving;
+        bool officeRunning;
         BuildMenu menu;
         string readout, hint;
 
@@ -271,6 +272,7 @@ namespace MyMangaPublisher.Offices
             Clock.Weekly.StepCompleted += ProcessProductionTick;
             Clock.Weekly.WeekEnded += ProcessPublishing;
             Clock.Monthly.MonthEnded += menu.OpenMonthRecap;
+            Clock.MonthSettled += Autosave;
             SyncDiagnostics();
             CreateLevels();
             var library = Resources.Load<GameAudioLibrary>("GameAudioLibrary");
@@ -325,6 +327,7 @@ namespace MyMangaPublisher.Offices
             {
                 Clock.Weekly.StepCompleted -= ProcessProductionTick;
                 Clock.Weekly.WeekEnded -= ProcessPublishing;
+                Clock.MonthSettled -= Autosave;
                 if (menu != null) Clock.Monthly.MonthEnded -= menu.OpenMonthRecap;
             }
             if (Clock != null && menu != null)
@@ -605,18 +608,40 @@ namespace MyMangaPublisher.Offices
             // Keep the mix live in Sound settings so the slider can be heard while dragging.
             bool inOffice = !returningToTitle && World != null && !World.AwaitingEditor && !menu.StartMenuOpen;
             float size = view.orthographicSize;
-            Sound.MixAmbiance(inOffice, ProximityLoop.Falloff(size, closeZoom, silentZoom), officeVolume);
+            Sound.MixAmbiance(inOffice, ProximityLoop.Falloff(size, fullOfficeZoom, fullNatureZoom), officeAmbienceLevel);
+            MixWorkstations(inOffice && officeRunning && !BuildMenuOpen);
             if (traffic != null)
             {
-                float road = inOffice && trafficMoving && !Clock.Paused
-                    ? ProximityLoop.Falloff(size, silentZoom, silentZoom * 2.5f) : 0;
+                float road = inOffice && officeRunning
+                    ? ProximityLoop.Falloff(size, fullNatureZoom, fullNatureZoom * 2f) : 0;
                 traffic.MixAudio(navigation.Focus, view.transform.right, road * Sound.AmbianceLevel);
             }
         }
 
+        // One panned typing loop follows the closest active typist on this floor.
+        // A busy office must not start one identical recording per employee.
+        void MixWorkstations(bool working)
+        {
+            float nearest = 8f;
+            float pan = 0;
+            if (working)
+            {
+                foreach (var actor in arrivals)
+                {
+                    if (!actor.Typing) continue;
+                    var offset = actor.Model.transform.position - navigation.Focus;
+                    offset.y = 0;
+                    if (offset.sqrMagnitude >= nearest * nearest) continue;
+                    nearest = offset.magnitude;
+                    pan = Vector3.Dot(offset, view.transform.right) / 8f;
+                }
+            }
+            Sound.MixTyping(ProximityLoop.Falloff(nearest, 2f, 8f), pan);
+        }
+
         void Update()
         {
-            trafficMoving = false;
+            officeRunning = false;
             if (returningToTitle) return;
             SyncOfficeTier();
             Sound?.Tick();
@@ -699,8 +724,8 @@ namespace MyMangaPublisher.Offices
                 SyncDecade(decade);
                 return;
             }
-            trafficMoving = traffic != null && !Clock.Paused && !Clock.Finished;
-            if (trafficMoving)
+            officeRunning = !Clock.Paused && !Clock.Finished && Time.deltaTime > 0;
+            if (officeRunning && traffic != null)
             {
                 traffic.Raining = Weather.Mode == WeatherMode.Rain;
                 traffic.Advance(Time.deltaTime);

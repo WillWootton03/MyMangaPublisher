@@ -35,6 +35,8 @@ namespace MyMangaPublisher.Offices
         public FloorFinish Brush { get; private set; }
         public FloorFinish At(int x, int z) => cells[x, z];
 
+        internal void Restore(int x, int z, FloorFinish finish) => cells[x, z] = finish;
+
         internal FloorPainting(TileGrid grid)
         {
             this.grid = grid;

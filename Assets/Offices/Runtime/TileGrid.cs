@@ -820,7 +820,14 @@ namespace MyMangaPublisher.Offices
             FurnitureKind kind = FurnitureKind.Other, WallItem shelf = null, SurfaceType? surfaces = null, int slot = -1)
         {
             if (kind == FurnitureKind.SurfaceItem && surfaces == SurfaceType.None) { item = null; return false; }
-            item = kind switch
+            item = MakeItem(assetId, price, placement, kind, surfaces);
+            if (TryPlace(item, shelf, slot)) return true;
+            item = null;
+            return false;
+        }
+
+        static PlacedItem MakeItem(string assetId, decimal price, FloorPlacement placement,
+            FurnitureKind kind, SurfaceType? surfaces) => kind switch
             {
                 FurnitureKind.SurfaceItem => new SurfaceItem(assetId, price, placement, surfaces ?? kind.AllowedSurfaces()),
                 FurnitureKind.Desk => new DeskItem(assetId, price, placement),
@@ -828,10 +835,6 @@ namespace MyMangaPublisher.Offices
                 FurnitureKind.Computer => new ComputerItem(assetId, price, placement),
                 _ => new PlacedItem(assetId, price, placement, kind)
             };
-            if (TryPlace(item, shelf, slot)) return true;
-            item = null;
-            return false;
-        }
 
         // Custom items can be placed directly without registering a new furniture kind.
         public bool TryPlace(PlacedItem item, WallItem shelf = null, int slot = -1)

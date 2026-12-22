@@ -45,7 +45,8 @@ namespace MyMangaPublisher.Offices
             string month = MonthNames[CalendarDate.MonthOfYear(recapWeek)-1];
             skin.Text(Part(52,2,width-104,50), $"Month recap    {month} {CalendarDate.Year(recapWeek)}", 23*s, skin.Head);
 
-            // Future report content belongs here. Keep the page sounds on the open and close transitions.
+            if (office.AutosaveStatus != null)
+                skin.Text(Part(20,344,600,34), office.AutosaveStatus, 16*s, skin.Ink);
             var close = Part(width-47,8,38,38);
             if (Hot(close)) Box(close, Color.Lerp(skin.Tab,skin.Trim,.2f), radius);
             skin.Symbol(Inset(close,9*s), Icon.Close, skin.Head);

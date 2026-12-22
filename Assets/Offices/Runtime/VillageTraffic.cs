@@ -24,7 +24,8 @@ namespace MyMangaPublisher.Offices
             public GameObject instance;
             public VillageRoute route;
             public float distance, nextPuff;
-            public ProximityLoop engine;
+            public AudioSource engine;
+            public bool passed, paused;
             public float engineGain, enginePan;
             public LODGroup detail;
             public bool overhead;
@@ -42,7 +43,7 @@ namespace MyMangaPublisher.Offices
         [SerializeField, Min(1)] float maximumInterval = 75;
         [Header("Driving sound (village units, scaled to district road spacing)")]
         [SerializeField, Range(0, 1)] float volume = .95f;
-        [SerializeField, Min(0)] float fullVolumeDistance = 3;
+        [SerializeField, Min(0)] float fullVolumeDistance = 4.8f;
         [SerializeField, Min(.1f)] float silentDistance = 9;
 
         readonly System.Random random = new();
@@ -88,7 +89,9 @@ namespace MyMangaPublisher.Offices
             if (!parked.TryGetValue(trip.model, out var pool))
                 parked[trip.model] = pool = new Stack<Trip>();
             if (pool.Count >= 6) { Despawn(trip); return; }
-            trip.engine?.ResetForPool();
+            if (trip.engine != null) trip.engine.Stop();
+            trip.engineGain = 0;
+            trip.paused = trip.passed = false;
             trip.instance.SetActive(false);
             pool.Push(trip);
         }
@@ -203,23 +206,49 @@ namespace MyMangaPublisher.Offices
             // The camera focuses on the office floor, up to 98 units above street level.
             // Scale the listening area with the distance to the nearest roads.
             float scale = tier switch { 2 => 2.8f, 3 => 3.6f, 4 => 5f, 5 => 8f, _ => 2.6f };
+            float roadScale = Mathf.Abs(transform.lossyScale.z);
             float power = 0;
             foreach (var trip in active)
             {
-                if (trip.instance == null) continue;
+                if (trip.instance == null || trip.passed) continue;
+                if (trip.engineGain > 0 && !trip.engine.isPlaying && !trip.paused)
+                {
+                    trip.passed = true;
+                    trip.engineGain = 0;
+                    continue;
+                }
                 if (gain <= 0)
                 {
-                    if (trip.engineGain > 0) trip.engine?.Set(0);
-                    trip.engineGain = 0;
+                    if (!trip.paused && trip.engineGain > 0)
+                    {
+                        trip.engine.Pause();
+                        trip.paused = true;
+                    }
                     continue;
                 }
                 Vector3 offset = (trip.instance.transform.position - focus) / scale;
                 offset.y = 0;
                 float fade = ProximityLoop.Falloff(offset.magnitude, fullVolumeDistance, silentDistance);
-                if (fade <= 0 && trip.engineGain > 0) trip.engine?.Set(0);
+                if (fade <= 0)
+                {
+                    if (trip.engineGain > 0)
+                    {
+                        trip.engine.Stop();
+                        trip.passed = true;
+                        trip.engineGain = 0;
+                    }
+                    continue;
+                }
+                // Car Driving contains a whole pass. Line its loudest moment
+                // up with the nearest point instead of looping it down the street.
+                if (trip.engineGain <= 0)
+                {
+                    float approach = -Vector3.Dot(offset, trip.instance.transform.forward) * scale;
+                    float speed = Mathf.Max(.1f, trip.model.speed * roadScale);
+                    if (approach > 2.15f * speed || approach < -speed) continue;
+                }
                 trip.engineGain = fade;
-                if (fade <= 0) continue;
-                trip.enginePan = Vector3.Dot(offset, right) / Mathf.Max(.1f, silentDistance);
+                trip.enginePan = Mathf.Clamp(Vector3.Dot(offset, right) / Mathf.Max(.1f, silentDistance), -1, 1);
                 power += fade * fade;
             }
 
@@ -229,8 +258,22 @@ namespace MyMangaPublisher.Offices
             foreach (var trip in active)
             {
                 if (trip.engineGain <= 0 || trip.instance == null) continue;
-                trip.engine ??= new ProximityLoop(trip.instance, DrivingClip);
-                trip.engine.Set(level * trip.engineGain, trip.enginePan);
+                if (trip.engine == null)
+                {
+                    trip.engine = trip.instance.AddComponent<AudioSource>();
+                    trip.engine.playOnAwake = false;
+                    trip.engine.loop = false;
+                    trip.engine.spatialBlend = 0;
+                    trip.engine.clip = DrivingClip;
+                }
+                trip.engine.volume = level * trip.engineGain;
+                trip.engine.panStereo = trip.enginePan;
+                if (trip.paused)
+                {
+                    trip.engine.UnPause();
+                    trip.paused = false;
+                }
+                else if (!trip.engine.isPlaying) trip.engine.Play();
             }
         }
 

@@ -171,6 +171,8 @@ namespace MyMangaPublisher.Offices
                     if (group.Value.Count == 0) continue;
                     mesh.SetTriangles(group.Value, slot, false);
                     properties.Clear();
+                    // The structure casts the shadow, independent of paint offsets and caps.
+                    properties.SetFloat(WeeklySun.SkipSunDepth, 1);
                     int color = group.Key & 255;
                     if (group.Key <= 0) properties.SetFloat(Wall, group.Key == Rim ? 2 : 1);
                     else if (color != 0) properties.SetColor(Tint, palette.colors[color].color);

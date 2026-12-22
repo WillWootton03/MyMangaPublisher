@@ -129,9 +129,9 @@ namespace MyMangaPublisher.Offices
             else Line(26,95,960,"Your first report will appear when January closes.");
             int i=0;
             foreach (var entry in y.Data.history.Take(5)) Line(26,207+29*i++,965,entry,15);
-            Line(26,369,970,"Session checkpoint includes the publishing world and clock. Your current office layout stays in place.",15);
-            if (YearButton(26,416,222,"Store checkpoint")) { office.SaveCompany(); companyFeedback="Checkpoint stored in this play session."; }
-            if (YearButton(266,416,222,"Load checkpoint",office.HasCheckpoint)) office.LoadCompany();
+            Line(26,369,970,"Save the studio and office from the game menu. The latest monthly autosave is kept separately.",15);
+            if (YearButton(26,416,222,"Save game")) { TogglePublishing(); OpenSaves(true); }
+            if (YearButton(266,416,222,"Load game")) { TogglePublishing(); OpenSaves(false); }
         }
     }
 }

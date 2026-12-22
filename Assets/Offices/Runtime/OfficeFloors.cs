@@ -53,7 +53,7 @@ namespace MyMangaPublisher.Offices
             for (int i = 0; i < levels.Length; i++)
             {
                 var grid = Building[i];
-                var walls = new WallView(floor, grid, palette, doorModel, furnitureMaterial, windowModel);
+                var walls = new WallView(floor, grid, palette, doorModel, furnitureMaterial, windowModel, menu.ResolveModel);
                 var level = levels[i] = new Level
                 {
                     Grid = grid,
@@ -65,8 +65,6 @@ namespace MyMangaPublisher.Offices
                 level.Finish = new FloorView(grid, palette, level.Colors, i == 0 ? null : levels[0].Finish);
                 grid.Flooring.Changed += level.Finish.Paint;
                 walls.ParentTo(level.Root.transform);
-                if (walls.Doors != null) walls.Doors.ResolveModel = menu.ResolveModel;
-                if (walls.Windows != null) walls.Windows.ResolveModel = menu.ResolveModel;
                 if (i > 0) level.Wells = new StairwellView(grid, level.Colors, level.Root.transform, floor);
                 level.Root.SetActive(i == 0);
                 grid.FindCard = id => menu.TryGetDecor(id, out var row) ? row.entry : null;

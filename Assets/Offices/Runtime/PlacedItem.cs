@@ -7,7 +7,7 @@ namespace MyMangaPublisher.Offices
     // for every item, including subclasses defined outside the office assembly.
     public class PlacedItem
     {
-        public Guid Id { get; } = Guid.NewGuid();
+        public Guid Id { get; internal set; } = Guid.NewGuid();
         public virtual FurnitureKind Kind { get; }
         public virtual SurfaceType Surface => Kind.Provides();
         public virtual SurfaceType AllowedSurfaces => Kind.AllowedSurfaces();

@@ -23,6 +23,7 @@ namespace MyMangaPublisher.Offices
         internal readonly GameObject Model;
         internal EmployeeRoute Route;
         internal bool Walking { get; private set; }
+        internal bool Typing => current == library.type && Route?.Chair != null && Model.activeInHierarchy;
         internal float StartTime, Speed, FirstArrival;
         internal int HiredWeek;
 

@@ -16,7 +16,8 @@ namespace MyMangaPublisher.Offices
     // just before it arrives. At 48 kHz this adds 2 ms of latency.
     public sealed class OfficeLimiter
     {
-        const float Boost = 2f;
+        // A little more level for music and quiet cues. The ceiling stays fixed.
+        internal const float Boost = 2.7f;
         const float Ceiling = .92f;
         const int Frames = 48;
         const int MaxChannels = 8;

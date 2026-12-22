@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace MyMangaPublisher.Offices
 {
@@ -32,6 +33,8 @@ namespace MyMangaPublisher.Offices
             public Transform Pivot, Leaf;
             public Quaternion Closed;
             public GameObject Model, Base, Source;
+            public bool HiddenByView;
+            public readonly List<(Mesh mesh, Transform pose, int slot)> Casters = new();
             public Material Finish;
             public MeshRenderer Marker;
         }
@@ -88,7 +91,27 @@ namespace MyMangaPublisher.Offices
             props.Clear();
             if (isPreview) props.SetVector(PreviewTint, new Vector4(.11f, .81f, .74f, .32f));
             Configure(item, placement, isPreview);
+            if (isPreview) return item;
+            // Cache the opaque slots once. Window glass retains its own material.
+            foreach (var part in item.Model.GetComponentsInChildren<MeshRenderer>())
+            {
+                var mesh = part.GetComponent<MeshFilter>().sharedMesh;
+                var materials = part.sharedMaterials;
+                for (int i = 0; i < mesh.subMeshCount && i < materials.Length; i++)
+                    if (materials[i] == item.Finish) item.Casters.Add((mesh, part.transform, i));
+            }
             return item;
+        }
+
+        // Use the current pose so a swinging leaf also moves its shadow.
+        internal void DrawHiddenCasters(CommandBuffer buffer, Material depth)
+        {
+            foreach (var item in Installed)
+            {
+                if (item == held || !item.HiddenByView) continue;
+                foreach (var part in item.Casters)
+                    buffer.DrawMesh(part.mesh, part.pose.localToWorldMatrix, depth, part.slot, 0);
+            }
         }
 
         protected void ShowMarker(Instance item, string name, Vector3 position, Vector3 size,
@@ -117,7 +140,9 @@ namespace MyMangaPublisher.Offices
             float height = visibility.HeightAt(face.Horizontal, face.Horizontal ? face.Origin.y : face.Origin.x,
                 grid.Width, grid.Depth);
             item.Pivot.gameObject.SetActive(height > 0);
-            if (height <= 0) return;
+            item.HiddenByView = height != WallView.Height;
+            // Installed models still need a world pose for sunlight on a hidden side.
+            if (height <= 0 && item == ghost) return;
             int yaw = (face.Horizontal ? 0 : 90) + (face.Positive ? 0 : 180);
             item.Pivot.localRotation = Quaternion.Euler(0, yaw, 0);
             item.Pivot.localPosition = new Vector3(face.Origin.x + (face.Horizontal ? .5f : 0), 0,

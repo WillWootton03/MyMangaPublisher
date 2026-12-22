@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace MyMangaPublisher.Offices
 {
@@ -18,6 +19,9 @@ namespace MyMangaPublisher.Offices
 
         readonly Mesh cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
         readonly Mesh[] meshes = new Mesh[WallVisibility.SectionCount];
+        readonly Mesh[] lowered = new Mesh[WallVisibility.SectionCount];
+        readonly MeshFilter[] filters = new MeshFilter[WallVisibility.SectionCount];
+        readonly bool[] hasOpenings = new bool[WallVisibility.SectionCount];
         readonly MeshRenderer[] groups = new MeshRenderer[WallVisibility.SectionCount];
         readonly List<CombineInstance>[] strips = new List<CombineInstance>[WallVisibility.SectionCount];
         readonly Mesh previewMesh = new Mesh { name = "Room outline" };
@@ -33,7 +37,7 @@ namespace MyMangaPublisher.Offices
         public WallVisibility Visibility { get; private set; }
 
         public WallView(MeshRenderer floor, TileGrid grid, FloorPalette palette, GameObject door = null, Material furniture = null,
-            GameObject window = null)
+            GameObject window = null, System.Func<string, GameObject> resolve = null)
         {
             this.grid = grid;
             var bounds = floor.bounds;
@@ -45,6 +49,7 @@ namespace MyMangaPublisher.Offices
                 string name = i == 0 ? "Walls" : $"Walls {section}";
                 meshes[i] = new Mesh { name = name };
                 groups[i] = Create(name, meshes[i], floor.sharedMaterial, origin);
+                filters[i] = groups[i].GetComponent<MeshFilter>();
                 groups[i].SetPropertyBlock(properties);
                 groups[i].transform.localScale = new Vector3(1, Height, 1);
                 strips[i] = new List<CombineInstance>();
@@ -52,6 +57,8 @@ namespace MyMangaPublisher.Offices
             Finishes = new WallFinishView(groups, palette, this);
             if (door != null) Doors = new DoorView(grid, origin, door, furniture, floor.sharedMaterial);
             if (window != null) Windows = new WindowView(grid, origin, window, furniture, floor.sharedMaterial);
+            if (Doors != null) Doors.ResolveModel = resolve;
+            if (Windows != null) Windows.ResolveModel = resolve;
             previewMesh.MarkDynamic();
             preview = Create("Room preview", previewMesh, floor.sharedMaterial, origin);
             Hide();
@@ -92,9 +99,32 @@ namespace MyMangaPublisher.Offices
                 var group = groups[i];
                 group.gameObject.SetActive(height > 0);
                 group.transform.localScale = new Vector3(1, height > 0 ? height : Height, 1);
+                SelectMesh(i);
             }
-            // Only switching wall mode can change openings. Orbit cutaways still just hide groups.
-            if (changeOpenings) RebuildWalls();
+            if (changeOpenings) Finishes.Rebuild(grid);
+        }
+
+        void SelectMesh(int i)
+        {
+            bool low = hasOpenings[i] && Visibility.Height((WallVisibility.Section)i) == WallVisibility.Lowered;
+            var mesh = low ? lowered[i] : meshes[i];
+            filters[i].sharedMesh = mesh;
+            groups[i].enabled = mesh.vertexCount != 0;
+        }
+
+        // Complete only the missing sections in the sunlight camera. Use the
+        // floor's transform even when the player has cut away the whole side.
+        internal void DrawHiddenCasters(CommandBuffer buffer, Material depth)
+        {
+            for (int i = 0; i < meshes.Length; i++)
+            {
+                if (Visibility.Height((WallVisibility.Section)i) == Height || meshes[i].vertexCount == 0) continue;
+                var group = groups[i].transform;
+                var pose = group.localToWorldMatrix * Matrix4x4.Scale(new Vector3(1, Height / group.localScale.y, 1));
+                buffer.DrawMesh(meshes[i], pose, depth, 0, 0);
+            }
+            Doors?.DrawHiddenCasters(buffer, depth);
+            Windows?.DrawHiddenCasters(buffer, depth);
         }
 
         // A preview cuts the visual wall only. The grid still owns the original
@@ -158,8 +188,8 @@ namespace MyMangaPublisher.Offices
         internal WallVisibility.Section Group(Vector2Int origin, bool horizontal) =>
             WallVisibility.Group(horizontal, horizontal ? origin.y : origin.x, grid.Width, grid.Depth);
 
-        bool HasOpening(Vector2Int origin, bool horizontal) =>
-            HasDoorCutout(origin, horizontal) || HasWindowCutout(origin, horizontal);
+        bool HasOpening(Vector2Int origin, bool horizontal, bool raised) =>
+            HasDoorCutout(origin, horizontal) || (raised && grid.HasWindow(origin, horizontal));
 
         void AddFrame(List<CombineInstance> batch, Vector2Int origin, bool horizontal, bool raised)
         {
@@ -208,7 +238,7 @@ namespace MyMangaPublisher.Offices
                     corner + Vector3.up * .5f, Quaternion.identity, new Vector3(Thickness, 1, Thickness)) });
             }
             bool NeedsPost(Vector2Int neighbor) => !grid.HasWall(neighbor, horizontal) ||
-                (HasOpening(neighbor, horizontal) && ArchAt(neighbor, horizontal) == null);
+                (HasOpening(neighbor, horizontal, raised) && ArchAt(neighbor, horizontal) == null);
             if (NeedsPost(origin - step)) Post(start);
             if (NeedsPost(origin + step)) Post(start + along);
         }
@@ -222,29 +252,45 @@ namespace MyMangaPublisher.Offices
 
         void RebuildWalls()
         {
+            // Keep complete geometry for the sun. Only sections with openings
+            // need different geometry for the player's low-wall display.
+            System.Array.Clear(hasOpenings, 0, hasOpenings.Length);
+            BuildMeshes(true);
+            if (System.Array.IndexOf(hasOpenings, true) >= 0) BuildMeshes(false);
+            for (int i = 0; i < groups.Length; i++) SelectMesh(i);
+            Doors?.Sync(Visibility);
+            Windows?.Sync(Visibility);
+            Finishes.Rebuild(grid);
+        }
+
+        void BuildMeshes(bool raised)
+        {
             foreach (var list in strips) list.Clear();
             foreach (var (origin, horizontal) in grid.Walls)
             {
                 var step = horizontal ? Vector2Int.right : Vector2Int.up;
                 var section = Group(origin, horizontal);
+                if (!raised && !hasOpenings[(int)section]) continue;
                 var batch = strips[(int)section];
-                if (HasOpening(origin, horizontal))
+                if (HasOpening(origin, horizontal, raised))
                 {
-                    AddFrame(batch, origin, horizontal, Visibility.Height(section) != WallVisibility.Lowered);
+                    hasOpenings[(int)section] = true;
+                    AddFrame(batch, origin, horizontal, raised);
                     continue;
                 }
-                if (grid.HasWall(origin - step, horizontal) && !HasOpening(origin - step, horizontal)) continue;
+                if (grid.HasWall(origin - step, horizontal) && !HasOpening(origin - step, horizontal, raised)) continue;
                 var end = origin + step;
-                while (grid.HasWall(end, horizontal) && !HasOpening(end, horizontal)) end += step;
+                while (grid.HasWall(end, horizontal) && !HasOpening(end, horizontal, raised)) end += step;
                 batch.Add(Strip(new WallRun(origin, end), Thickness,
                     ArchAt(origin - step, horizontal) != null, ArchAt(end, horizontal) != null));
             }
             for (int i = 0; i < groups.Length; i++)
             {
-                var mesh = meshes[i];
+                if (!raised && !hasOpenings[i]) continue;
+                if (!raised && lowered[i] == null) lowered[i] = new Mesh { name = meshes[i].name + " lowered" };
+                var mesh = raised ? meshes[i] : lowered[i];
                 mesh.Clear();
-                groups[i].enabled = strips[i].Count > 0;
-                if (!groups[i].enabled) continue;
+                if (strips[i].Count == 0) continue;
                 // Detailed arches can take a large floor past Unity's 16-bit index limit.
                 if (mesh.indexFormat == UnityEngine.Rendering.IndexFormat.UInt16)
                 {
@@ -254,9 +300,6 @@ namespace MyMangaPublisher.Offices
                 }
                 mesh.CombineMeshes(strips[i].ToArray());
             }
-            Doors?.Sync(Visibility);
-            Windows?.Sync(Visibility);
-            Finishes.Rebuild(grid);
         }
 
         public void Show(List<WallRun> runs, bool valid, bool erase)
@@ -290,6 +333,7 @@ namespace MyMangaPublisher.Offices
             Windows?.Dispose();
             Finishes.Dispose();
             foreach (var mesh in meshes) Object.Destroy(mesh);
+            foreach (var mesh in lowered) if (mesh != null) Object.Destroy(mesh);
             foreach (var group in groups)
                 if (group != null) Object.Destroy(group.gameObject);
             if (preview != null) Object.Destroy(preview.gameObject);

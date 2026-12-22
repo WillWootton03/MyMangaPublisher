@@ -21,7 +21,7 @@ namespace MyMangaPublisher.Offices
                 return;
             }
             sunlight ??= new WeeklySun(view);
-            sunlight.Apply((float)Clock.WeekProgress, floor.bounds, softShadows, ambientOcclusion);
+            sunlight.Apply((float)Clock.WeekProgress, floor.bounds, softShadows, ambientOcclusion, wallView);
         }
     }
 
@@ -58,8 +58,11 @@ namespace MyMangaPublisher.Offices
     internal sealed class WeeklySun : IDisposable
     {
         const int Resolution = 2048;
+        internal static readonly int SkipSunDepth = Shader.PropertyToID("_SkipSunDepth");
         readonly Camera view;
         readonly Shader caster;
+        Material wallDepth;
+        CommandBuffer wallCasters;
         readonly Material occlusion;
         Camera sun;
         RenderTexture depth;
@@ -76,7 +79,7 @@ namespace MyMangaPublisher.Offices
                 occlusion = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
         }
 
-        public void Apply(float progress, Bounds floor, bool shadows, bool contacts)
+        public void Apply(float progress, Bounds floor, bool shadows, bool contacts, WallView walls)
         {
             SunPose pose = new SunPose(progress);
             Vector3 dir = pose.Direction;
@@ -115,6 +118,9 @@ namespace MyMangaPublisher.Offices
                     hideFlags = HideFlags.HideAndDontSave
                 };
                 sun.targetTexture = depth;
+                wallDepth = new Material(caster) { hideFlags = HideFlags.HideAndDontSave };
+                wallCasters = new CommandBuffer { name = "Full-height wall shadows" };
+                sun.AddCommandBuffer(CameraEvent.AfterForwardOpaque, wallCasters);
             }
             float span = Mathf.Max(76, floor.size.x * 3.5f);
             sun.orthographicSize = .5f * span;
@@ -122,6 +128,8 @@ namespace MyMangaPublisher.Offices
             sun.transform.SetPositionAndRotation(floor.center + 230 * dir,Quaternion.LookRotation(-dir,Vector3.up));
             Shader.SetGlobalMatrix("_WeekView",sun.worldToCameraMatrix);
             Shader.SetGlobalVector("_WeekMap",new Vector4(1/span,1f/Resolution,span/Resolution,460));
+            wallCasters.Clear();
+            walls?.DrawHiddenCasters(wallCasters, wallDepth);
             sun.RenderWithShader(caster,"RenderType");
             Shader.SetGlobalTexture("_WeekDepth",depth);
         }
@@ -175,7 +183,14 @@ namespace MyMangaPublisher.Offices
             Disable();
             ao?.Release();
             if (occlusion) Object.Destroy(occlusion);
-            if (sun) { sun.targetTexture = null; Object.Destroy(sun.gameObject); }
+            if (sun)
+            {
+                sun.RemoveCommandBuffer(CameraEvent.AfterForwardOpaque, wallCasters);
+                sun.targetTexture = null;
+                Object.Destroy(sun.gameObject);
+            }
+            wallCasters?.Release();
+            if (wallDepth) Object.Destroy(wallDepth);
             if (depth) { Shader.SetGlobalTexture("_WeekDepth",null); depth.Release(); Object.Destroy(depth); }
         }
     }

@@ -9,14 +9,13 @@ namespace MyMangaPublisher.Offices
         TileGrid grid;
         readonly GameAudioLibrary library;
         readonly GameAudioLibrary.Track[] playlist;
-        const float EffectGain = 4f;
-        const double DuckHold = .06, DuckRelease = .15;
-        double duckEnd;
         int musicPercent = 100;
-        internal const int DefaultAmbiance = 80;
+        internal const int DefaultAmbiance = 100;
         int ambiancePercent = DefaultAmbiance;
         readonly OfficeOutput output;
-        readonly ProximityLoop officeLoop, natureLoop;
+        readonly ProximityLoop officeLoop, natureLoop, keyboard;
+        float indoorMix;
+        bool mixing;
         readonly GameObject player;
         readonly AudioSource music, effects, ui, floorCue, pageCue;
         bool started;
@@ -49,10 +48,13 @@ namespace MyMangaPublisher.Offices
             effects = Source();
             ui = Source();
             pageCue = Source();
-            var ambience = library.Effect("Office Sounds");
-            if (ambience != null) officeLoop = new ProximityLoop(player, ambience);
-            var nature = library.Effect("Basic Nature Ambiance");
-            if (nature != null) natureLoop = new ProximityLoop(player, nature);
+            // Use a shorter, higher pop for menu feedback.
+            ui.pitch = 1.35f;
+            music.priority = 0;
+            // The nature bed averages about 6.5 dB below the office recording.
+            officeLoop = ProximityLoop.Create(player, library.Effect("Office Sounds"), 1.05f);
+            natureLoop = ProximityLoop.Create(player, library.Effect("Basic Nature Ambiance"), 2.25f);
+            keyboard = ProximityLoop.Create(player, library.Effect("Old Keyboard Typing"), 2.1f);
             // Keep pitch and filtering local to navigation so clicks and music stay untouched.
             var slide = new GameObject("Floor slide");
             slide.transform.SetParent(player.transform, false);
@@ -69,6 +71,7 @@ namespace MyMangaPublisher.Offices
                 source.playOnAwake = false;
                 source.spatialBlend = 0;
                 source.volume = 1f;
+                source.priority = 32;
                 return source;
             }
         }
@@ -83,11 +86,29 @@ namespace MyMangaPublisher.Offices
 
         internal float AmbianceLevel => ambiancePercent / 100f;
 
+        internal static Vector2 AmbianceGains(float indoor)
+        {
+            indoor = Mathf.Clamp01(indoor);
+            return new Vector2(Mathf.Sqrt(indoor), Mathf.Sqrt(1f - indoor));
+        }
+
         internal void MixAmbiance(bool active, float indoor, float officeVolume)
         {
-            float gain = active ? AmbianceLevel : 0;
-            officeLoop?.Set(gain * indoor * officeVolume);
-            natureLoop?.Set(gain * (1f - indoor));
+            // Smooth abrupt camera resets as well as mouse-wheel zoom. Gain is
+            // equal-power so the transition does not create a quiet gap.
+            indoor = Mathf.Clamp01(indoor);
+            indoorMix = active && mixing
+                ? Mathf.MoveTowards(indoorMix, indoor, Time.unscaledDeltaTime / .45f) : indoor;
+            mixing = active;
+            var levels = AmbianceGains(indoorMix) * (active ? AmbianceLevel : 0);
+            officeLoop?.Set(levels.x * officeVolume);
+            natureLoop?.Set(levels.y);
+            if (!active) keyboard?.Set(0);
+        }
+
+        internal void MixTyping(float level, float pan)
+        {
+            keyboard?.Set(mixing ? level * effects.volume * Mathf.Sqrt(indoorMix) : 0, pan);
         }
 
         public int GetVolume(AudioChannel channel) => channel switch
@@ -100,20 +121,14 @@ namespace MyMangaPublisher.Offices
         public void SetVolume(AudioChannel channel, int percent)
         {
             percent = Mathf.Clamp(percent, 0, 100);
-            if (channel == AudioChannel.Music) musicPercent = percent;
+            if (channel == AudioChannel.Music)
+            {
+                musicPercent = percent;
+                music.volume = percent / 100f;
+            }
             else if (channel == AudioChannel.Ambiance) ambiancePercent = percent;
             else ChannelSource(channel).volume = percent / 100f;
             if (channel == AudioChannel.UI) pageCue.volume = floorCue.volume = ui.volume;
-            if (channel == AudioChannel.Music || duckEnd > 0) ApplyMusicLevel();
-        }
-
-        // Only duck for audible gameplay cues. Preserve the player's slider during the dip.
-        void ApplyMusicLevel()
-        {
-            double remaining = duckEnd - AudioSettings.dspTime;
-            if (remaining <= 0 || effects.volume == 0) duckEnd = 0;
-            float duck = duckEnd == 0 ? 0 : Mathf.Clamp01((float)(remaining / DuckRelease));
-            music.volume = musicPercent / 100f * (1f - .5f * effects.volume * duck);
         }
 
         public void Previous() => SelectTrack(music.time > 5f ? 0 : -1);
@@ -145,18 +160,17 @@ namespace MyMangaPublisher.Offices
 
         internal void Tick()
         {
-            if (duckEnd > 0) ApplyMusicLevel();
             if (!HasMusic || Paused || AudioListener.pause) return;
             // A stream can still be opening on the first frame.
             if (music.isPlaying) started = true;
             else if (started) Next();
         }
 
-        // The single page turn is quieter than the book flip. Match their average levels.
+        // The month recordings are much quieter than the placement sounds.
         internal void PlayMonthRecap(bool opening) =>
-            PlayPage(opening ? "End of Month" : "End of Month Reverse", 2.3f);
+            PlayPage(opening ? "End of Month" : "End of Month Reverse", 6f);
 
-        internal void PlayNewOffice() => PlayPage("New Office", 1f);
+        internal void PlayNewOffice() => PlayPage("New Office", 2f);
 
         void PlayPage(string id, float gain)
         {
@@ -170,48 +184,29 @@ namespace MyMangaPublisher.Offices
 
         internal void PlayFloorSlide(int step)
         {
-            // Reuse two page turns as short swishes. Replace the previous cue
-            // when the direction changes, rather than stacking several takes.
             floorCue.Stop();
             if (ui.volume <= 0) return;
-            floorCue.clip = library.Effect(step > 0 ? "page_turn_02" : "page_turn_03");
-            if (floorCue.clip == null) return;
-            floorCue.pitch = step > 0 ? 1.5f : 1.35f;
-            floorCue.Play();
+            var clip = library.Effect(step > 0 ? "End of Month" : "End of Month Reverse");
+            floorCue.pitch = step > 0 ? 1.5f : 1.25f;
+            if (clip != null) floorCue.PlayOneShot(clip, 5f);
         }
 
         public void PlayEffect(string id)
         {
+            if (id == "ui_key")
+            {
+                var click = library.Effect("Item Place");
+                if (click != null && ui.volume > 0) ui.PlayOneShot(click, .58f);
+                return;
+            }
             var clip = library.Effect(id);
-            if (clip == null)
-            {
-                Debug.LogWarning($"Missing game sound '{id}'. Refresh the audio library.");
-                return;
-            }
-            if (id.StartsWith("ui_", StringComparison.Ordinal))
-            {
-                ui.PlayOneShot(clip);
-                return;
-            }
-            if (effects.volume > 0 && music.isPlaying)
-            {
-                duckEnd = AudioSettings.dspTime + DuckHold + DuckRelease;
-                ApplyMusicLevel();
-            }
-            effects.PlayOneShot(clip, EffectGain);
+            if (clip == null) Debug.LogWarning($"Missing game sound '{id}'. Refresh the audio library.");
+            else if (effects.volume > 0) effects.PlayOneShot(clip, id == "Sell Item_Room" ? 2f : 1f);
         }
 
-        static bool Large(FurnitureKind kind, Vector2Int size) =>
-            size.x > 1 || size.y > 1 || kind is FurnitureKind.Fridge or FurnitureKind.Oven or
-                FurnitureKind.Dishwasher or FurnitureKind.WaterCooler or FurnitureKind.VendingMachine or
-                FurnitureKind.BathroomLocker;
-
-        // The library has two takes per size. Reserve the first for pickup
-        // and the second for the drop, including when repositioning an item.
-        internal void PickUp(FurnitureKind kind, Vector2Int size) => PickUp(Large(kind, size));
-        internal void PickUp(PlacedItem item) => PickUp(item.Kind, item.Placement.Size);
-        internal void PickUp(BuildTool tool) => PickUp(tool != BuildTool.Window);
-        void PickUp(bool large) => PlayEffect(large ? "place_large_01" : "place_small_01");
+        internal void PickUp(FurnitureKind kind, Vector2Int size) => PlaySwing();
+        internal void PickUp(PlacedItem item) => PlaySwing();
+        internal void PickUp(BuildTool tool) => PlaySwing();
 
         internal Func<PlacedItem, bool> TryAnimateDrop;
         internal void PlaySwing()
@@ -229,10 +224,9 @@ namespace MyMangaPublisher.Offices
         void PlaceItem(PlacedItem item)
         {
             if (TryAnimateDrop?.Invoke(item) == true) return;
-            Place(Large(item.Kind, item.Placement.Size));
+            PlayLanding();
         }
-        void PlaceStructure(BuildTool tool) => Place(tool != BuildTool.Window);
-        void Place(bool large) => PlayEffect(large ? "place_large_02" : "place_small_02");
+        void PlaceStructure(BuildTool tool) => PlayLanding();
 
         internal void BindGrid(TileGrid next)
         {

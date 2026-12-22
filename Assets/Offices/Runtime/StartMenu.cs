@@ -6,7 +6,7 @@ namespace MyMangaPublisher.Offices
 {
     internal sealed partial class BuildMenu
     {
-        enum StartPage { Title, Mode, Tutorial, Sound, Difficulty, Closed }
+        enum StartPage { Title, Mode, Tutorial, Sound, Difficulty, Load, Closed }
         StartPage startPage = StartPage.Title;
         public bool StartMenuOpen => startPage != StartPage.Closed;
         internal bool TitleReady => GameMenuOpen || studio?.Image != null || studio?.Unavailable == true;
@@ -115,6 +115,7 @@ namespace MyMangaPublisher.Offices
             }
 
             if (startPage == StartPage.Title) { DrawTitleFolio(screen); return; }
+            if (startPage == StartPage.Load) { DrawSaves(); return; }
             if (startPage==StartPage.Sound) { DrawGameMenu(true); return; }
             bool setup = startPage is StartPage.Tutorial or StartPage.Difficulty;
             float y = setup ? 20 : 128;
@@ -180,8 +181,9 @@ namespace MyMangaPublisher.Offices
                 return hover>=0 && RosterClick(hit);
             }
             if (Row(0,"New Game",0)) startPage = StartPage.Mode;
-            Row(1,"Continue");
-            Row(2,"Load Game");
+            if (saveSlots == null) RefreshSlots();
+            if (Row(1,"Continue",saveSlots.Count > 0 ? 1 : -1)) RequestLoad(null);
+            if (Row(2,"Load Game",1)) OpenSaves(false);
             if (Row(3,"Settings",1)) startPage = StartPage.Sound;
             if (Row(4,"Quit",2)) ExitGame();
             DebugToggle(Part(111,601,148,34),s);

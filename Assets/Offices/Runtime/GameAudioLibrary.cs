@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace MyMangaPublisher.Offices
 {
-    // One set of references for the Editor and standalone builds. WAV files stay in GameAssets.
+    // Only the curated folder is included in the runtime library.
     public sealed class GameAudioLibrary : ScriptableObject
     {
         [Serializable]
@@ -15,18 +15,11 @@ namespace MyMangaPublisher.Offices
             public AudioClip clip;
         }
 
-        public Track[] tracks = Array.Empty<Track>();
+        public const string Folder = "Assets/GameAssets/Audio/My Sounds";
+        public const string Songs = Folder + "/My Songs";
         public Track[] personalTracks = Array.Empty<Track>();
         public AudioClip[] effects = Array.Empty<AudioClip>();
         Dictionary<string, AudioClip> byId;
-
-        public static string EffectId(string name)
-        {
-            const string shared = "Shared_Sound_", ui = "Shared_UISound_";
-            if (name.StartsWith(shared, StringComparison.Ordinal)) return name.Substring(shared.Length);
-            if (name.StartsWith(ui, StringComparison.Ordinal)) return "ui_" + name.Substring(ui.Length);
-            return name;
-        }
 
         public AudioClip Effect(string id)
         {
@@ -34,7 +27,7 @@ namespace MyMangaPublisher.Offices
             {
                 byId = new Dictionary<string, AudioClip>(StringComparer.Ordinal);
                 foreach (var clip in effects)
-                    if (clip != null) byId.Add(EffectId(clip.name), clip);
+                    if (clip != null) byId.Add(clip.name, clip);
             }
             return byId.TryGetValue(id, out var result) ? result : null;
         }

@@ -7,7 +7,7 @@ namespace MyMangaPublisher.Offices
     // Share the current decade's palette, typefaces and controls with the office HUD.
     internal sealed partial class BuildMenu
     {
-        enum MenuPage { Closed, Game, Settings }
+        enum MenuPage { Closed, Game, Settings, Save, Load }
         MenuPage menuPage;
         enum SettingsTab { Sound, Weather, Debug }
         SettingsTab settingsTab;
@@ -36,12 +36,13 @@ namespace MyMangaPublisher.Offices
         public void Escape() => ShowPage(menuPage switch
         {
             MenuPage.Closed => MenuPage.Game,
-            MenuPage.Settings => MenuPage.Game,
+            MenuPage.Settings or MenuPage.Save or MenuPage.Load => MenuPage.Game,
             _ => MenuPage.Closed
         });
 
         void DrawGameMenu(bool fromTitle=false)
         {
+            if (!fromTitle && menuPage is MenuPage.Save or MenuPage.Load) { DrawSaves(); return; }
             bool settings = fromTitle || menuPage == MenuPage.Settings;
             float s = Mathf.Min(Mathf.Max(.84f, S), Mathf.Min(layout.Width/680f, layout.Height/440f));
             float w = settings ? 640 : 306;
@@ -89,8 +90,8 @@ namespace MyMangaPublisher.Offices
             }
 
             Row(0, "Resume");
-            Row(1, "Save");
-            Row(2, "Load");
+            if (Row(1, "Save", office.World?.Year != null)) OpenSaves(true);
+            if (Row(2, "Load", true)) OpenSaves(false);
             if (Row(3, "Settings", true, primary: true)) ShowPage(MenuPage.Settings);
             if (Row(4, "Quit to Main Menu", true))
             {
@@ -303,7 +304,7 @@ namespace MyMangaPublisher.Offices
             if (!changed.HasValue) return;
             audio.SetVolume(channel,changed.Value);
             if (sliding!=null) return;
-            if (channel==AudioChannel.Effects) audio.PlayEffect("place_small_02");
+            if (channel==AudioChannel.Effects) audio.PlayLanding();
             if (channel==AudioChannel.UI) audio.PlayEffect("ui_key");
         }
 

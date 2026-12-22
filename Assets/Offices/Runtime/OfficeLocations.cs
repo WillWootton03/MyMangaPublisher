@@ -55,7 +55,9 @@ namespace MyMangaPublisher.Offices
             });
         }
 
-        void InstallOffice(int tier, GameObject template)
+        void InstallOffice(int tier, GameObject template) => SetOffice(tier, template, false);
+
+        void SetOffice(int tier, GameObject template, bool loadingSave)
         {
             if (BuildMenuOpen) ToggleBuildMenu();
             Cancel();
@@ -64,8 +66,14 @@ namespace MyMangaPublisher.Offices
             hasPointer = false;
             orbitPointer = null;
             ClearEmployees();
-            locations[activeTier] = (Building, levels);
             current.Root.SetActive(false);
+            if (loadingSave)
+            {
+                DisposeBuilding(Building, levels);
+                foreach (var old in locations.Values) DisposeBuilding(old.building, old.floors);
+                locations.Clear();
+            }
+            else locations[activeTier] = (Building, levels);
             if (district != null)
             {
                 district.gameObject.SetActive(false);
@@ -85,7 +93,15 @@ namespace MyMangaPublisher.Offices
             view.farClipPlane = tier == 3 ? 1500f : tier == 5 ? 1300f : normalFarClip;
             navigation.ChangeOffice(floor.bounds, tier);
 
-            if (locations.TryGetValue(tier, out var stored))
+            if (savedLocations.Remove(tier, out var layout))
+            {
+                Building = layout.building;
+                Building.BuildCharge += PostBuildEdit;
+                CreateLevels();
+                RestoreFurniture(layout.items);
+                SyncStations();
+            }
+            else if (locations.TryGetValue(tier, out var stored))
             {
                 locations.Remove(tier);
                 Building = stored.building;
@@ -106,7 +122,7 @@ namespace MyMangaPublisher.Offices
             UpdateWallVisibility();
             Refresh();
             switchingOffice = false;
-            Sound?.PlayNewOffice();
+            if (!loadingSave) Sound?.PlayNewOffice();
         }
 
         void DisposeLocations()

@@ -67,6 +67,8 @@ namespace MyMangaPublisher.Simulation
         public const int DefaultCommuteSeconds = 8;
         public event Action<StepTiming> StepMeasured;
         public event Action<StepTiming> WeekMeasured;
+        // Unlike Monthly.MonthEnded, this fires after year close and calendar rollover.
+        public event Action MonthSettled;
         double commuteSeconds = DefaultCommuteSeconds;
         double commuteFraction;
         double stepsTotalMs;
@@ -233,6 +235,7 @@ namespace MyMangaPublisher.Simulation
             var summary = new StepTiming { AbsoluteWeek = AbsoluteWeek, Step = WorkStep, StepsTotalMs = stepsTotalMs };
             CloseWeek(ref summary, observer != null);
             stepsTotalMs = 0;
+            if (CalendarDate.IsMonthEnd(summary.AbsoluteWeek)) MonthSettled?.Invoke();
             observer?.Invoke(summary);
         }
 

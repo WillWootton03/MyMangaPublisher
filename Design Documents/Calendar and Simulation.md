@@ -8,7 +8,7 @@ Measure elapsed time in game weeks. A four-week term can cross a reporting bound
 
 One office day represents one game week. At 1×, allow 8 seconds for arrival, 30 seconds for work and 8 seconds for departure. The sun and progress bar span all 46 seconds. At 2× the full day takes 23 seconds and at 3× it takes 15⅓ seconds. Scale all three periods together. Arrival and departure earn no production, research or event ticks. After departure, close the week, then any due month and year. Begin the next morning after any required pauses.
 
-Preserve the office phase and progress through a commute or work step on pause and checkpoint restore. A manual debug step skips travel time. Fast-forwarding through a week runs only its remaining work and closes it once.
+Preserve the office phase and progress through a commute or work step on pause and loading a save. A manual debug step skips travel time. Fast-forwarding through a week runs only its remaining work and closes it once.
 
 The top-right controls use the current decade’s theme. Show the week of the month, month, year, a continuous weekly progress bar without tick marks, play/pause, three speed buttons and the game menu. Space or 0 toggles pause. The number row and numpad keys 1, 2 and 3 select speed and resume play. In build mode, Ctrl+1, Ctrl+2 and Ctrl+3 select desk, chair and room. Ignore these shortcuts while typing. The game menu and settings suspend time and preserve the player’s pause choice.
 
@@ -79,7 +79,9 @@ A [mangaka](Mangaka.md#pace-stress-and-moods) at 100 stress enters burnout the f
 
 ### Boundaries and saves
 
-**Phase 3 save design.** Keep named manual saves and a separate rolling monthly autosave for each studio. Continue opens the latest valid save. Include the office layout, room types, paid prices and workstation IDs. Start with empty Build undo and redo stacks on load. The current session checkpoint is temporary until persistent saves ship.
+**Persistent studio saves.** Save from the game menu or Reports. A studio may have multiple named manual saves. Replacing one requires confirmation. Each new playthrough has its own identity, even with an identical seed and company name. One separate autosave per studio rolls forward after month close, any year close and the calendar change. The recap shows whether the write succeeded.
+
+**Continue** opens the newest valid save across all studios. **Load Game** selects a specific file. Loading during a game requires confirmation. Restore the selected speed and pause at the recorded position. Rebuild the office, room types, doors, windows, finishes, attachments, paid prices and workstation IDs. Restore employee arrivals in progress. Keep Build undo and redo empty. Do not charge for reconstruction.
 
 Keep the clock order above even when distributing independent calculations across frames. Record one release per due title, with [sales before new fans](Manga.md#from-pitch-to-ending). Respect the [shared three-event limit](Events.md#how-often-events-happen) across tick and week-end triggers. Charge each publisher once. **Close in order: week → month → year.** Finish every week 48 release, including monthly chapters due in December week 4, before closing December and issuing its report. Then calculate annual fan points and run [awards](Awards.md#ceremony). A final chapter released that week puts its arc in the current year’s Best Arc pool. A chapter postponed to January counts in the new year. Keep annual results available throughout the monthly rollover. Apply decade rewards within that annual sequence before ranking. Retain closing totals until all reports and next-year calculations have read them.
 

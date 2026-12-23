@@ -14,10 +14,10 @@ namespace MyMangaPublisher.Offices
             skin.Text(Inset(rect,3*S),text,14*S,skin.Ink);
         }
 
-        void Initials(Rect rect,string name)
+        void Initials(Rect rect,string name,bool round=false)
         {
             if (Event.current.type!=EventType.Repaint || string.IsNullOrWhiteSpace(name)) return;
-            Box(rect,skin.Tab,skin.Radius*S);
+            Box(rect,skin.Tab,round ? rect.height/2 : skin.Radius*S);
             if (name=="Sekihana") name="Seki Hana";
             int pos=1;
             while(pos<name.Length && !(char.IsWhiteSpace(name[pos-1]) || char.IsLower(name[pos-1]) && char.IsUpper(name[pos]))) pos++;

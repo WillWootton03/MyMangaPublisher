@@ -69,12 +69,15 @@ namespace MyMangaPublisher.Gameplay
         public string team, station;
         public int level;
         public float mood, targetMood;
+        public bool paidLeave;
+        public const int LeaveRecovery = 20, ReturnStress = 30;
+        public int LeaveWeeks => paidLeave ? Math.Max(0,(int)Math.Ceiling((stress-ReturnStress)/LeaveRecovery)) : 0;
         public const int EditingCount = (int)Skill.Management + 1;
         public const int SkillCount = (int)Skill.Research + 1;
         // Rebuilt from installed equipment. Rivals and off-map simulations have no office modifiers.
         [NonSerialized] public Workplace workplace;
         public static float ProductivityAtMood(float value) => .75f + .005f * value;
-        public float Productivity => workplace == null ? 1f : ProductivityAtMood(mood);
+        public float Productivity => paidLeave ? 0f : workplace == null ? 1f : ProductivityAtMood(mood);
         public float Effective(Skill skill) => Math.Min(100f, Rating(skill) * Productivity);
         public float overallXp;
         public int[] skills = new int[SkillCount];
@@ -165,6 +168,7 @@ namespace MyMangaPublisher.Gameplay
 
         public void CreditSkill(Skill skill, float amount)
         {
+            if (paidLeave) return;
             int i = (int)skill;
             if (amount <= 0 || !float.IsFinite(amount)) throw new ArgumentOutOfRangeException(nameof(amount));
             // The overall level uses the same credited points. Genre XP is a separate award.
@@ -184,6 +188,7 @@ namespace MyMangaPublisher.Gameplay
 
         public void CreditGenre(Genre genre, float amount, GameSettings settings)
         {
+            if (paidLeave) return;
             if (amount <= 0 || !float.IsFinite(amount)) throw new ArgumentOutOfRangeException(nameof(amount));
             int i = (int)genre;
             genreXp[i] += amount;

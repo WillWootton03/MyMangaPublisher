@@ -128,7 +128,7 @@ classDiagram
 | Assignments and workload | Editors |
 | Hiring and dismissal | Employees |
 
-**Vacancy exception.** Use [EditorVacancyService](Editors.md#class-diagram). On departure or burnout leave, route affected assignments once. Manual handling pauses for one notice. Delegated handling fills open slots first. For uncovered titles, recheck demand before hiring when `AutoHire` is on. If off or hiring fails, notify without pausing. A missing workstation alone pauses work while preserving the assignment. Never recruit for that reason alone.
+**Vacancy exception.** Use [EditorVacancyService](Editors.md#class-diagram). On permanent departure, route affected assignments once. During paid leave, pause the editor’s titles and keep the assignments until return. Manual handling pauses for one notice. Delegated handling fills open slots first. For uncovered titles, recheck demand before hiring when `AutoHire` is on. If off or hiring fails, notify without pausing. A missing workstation alone pauses work while preserving the assignment. Never recruit for that reason alone.
 
 ### Meeting room handling
 

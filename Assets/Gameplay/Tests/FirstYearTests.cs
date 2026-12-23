@@ -19,9 +19,80 @@ namespace MyMangaPublisher.Gameplay.Tests
             return game;
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void StarterEditorBringsOneReadyPitchBeforeTimeAdvances(int choice)
+        {
+            var s=new GameSettings {mode=RosterMode.TutorialDemo,seed=600+choice};
+            s.SetWorldSize(10);
+            var g=WorldGenerator.Generate(s);
+            Assert.Zero(g.Year.UnreadPitches);
+            var editor=g.Employees.Values.Where(e=>e.openingCandidate).ElementAt(choice);
+            g.ChooseOpeningEditor(editor);
+            Assert.Throws<ArgumentException>(()=>g.ChooseOpeningEditor(editor));
+            var o=g.Year.Data.inbox.Single(p=>p.PlayerBid!=null);
+            Assert.AreEqual(0,g.Year.Week);
+            Assert.AreEqual(1,g.Year.UnreadPitches);
+            Assert.AreEqual(editor.id,o.PlayerBid.editor);
+            Assert.AreEqual(1,g.Year.Reserved(editor));
+            Assert.AreEqual(g.Settings.mainGenre,o.genre);
+            Assert.True(g.Year.Known(o.topic) && g.Year.Known(o.second));
+            Assert.AreEqual(ContractKind.OneShot,o.PlayerBid.kind);
+            Assert.IsEmpty(g.Publishing.Catalog);
+            g=Reload(g);
+            var pitch=g.Year.Data.inbox.Single(p=>p.PlayerBid!=null);
+            Assert.AreEqual(o.id,pitch.id);
+            g.Year.AcceptPitch(pitch);
+            var b=pitch.PlayerBid;
+            Assert.True(g.Year.Submit(pitch,b.ask*2,b.request));
+            Assert.AreEqual(1,g.Publishing.Catalog.Single().startWeek);
+        }
+
+        [Test]
+        public void DecliningTheStarterLeavesRegularMonthlyScoutingIntact()
+        {
+            var g=Start();
+            var first=g.Year.Data.inbox.Single(o=>o.PlayerBid!=null);
+            var editor=g.Year.Staff(first.PlayerBid.editor);
+            g.Year.ReadInbox();
+            g.Year.Decline(first);
+            Assert.Zero(g.Year.Reserved(editor));
+            for (int i=1;i<4;i++) g.Year.CloseWeek(i);
+            Assert.Zero(g.Year.UnreadPitches);
+            g.Year.CloseWeek(4);
+            Assert.AreEqual(1,g.Year.UnreadPitches);
+            Assert.AreNotEqual(first.id,g.Year.Data.inbox.Single(o=>o.PlayerBid!=null).id);
+        }
+
+        [Test]
+        public void InboxCountsUnopenedPlayerMailAcrossWeeksAndReloads()
+        {
+            var g=Start();
+            for(int week=1;week<=4;week++) g.Year.CloseWeek(week);
+            Assert.AreEqual(1,g.Year.UnreadPitches);
+            g=Reload(g);
+            Assert.AreEqual(1,g.Year.UnreadPitches);
+            g.Year.CloseWeek(5);
+            Assert.AreEqual(1,g.Year.UnreadPitches,"An old pitch is not a new delivery.");
+            for (int month=2;month<=3;month++)
+            {
+                // Remove the previous opportunity without visiting the inbox, freeing its slot.
+                g.Year.Decline(g.Year.Data.inbox.Single(o=>o.PlayerBid!=null));
+                Assert.AreEqual(month-1,g.Year.UnreadPitches);
+                while (g.Year.Week<month*4) g.Year.CloseWeek(g.Year.Week+1);
+                Assert.AreEqual(month,g.Year.UnreadPitches);
+            }
+            g.Year.ReadInbox();
+            Assert.AreEqual(0,g.Year.UnreadPitches);
+            var restored=Reload(g);
+            Assert.AreEqual(0,restored.Year.UnreadPitches);
+            Assert.True(restored.Year.Data.inbox.Any(o=>o.PlayerBid!=null),"Reading must preserve actionable pitches.");
+        }
+
         static GameState Reload(GameState game) =>
             GameState.Restore(JsonUtility.FromJson<RosterSnapshot>(JsonUtility.ToJson(game.Capture())));
-        static void Through(GameState g,int end)
+        static void Through(GameState g,int end,bool signImmediately=false)
         {
             while (g.Year.Week<end && !g.Year.Data.bankrupt)
             {
@@ -33,6 +104,8 @@ namespace MyMangaPublisher.Gameplay.Tests
                 }
                 foreach (var pitch in g.Year.Data.inbox.Where(p=>p.PlayerBid!=null && !p.contest).ToArray())
                 {
+                    // Month-end scenarios wait until the first report before signing.
+                    if (!signImmediately && g.Year.Week<4) continue;
                     if (pitch.signed || pitch.invite && !g.Year.Data.chapterDeals) continue;
                     g.Year.AcceptPitch(pitch);
                     if (!g.Year.OpportunitiesById.ContainsKey(pitch.id)) continue;
@@ -63,7 +136,7 @@ namespace MyMangaPublisher.Gameplay.Tests
                 int slots=g.Market.Staff(p).Sum(e=>e.Slots);
                 Assert.LessOrEqual(g.Year.Ledger(p).openingCount,(slots*(3+p.tier)+5)/10);
             }
-            Through(g,48);
+            Through(g,48,signImmediately:true);
             Assert.AreEqual(48,g.Year.Week);
             Assert.AreEqual(12,g.Year.Data.reports.Count);
             Assert.AreEqual(100,g.Employees.Values.Count(e=>e.role==Role.Researcher));
@@ -142,6 +215,42 @@ namespace MyMangaPublisher.Gameplay.Tests
             Assert.AreEqual(12,old.skills.Length);
         }
 
+        [TestCase(166100,167000)]
+        [TestCase(166775,167000)]
+        [TestCase(167000,167000)]
+        [TestCase(167001,168000)]
+        public void DraftRequestsRoundUpToTenDollarsWithoutChangingCounteroffers(long original,long expected)
+        {
+            var g=Start();
+            var bid=g.Year.Data.inbox.Single(o=>o.PlayerBid!=null).PlayerBid;
+            bid.ask=bid.price=original;
+            var draft=Reload(g).Year.Data.inbox.Single(o=>o.PlayerBid!=null).PlayerBid;
+            Assert.AreEqual(expected,draft.ask);
+            Assert.AreEqual(expected,draft.price);
+            bid.attempts=1;
+            bid.price=166701;
+            var counter=Reload(g).Year.Data.inbox.Single(o=>o.PlayerBid!=null).PlayerBid;
+            Assert.AreEqual(expected,counter.ask);
+            Assert.AreEqual(166701,counter.price);
+        }
+
+        [Test]
+        public void WeeklySalaryRequestRoundsUpAndAnExactWeeklyOfferIsPaid()
+        {
+            var g=Start();
+            var year=g.Year;
+            var pitch=year.Data.inbox.Single(o=>o.PlayerBid!=null);
+            year.AcceptPitch(pitch);
+            year.Data.salary=true;
+            Assert.True(year.SetTerms(pitch,ContractKind.Salary,ReleaseCycle.Weekly));
+            var bid=pitch.PlayerBid;
+            Assert.AreEqual(0,bid.ask%(1000L*bid.request));
+            long weekly=bid.ask/bid.request*2+123;
+            Assert.True(year.Submit(pitch,weekly*bid.request,bid.request));
+            var deal=year.Data.deals.Single(d=>d.publisher==g.Player.id);
+            Assert.AreEqual(weekly,deal.Forecast(1));
+        }
+
         [Test]
         public void StudioQuoteStartsAtExactPriceAndTermWithNoStaffAward()
         {
@@ -156,11 +265,286 @@ namespace MyMangaPublisher.Gameplay.Tests
             Assert.AreEqual(bid.request,bid.length);
             var artist=g.Year.Author(pitch.artist);
             double annual=artist.skills.Average()*100000d*(double)g.PlayerRules.Cost;
-            Assert.AreEqual((long)Math.Round(annual/48*ChapterProduction.Weeks(bid.cycle)*2,
-                MidpointRounding.AwayFromZero),bid.ask);
-            Assert.True(g.Year.Submit(pitch,1,bid.request));
+            long raw=(long)Math.Round(annual/48*ChapterProduction.Weeks(bid.cycle)*2,MidpointRounding.AwayFromZero);
+            Assert.AreEqual((long)Math.Ceiling(raw/1000m)*1000,bid.ask);
+            // A low offer that leaves room to counter even if One-Shot is the alternate.
+            Assert.True(g.Year.Submit(pitch,bid.ask/4,bid.request));
+            Assert.That(bid.score,Is.GreaterThan(-100).And.LessThan(0));
             Assert.True(g.Year.Submit(pitch,bid.ask*2,bid.request));
             CollectionAssert.AreEqual(before,editor.xp);
+        }
+
+        [Test]
+        public void LeaveKeepsTheEditorAndPausesAllFourPaidWeeks()
+        {
+            var g=Start();
+            var job=g.Year.Post(Role.Editor,10,1,1);
+            Through(g,5);
+            var t=g.Publishing.Active.Single();
+            var editor=g.Publishing.Editor(t);
+            var other=g.Year.Staff(job.results.First(id=>string.IsNullOrEmpty(g.Year.Staff(id).employer)));
+            Assert.True(g.Year.Hire(job,other));
+            g.Year.Data.checkStations=true;
+            editor.station="desk";
+            editor.stress=99;
+            g.Year.CloseWeek(6);
+            Assert.True(editor.paidLeave);
+            Assert.AreEqual(4,editor.LeaveWeeks);
+            Assert.AreEqual(2,t.workWeeks);
+            var points=t.progress;
+            float xp=editor.overallXp;
+            long wages=g.Year.WeeklyWages;
+            g.Publishing.Assign(t,other);
+            Assert.False(g.Year.Dismiss(editor));
+            for (int i=1;i<=4;i++)
+            {
+                if (i==3) g=Reload(g);
+                var y=g.Year;
+                t=g.Publishing.Active.Single();
+                editor=y.Staff(editor.id);
+                Assert.False(y.CanWork(editor));
+                Assert.Zero(y.PitchChance(editor));
+                long before=y.Player.current.wages;
+                y.CloseWeek(6+i);
+                var period=i==2 ? y.Player.last : y.Player.current;
+                Assert.AreEqual(wages,period.wages-before);
+                Assert.AreEqual(100-i*20,editor.stress);
+                Assert.AreEqual(i<4,editor.paidLeave);
+                Assert.AreEqual("desk",editor.station);
+                Assert.AreSame(editor,g.Publishing.Editor(t));
+                Assert.AreEqual(xp,editor.overallXp);
+                Assert.AreEqual(points,t.progress);
+                Assert.Zero(t.ticksUsed);
+                Assert.AreEqual(2,t.workWeeks);
+                Assert.AreEqual(2,y.Data.deals.Single(d=>d.publisher==g.Player.id).paid);
+            }
+            Assert.True(g.Year.CanWork(editor));
+            g.Year.CloseWeek(11);
+            g.Year.CloseWeek(12);
+            Assert.AreEqual(1,t.ledger.lastLate);
+            Assert.AreEqual(12,t.lastReleaseWeek);
+            Assert.AreEqual(1,t.lastCalculation.Value.QualityFactor);
+            Assert.AreEqual(ChapterProduction.Score(t.lastCalculation.Value.Raw,t.cycle).Quality,t.scores[0]);
+        }
+
+        [Test]
+        public void LeavePausesResearchAndXpUntilReturn()
+        {
+            var g=Start();
+            var y=g.Year;
+            var job=y.Post(Role.Researcher,10,1,1);
+            Through(g,2);
+            var worker=y.Staff(job.results[0]);
+            Assert.True(y.Hire(job,worker));
+            worker.stress=100;
+            worker.skills[(int)Skill.Research]=30;
+            y.CloseWeek(3);
+            Assert.True(y.Research("Analysis "+ArcKind.Tournament));
+            double before=y.Data.researchLeft;
+            var xp=worker.overallXp;
+            for (int i=4;i<=7;i++) y.CloseWeek(i);
+            Assert.AreEqual(before,y.Data.researchLeft);
+            Assert.AreEqual(xp,worker.overallXp);
+            y.CloseWeek(8);
+            Assert.Less(y.Data.researchLeft,before);
+            Assert.Greater(worker.overallXp,xp);
+        }
+
+        [TestCase(69.99f,0)]
+        [TestCase(70,15)]
+        [TestCase(79.9f,15)]
+        [TestCase(80,30)]
+        [TestCase(89.99f,30)]
+        [TestCase(90,50)]
+        [TestCase(100,100)]
+        public void LeaveRequestBands(float stress,int chance) => Assert.AreEqual(chance,FirstYear.BreakChance(stress));
+
+        static GameState BeforeBreakCheck(float stress)
+        {
+            var g=Start();
+            Through(g,4);
+            var y=g.Year;
+            y.Data.chapterDeals=true;
+            var o=y.Data.inbox.Single(x=>x.PlayerBid!=null);
+            y.AcceptPitch(o);
+            Assert.True(y.SetTerms(o,ContractKind.PerChapter,ReleaseCycle.Weekly));
+            var b=o.PlayerBid;
+            Assert.True(y.Submit(o,b.ask*2,b.request));
+            Through(g,7);
+            var t=g.Publishing.Active.Single();
+            if (t.NeedsArc)
+            {
+                var k=t.choices[0].kind;
+                g.Publishing.Choose(t,k,StoryRules.Range(k,t.cycle).min);
+            }
+            g.Publishing.AdvanceTick(8,12);
+            g.Publishing.Artist(t).stress=stress;
+            // Pin the first month-end draw inside the lowest non-zero probability band.
+            var snapshot=g.Capture();
+            snapshot.year.random=Enumerable.Range(1,1000).First(seed=>new GameRandom(seed).Next(100)<15);
+            return GameState.Restore(JsonUtility.FromJson<RosterSnapshot>(JsonUtility.ToJson(snapshot)));
+        }
+
+        [Test]
+        public void LeaveApprovalSurvivesSaveAndOnlyDeductsOnce()
+        {
+            var g=BeforeBreakCheck(86.5f);
+            g.Year.CloseWeek(8);
+            Assert.NotNull(g.Year.PendingBreak);
+            g=Reload(g);
+            var y=g.Year;
+            var t=y.PendingBreak;
+            Assert.NotNull(t);
+            Assert.Throws<InvalidOperationException>(()=>y.CloseWeek(9));
+            var a=g.Publishing.Artist(t);
+            a.traits=Array.Empty<string>();
+            float rel=g.Relations.Score(a,g.Player);
+            var l=t.ledger;
+            l.fans=new[]{503,497,0,0,0,0,0,0};
+            l.seriesFans=1000;
+            l.both=new[]{125,400,0,0,0,0,0,0};
+            int follows=g.Player.fans;
+            long delta=y.Player.last.seriesChange;
+            Assert.True(y.DecideBreak(t,true));
+            Assert.False(y.DecideBreak(t,true));
+            Assert.AreEqual(rel+5,g.Relations.Score(a,g.Player),.001f);
+            Assert.AreEqual(980,l.seriesFans);
+            Assert.AreEqual(980,l.fans.Sum());
+            Assert.AreEqual(follows,g.Player.fans);
+            Assert.AreEqual(delta-20,y.Data.reports[^1].seriesChange);
+            g=Reload(g);
+            Assert.Null(g.Year.PendingBreak);
+            t=g.Publishing.Active.Single();
+            int chapters=t.scores.Count;
+            Through(g,9);
+            Assert.AreEqual(76.5,g.Publishing.Artist(t).stress,.001);
+            Assert.AreEqual(chapters,t.scores.Count);
+            Assert.False(t.approvedBreak);
+            Through(g,10);
+            Assert.AreEqual(chapters+1,t.scores.Count);
+            Assert.AreEqual(1,t.ledger.lastLate);
+        }
+
+        [TestCase(90,false)]
+        [TestCase(95,true)]
+        public void LeaveRefusalIncreasesRiskAndCanTriggerBurnout(float stress,bool burnout)
+        {
+            var g=BeforeBreakCheck(stress);
+            var y=g.Year;
+            y.CloseWeek(8);
+            var t=y.PendingBreak;
+            Assert.NotNull(t);
+            var a=g.Publishing.Artist(t);
+            float before=g.Relations.Score(a,g.Player);
+            Assert.True(y.DecideBreak(t,false));
+            Assert.AreEqual(before-10,g.Relations.Score(a,g.Player),.001f);
+            Assert.AreEqual(stress+5,a.stress);
+            Assert.AreEqual(burnout,t.burnout);
+            Assert.AreEqual(12,Reload(g).Publishing.Active.Single().illnessRiskThrough);
+            var rolls=Enumerable.Range(0,150).Select(PublishingDesk.IncreasedRiskBucket).ToArray();
+            CollectionAssert.AreEqual(new[]{20,60,28,12,15,15},
+                new[]{0,20,35,42,45,60}.Select((lo,i)=>rolls.Count(r=>r>=lo && r<new[]{20,35,42,45,60,75}[i])));
+        }
+
+        [Test]
+        public void LeaveDoesNotRequestAnotherBreakWhileEditorIsOut()
+        {
+            var g=BeforeBreakCheck(93);
+            var t=g.Publishing.Active.Single();
+            var e=g.Publishing.Editor(t);
+            e.stress=100;
+            g.Year.CloseWeek(8);
+            Assert.True(e.paidLeave);
+            Assert.Null(g.Year.PendingBreak);
+            int count=t.scores.Count;
+            Through(g,12);
+            Assert.Null(g.Year.PendingBreak);
+            Assert.AreEqual(count,t.scores.Count);
+            Through(g,13);
+            Assert.AreEqual(4,t.ledger.lastLate);
+            Assert.AreEqual(count+1,t.scores.Count);
+        }
+
+        [Test]
+        public void LeaveReportsPreserveClosingBalancesAndRankTitlesByCombinedCopies()
+        {
+            var g=BeforeBreakCheck(10);
+            g.Year.CloseWeek(8);
+            var t=g.Publishing.Active.Single();
+            var p=g.Year.Player.last;
+            Assert.AreEqual(g.Player.cashCents,p.cash);
+            Assert.AreEqual(g.Year.Data.loans.Sum(l=>l.principal),p.debt);
+            Assert.AreEqual(t.ledger.copies,p.byTitle.Single().copies);
+            Assert.AreEqual(t.ledger.seriesFans,p.seriesChange);
+            Assert.AreEqual(g.Player.fans,p.publisherChange);
+            Assert.AreEqual(g.Year.Data.books.Sum(b=>b.weekly.Skip(4).Take(4).Sum()),p.marketCopies);
+            Assert.AreEqual(g.Year.Data.reports[0].cash,p.startCash);
+            Assert.AreEqual(p.cash-p.startCash,p.CashChange);
+            Assert.AreEqual(p.sales,p.byTitle.Single().revenue);
+            Assert.AreEqual(t.scores.Max(),p.chapterQuality);
+            Assert.AreEqual(t.id,p.chapterTitle);
+            var y=Reload(g).Year;
+            var report=y.YearReport(0);
+            Assert.AreEqual(y.Data.reports.Sum(m=>m.Profit),report.Profit);
+            Assert.AreEqual(p.debt,report.debt);
+            Assert.AreEqual(p.cash,report.cash);
+            Assert.AreEqual(p.copies,report.byTitle.Single().copies);
+        }
+
+        [Test]
+        public void LeaveReportAnnualTotalsUseDecemberBalancesAndEveryMonthsTitles()
+        {
+            // Fixed ledger rows only. No full-year playthrough.
+            var y=Start().Year;
+            for (int i=1;i<=12;i++)
+                y.Data.reports.Add(new Period {startCash=1000*(i-1)+250, week=4*i, sales=300, wages=50, installments=20, rent=10,
+                    debt=2400-100*i, cash=1000*i, fans=25*i, publisherChange=25, seriesChange=-2,
+                    byTitle=new() { new TitleSales {title="weekly",copies=10,revenue=i*100}, new TitleSales {title="single"+i,copies=100} }});
+            var annual=y.YearReport(0);
+            Assert.AreEqual(48,annual.week);
+            Assert.AreEqual(2640,annual.Profit);
+            Assert.AreEqual(1200,annual.debt);
+            Assert.AreEqual(12000,annual.cash);
+            Assert.AreEqual(300,annual.publisherChange);
+            Assert.AreEqual(-24,annual.seriesChange);
+            Assert.AreEqual("weekly",annual.byTitle[0].title);
+            Assert.AreEqual(250,annual.startCash);
+            Assert.AreEqual(11750,annual.CashChange);
+            Assert.AreEqual(7800,annual.byTitle[0].revenue);
+            Assert.AreEqual(120,annual.byTitle[0].copies);
+        }
+
+        [Test]
+        public void LeaveRecapCapturesCashOutsideProfitAndAllInboxRows()
+        {
+            var g=Start();
+            var y=g.Year;
+            long opening=g.Player.cashCents;
+            Assert.True(y.Borrow(1000000));
+            y.BuildingCost(12345,0);
+            for (int i=0;i<10;i++) y.Post(Role.Editor,1,1,1);
+            Through(g,4);
+            var p=Reload(g).Year.Player.last;
+            Assert.AreEqual(opening,p.startCash);
+            Assert.AreEqual(g.Player.cashCents-opening,p.CashChange);
+            Assert.AreEqual(p.Profit-p.other-p.payments+1000000,p.CashChange);
+            Assert.GreaterOrEqual(p.notes.Count,10);
+        }
+
+        [Test]
+        public void LeaveRecapSumsActualPricesAndPreservesCompletedArc()
+        {
+            var g=BeforeBreakCheck(5);
+            var t=g.Publishing.Active.Single();
+            long firstThree=t.ledger.revenue;
+            t.ledger.direct=true;
+            t.Arc.length=t.ChaptersInArc+1;
+            g.Year.CloseWeek(8);
+            var report=Reload(g).Year.YearReport(0);
+            Assert.AreEqual(firstThree+t.ledger.lastCopies*100L,report.byTitle.Single().revenue);
+            Assert.AreEqual(t.id,report.arcTitle);
+            Assert.AreEqual(t.arcs[0].qualitySum/(double)t.arcs[0].length,report.arcQuality,.01);
+            Assert.AreEqual(1,report.arcNumber);
         }
 
         [Test]
@@ -318,7 +702,8 @@ namespace MyMangaPublisher.Gameplay.Tests
             Assert.IsFalse(g.ReleaseEditor(e));
             y.AcceptPitch(o);
             var bid=o.PlayerBid;
-            Assert.True(y.Submit(o,1,bid.request));
+            Assert.True(y.Submit(o,bid.ask/4,bid.request));
+            Assert.That(bid.score,Is.GreaterThan(-100).And.LessThan(0));
             Assert.AreEqual(1,y.Reserved(e));
             Assert.True(y.Submit(o,bid.ask*2,bid.request));
             Assert.AreEqual(0,y.Reserved(e));

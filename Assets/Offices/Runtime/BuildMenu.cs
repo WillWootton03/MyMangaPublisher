@@ -61,6 +61,7 @@ namespace MyMangaPublisher.Offices
         readonly BuildFilter filter;
         readonly Dictionary<BuildCatalogue.Entry, string> prices = new Dictionary<BuildCatalogue.Entry, string>();
         readonly Dictionary<BuildCatalogue.Entry, int> choices = new Dictionary<BuildCatalogue.Entry, int>();
+        readonly HoverDropdown hover=new();
         BuildMenuSkin skin;
         BuildDecade era;
         internal Font BuildFont => skin?.BuildFont;
@@ -94,6 +95,9 @@ namespace MyMangaPublisher.Offices
 
         bool Click(Rect r)
         {
+            // A dimmed page is painted only on Repaint. Registering its buttons here
+            // would shift the dialog's IMGUI control IDs relative to keyboard events.
+            if (!GUI.enabled) return false;
             // The last option sits above the tabs and view buttons. It must win the click.
             if (popup != Popup.None && Hot(DropRect())) return false;
             return GUI.Button(r, GUIContent.none, GUIStyle.none);

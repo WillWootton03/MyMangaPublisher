@@ -66,13 +66,21 @@ Outside build mode, press **Esc** or click **Menu** to open the game menu. Esc b
 
 The prototype lists Resume, Save, Load, Settings, Quit to Main Menu and Exit Game in that order. Only Settings and Exit Game are active. Exit Game closes the standalone game or ends Play mode in Unity.
 
-**Settings → Sound** adjusts Effects, UI and Music independently for the current session. All three sliders start at 100%. The output mix adds 6 dB overall and another 12 dB to gameplay effects before peak limiting. At full effects volume, a gameplay sound briefly lowers music by 6 dB for 60 ms, then restores it over 150 ms. Lower effects settings reduce the dip. Muted effects and UI clicks never trigger it. Changes take effect immediately. The music player keeps its current track and playback state.
+**Settings → Sound** is available from the title screen and the game menu. All five sliders start at 100% and last for the current session, including a return to the title screen. Changes take effect during dragging.
+
+| Control | What it adjusts |
+| --- | --- |
+| Total Volume | Final output after peak limiting. Muting keeps the other four settings and playback positions intact. |
+| Effects | Item pickup, placement, sales, structure placement and nearby workstation typing. |
+| UI | Menu clicks, floor changes, recap page turns and office moves. Clicks reuse the placement recording at a higher pitch and reduced level. |
+| Music | The personal playlist in My Songs. |
+| Ambiance | Office and nature loops blended by zoom, plus passing traffic. |
 
 ### Office audio
 
-The office prototype plays the full soundtrack in decade order, day then night, looping from the 2020s back to the 1980s. The bottom-left player shows the track title, progress, animated bars and previous, play/pause and next buttons. After five seconds of playback, Previous restarts the current song. At five seconds or earlier it goes back one track. Both actions preserve the pause state. Collapse the player to a music-note button without changing playback. Pausing music leaves effects active.
+The office shuffles the My Songs playlist at session start and cycles through it. A single song loops. The bottom-left player shows the track title, progress, animated bars and previous, play/pause and next buttons. After five seconds of playback, Previous restarts the current song. At five seconds or earlier it goes back one track. Both actions preserve the pause state. Collapse the player to a music-note button without changing playback. Pausing music leaves effects active.
 
-Give new assets and player actions appropriate sound feedback as they are added. Standard build items inherit the placement cues. Selecting an item for placement or picking it up plays one pickup cue. A successful drop plays a distinct cue once, even for a group. Hovering, dragging between cells, failed or cancelled drops, undo and redo are silent. The prototype uses the first small or large placement variation for pickup and the second for drop.
+Give new assets and player actions appropriate sound feedback as they are added. Standard build items inherit the placement cues. Selecting an item for placement or picking it up plays one pickup cue. A successful drop plays a distinct cue once, even for a group. Hovering, dragging between cells, failed or cancelled drops, undo and redo are silent. Pickup uses Item Swing and landing uses Item Place.
 
 For new interactions, reuse an effect from the [audio library](../Assets/Offices/Resources/GameAudioLibrary.asset) through `OfficeAudio.PlayEffect` when the action occurs. After adding audio to `Assets/GameAssets`, run **Tools → My Manga Publisher → Refresh Audio Library** and check the action in Play mode with music both playing and paused.
 

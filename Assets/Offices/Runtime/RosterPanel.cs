@@ -318,11 +318,13 @@ namespace MyMangaPublisher.Offices
                 var hire = Dir(x+18,508,284,53);
                 skin.Primary(hire,Hot(hire));
                 skin.Text(hire,$"Hire     {Cash(e.WeeklyBenchmarkCents(game.Settings))} per week",17*S,skin.AccentText);
-                if (!RosterClick(hire)) continue;
+                if (!Click(hire)) continue;
+                GUI.FocusControl(null);
                 game.ChooseOpeningEditor(e);
-                office.SyncStations();
-                // Go straight to the paused office. Roster will open on this hire.
-                ToggleRoster(playSound: false);
+                bool showPitch=game.Year?.UnreadPitches>0;
+                ToggleRoster(playSound: !showPitch);
+                if (showPitch) TogglePublishing();
+                else office.SyncStations();
                 return;
             }
         }
@@ -430,7 +432,7 @@ namespace MyMangaPublisher.Offices
                 if (!string.IsNullOrEmpty(employee.employer))
                     position = office.World.Publishers[Guid.Parse(employee.employer)].name;
                 string capacity = employee.role == Role.Editor ? $"     Penalty-free slots {employee.PenaltyFreeSlots}" : "";
-                string mood=employee.workplace==null ? "" :
+                string mood=employee.paidLeave ? $"    Paid leave    {LeaveDuration(employee)}" : employee.workplace==null ? "" :
                     $"    Mood {employee.mood:0.#}    Target {employee.targetMood:0.#}    Productivity {employee.Productivity:P0}";
                 Line(432,298,584,$"{position}    Level {employee.level}{mood}{capacity}",15,true);
                 for (int i = 0; i < employee.skills.Length; i++)

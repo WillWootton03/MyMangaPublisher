@@ -5,11 +5,46 @@ using System.Collections.Generic;
 namespace MyMangaPublisher.Gameplay
 {
     [Serializable]
+    public sealed class TitleSales
+    {
+        public string title;
+        public long copies, revenue;
+    }
+
+    [Serializable]
     public sealed class Period
     {
         public int week, fans;
+        public bool hasDetails;
+        public long startCash, debt, seriesChange, publisherChange, marketCopies;
+        public long CashChange => cash-startCash;
+        public long Expenses => wages+installments+rent;
+        public string chapterTitle, arcTitle;
+        public int chapterNumber, chapterQuality, arcNumber;
+        public double arcQuality;
+
+        internal void IncludeChapter(string id,int number,int quality)
+        {
+            if (!string.IsNullOrEmpty(id) && (string.IsNullOrEmpty(chapterTitle) || quality>chapterQuality))
+                (chapterTitle,chapterNumber,chapterQuality)=(id,number,quality);
+        }
+
+        internal void IncludeArc(string id,int number,double quality)
+        {
+            if (!string.IsNullOrEmpty(id) && (string.IsNullOrEmpty(arcTitle) || quality>arcQuality))
+                (arcTitle,arcNumber,arcQuality)=(id,number,quality);
+        }
+
+        public List<TitleSales> byTitle;
+        public List<string> notes;
+        public double MarketPercent => marketCopies==0 ? 0 : 100d*copies/marketCopies;
         public long cash, copies, sales, wages, installments, rent, other, payments;
-        public long Profit => sales-wages-installments-rent;
+        internal void AddNotice(string message)
+        {
+            notes ??= new List<string>();
+            notes.Insert(0,message);
+        }
+        public long Profit => sales-Expenses;
     }
 
     [Serializable]
@@ -146,13 +181,48 @@ namespace MyMangaPublisher.Gameplay
             }
         }
 
+        // Staff who finish recovery at this close cannot work or scout until the next week.
+        readonly List<Employee> returning = new();
+
+        void SettleEmployee(Employee e)
+        {
+            if (e.paidLeave)
+            {
+                e.stress=Math.Max(0,e.stress-Employee.LeaveRecovery);
+                if (e.stress<=Employee.ReturnStress) returning.Add(e);
+                return;
+            }
+            if (Data.checkStations && e.stress<100)
+                e.SettleWorkplace(game.Publishing.Assigned(e)>e.PenaltyFreeSlots);
+            if (e.stress<100) return;
+            e.stress=100;
+            e.paidLeave=true;
+            game.PlayerStaffVersion++;
+            game.Relations.Change(e,game.Player,-5);
+            int paused=game.Publishing.Assigned(e);
+            string notice=$"{e.name} started four weeks of paid leave.";
+            if (paused>0) notice+=paused==1 ? " One title paused." : $" {paused} titles paused.";
+            Log(notice);
+            Data.notice ??= notice;
+        }
+
+        void ReturnStaff()
+        {
+            foreach (var e in returning)
+            {
+                e.paidLeave=false;
+                game.PlayerStaffVersion++;
+                Log($"{e.name} returned from paid leave.");
+            }
+            returning.Clear();
+        }
+
         void PayStaffAndRent()
         {
             foreach (var e in game.Employees.Values)
             {
                 if (string.IsNullOrEmpty(e.employer)) continue;
-                if (Data.checkStations && e.employer==game.Player.id)
-                    e.SettleWorkplace(game.Publishing.Assigned(e)>e.PenaltyFreeSlots);
+                if (e.employer==game.Player.id) SettleEmployee(e);
                 if (e.moodRestores>0 && Week>=e.moodRestores) e.moodRestores=0;
                 if (e.salaryLevel<e.level && e.employer==game.Player.id)
                 {
@@ -161,7 +231,7 @@ namespace MyMangaPublisher.Gameplay
                     if (ask>e.salaryCents)
                     {
                         e.raiseRequest=ask;
-                        Log(e.name+" requested a raise. Review Staff.");
+                        Log(e.name+"    •    Raise requested    •    Staff");
                     }
                 }
                 long wage=e.salaryCents;
@@ -178,6 +248,54 @@ namespace MyMangaPublisher.Gameplay
             }
         }
 
+        Period cachedYear;
+        int cachedYearIndex=-1;
+
+        // A year uses flows summed over its months and balances from the last close.
+        public Period YearReport(int yearIndex)
+        {
+            if (yearIndex<0 || yearIndex>=(Data.reports.Count+11)/12) throw new ArgumentOutOfRangeException(nameof(yearIndex));
+            if (cachedYearIndex==yearIndex && cachedYear!=null) return cachedYear;
+            var rows=Data.reports.Skip(yearIndex*12).Take(12).ToArray();
+            var last=rows.Last();
+            var result=new Period {hasDetails=rows.All(m=>m.hasDetails),week=last.week, fans=last.fans, cash=last.cash, debt=last.debt,
+                startCash=rows[0].startCash, notes=new List<string>()};
+            var sold=new Dictionary<string,TitleSales>();
+            foreach (var row in rows)
+            {
+                result.sales+=row.sales;
+                result.copies+=row.copies;
+                result.wages+=row.wages;
+                result.installments+=row.installments;
+                result.rent+=row.rent;
+                result.other+=row.other;
+                result.payments+=row.payments;
+                result.seriesChange+=row.seriesChange;
+                result.publisherChange+=row.publisherChange;
+                result.marketCopies+=row.marketCopies;
+                result.IncludeChapter(row.chapterTitle,row.chapterNumber,row.chapterQuality);
+                result.IncludeArc(row.arcTitle,row.arcNumber,row.arcQuality);
+                if (row.byTitle!=null)
+                    foreach (var item in row.byTitle) Accumulate(sold,item.title,item.copies,item.revenue);
+            }
+            for (int i=rows.Length-1;i>=0;i--)
+                if (rows[i].notes!=null) result.notes.AddRange(rows[i].notes);
+            result.byTitle=RankTitles(sold);
+            cachedYearIndex=yearIndex;
+            cachedYear=result;
+            return result;
+        }
+
+        static void Accumulate(Dictionary<string,TitleSales> sold,string title,long copies,long revenue)
+        {
+            if (!sold.TryGetValue(title,out var row)) sold.Add(title,row=new TitleSales {title=title});
+            row.copies+=copies;
+            row.revenue+=revenue;
+        }
+
+        static List<TitleSales> RankTitles(Dictionary<string,TitleSales> sold) =>
+            sold.Values.OrderByDescending(item=>item.copies).ThenBy(item=>item.title,StringComparer.Ordinal).ToList();
+
         void Report()
         {
             foreach (var b in Data.books)
@@ -191,11 +309,20 @@ namespace MyMangaPublisher.Gameplay
                 b.annualProfit+=report.Profit;
                 b.annualRevenue+=report.sales;
                 b.last=report;
-                if (p.IsPlayer) Data.reports.Add(report);
+                if (p.IsPlayer)
+                {
+                    report.hasDetails=true;
+                    report.debt=Data.loans.Sum(loan=>loan.principal);
+                    report.publisherChange=p.fans-(Data.reports.Count>0 ? Data.reports[^1].fans : p.lastYearFans);
+                    // Cash includes loans, purchases and gifts that never enter operating profit.
+                    if (Data.reports.Count>0) report.startCash=Data.reports[^1].cash;
+                    cachedYear=null;
+                    Data.reports.Add(report);
+                }
                 b.current=new Period();
                 if (Week%48==0) p.lastYearFans=p.fans;
             }
-            Log($"Month {Week/4} closed. Operating profit {Player.last.Profit/100m:C2}.");
+            Log($"Month {Week/4} closed.",false);
         }
 
         void CheckCash()

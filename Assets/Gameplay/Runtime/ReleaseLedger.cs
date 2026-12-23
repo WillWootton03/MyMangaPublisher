@@ -27,6 +27,7 @@ namespace MyMangaPublisher.Gameplay
     {
         public string title;
         public int copies;
+        public long revenue;
     }
 
     public sealed partial class FirstYear
@@ -125,7 +126,13 @@ namespace MyMangaPublisher.Gameplay
             book.current.copies+=sold;
             book.byGenre[(int)t.genre]+=sold;
             book.weekly[(t.lastReleaseWeek-1)%12]+=sold;
-            Data.month.Add(new ReleaseEntry {title=t.id,copies=sold});
+            Data.month.Add(new ReleaseEntry {title=t.id,copies=sold,revenue=cash});
+            if (p.IsPlayer)
+            {
+                book.current.IncludeChapter(t.id,t.scores.Count,q);
+                if (t.cycle!=ReleaseCycle.OneShot && t.ChaptersInArc==t.Arc.length)
+                    book.current.IncludeArc(t.id,t.arcs.Count,t.ArcQuality);
+            }
             decimal conversion=.02m*q/80*(l.direct ? 1 : 1.15m)*difficulty*
                 (1+new PublisherSpecialty(game.Settings,p,t.genre).FanBonus);
             double loss=LossRate(a.tier,q,prior,t.ChaptersInArc>1 && t.cycle!=ReleaseCycle.OneShot);
@@ -151,6 +158,7 @@ namespace MyMangaPublisher.Gameplay
             }
             l.seriesFans+=l.lastGain-l.lastLoss;
             l.grossFans+=l.lastGain;
+            if (p.IsPlayer) book.current.seriesChange+=l.lastGain-l.lastLoss;
             a.fans+=Round(l.lastGain*Math.Min(.35,.05*(1+Band(t.Overall))));
             ConvertFans(t,book,eligible,ChapterRate[Band(q)]);
             if (t.ChaptersInArc==t.Arc.length && t.cycle!=ReleaseCycle.OneShot)
@@ -187,11 +195,16 @@ namespace MyMangaPublisher.Gameplay
             if (Data.month.Count==0) return;
             Data.month.Sort((x,y)=>y.copies.CompareTo(x.copies));
             int cutoff=Data.month[(Data.month.Count-1)/4].copies;
+            var sold=new Dictionary<string,TitleSales>();
             foreach (var r in Data.month)
             {
                 var t=titles[r.title];
+                // Count only this four-week month, including releases from companies that closed.
+                Player.current.marketCopies+=r.copies;
+                if (t.publisherId==game.Player.id) Accumulate(sold,t.id,r.copies,r.revenue);
                 if (r.copies>=cutoff && t.cycle==ReleaseCycle.OneShot) t.ledger.qualified=true;
             }
+            if (sold.Count>0) Player.current.byTitle=RankTitles(sold);
             Data.month.Clear();
         }
 

@@ -348,5 +348,5 @@ flowchart LR
 | Sales → Contracts | Current-year top ten by copies for rival bids. Monthly top quarter by individual release for sales-only one-shot eligibility. |
 | Sales → Mangaka | Copies sold in the decade pick the Legends |
 | Sales → Manga | Pass the committed result to the title’s annual statistics once. |
-| Sales → Calendar | Income, trailing market share and the player’s top five best-selling titles this month. |
+| Sales → Calendar | Four-week market share, copies and revenue by title. Combine months before ranking annual bestsellers. |
 | Calendar → Game Modes | Use the closed share once for Dominate. Empty markets grant no progress. |

@@ -374,7 +374,7 @@ classDiagram
 | `WorkstationId`, `NeedType` | [Offices](Offices.md) | The desk GUID identifies the assigned station. Offices also supplies office-wide shortage types. Rival editors skip facility checks. |
 | `PublisherResearch` | [Research](Research.md) | Recruitment level and two independent filter unlocks |
 | `RelationLookup` | [Relationships](Relationships.md) | Counteroffer eligibility, post-refusal score and collaboration XP |
-| `EditorVacancyService` | [Editors](Editors.md) | Reassign work when a player editor leaves or starts mandatory leave |
+| `EditorVacancyService` | [Editors](Editors.md) | Reassign work after a permanent departure only |
 
 All IDs are `Guid` (`System.Guid`). Role data (`Editor`, marketer and researcher work) links back to the `Employee` by `Id`. Editors' trait list lives in Editors; the six traits here are the shared ones.
 
@@ -399,7 +399,7 @@ All IDs are `Guid` (`System.Guid`). Role data (`Editor`, marketer and researcher
 | `CandidatePool.MonthlyReplacement()` | Replace anyone unemployed 12 months in a row with a new candidate in the same role |
 | `RelationLookup.CanCounterPoach()` | Employee–publisher relation above 50 permits a counteroffer. Otherwise the employee leaves automatically on accepting a rival offer. |
 | `Dismiss()` | Free, at any time |
-| `Leave()` / `StartBurnoutLeave()` | Notify [Teams](../Teams.md#senior-editor-availability) of a lead’s absence or exit first, even with no assigned titles. For lost coverage, call `EditorVacancyService.OnEditorUnavailable()` once. Send affected titles for [manual or delegated reassignment](../Editors.md#editor-unavailable). Paid leave keeps employment and pay. Permanent exits remove wages. |
+| `Leave()` / `StartBurnoutLeave()` | Notify [Teams](../Teams.md#senior-editor-availability) of a lead’s absence or exit first, even with no assigned titles. For a permanent departure, call `EditorVacancyService.OnEditorUnavailable()` once. Send affected titles for [manual or delegated reassignment](../Editors.md#editor-unavailable). Paid leave keeps employment, pay and title assignments. Pause work for four weeks without hiring a substitute. Permanent exits remove wages. |
 
 #### Pay and workplace effects
 

@@ -55,7 +55,7 @@ namespace MyMangaPublisher.Offices
             if (DirButton(AddFilterButton,count==0 ? "Add filters" : $"Add filters ({count})"))
             {
                 if (search.AddFilter()) changed=true;
-                showingFilters=true;
+                showingFilters=hover.Show(AddFilterButton,SummaryBounds,clicked:true);
             }
             if (changed) FilterRoster();
         }
@@ -70,10 +70,10 @@ namespace MyMangaPublisher.Offices
         bool HandleFilterSummary()
         {
             var e=Event.current;
-            if (directoryMenu!=DirectoryMenu.None) { showingFilters=false; return false; }
+            if (directoryMenu!=DirectoryMenu.None) { hover.Reset(); showingFilters=false; return false; }
             if (e.type!=EventType.Repaint && !e.isMouse) return false;
-            if (Hot(AddFilterButton)) showingFilters=true;
-            else if (!Hot(SummaryBounds)) showingFilters=false;
+            hover.Begin(search);
+            showingFilters=hover.Show(AddFilterButton,SummaryBounds);
             if (!showingFilters || !Hot(SummaryBounds) || e.type!=EventType.MouseDown) return false;
             if (e.button==0)
             {
@@ -159,6 +159,7 @@ namespace MyMangaPublisher.Offices
 
         public bool DismissRosterDropdown()
         {
+            hover.Reset();
             showingFilters=false;
             if (directoryMenu == DirectoryMenu.None) return false;
             directoryMenu = DirectoryMenu.None;

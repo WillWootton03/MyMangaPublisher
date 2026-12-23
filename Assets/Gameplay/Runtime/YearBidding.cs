@@ -112,7 +112,7 @@ namespace MyMangaPublisher.Gameplay
                     if (!NeedsResearch(o))
                     {
                         if (Valid(b)) Activate(o,b);
-                        else Log("Restore the reserved editor’s workstation to start "+o.name);
+                        else if (!Staff(b.editor).paidLeave) Log("Restore the reserved editor’s workstation to start "+o.name);
                     }
                     else if (Week>=o.accepted+3 || Week>=o.accepted+1 && (!Known(o.topic) || !Known(o.second)))
                     {

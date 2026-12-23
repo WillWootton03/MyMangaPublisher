@@ -14,6 +14,8 @@ See the [system overview](00%20Overview.md) for dependencies.
 
 ## Phase 3 opening test
 
+**Phase 3A–3C.** Check [four paid recovery weeks](Employees.md#stress), [monthly mangaka requests](Events.md#monthly-break-requests) and the [recap](Calendar%20and%20Simulation.md#reports). An editor at 100 stress stays assigned and recovers through 80, 60, 40 and 20. No substitutes or repeat requests. Four missed weekly releases leave the next chapter with 60% of its ordinary sales and no separate quality penalty. Verify pending decisions on reload, then compare the recap with Finance and Reports. The live 48-week playthrough is the next verification step.
+
 **Skills and rooms in Unity.** See [Skills](Changelogs/Skills.md) for the seven Editing skills, exact contract requests, credited Research XP, manual walls and [room mood based on the occupied office tier](Offices.md#shared-room-mood). In **Build → Rooms**, mark an Office, Research room, Kitchen or Bathroom for free. Use **Tools → Wall** for a line or rectangle at $20 per new edge. Extend a matching room by a tile or Shift-click to fill. Try Delete, Ctrl-click or Y then click to clear the zone. Inspect the room’s needs and productivity in the upper left. See [Build controls](Offices.md#building).
 
 Open **OfficeGrid** and enter Play mode. Choose **New Game → Tutorial**, name the company and set 10–200 rival publishers. Tutorial uses Normal difficulty, a dynamic roster, Shonen as the main genre and Kodomo as the secondary. **Continue** opens the most recently saved valid studio. **Load Game** lets you pick a manual save or a monthly autosave. Campaign and Sandbox remain unavailable.

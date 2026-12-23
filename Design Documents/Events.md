@@ -12,7 +12,7 @@ Roll independently before each usable tick for running player manga, including o
 
 ### Monthly break requests
 
-**7A · testing.** At the [monthly close](Calendar%20and%20Simulation.md#work-by-system), after week four settles, use the current stress of each player mangaka working on an active series. Check each person once. Use only the highest threshold reached, including for fractional stress. Crossing a threshold during a work step or earlier week generates no prompt.
+**7A · testing.** At the [monthly close](Calendar%20and%20Simulation.md#work-by-system), after week four settles, use the current stress of each player mangaka working on an active series. Check each person once. Skip optional requests for one-shots, paused series, weeks without work and editors starting or serving paid leave. Keep mandatory burnout automatic. Save pending decisions with the monthly autosave and resolve each before returning to the recap. Use only the highest threshold reached, including for fractional stress. Crossing a threshold during a work step or earlier week generates no prompt.
 
 | Stress at month end | Chance of a break request |
 | --- | ---: |

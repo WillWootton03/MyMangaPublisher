@@ -219,6 +219,7 @@ namespace MyMangaPublisher.Offices
             // Reload the office scene so placed objects, history, roster and subscriptions all
             // have exactly the same lifetime. Carry the sound preferences across.
             var sound=Sound;
+            int total=sound?.GetVolume(AudioChannel.Total) ?? 100;
             int effects=sound?.GetVolume(AudioChannel.Effects) ?? 100;
             int ui=sound?.GetVolume(AudioChannel.UI) ?? 100;
             int music=sound?.GetVolume(AudioChannel.Music) ?? 100;
@@ -236,6 +237,7 @@ namespace MyMangaPublisher.Offices
             {
                 var next=FindAnyObjectByType<OfficeGridPreview>();
                 if (next==null || next.Sound==null) return;
+                next.Sound.SetVolume(AudioChannel.Total,total);
                 next.Sound.SetVolume(AudioChannel.Effects,effects);
                 next.Sound.SetVolume(AudioChannel.UI,ui);
                 next.Sound.SetVolume(AudioChannel.Music,music);
@@ -571,7 +573,9 @@ namespace MyMangaPublisher.Offices
             if (World==null) return;
             if (World.Year!=null)
             {
+                int before=World.Year.UnreadPitches;
                 World.Year.CloseWeek(week);
+                if (World.Year.UnreadPitches>before) Sound?.PlayInboxChime();
                 if (World.Publishing.Pending!=null || World.Year.DecisionRequired ||
                     World.Year.Player.negative==1 || !string.IsNullOrEmpty(World.Year.Data.notice) || week==48) Clock.Pause();
                 return;

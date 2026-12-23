@@ -26,6 +26,8 @@ namespace MyMangaPublisher.Gameplay
         public int openingFans;
         public List<WeeklyMovement> recent = new();
         public int week, random, recruitment, knownTopics, knownGenres;
+        // Count deliveries since opening the inbox, even if an invitation expires before then.
+        public int unreadPitches;
         public bool twoYearLoans, fiveYearLoans;
         public bool chapterDeals, selfPublishing, secondTopics, salary, arcs, whole, bankrupt;
         public string project, notice;
@@ -38,6 +40,7 @@ namespace MyMangaPublisher.Gameplay
         public List<Period> reports = new();
         public List<string> history = new();
         public List<string> previousArtists = new();
+        public List<string> breakRequests = new();
         public List<ReleaseEntry> month = new();
     }
 
@@ -62,10 +65,12 @@ namespace MyMangaPublisher.Gameplay
         public IReadOnlyDictionary<string,Opportunity> OpportunitiesById => opportunities;
         public YearSnapshot Data { get; private set; } = new();
         public int Week => Data.week;
-        public bool DecisionRequired => Data.bankrupt || opportunities.Values.Any(o=>o.renewal && !o.contest);
+        public int UnreadPitches => Data.unreadPitches;
+        public void ReadInbox() => Data.unreadPitches=0;
+        public bool DecisionRequired => Data.bankrupt || Data.breakRequests.Count>0 || opportunities.Values.Any(o=>o.renewal && !o.contest);
         public CompanyLedger Player => books[game.Player.id];
         public int Reserved(Employee e) => reservations.TryGetValue(e.id,out int n) ? n : 0;
-        public int Free(Employee e) => Math.Max(0,e.Slots-Reserved(e)-game.Publishing.Assigned(e)-game.Rivals.Assigned(e));
+        public int Free(Employee e) => e.paidLeave ? 0 : Math.Max(0,e.Slots-Reserved(e)-game.Publishing.Assigned(e)-game.Rivals.Assigned(e));
         public double PitchChance(Employee e) => CanWork(e) ? (double)Free(e)/e.Slots : 0;
         public Employee Staff(string id) => game.Employees[Guid.Parse(id)];
         public Mangaka Author(string id) => game.Mangaka[Guid.Parse(id)];
@@ -104,6 +109,7 @@ namespace MyMangaPublisher.Gameplay
                 AddBook(p);
                 if (!p.IsPlayer) OpeningTitles(p);
             }
+            Player.current.startCash=game.Player.cashCents;
             Data.loans.Add(new Loan { principal=game.Player.loanCents, original=game.Player.loanCents, remaining=120, family=true });
         }
 
@@ -117,9 +123,14 @@ namespace MyMangaPublisher.Gameplay
         {
             if (data==null || data.week!=game.Publishing.LastWeek || data.week!=game.Rivals.LastWeek)
                 throw new ArgumentException("Incomplete year or mismatched calendar.");
+            data.breakRequests ??= new List<string>();
             Data=data;
             rng=new GameRandom(data.random);
             foreach (var b in data.books) books.Add(b.publisher,b);
+            // JsonUtility restores shared references as copies. Keep one canonical player report.
+            if (data.reports.Count==0 && Player.current.startCash==0)
+                Player.current.startCash=game.PlayerRules.Loan*100L;
+            if (data.reports.Count>0) Player.last=data.reports[^1];
             foreach (var t in game.Publishing.Catalog.Concat(game.Rivals.Catalog)) titles.Add(t.id,t);
             foreach (var row in Data.inbox)
             {
@@ -128,8 +139,14 @@ namespace MyMangaPublisher.Gameplay
                 foreach (var bid in row.bids)
                 {
                     if (bid.reserved) Reserve(bid.editor,1);
-                    if (refreshDrafts && bid.player && !row.signed && !row.pending && !bid.submitted &&
-                        !row.salaryCovered && !row.conclusion)
+                    if (!bid.player || row.signed || row.pending || bid.submitted || row.salaryCovered || row.conclusion)
+                        continue;
+                    if (!refreshDrafts)
+                    {
+                        RoundPlayerRequest(bid);
+                        if (bid.attempts==0) bid.price=bid.ask;
+                    }
+                    else
                     {
                         var price=bid.price;
                         var length=bid.length;
@@ -142,8 +159,9 @@ namespace MyMangaPublisher.Gameplay
                 if (string.IsNullOrEmpty(d.title)) game.Market.SetAvailable(Author(d.artist),false);
         }
 
-        void Log(string message)
+        void Log(string message,bool recap=true)
         {
+            if (recap) Player.current.AddNotice(message);
             Data.history.Insert(0,$"W{Week}   {message}");
             if (Data.history.Count>80) Data.history.RemoveAt(80);
         }
@@ -172,14 +190,17 @@ namespace MyMangaPublisher.Gameplay
             if (week%4==0)
             {
                 RankReleases();
+                CheckBreakRequests();
                 Turnover();
                 MonthlyPitches();
                 Inactivity();
                 PayLoans();
-                Report();
             }
+            ReturnStaff();
+            if (week%4==0) Report();
             InviteQualified();
             CheckCash();
+            if (Data.bankrupt) Data.breakRequests.Clear();
             var period=week%4==0 ? Player.last : Player.current;
             if (Data.recent.Count>=3) Data.recent.RemoveAt(0);
             Data.recent.Add(new WeeklyMovement {
@@ -237,7 +258,7 @@ namespace MyMangaPublisher.Gameplay
 
         public bool Dismiss(Employee e)
         {
-            if (e.employer!=game.Player.id || !game.Employees.TryGetValue(e.Id,out var current) || e!=current) return false;
+            if (e.paidLeave || e.employer!=game.Player.id || !game.Employees.TryGetValue(e.Id,out var current) || e!=current) return false;
             if (e.role==Role.Editor)
             {
                 foreach (var o in Data.inbox.Where(o=>o.PlayerBid?.editor==e.id).ToArray())
@@ -285,14 +306,14 @@ namespace MyMangaPublisher.Gameplay
 
         public bool Transfer(Employee e,string team)
         {
-            if (e.employer!=game.Player.id || e.role!=Role.Editor || !Data.teams.Contains(team)) return false;
+            if (e.paidLeave || e.employer!=game.Player.id || e.role!=Role.Editor || !Data.teams.Contains(team)) return false;
             e.team=team;
             return true;
         }
 
         public bool Seat(Employee e,string station,IEnumerable<string> compatible)
         {
-            if (e.employer!=game.Player.id || (!string.IsNullOrEmpty(station) &&
+            if (e.paidLeave || e.employer!=game.Player.id || (!string.IsNullOrEmpty(station) &&
                 (!compatible.Contains(station) || game.Employees.Values.Any(other=>other!=e && other.station==station)))) return false;
             e.station=station;
             return true;
@@ -300,7 +321,7 @@ namespace MyMangaPublisher.Gameplay
 
         public bool DecideRaise(Employee e,bool accept)
         {
-            if (e.employer!=game.Player.id || e.raiseRequest<=0) return false;
+            if (e.paidLeave || e.employer!=game.Player.id || e.raiseRequest<=0) return false;
             long amount=e.raiseRequest;
             e.raiseRequest=0;
             if (accept) e.salaryCents=amount;

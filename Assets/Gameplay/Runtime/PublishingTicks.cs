@@ -43,7 +43,7 @@ namespace MyMangaPublisher.Gameplay
                 {
                     if (week<t.startWeek) continue;
                     t.activePace=t.pace;
-                    t.budget=t.vacant || game.Year!=null && !game.Year.CanWork(Editor(t)) ? 0 : Editor(t).WeeklyTicks;
+                    t.budget=t.vacant || t.approvedBreak || game.Year!=null && !game.Year.CanWork(Editor(t)) ? 0 : Editor(t).WeeklyTicks;
                     t.ticksUsed=0;
                     t.lastContribution=0;
                     t.hitBurnout=false;
@@ -58,7 +58,7 @@ namespace MyMangaPublisher.Gameplay
                 foreach (var t in active)
                 {
                     // Finished titles no longer roll events or consume random numbers this week.
-                    if (week<t.startWeek || CurrentTick>t.budget || t.burnout || t.interruptedWeeks>0) continue;
+                    if (week<t.startWeek || CurrentTick>t.budget || t.PausedForRecovery) continue;
                     var editor=Editor(t);
                     if (t.activePace!=WorkPace.Break && EventsThisWeek<EventLimit &&
                         EventPercent>0 && game.Random.Next(100)<EventPercent)
@@ -108,9 +108,14 @@ namespace MyMangaPublisher.Gameplay
             }
         }
 
+        public static int IncreasedRiskBucket(int roll) =>
+            roll<100 ? 20+roll/4 : roll<120 ? 0 : roll<135 ? 45 : 60;
+
         void RollSeriesEvent(MangaTitle t, Employee editor, int week)
         {
-            int roll=game.Random.Next(75);
+            // Map 150 buckets to a 2/3 illness share during the four refusal weeks.
+            // Keep the usual 15:7:3 durations and 20:15:15 non-illness proportions.
+            int roll=week<=t.illnessRiskThrough ? IncreasedRiskBucket(game.Random.Next(150)) : game.Random.Next(75);
             if (roll>=45)
             {
                 EditorEvent(t,editor,week,roll<60);
@@ -145,7 +150,7 @@ namespace MyMangaPublisher.Gameplay
             // Use stable title order. An assigned editor gets only one independent roll.
             foreach (var t in active)
             {
-                if (t.vacant || week<t.startWeek || t.activePace==WorkPace.Break || t.burnout || t.interruptedWeeks>0) continue;
+                if (t.vacant || t.budget==0 || week<t.startWeek || t.activePace==WorkPace.Break || t.PausedForRecovery) continue;
                 var editor=Editor(t);
                 if (!checkedEditors.Add(editor) || game.Random.Next(200)!=0) continue;
                 EditorEvent(t,editor,week+1,game.Random.Next(2)==0);

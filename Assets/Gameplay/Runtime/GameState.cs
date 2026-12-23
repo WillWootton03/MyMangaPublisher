@@ -108,6 +108,7 @@ namespace MyMangaPublisher.Gameplay
                 Market.RefreshEditor(employee);
             }
             AwaitingEditor = false;
+            Year?.OpeningPitch(candidate);
         }
 
         internal void Employ(Employee employee, Publisher company)
@@ -129,7 +130,7 @@ namespace MyMangaPublisher.Gameplay
         // Ending a title frees a slot. Only an actual departure returns an editor to the market.
         public bool ReleaseEditor(Employee editor)
         {
-            if (editor==null || editor.role!=Role.Editor || string.IsNullOrEmpty(editor.employer) ||
+            if (editor==null || editor.paidLeave || editor.role!=Role.Editor || string.IsNullOrEmpty(editor.employer) ||
                 !employees.TryGetValue(editor.Id,out var record) || record!=editor ||
                 (Year?.Reserved(editor) ?? 0)>0 || Publishing.Assigned(editor)>0 || Rivals.HasAssignments(editor)) return false;
             foreach (var title in Publishing.Active)

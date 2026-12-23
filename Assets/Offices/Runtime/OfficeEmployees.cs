@@ -50,6 +50,8 @@ namespace MyMangaPublisher.Offices
 
         void SyncEmployees(List<Employee> employees)
         {
+            // Keep the desk reservation in SyncStations, but skip the commute and model during leave.
+            employees.RemoveAll(e => e.paidLeave);
             staffVersion = World.PlayerStaffVersion;
             if (employees.Count == 0 && staffModels.Count == 0) return;
             if (employeeModels == null) employeeModels = Resources.Load<EmployeeModelLibrary>("EmployeeModels");

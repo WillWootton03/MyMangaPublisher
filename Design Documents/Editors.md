@@ -207,7 +207,9 @@ Example: an editor with two normal slots, Workaholic and five titles has two unp
 
 **Lost workstation.** If a move or remodel leaves an employed editor [without a station](Offices.md#workstation-assignments), keep the editor assigned and pause affected manga. Preserve progress and use the production rules below. Restore the station or assign a suitable one. Skip vacancy and auto-hiring actions for this cause alone.
 
-When an editor retires, resigns, is dismissed, leaves for another publisher or starts [mandatory burnout leave](Employees.md#stress), identify the affected team before removing membership. If the editor is its lead, apply the [senior editor availability rules](Teams.md#senior-editor-availability) first. Then check [assignment and hiring permissions](Teams.md#delegation). An absent lead cannot reassign their own titles.
+**Paid leave.** On [mandatory burnout leave](Employees.md#stress), keep the editor and all assigned titles together. Suspend work, scouting and XP for four recovery weeks. The player cannot select a substitute. No vacancy opens. The editor resumes after recovery, provided the workstation is accessible. Regular deadline checks and late sales rules still apply.
+
+When an editor retires, resigns, is dismissed or leaves for another publisher, identify the affected team before removing membership. If the editor is its lead, apply the [senior editor availability rules](Teams.md#senior-editor-availability) first. Then check [assignment and hiring permissions](Teams.md#delegation). An absent lead cannot reassign their own titles.
 
 **Manual assignment.** Pause the game and show one notice naming the editor, explaining what happened and listing affected manga. For example, “Aiko Tanaka has retired. River Lights needs a new editor.” Let the player assign replacements directly from the notice. Refresh open slots after each assignment and link to [hiring](Employees.md#job-postings) if needed. Closing the notice lets time advance while vacancies remain.
 
@@ -216,7 +218,7 @@ When an editor retires, resigns, is dismissed, leaves for another publisher or s
 - **Auto-hiring on for this team.** Automatically recruit and assign a replacement for uncovered work using normal hiring rules. Recheck outstanding vacancies before hiring so the team avoids duplicate hires.
 - **Auto-hiring off for this team.** Send a nonblocking message naming the unavailable editor and affected manga. Include actions to reassign or hire. Send the same message if recruitment fails.
 
-**Production.** Keep uncovered titles Ongoing and preserve chapter and arc progress. A substitute or the returning editor can restore coverage. Resume once all causes of the pause clear. Shift release by the time missed and follow the [postponement payment rules](Contracts.md#weekly-installments). The [paused manga indicator](Manga.md#paused-manga-indicator) applies during automatic hiring too.
+**Production.** Keep uncovered titles Ongoing and preserve chapter and arc progress. For a permanent vacancy assign a replacement. For paid leave wait for the original editor. Resume once all causes of the pause clear. Shift release by the time missed and follow the [postponement payment rules](Contracts.md#weekly-installments). The [paused manga indicator](Manga.md#paused-manga-indicator) applies during automatic hiring too.
 
 ## Traits
 

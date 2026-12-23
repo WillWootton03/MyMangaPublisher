@@ -9,7 +9,7 @@ Finances tracks every publisher's cash each week.
 **Money in and out.**
 - **In:** chapter sales, two one-time gifts (after the first one-shot and after paying off the starting loan), item resale and loans.
 - **Out:** wages, mangaka installments, rent, marketing, research, construction, furniture, job postings and loan payments.
-- **Monthly report:** each month closes after loan payments. The report shows **operating profit**: sales − wages − mangaka installments − rent − marketing.
+- **Monthly report:** each month closes after loan payments. Show **operating profit** and expenses only on **Total Change** hover in both monthly and yearly recaps. Calculate profit as sales − wages − mangaka installments − rent − marketing.
 
 **Lifelines.** Only the player can use these.
 

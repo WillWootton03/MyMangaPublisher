@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using MyMangaPublisher.Gameplay;
 using static MyMangaPublisher.Offices.BuildMenuSkin;
@@ -7,21 +9,27 @@ namespace MyMangaPublisher.Offices
 {
     internal sealed partial class BuildMenu
     {
-        // Project keys are shared with FirstYear. Tier is the ring, angle is the branch.
-        sealed class ResearchNode
+        const float HubRadius=32, NodeRadius=16, TierSpacing=44;
+        const float WheelWidth=569, WheelHeight=572;
+        static float ResearchFit => Mathf.Min(1,(Mathf.Min(WheelWidth,WheelHeight)-4)/(2*Wheel.Extent));
+        static float MaxWheelZoom => Mathf.Max(2.5f,Mathf.Ceil(4/ResearchFit)/4);
+
+        // Project keys are shared with FirstYear.
+        internal sealed class ResearchNode
         {
             public readonly string track;
             public readonly int tier;
             public readonly Icon glyph;
             public readonly Vector2 position;
+            readonly int first;
 
-            public ResearchNode(string name,int level,float angle,Icon icon)
+            public ResearchNode(string name,int level,Icon icon,Vector2 position=default,int firstTier=0)
             {
                 track=name;
                 tier=level;
                 glyph=icon;
-                float a=angle*Mathf.Deg2Rad;
-                position=new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(12+38*level);
+                this.position=position;
+                first=firstTier==0 ? level : firstTier;
             }
 
             public int Options => track switch { "Topics"=>StoryRules.Topics.Count, "Genres" or "Analysis"=>6, _=>1 };
@@ -48,9 +56,7 @@ namespace MyMangaPublisher.Offices
                 };
                 if (done) return tier;
                 if (track=="Analysis") return y.Analysis((ArcKind)option);
-                if (track is "Assistants" or "Talent network" or "Contract costs" or "Office equipment" or "Loan interest" or "Recruitment")
-                    return y.ResearchLevel(track);
-                return tier-1;
+                return Math.Max(first-1,y.ResearchLevel(track));
             }
 
             public bool Available(FirstYear y,int i) => Level(y,i)==tier-1 && y.ProjectCost(Key(i)).rp>0;
@@ -69,35 +75,130 @@ namespace MyMangaPublisher.Offices
                 "Recruitment"=>"Increase the number of applicants per listing.",
                 "Self-publish"=>"Sell standalone chapters.",
                 "Two-year bank loans" or "Five-year bank loans"=>"Unlock a longer repayment term in Finance.",
-                _=>"Unlock this contract type for future agreements."
+                "Per arc" or "Salary" or "Whole title"=>"Unlock this contract type for future agreements.",
+                _=>"Research "+track+"."
             };
         }
 
-        static readonly ResearchNode[] WheelNodes=CreateWheel();
-        static ResearchNode[] CreateWheel()
+        // A branch can repeat an upgrade over a range, or have a different project per tier.
+        // Keep each category together. The tier labels sit between the first two branches.
+        internal sealed class ResearchBranch
         {
-            var nodes=new System.Collections.Generic.List<ResearchNode>();
-            void Branch(string track,int first,int last,float angle,Icon glyph)
+            public readonly string section;
+            public readonly Icon glyph;
+            public readonly int first;
+            public readonly string[] projects;
+            public int Last => first+projects.Length-1;
+
+            public ResearchBranch(string section,Icon glyph,int first,params string[] projects)
             {
-                for(int i=first;i<=last;i++) nodes.Add(new ResearchNode(track,i,angle,glyph));
+                if(first<1 || projects.Length==0) throw new ArgumentException("A branch needs a positive tier and at least one project.");
+                this.section=section;
+                this.glyph=glyph;
+                this.first=first;
+                this.projects=projects;
             }
-            Branch("Topics",1,1,-126,Icon.Nib);
-            Branch("Second topic",2,2,-126,Icon.Nib);
-            Branch("Genres",1,1,-54,Icon.View);
-            Branch("Analysis",1,3,-23,Icon.Roller);
-            Branch("Office equipment",2,5,19,Icon.Hammer);
-            Branch("Contract costs",1,5,61,Icon.Box);
-            Branch("Loan interest",1,5,106,Icon.Room);
-            Branch("Talent network",1,5,150,Icon.Chair);
-            Branch("Recruitment",2,4,166,Icon.Up);
-            Branch("Assistants",1,5,202,Icon.Move);
-            return nodes.ToArray();
+            public ResearchBranch(string section,Icon glyph,int first,int last,string project)
+                : this(section,glyph,first,Enumerable.Repeat(project,last-first+1).ToArray()) {}
         }
 
+        internal static readonly ResearchBranch[] ResearchBranches={
+            new("Genres & topics",Icon.Nib,1,"Topics","Second topic"),
+            new("Genres & topics",Icon.View,1,"Genres"),
+            new("Story arcs",Icon.Roller,1,3,"Analysis"),
+            new("Office",Icon.Hammer,2,5,"Office equipment"),
+            new("Business",Icon.Box,1,5,"Contract costs"),
+            new("Business",Icon.Room,1,5,"Loan interest"),
+            new("Staff",Icon.Chair,1,5,"Talent network"),
+            new("Staff",Icon.Up,2,4,"Recruitment"),
+            new("Production",Icon.Move,1,5,"Assistants")
+        };
+
+        // Calculate once from the catalog, never per GUI event. Angles are in radians.
+        internal sealed class ResearchLayout
+        {
+            public readonly ResearchNode[] nodes;
+            public readonly Vector2[] ends;
+            public readonly (string label,Vector2 divider,Vector2 caption,float halfWidth)[] sectors;
+            public readonly int tiers;
+            readonly float inner;
+            public float TierRadius(int tier) => inner+(tier-1)*TierSpacing;
+            public float RingRadius(int tier) => TierRadius(tier)+TierSpacing/2;
+            public float Outer => RingRadius(tiers);
+            public float Extent => Outer+20;
+            public static Vector2 Direction(float angle) => new(Mathf.Cos(angle),Mathf.Sin(angle));
+
+            public ResearchLayout(IEnumerable<ResearchBranch> catalog)
+            {
+                var branches=catalog.GroupBy(b=>b.section).SelectMany(group=>group).ToArray();
+                tiers=branches.Max(b=>b.Last);
+                var widths=new float[branches.Length];
+                const float turn=2*Mathf.PI;
+                float gutter,spare;
+                // Reserve the tier text and an arc wide enough for each branch at its
+                // smallest radius. Grow the inner ring until everything fits in a turn.
+                inner=64;
+                while(true)
+                {
+                    gutter=Mathf.Asin(26/inner);
+                    spare=turn-2*gutter;
+                    for(int i=0;i<branches.Length;i++)
+                    {
+                        widths[i]=2*Mathf.Asin((NodeRadius+4)/TierRadius(branches[i].first));
+                        spare-=widths[i];
+                    }
+                    if(spare>=0) break;
+                    inner++;
+                }
+                spare/=branches.Length;
+                float edge=-Mathf.PI/2-gutter-widths[0]-spare;
+                var items=new List<ResearchNode>();
+                var sections=new List<(string label,float start)>();
+                ends=new Vector2[branches.Length];
+                float start=edge;
+                for(int i=0;i<branches.Length;i++)
+                {
+                    var b=branches[i];
+                    if(i==1) edge+=2*gutter;
+                    float width=widths[i]+spare;
+                    var direction=Direction(edge+width/2);
+                    ends[i]=direction*TierRadius(b.Last);
+                    int first=b.first;
+                    for(int tier=b.first;tier<=b.Last;tier++)
+                    {
+                        var project=b.projects[tier-b.first];
+                        if(tier>b.first && project!=b.projects[tier-b.first-1]) first=tier;
+                        items.Add(new ResearchNode(project,tier,b.glyph,direction*TierRadius(tier),first));
+                    }
+                    edge+=width;
+                    if(i==branches.Length-1 || b.section!=branches[i+1].section)
+                    {
+                        sections.Add((b.section,start));
+                        start=edge;
+                    }
+                }
+                nodes=items.ToArray();
+                // Spread captions around the rim in section order. Push each text box
+                // outside the circle while keeping it horizontal and inside the card.
+                sectors=new (string,Vector2,Vector2,float)[sections.Count];
+                for(int i=0;i<sections.Count;i++)
+                {
+                    var section=sections[i];
+                    var d=Direction(i*turn/sections.Count-Mathf.PI/2);
+                    float half=Mathf.Min(62,section.label.Length*4.6f,Outer*turn/sections.Count*.45f);
+                    float x=Mathf.Min(Mathf.Abs(d.x)*(Outer+11),Extent-half);
+                    float near=Mathf.Clamp(x-half,0,Outer);
+                    float y=Mathf.Sqrt(Outer*Outer-near*near)+11;
+                    var caption=new Vector2(Mathf.Sign(d.x)*x,Mathf.Sign(d.y)*y);
+                    sectors[i]=(section.label,Direction(section.start),caption,half);
+                }
+            }
+        }
+
+        static readonly ResearchLayout Wheel=new(ResearchBranches);
+        static readonly ResearchNode[] WheelNodes=Wheel.nodes;
         static readonly string[] BusinessProjects={"Chapter deals","Per arc","Salary","Whole title",
             "Self-publish","Two-year bank loans","Five-year bank loans"};
-        static readonly string[] SectorNames={"Genres & topics","Story arcs","Office","Business","Staff","Production"};
-        static readonly int[] Edges={-137,-44,-2,39,128,181};
         float researchZoom=1;
         Vector2 researchPan;
         bool panning;
@@ -127,9 +228,12 @@ namespace MyMangaPublisher.Offices
         void Bubble(Rect r,Icon icon,Color border,float fraction,bool locked)
         {
             if (Event.current.type!=EventType.Repaint) return;
-            Box(r,border,r.width/2);
-            var center=Inset(r,2*S);
-            Box(center,locked ? Color.Lerp(skin.Card,skin.Edge,.22f) : skin.Paper,r.width/2);
+            // Snap both circles together so fractional UI scales keep an even outline.
+            float diameter=Mathf.Round(r.width);
+            r=new Rect(Mathf.Round(r.x),Mathf.Round(r.y),diameter,diameter);
+            var center=Inset(r,Mathf.Max(1,Mathf.Round(2*S)));
+            Box(r,border,diameter/2);
+            Box(center,locked ? Color.Lerp(skin.Card,skin.Edge,.22f) : skin.Paper,center.width/2);
             if(fraction>0)
             {
                 // Clip a full circle from below so that the fill follows the round edge.
@@ -143,58 +247,52 @@ namespace MyMangaPublisher.Offices
 
         void DrawWheel(FirstYear year)
         {
-            var area=Dir(24,24,569,450);
+            var area=Dir(24,24,WheelWidth,WheelHeight);
+            var viewport=Inset(area,2*S);
             Box(area,skin.Edge,skin.Radius*S);
             Box(Inset(area,S),skin.Card,skin.Radius*S);
             var ev=Event.current;
             if (Hot(area) && ev.type==EventType.ScrollWheel)
             {
-                researchZoom=Mathf.Clamp(researchZoom-ev.delta.y*.08f,1,2.5f);
+                researchZoom=Mathf.Clamp(researchZoom-ev.delta.y*.08f,1,MaxWheelZoom);
                 ev.Use();
             }
             if (ev.type==EventType.MouseUp) panning=false;
             if (panning && ev.type==EventType.MouseDrag) { researchPan+=ev.delta/S; ev.Use(); }
-            float limit=222*(researchZoom-1);
-            researchPan.x=Mathf.Clamp(researchPan.x,-limit,limit);
-            researchPan.y=Mathf.Clamp(researchPan.y,-limit,limit);
-            GUI.BeginGroup(Inset(area,2*S));
+            var limit=viewport.size*((researchZoom-1)/(2*S));
+            researchPan.x=Mathf.Clamp(researchPan.x,-limit.x,limit.x);
+            researchPan.y=Mathf.Clamp(researchPan.y,-limit.y,limit.y);
+            GUI.BeginGroup(viewport);
             try
             {
-                float u=S*researchZoom;
-                var center=new Vector2(282,223)*S+researchPan*S;
+                float u=S*researchZoom*ResearchFit;
+                var center=viewport.size*.5f+researchPan*S;
+                bool inside=new Rect(Vector2.zero,viewport.size).Contains(ev.mousePosition);
                 Rect Circle(Vector2 c,float radius) => new(c.x-radius,c.y-radius,2*radius,2*radius);
-                Vector2 Polar(float a,float radius) => center+new Vector2(Mathf.Cos(a*Mathf.Deg2Rad),Mathf.Sin(a*Mathf.Deg2Rad))*radius*u;
                 Color divider=Color.Lerp(skin.Ink,skin.Paper,.73f);
-                for(int i=5;i>=1;i--)
+                for(int i=Wheel.tiers;i>=1;i--)
                 {
-                    float radius=(31+38*i)*u;
+                    float radius=Wheel.RingRadius(i)*u;
                     var ring=Circle(center,radius);
-                    Box(ring,divider,radius);
-                    Box(Inset(ring,Mathf.Max(1,S)),i%2==1 ? skin.Paper : skin.Card,radius);
+                    FramedBox(ring,divider,i%2==1 ? skin.Paper : skin.Card,S,radius);
                 }
-                for(int i=0;i<Edges.Length;i++)
+                foreach(var sector in Wheel.sectors)
                 {
-                    Spoke(Polar(Edges[i],30),Polar(Edges[i],220),divider,Mathf.Max(1,S));
-                    Vector2 offset=i switch
-                    {
-                        0=>new Vector2(83,-180), 1=>new Vector2(223,-99), 2=>new Vector2(242,41),
-                        3=>new Vector2(72,211), 4=>new Vector2(-239,92), _=>new Vector2(-240,-102)
-                    };
-                    var c=center+offset*u;
-                    skin.Text(new Rect(c.x-40*u,c.y-9*u,80*u,18*u),SectorNames[i],12*u,skin.Ink);
+                    var side=sector.divider*u;
+                    Spoke(center+side*HubRadius,center+side*Wheel.Outer,divider,Mathf.Max(1,S));
+                    var c=center+sector.caption*u;
+                    float half=sector.halfWidth*u;
+                    skin.Text(new Rect(c.x-half,c.y-9*u,2*half,18*u),sector.label,13*u,skin.Ink);
                 }
-                for(int i=1;i<=5;i++)
-                    skin.Text(new Rect(center.x-24*u,center.y-(21+38*i)*u,48*u,18*u),"Tier "+i,11*u,skin.Ink);
-                foreach(var node in WheelNodes)
-                    if(node.tier==1 || node.tier==2 && node.track is "Office equipment" or "Recruitment")
-                        Spoke(center,center+node.position.normalized*u*(node.track is "Genres" ? 50 :
-                            node.track is "Topics" ? 88 : node.track=="Analysis" ? 126 : node.track=="Recruitment" ? 164 : 202),
-                            Color.Lerp(skin.Trim,skin.Edge,.45f),2*S);
-                Box(Circle(center,30*u),skin.Tab,30*u);
+                for(int i=1;i<=Wheel.tiers;i++)
+                    skin.Text(new Rect(center.x-24*u,center.y-(Wheel.TierRadius(i)+9)*u,48*u,18*u),"Tier "+i,12*u,skin.Ink);
+                foreach(var end in Wheel.ends)
+                    Spoke(center,center+end*u,Color.Lerp(skin.Trim,skin.Edge,.45f),2*S);
+                Box(Circle(center,HubRadius*u),skin.Tab,HubRadius*u);
                 DrawBadge(Circle(center,16*u),DashboardAction.Books,skin.Trim);
                 foreach(var node in WheelNodes)
                 {
-                    var rect=Circle(center+node.position*u,16*u);
+                    var rect=Circle(center+node.position*u,NodeRadius*u);
                     int incomplete=0;
                     bool enabled=false,active=false;
                     for(int i=0;i<node.Options;i++)
@@ -206,12 +304,14 @@ namespace MyMangaPublisher.Offices
                         if (year.Data.project==node.Key(i)) active=true;
                         if (!enabled && node.Available(year,i)) enabled=true;
                     }
-                    if(Hot(rect) && new Rect(0,0,area.width,area.height).Contains(ev.mousePosition)) researchFocus=node;
+                    // Adjacent square corners can meet on a dense tier. Only the disc is clickable.
+                    bool over=inside && (ev.mousePosition-rect.center).sqrMagnitude<=rect.width*rect.width*.25f;
+                    if(over) researchFocus=node;
                     Bubble(rect,node.glyph,active || researchFocus==node ? skin.Accent : skin.Edge,
                         active ? ResearchFraction(year) : incomplete==0 ? 1 : 0,!enabled && !active && incomplete>0);
-                    if (RosterClick(rect)) { PickResearch(year,node); return; }
+                    if (RosterClick(over ? rect : default)) { PickResearch(year,node); return; }
                 }
-                if (ev.type==EventType.MouseDown && ev.button==0 && new Rect(0,0,area.width,area.height).Contains(ev.mousePosition))
+                if (inside && ev.type==EventType.MouseDown && ev.button==0)
                 {
                     panning=true; ev.Use();
                 }
@@ -231,7 +331,7 @@ namespace MyMangaPublisher.Offices
             Line(710,99,290,"Staff a research desk to earn RP.",14);
             if (YearButton(606,149,68,"−",researchZoom>1)) researchZoom=Mathf.Max(1,researchZoom-.25f);
             if (YearButton(681,149,253,$"Reset view    {researchZoom:P0}")) { researchZoom=1; researchPan=Vector2.zero; }
-            if (YearButton(941,149,75,"+",researchZoom<2.5f)) researchZoom=Mathf.Min(2.5f,researchZoom+.25f);
+            if (YearButton(941,149,75,"+",researchZoom<MaxWheelZoom)) researchZoom=Mathf.Min(MaxWheelZoom,researchZoom+.25f);
             var focusNode=researchFocus ?? WheelNodes[0];
             Line(610,196,401,(focusNode.Options>1 ? focusNode.track : focusNode.Option(0))+"    Tier "+focusNode.tier,17,true);
             Line(610,225,401,focusNode.Description,14);
@@ -243,7 +343,7 @@ namespace MyMangaPublisher.Offices
                 if(YearButton(607+i%2*207,300+i/2*44,200,label))
                 {
                     int tier=i switch { 0=>1,2=>3,3 or 6=>4,_=>2 };
-                    PickResearch(year,new ResearchNode(project,tier,0,Icon.Nib));
+                    PickResearch(year,new ResearchNode(project,tier,Icon.Nib));
                     return;
                 }
             }

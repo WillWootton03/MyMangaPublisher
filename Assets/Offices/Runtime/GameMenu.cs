@@ -183,13 +183,17 @@ namespace MyMangaPublisher.Offices
 
             var audio = office.Sound;
             if (audio == null) return;
-            var row = new Rect(body.x + sidebar + 26*s, body.y + 18*s, body.width - sidebar - 52*s, 68*s);
+            var row = new Rect(body.x + sidebar + 26*s, body.y + 10*s, body.width - sidebar - 52*s, 62*s);
+            DrawLevel(row, s, audio, AudioChannel.Total, "Total Volume");
+            Box(new Rect(row.x,body.y+78*s,row.width,s),Color.Lerp(skin.Edge,skin.Paper,.4f));
+            row.y = body.y+86*s;
+            row.height = 58*s;
             DrawLevel(row, s, audio, AudioChannel.Effects, "Effects");
-            row.y += 78*s;
+            row.y += 61*s;
             DrawLevel(row, s, audio, AudioChannel.UI, "UI");
-            row.y += 78*s;
+            row.y += 61*s;
             DrawLevel(row, s, audio, AudioChannel.Music, "Music");
-            row.y += 78*s;
+            row.y += 61*s;
             DrawLevel(row, s, audio, AudioChannel.Ambiance, "Ambiance");
         }
 
@@ -312,8 +316,8 @@ namespace MyMangaPublisher.Offices
         int? DrawSlider(Rect row, float s, int id, string label, string text, int value, int min, int max)
         {
             bool compact = startPage==StartPage.Difficulty;
-            float labelHeight=compact ? 21*s : 28*s;
-            var hit=new Rect(row.x,row.y+labelHeight,row.width,(compact ? 24 : 36)*s);
+            float labelHeight=compact ? 21*s : 26*s;
+            var hit=new Rect(row.x,row.y+labelHeight,row.width,compact ? 24*s : row.height-labelHeight);
             var track=new Rect(hit.x+9*s,hit.center.y-3*s,hit.width-18*s,6*s);
             var e=Event.current;
             if (e.type==EventType.MouseDown && e.button==0 && Hot(hit)) sliding=id;

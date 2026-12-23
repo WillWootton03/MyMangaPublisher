@@ -16,6 +16,7 @@ MonoBehaviour:
   - title: April Showers
     period: My Music
     clip: {fileID: 8300000, guid: dc3492449d1371043bcb8484867cd0fc, type: 3}
+  inboxChime: {fileID: 8300000, guid: c22a157445471f54da97ab2a37467d62, type: 3}
   effects:
   - {fileID: 8300000, guid: 9c17e90b19e54673b916dc9a151ef873, type: 3}
   - {fileID: 8300000, guid: 3ee62589eb8b2e0449064a2a0b779a9b, type: 3}

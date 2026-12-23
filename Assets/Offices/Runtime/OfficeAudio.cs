@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MyMangaPublisher.Offices
 {
-    public enum AudioChannel { Effects, UI, Music, Ambiance }
+    public enum AudioChannel { Effects, UI, Music, Ambiance, Total }
     public sealed class OfficeAudio : IDisposable
     {
         TileGrid grid;
@@ -17,7 +17,7 @@ namespace MyMangaPublisher.Offices
         float indoorMix;
         bool mixing;
         readonly GameObject player;
-        readonly AudioSource music, effects, ui, floorCue, pageCue;
+        readonly AudioSource music, effects, ui, floorCue, pageCue, inboxCue;
         bool started;
 
         public int TrackIndex { get; private set; }
@@ -48,6 +48,7 @@ namespace MyMangaPublisher.Offices
             effects = Source();
             ui = Source();
             pageCue = Source();
+            inboxCue = Source();
             // Use a shorter, higher pop for menu feedback.
             ui.pitch = 1.35f;
             music.priority = 0;
@@ -113,6 +114,7 @@ namespace MyMangaPublisher.Offices
 
         public int GetVolume(AudioChannel channel) => channel switch
         {
+            AudioChannel.Total => output.TotalPercent,
             AudioChannel.Music => musicPercent,
             AudioChannel.Ambiance => ambiancePercent,
             _ => Mathf.RoundToInt(ChannelSource(channel).volume * 100f)
@@ -121,14 +123,15 @@ namespace MyMangaPublisher.Offices
         public void SetVolume(AudioChannel channel, int percent)
         {
             percent = Mathf.Clamp(percent, 0, 100);
-            if (channel == AudioChannel.Music)
+            if (channel == AudioChannel.Total) output.TotalPercent = percent;
+            else if (channel == AudioChannel.Music)
             {
                 musicPercent = percent;
                 music.volume = percent / 100f;
             }
             else if (channel == AudioChannel.Ambiance) ambiancePercent = percent;
             else ChannelSource(channel).volume = percent / 100f;
-            if (channel == AudioChannel.UI) pageCue.volume = floorCue.volume = ui.volume;
+            if (channel == AudioChannel.UI) inboxCue.volume = pageCue.volume = floorCue.volume = ui.volume;
         }
 
         public void Previous() => SelectTrack(music.time > 5f ? 0 : -1);
@@ -171,6 +174,13 @@ namespace MyMangaPublisher.Offices
             PlayPage(opening ? "End of Month" : "End of Month Reverse", 6f);
 
         internal void PlayNewOffice() => PlayPage("New Office", 2f);
+
+        // The month recap can open on the same frame. Its page turn must not stop this cue.
+        internal void PlayInboxChime()
+        {
+            if (inboxCue.volume>0 && library.inboxChime!=null)
+                inboxCue.PlayOneShot(library.inboxChime);
+        }
 
         void PlayPage(string id, float gain)
         {

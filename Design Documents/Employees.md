@@ -91,7 +91,7 @@ At 500 or more employees or after adding several roles, review [employee pool sc
 - You can dismiss employees at any time without a fee.
 - **Poaching.** A [relation above 50](Relationships.md) lets the current publisher counter an accepted offer. Otherwise the employee leaves automatically.
 
-**Staff changes.** When an editor departs or starts burnout leave, update [team leadership](Teams.md#senior-editor-availability) first, even if the lead has no titles. Send affected titles to [editor reassignment](Editors.md#editor-unavailable) once. On return, resume delegation only if the employee is still the appointed lead. A departure ends employment. Paid leave keeps the employee on payroll. [Rival relegation](Publishers.md#temporary-overload-after-relegation) uses its own reassignment rules.
+**Staff changes.** When an editor departs or starts burnout leave, update [team leadership](Teams.md#senior-editor-availability) first, even if the lead has no titles. Send permanent departures to [editor reassignment](Editors.md#editor-unavailable) once. During paid leave keep every title assigned and pause production. On return, resume delegation only if the employee is still the appointed lead. A departure ends employment. Paid leave keeps the employee on payroll. [Rival relegation](Publishers.md#temporary-overload-after-relegation) uses its own reassignment rules.
 
 ## Skills and levels
 
@@ -245,7 +245,7 @@ Stress runs 0 to 100. It rises from unmet office needs, overload and an Upset mo
 
 **Editing team lead.** For the full game, take the [proposed missing-room stress](Teams.md#meeting-rooms) once at weekly close for the working lead only. A room change updates productivity immediately. No workplace penalty applies during burnout leave.
 
-**Burnout recovery (playtesting value).** During leave, the employee loses 20 stress per week and returns when stress reaches 30 or less. Starting at 100, stress falls to 80, 60, 40 and then 20 over four weeks. Normal workplace stress modifiers are suspended during leave. The employee earns their usual salary, performs no work and gains no XP. The player can temporarily reassign their responsibilities to other employees.
+**Burnout recovery (playtesting value).** During leave, the employee loses 20 stress per week and returns when stress reaches 30 or less. Starting at 100, stress falls to 80, 60, 40 and then 20 over four weeks. Normal workplace stress modifiers are suspended during leave. The employee earns their usual salary, performs no work and gains no XP. The editor stays assigned and keeps the desk reservation. Block temporary reassignment, vacancy hiring and further leave requests during recovery. Pause each affected manga for the four recovery weeks. Resume when the employee returns and the workstation is usable. Preserve earned points and the original release deadline. Apply the [ordinary late-sales penalty](Sales.md#late-chapters) once at publication without an additional quality reduction.
 
 ## Relation
 

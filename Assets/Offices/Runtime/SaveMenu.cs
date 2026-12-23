@@ -55,7 +55,9 @@ namespace MyMangaPublisher.Offices
             saveSlots = null;
             confirmSlot = null;
             recapWeek = 0;
+            recapPeriod = null;
             resumeAfterRecap = false;
+            if (office.World?.Year?.PendingBreak!=null) OpenMonthRecap(office.World.Year.Week);
         }
 
         // Continue tries the most recent readable game, including manual saves.

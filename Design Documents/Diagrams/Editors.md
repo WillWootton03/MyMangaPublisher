@@ -223,7 +223,7 @@ classDiagram
 
 ### Editor vacancies
 
-For each [unavailable editor](../Editors.md#editor-unavailable), check only their assigned titles. Refresh capacity after each reassignment. If an editor leaves three manga and two get immediate replacements, only the third pauses. Preserve its Ongoing status, chapter points and arc progress. A substitute or returning editor restores coverage. Resume once all pause causes clear and shift the release by the time missed. The [paused manga indicator](../Manga.md#paused-manga-indicator) applies after more than one paused game week, including during hiring.
+For each [unavailable editor](../Editors.md#editor-unavailable), check only their assigned titles. Refresh capacity after each reassignment. If an editor leaves three manga and two get immediate replacements, only the third pauses. Preserve its Ongoing status, chapter points and arc progress. A replacement restores coverage after permanent departure. Paid leave bypasses the vacancy service and locks assignments until the original editor returns. Resume once all pause causes clear and shift the release by the time missed. The [paused manga indicator](../Manga.md#paused-manga-indicator) applies after more than one paused game week, including during hiring.
 
 ```mermaid
 classDiagram
@@ -250,7 +250,6 @@ classDiagram
     Resigned
     Dismissed
     Poached
-    BurnoutLeave
   }
 
   EditorVacancyService ..> VacancyNotice : creates

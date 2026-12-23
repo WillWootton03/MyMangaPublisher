@@ -51,7 +51,7 @@ namespace MyMangaPublisher.Offices
 
         bool CoversDashboard(BuildMenuLayout b,Vector2 point)
         {
-            if (TrackerBounds(b).Contains(point) || BannerBounds(b).Contains(point)) return true;
+            if (TrackerBounds(b).Contains(point) || BannerBounds(b).Contains(point) || hover.OverPanel(point)) return true;
             for (var k=DashboardAction.Pool;k<=(showWalls ? DashboardAction.CloseWalls : DashboardAction.Expand);k++)
                 if (HitsDashboardAction(WheelButton(b,k),k,point)) return true;
             return false;
@@ -59,11 +59,12 @@ namespace MyMangaPublisher.Offices
 
         void DrawClosed()
         {
+            hover.Begin(office.World);
             DrawCompanyBanner();
             DrawTracker();
             var year=office.World.Year;
-            bool alert=office.World.Publishing.Pending!=null || year!=null && (year.DecisionRequired ||
-                !string.IsNullOrEmpty(year.Data.notice) || year.Data.inbox.Exists(o=>o.PlayerBid!=null));
+            int unread=year?.UnreadPitches ?? 0;
+            bool decision=office.World.Publishing.Pending!=null || !string.IsNullOrEmpty(year?.Data.notice);
             string hint=null;
             float unit=S*WheelScale;
             for (var key=DashboardAction.Pool;key<=(showWalls ? DashboardAction.CloseWalls : DashboardAction.Expand);key++)
@@ -82,10 +83,21 @@ namespace MyMangaPublisher.Offices
                 else if (key==DashboardAction.CloseWalls) skin.Symbol(picture,Icon.View,ink);
                 else if (key==DashboardAction.Walls) skin.Symbol(picture,Icon.Walls,ink);
                 else DrawBadge(picture,key,ink);
-                if (alert && key==DashboardAction.Books) Box(new Rect(r.xMax-12*unit,r.y,14*unit,14*unit),skin.Accent,8*unit);
-                if (hot) hint=key==DashboardAction.CloseWalls ? office.CloseWallsLabel :
+                if (key==DashboardAction.Books)
+                {
+                    InboxBadge(r,unread);
+                    if (decision)
+                    {
+                        var marker=new Rect(r.xMax-12*S,r.yMax-14*S,15*S,15*S);
+                        Box(marker,skin.Trim,8*S);
+                        skin.BuildText(marker,"!",12*S,skin.Tab);
+                    }
+                }
+                var label=new Rect(layout.Width-174*S-231*unit,r.center.y-17*S,174*S,34*S);
+                if (hover.Show(r,label,hot)) hint=key==DashboardAction.CloseWalls ? office.CloseWallsLabel :
                     key==DashboardAction.Walls ? office.WallLabel : key==DashboardAction.Expand ? "Wall controls" : DashboardActionNames[(int)key];
                 if (!RosterClick(r) || !hot) continue;
+                hover.Reset();
                 switch (key)
                 {
                     case DashboardAction.Pool: OpenDirectory(RosterPool.Employees); break;
@@ -100,9 +112,21 @@ namespace MyMangaPublisher.Offices
                 return;
             }
             if (hint==null) return;
-            var tooltip=new Rect(layout.Width-174*S-231*unit,Math.Min(Event.current.mousePosition.y,layout.Height-43*S),174*S,34*S);
+            var tooltip=hover.Panel;
             Box(tooltip,skin.Tab,4*S);
             skin.Text(Inset(tooltip,3*S),hint,15*S,skin.Head);
+        }
+
+        internal static string UnreadLabel(int n) => n<=1 ? "" : n>99 ? "99+" : n.ToString();
+
+        void InboxBadge(Rect button,int count)
+        {
+            if (count<=0 || Event.current.type!=EventType.Repaint) return;
+            float height=(count==1 ? 12 : 21)*S;
+            float width=count>99 ? 34*S : count>=10 ? 26*S : height;
+            var badge=new Rect(button.x-width*.35f,button.y-height*.15f,width,height);
+            FramedBox(badge,skin.Paper,new Color32(190,39,36,255),S,height*.5f);
+            if (count>1) skin.BuildText(badge,UnreadLabel(count),13*S,Color.white);
         }
 
         public void ToggleWallTools() => showWalls=!showWalls;
@@ -187,13 +211,14 @@ namespace MyMangaPublisher.Offices
                 lastFunds=player.cashCents;
                 lastFans=player.fans;
             }
-            if(year==null || !(Hot(funds)||Hot(fans))) return;
-            bool money=Hot(funds);
+            if (year==null) return;
             var history=year.Data.recent;
             int n=Math.Min(3,history.Count);
             if (n==0) return;
-            Rect item=money ? funds : fans;
-            var panel=new Rect(item.center.x-138*S,item.yMax+3*S,276*S,(12+30*n)*S);
+            Rect History(Rect item) => new(item.center.x-138*S,item.yMax+3*S,276*S,(12+30*n)*S);
+            bool money=hover.Show(funds,History(funds));
+            if (!money && !hover.Show(fans,History(fans))) return;
+            var panel=hover.Panel;
             Box(panel,skin.Trim,skin.Radius*S);
             Box(Inset(panel,S),skin.Paper,skin.Radius*S);
             for(int i=0;i<n;i++)

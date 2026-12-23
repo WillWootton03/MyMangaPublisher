@@ -53,6 +53,7 @@ namespace MyMangaPublisher.Offices.Editor
                 AssetDatabase.CreateAsset(library, PathToLibrary);
             }
 
+            library.inboxChime = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/FreeSounds/music_box_chime_quick.wav");
             library.personalTracks = tracks.ToArray();
             library.effects = effects.ToArray();
             EditorUtility.SetDirty(library);

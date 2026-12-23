@@ -63,7 +63,8 @@ namespace MyMangaPublisher.Gameplay
         public bool Known(Genre g) => (Data.knownGenres&(1<<(int)g))!=0;
         public bool Known(int topic) => topic<0 || (Data.knownTopics&(1<<topic))!=0;
         bool NeedsResearch(Opportunity o) => !Known(o.genre) || !Known(o.topic) || !Known(o.second);
-        public bool CanWork(Employee e) => !Data.checkStations || e.employer!=game.Player.id || !string.IsNullOrEmpty(e.station);
+        public bool CanWork(Employee e) => !e.paidLeave &&
+            (!Data.checkStations || e.employer!=game.Player.id || !string.IsNullOrEmpty(e.station));
 
         int Topic(Genre g,bool known,bool unrestricted,int exclude=-1)
         {
@@ -83,11 +84,19 @@ namespace MyMangaPublisher.Gameplay
             return ChapterProduction.Score(points*4*e.WeeklyTicks,ReleaseCycle.Monthly).Quality;
         }
 
+        // Only the initial hire gets a guaranteed roll, before the first week elapses.
+        internal void OpeningPitch(Employee editor)
+        {
+            if (Week==0 && Free(editor)>0) Scout(game.Player,editor,opening:true);
+        }
+
         Opportunity Scout(Publisher p,Employee e,bool opening=false)
         {
             bool tutorial=p.IsPlayer && game.Settings.mode==RosterMode.TutorialDemo;
+            bool starter=p.IsPlayer && opening;
             Genre g=e.mainGenre;
-            if (p.IsPlayer)
+            if (starter) g=game.Settings.mainGenre;
+            else if (p.IsPlayer)
             {
                 bool known=tutorial || rng.Next(100)<80;
                 var genres=Enum.GetValues(typeof(Genre)).Cast<Genre>().Where(x=>Known(x)==known).ToArray();
@@ -95,20 +104,35 @@ namespace MyMangaPublisher.Gameplay
             }
             var salary=Data.deals.Find(d=>d.publisher==p.id && string.IsNullOrEmpty(d.title) &&
                 Author(d.artist).stress<20 && !Data.inbox.Exists(o=>o.artist==d.artist));
-            bool knownTopic=tutorial || rng.Next(100)<70;
+            bool knownTopic=starter || tutorial || rng.Next(100)<70;
             bool two=Data.secondTopics && p.IsPlayer && rng.Next(100)<30;
             bool otherKnown=tutorial || rng.Next(100)<70;
-            int tries=Math.Min(5,1+(int)(e.EffectiveScouting(g)/20))+(e.Has("Talent Scout") ? 2 : 0);
             var choices=new List<Mangaka>();
             if (salary!=null) choices.Add(Author(salary.artist));
             else
             {
-                for (int tier=1;tier<=p.tier;tier++)
-                    foreach (var a in game.Market.AvailableMangaka(tier,g))
-                        if (a.PreferredPrestige<=p.tier && a.freeAfter<=Week) choices.Add(a);
+                void FindArtists(Genre genre)
+                {
+                    for (int tier=1;tier<=p.tier;tier++)
+                        foreach (var a in game.Market.AvailableMangaka(tier,genre))
+                            if (a.PreferredPrestige<=p.tier && a.freeAfter<=Week) choices.Add(a);
+                }
+                FindArtists(g);
+                if (starter && choices.Count==0)
+                {
+                    g=game.Settings.secondaryGenre;
+                    FindArtists(g);
+                    // A depleted specialty pool can still supply a debut in the studio's main genre.
+                    if (choices.Count==0)
+                    {
+                        g=game.Settings.mainGenre;
+                        foreach (Genre specialty in Enum.GetValues(typeof(Genre))) FindArtists(specialty);
+                    }
+                }
                 if (choices.Count==0) return null;
                 choices.Sort((x,y)=>x.RosterOrder.CompareTo(y.RosterOrder));
             }
+            int tries=Math.Min(5,1+(int)(e.EffectiveScouting(g)/20))+(e.Has("Talent Scout") ? 2 : 0);
             Opportunity best=null;
             for (int i=0;i<tries;i++)
             {
@@ -246,7 +270,8 @@ namespace MyMangaPublisher.Gameplay
             var o=new Opportunity { artist=a.id,presenter=e.id,source=t.id,genre=t.genre,topic=t.topic,second=t.secondTopic,
                 name=t.name,accepted=Week+1,invite=invitation,contest=!invitation,expires=Week+2,target=t.target };
             Prepare(o);
-            AddBid(o,e,ContractKind.PerChapter,ReleaseCycle.Weekly);
+            // Only an invitation is incoming mail. A manual bid was initiated by the player.
+            AddBid(o,e,ContractKind.PerChapter,ReleaseCycle.Weekly,incoming:invitation);
             if (invitation) t.ledger.invited=true;
             else AddCompetitors(o);
             return true;

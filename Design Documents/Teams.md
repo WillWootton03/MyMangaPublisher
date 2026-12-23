@@ -29,7 +29,7 @@ Appoint any [editor](Editors.md) as a team’s head to make them its **senior ed
 
 | Change | Decision handling | Saved team state |
 | --- | --- | --- |
-| Temporary absence, including burnout leave | The player handles new decisions. Use the manual vacancy menu when replacements are needed. Suspend automatic hiring for vacancies. | Keep the lead ID, room and all selections. |
+| Temporary absence, including burnout leave | The player handles new decisions. Use the manual vacancy menu for permanent departures only. The absent editor keeps all assigned manga. Suspend automatic hiring for vacancies. | Keep the lead ID, room and all selections. |
 | Same lead returns | Resume the saved delegation automatically for future decisions. | No appointment pop-up. Never repeat a decision already handled. |
 | Lead steps down, transfers out or leaves permanently | Clear the lead ID. The player takes over until another appointment. | Keep the room assignment and selections. Clear the former lead’s room penalty. |
 | New lead appointed, including during an absence | Immediately open the settings pop-up with the retained choices. Route future decisions through the new lead. | Replace the lead ID. An earlier lead returning from leave cannot displace the new one. |

@@ -3,13 +3,21 @@ using UnityEngine;
 
 namespace MyMangaPublisher.Offices
 {
-    // Runs on the listener after the music, effects and UI sources have mixed.
+    // The listener receives the entire mix, including proximity loops and traffic.
     [RequireComponent(typeof(AudioListener))]
     public sealed class OfficeOutput : MonoBehaviour
     {
         readonly OfficeLimiter limiter = new OfficeLimiter();
 
-        void OnAudioFilterRead(float[] data, int channels) => limiter.Process(data, channels);
+        // Only the final output changes. Retain each source's level and playback position.
+        volatile int totalPercent = 100;
+        internal int TotalPercent
+        {
+            get => totalPercent;
+            set => totalPercent = Mathf.Clamp(value, 0, 100);
+        }
+
+        void OnAudioFilterRead(float[] data, int channels) => limiter.Process(data, channels, totalPercent);
     }
 
     // Keep two short windows so a loud transient can lower the gain smoothly
@@ -25,12 +33,21 @@ namespace MyMangaPublisher.Offices
         int position, channelCount, remaining;
         float gain = Boost, target = Boost, step, peak, pendingPeak;
 
+        float outputLevel = 1f;
+
         // No allocations or Unity API calls on the audio thread.
-        public void Process(float[] data, int channels)
+        public void Process(float[] data, int channels, int totalPercent = 100)
         {
-            if (channels < 1 || channels > MaxChannels) return;
+            if (data.Length == 0 || channels < 1) return;
+            float total = Math.Clamp(totalPercent, 0, 100) / 100f;
+            if (channels > MaxChannels)
+            {
+                for (int i = 0; i < data.Length; i++) data[i] *= total;
+                return;
+            }
             if (channelCount != channels)
             {
+                outputLevel = total;
                 if (channelCount != 0) Array.Clear(delay, 0, delay.Length);
                 position = 0;
                 remaining = Frames;
@@ -40,14 +57,19 @@ namespace MyMangaPublisher.Offices
                 gain = target = Boost;
             }
 
+            // Ramp over one buffer to avoid clicks. Scale after limiting so the limiter
+            // cannot compensate for turning the master down on loud passages.
+            float levelStep = (total - outputLevel) * channels / data.Length;
             for (int i = 0; i < data.Length; i += channels)
             {
                 // Use the same gain for every channel to preserve the stereo image.
+                outputLevel += levelStep;
+                float frameGain = gain * outputLevel;
                 for (int c = 0; c < channels; c++)
                 {
                     float input = data[i+c];
                     peak = Math.Max(peak, Math.Abs(input));
-                    data[i+c] = delay[position] * gain;
+                    data[i+c] = delay[position] * frameGain;
                     delay[position++] = input;
                 }
                 gain += step;
@@ -64,6 +86,7 @@ namespace MyMangaPublisher.Offices
                 pendingPeak = peak;
                 peak = 0;
             }
+            outputLevel = total;
         }
     }
 }

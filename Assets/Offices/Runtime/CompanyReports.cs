@@ -12,7 +12,7 @@ namespace MyMangaPublisher.Offices
         {
             var contracts=y.Data.deals.Where(d=>d.publisher==office.World.Player.id).ToArray();
             Line(24,25,736,$"Agreements     {contracts.Length} active     {Cash(y.Scheduled(1))} scheduled",18,true);
-            if (contracts.Length==0) { Line(24,91,976,"Signed pitches appear here. Check Inbox after the month closes."); return; }
+            if (contracts.Length==0) { Line(24,91,976,"Signed pitches appear here. Check the Editorial Inbox."); return; }
             int start=Page(contracts.Length,4);
             for (int i=0;i<4 && start+i<contracts.Length;i++)
             {
@@ -103,6 +103,7 @@ namespace MyMangaPublisher.Offices
         void Reports(FirstYear y)
         {
             var reports=y.Data.reports;
+            Period breakdown=null;
             if(YearButton(26,24,144,"Monthly",true,!yearly)) { yearly=false; companyPage=0; }
             if(YearButton(182,24,144,"Yearly",true,yearly)) { yearly=true; companyPage=0; }
             Line(349,29,419,$"{reports.Count} months closed",16,true);
@@ -110,21 +111,20 @@ namespace MyMangaPublisher.Offices
             {
                 int periods=yearly ? (reports.Count+11)/12 : reports.Count;
                 int index=periods-1-Page(periods);
-                Period m=reports[index];
-                if(yearly)
-                {
-                    m=new Period();
-                    foreach(var row in reports.Skip(index*12).Take(12))
-                    {
-                        m.week=row.week; m.fans=row.fans; m.cash=row.cash;
-                        m.sales+=row.sales; m.copies+=row.copies; m.wages+=row.wages; m.installments+=row.installments;
-                        m.rent+=row.rent; m.other+=row.other; m.payments+=row.payments;
-                    }
-                }
-                string date=(1980+(m.week-1)/48)+(yearly ? m.week%48==0 ? "   Full year" : "   Year to date" : "   Month "+((m.week-1)%48/4+1));
+                Period m=yearly ? y.YearReport(index) : reports[index];
+                if (YearButton(600,22,164,"View Recap")) ShowRecap(y,index,yearly);
+                string date=(1980+(m.week-1)/48)+(yearly ? m.week%48==0 ? "   Full Year" : "   Year to Date" : "   Month "+((m.week-1)%48/4+1));
                 Line(26,76,959,$"{date}    •    {m.copies:N0} copies    •    {m.fans:N0} publisher fans",17,true);
-                Line(26,113,977,$"Sales {Cash(m.sales)}    •    Wages {Cash(m.wages)}    •    Contracts {Cash(m.installments)}    •    Rent {Cash(m.rent)}");
-                Line(26,151,980,$"Profit {Cash(m.Profit)}    •    Other spending {Cash(m.other)}    •    Loans paid {Cash(m.payments)}    •    Cash {Cash(m.cash)}",15,true);
+                Line(26,120,310,m.hasDetails ? $"Starting Cash    {RecapCash(m.startCash)}" : "Starting Cash    —",16,true);
+                Line(347,120,310,$"Ending Cash    {RecapCash(m.cash)}",16,true);
+                var change=Dir(666,111,338,46);
+                PanelCard(666,111,338,46);
+                Line(677,120,124,"Total Change",16,true);
+                skin.Text(Dir(801,120,157,28),m.hasDetails ? RecapCash(m.CashChange,true) : "—",
+                    17*S,RecapTone(m.hasDetails ? m.CashChange : 0),false,TextAnchor.MiddleRight);
+                skin.Symbol(Dir(972,127,17,14),BuildMenuSkin.Icon.View,skin.Ink);
+                hover.Begin(m);
+                if (hover.Show(change,BreakdownBounds(m,Dir(650,162,354,0),S))) breakdown=m;
             }
             else Line(26,95,960,"Your first report will appear when January closes.");
             int i=0;
@@ -132,6 +132,7 @@ namespace MyMangaPublisher.Offices
             Line(26,369,970,"Save the studio and office from the game menu. The latest monthly autosave is kept separately.",15);
             if (YearButton(26,416,222,"Save game")) { TogglePublishing(); OpenSaves(true); }
             if (YearButton(266,416,222,"Load game")) { TogglePublishing(); OpenSaves(false); }
+            if (breakdown!=null) CashBreakdown(breakdown,hover.Panel,S);
         }
     }
 }

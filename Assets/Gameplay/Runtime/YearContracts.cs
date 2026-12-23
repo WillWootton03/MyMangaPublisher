@@ -31,7 +31,7 @@ namespace MyMangaPublisher.Gameplay
             ContractKind.Salary=>Data.salary, ContractKind.WholeTitle=>Data.whole, ContractKind.PerArc=>Data.arcs,_=>false
         };
 
-        Offer AddBid(Opportunity o,Employee e,ContractKind kind,ReleaseCycle cycle)
+        Offer AddBid(Opportunity o,Employee e,ContractKind kind,ReleaseCycle cycle,bool incoming=true)
         {
             var b=new Offer { editor=e.id,publisher=e.employer,player=e.employer==game.Player.id,reserved=!o.renewal };
             if (b.reserved)
@@ -40,12 +40,20 @@ namespace MyMangaPublisher.Gameplay
                 Reserve(e.id,1);
             }
             o.bids.Add(b);
+            if (incoming && b.player) Data.unreadPitches++;
             Quote(o,b,kind,cycle);
             return b;
         }
 
         static long Money(double cents) => Math.Max(1,(long)Math.Round(cents,MidpointRounding.AwayFromZero));
         static long WeeklyValue(Offer b) => Money((double)b.price/(b.length*ChapterProduction.Weeks(b.cycle)));
+
+        static void RoundPlayerRequest(Offer bid)
+        {
+            // Amounts are stored in cents. For a salary the request covers all weeks.
+            long step=1000L*(bid.kind==ContractKind.Salary ? Math.Max(1,bid.request) : 1);
+            bid.ask=(bid.ask+step-1)/step*step;
+        }
 
         void Quote(Opportunity o,Offer b,ContractKind kind,ReleaseCycle cycle)
         {
@@ -70,6 +78,7 @@ namespace MyMangaPublisher.Gameplay
             double unit=annual/48*(kind==ContractKind.Salary ? 1 : interval);
             b.ask=Money(unit*b.request*(kind switch {
                 ContractKind.OneShot=>2,ContractKind.PerArc=>.95,ContractKind.WholeTitle=>.90,_=>1 }));
+            if (b.player) RoundPlayerRequest(b);
             b.price=b.ask;
             b.length=b.request;
         }
@@ -128,7 +137,7 @@ namespace MyMangaPublisher.Gameplay
             if (!opportunities.ContainsKey(o.id) || b==null || b.submitted || o.signed || o.pending ||
                 b.attempts>=3 || !Unlocked(b.kind) || o.accepted==0 || cents<0 || cents>100000000000L ||
                 length<1 || length>100000 || b.kind is not (ContractKind.PerChapter or ContractKind.Salary) && length!=b.request ||
-                !Valid(b) || o.renewal && Title(o.source).NeedsArc) return false;
+                !Valid(b,o.renewal) || o.renewal && Title(o.source).NeedsArc) return false;
             var a=Author(o.artist);
             if ((o.renewal || o.contest && !o.advance || o.invite) && game.Relations.Score(a,game.Player)<=0) return false;
             b.price=cents; b.length=length;
@@ -157,10 +166,10 @@ namespace MyMangaPublisher.Gameplay
             return true;
         }
 
-        bool Valid(Offer b)
+        bool Valid(Offer b,bool renewal=false)
         {
             var e=Staff(b.editor);
-            if (e.employer!=b.publisher || !CanWork(e)) return false;
+            if (e.employer!=b.publisher || !CanWork(e) && !(renewal && e.paidLeave)) return false;
             return !b.reserved || game.Publishing.Assigned(e)+game.Rivals.Assigned(e)+Reserved(e)<=e.Slots;
         }
 

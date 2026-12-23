@@ -17,8 +17,8 @@ namespace MyMangaPublisher.Offices
         bool scheduleMenu,agreementMenu,yearly;
         static string AgreementLabel(ContractKind k) => k switch
         {
-            ContractKind.PerChapter=>"Per chapter", ContractKind.PerArc=>"Per arc",
-            ContractKind.WholeTitle=>"Full manga", ContractKind.OneShot=>"One-shot", _=>"Salary"
+            ContractKind.PerChapter=>"Per Chapter", ContractKind.PerArc=>"Per Arc",
+            ContractKind.WholeTitle=>"Full Manga", ContractKind.OneShot=>"One-Shot", _=>"Salary"
         };
 
         void PanelCard(int x,int y,int width,int height)
@@ -30,6 +30,7 @@ namespace MyMangaPublisher.Offices
 
         void ResetYearPanel()
         {
+            ResetInbox();
             yearTab=1;
             seenTitles=office.World?.Publishing.Catalog.Count ?? 0;
             showingAcceptance=false;
@@ -55,6 +56,7 @@ namespace MyMangaPublisher.Offices
             Typing=false;
             companyFeedback=offerId=confirmation=null;
             scheduleMenu=agreementMenu=false;
+            ClosePitch();
             OpenManga(office.World.Publishing.Catalog[seenTitles]);
             seenTitles++;
             showingAcceptance=true;
@@ -63,7 +65,7 @@ namespace MyMangaPublisher.Offices
         void RefreshStaff()
         {
             editors.Clear();
-            editors.AddRange(office.World.Market.Staff(office.World.Player));
+            editors.AddRange(office.World.Market.Staff(office.World.Player).Where(e=>!e.paidLeave));
             editors.Sort((a,b)=>a.RosterOrder.CompareTo(b.RosterOrder));
         }
 
@@ -101,6 +103,7 @@ namespace MyMangaPublisher.Offices
             for (int i=0;i<YearTabs.Length;i++)
                 if (YearButton(20+i*112,-31,106,YearTabs[i],true,i==yearTab))
                 {
+                    if (yearTab!=i) ResetInbox();
                     yearTab=i;
                     if(i==HiringTab) OpenHiring();
                     scheduleMenu=agreementMenu=false;
@@ -110,6 +113,8 @@ namespace MyMangaPublisher.Offices
                     if (i==0 && desk.Catalog.Count>0) SelectTitle(desk.Pending ?? selectedTitle ?? desk.Catalog[^1]);
                     return true;
                 }
+            if (yearTab!=1 || !string.IsNullOrEmpty(data.notice))
+                InboxBadge(Dir(132,-31,106,37),year.UnreadPitches);
             if (!string.IsNullOrEmpty(data.notice))
             {
                 Line(32,126,956,data.notice,19,true);
@@ -131,17 +136,35 @@ namespace MyMangaPublisher.Offices
                 case 7: ProjectsPanel(year); break;
                 case 8: Reports(year); break;
             }
-            Box(Dir(20,488,1000,1),skin.Edge);
-            Line(24,496,986,companyFeedback ?? data.history.FirstOrDefault() ?? "The first monthly pitch roll follows week 4.",15,true);
-            if (year.DecisionRequired || desk.Pending!=null)
+            // Research uses the full left column for the wheel.
+            bool research=yearTab==7;
+            string feedback=companyFeedback ?? data.history.FirstOrDefault() ?? "Editors with free slots scout at month-end.";
+            if (research)
             {
-                string message=data.bankrupt ? "Company closed" : desk.Pending!=null ? "Select Titles and choose an arc" : "Respond to the renewal in Inbox";
-                Line(24,550,970,message,18,true);
+                Box(Dir(606,480,410,1),skin.Edge);
+                skin.Text(Dir(610,483,402,36),feedback,14*S,skin.Ink,wrap:true,anchor:TextAnchor.MiddleLeft);
             }
             else
             {
-                Line(24,550,590,$"{office.World.Player.fans:N0} publisher fans     {Cash(year.Expenses)} scheduled per week",16,true);
-                if (office.DebugMode && YearButton(635,547,161,"+ 1 tick",!office.Clock.Finished)) office.FinishPublishingTick();
+                Box(Dir(20,488,1000,1),skin.Edge);
+                Line(24,496,986,feedback,15,true);
+            }
+            if (year.DecisionRequired || desk.Pending!=null)
+            {
+                string message=data.bankrupt ? "Company closed" : desk.Pending!=null ? "Select Titles and choose an arc" : "Respond to the renewal in Inbox";
+                if (research) Line(610,548,402,message,17,true);
+                else Line(24,550,970,message,18,true);
+            }
+            else
+            {
+                string costs=$"{office.World.Player.fans:N0} publisher fans     {Cash(year.Expenses)} scheduled per week";
+                if (research) Line(610,514,402,costs,15,true);
+                else Line(24,550,590,costs,16,true);
+                if (office.DebugMode && YearButton(635,547,161,"+ 1 tick",!office.Clock.Finished))
+                {
+                    office.FinishPublishingTick();
+                    RefreshStaff();
+                }
                 if (YearButton(809,547,201,"+ 1 week",!office.Clock.Finished,true))
                 {
                     companyFeedback=confirmation=null;
@@ -152,132 +175,15 @@ namespace MyMangaPublisher.Offices
             return true;
         }
 
-        void Inbox(FirstYear y)
+        void EmptyInbox(FirstYear y)
         {
-            var list=y.Data.inbox.Where(o=>o.PlayerBid!=null).OrderByDescending(o=>o.renewal).ToArray();
-            Line(26,25,742,$"Editorial inbox     {list.Length} open     Week {y.Week+1}",19,true);
-            if (list.Length==0)
-            {
-                Line(27,87,960,"A staffed editor with an open slot can bring a pitch at the end of each month.",17);
-                Line(27,124,960,"Recruit more staff or assign a complete workstation in a room with a door.",16);
-                int i=0;
-                foreach (var e in editors.Take(6))
-                    Line(27,181+39*i++,970,$"{e.name}     {y.Free(e)} of {e.Slots} slots free     "+
-                        (y.CanWork(e) ? $"{y.PitchChance(e):P0} monthly chance" : "Workstation needed"),16,true);
-                if (YearButton(26,431,180,"Recruit staff")) OpenHiring();
-                return;
-            }
-            int previous=companyPage;
-            var o=list[Page(list.Length)];
-            if (previous!=companyPage) scheduleMenu=agreementMenu=false;
-            var b=o.PlayerBid;
-            var a=y.Author(o.artist);
-            string type=o.renewal ? "Renewal" : o.invite ? "Serialization" : o.contest ? "Weekly bid" : "Pitch";
-            Line(26,71,973,o.name,20,true);
-            Chip(Dir(26,105,195,30),a.name);
-            Chip(Dir(228,105,75,30),"Tier "+a.tier);
-            Chip(Dir(310,105,125,30),type);
-            Chip(Dir(442,105,117,30),o.genre.ToString());
-            Chip(Dir(566,105,226,30),StoryRules.Topics[o.topic]+(o.second<0 ? "" : " + "+StoryRules.Topics[o.second]));
-            Chip(Dir(799,105,207,30),y.Staff(b.editor).name);
-            if (o.conclusion)
-            {
-                Line(26,166,960,$"Conclusion     {y.Title(o.source).Arc.length} chapters at the current rate     {Cash(b.price)}",18,true);
-                if (YearButton(26,240,220,"Continue")) y.ReviewConclusion(o,true);
-                if (YearButton(264,240,220,"Discontinue")) y.ReviewConclusion(o,false);
-                return;
-            }
-            if (o.pending || o.signed)
-            {
-                string waiting=o.pending ? "Waiting for the current agreement to end." :
-                    !y.Known(o.topic) || !y.Known(o.second) || !y.Known(o.genre)
-                        ? $"Waiting for research. Topics due W{o.accepted+1}, genre W{o.accepted+3}."
-                        : y.CanWork(y.Staff(b.editor)) ? "Production starts at the next weekly review." :
-                            "Restore the editor’s workstation to start production.";
-                Line(26,170,980,"Offer accepted. "+waiting,16,true);
-                return;
-            }
-            if (o.accepted==0)
-            {
-                o.name=DirInput(Dir(26,380,634,38),o.name,40,"Title");
-                Line(26,167,960,$"Projected monthly quality   {o.projected}%     {AgreementLabel(o.primary)} preferred     {AgreementLabel(o.alternate)} second",17,true);
-                Line(26,221,946,$"Genre   {(y.Known(o.genre) ? "known" : "4 weeks to research")}     Topics   "+
-                    (y.Known(o.topic) && y.Known(o.second) ? "known" : "2 weeks to research"));
-                if (YearButton(26,308,276,o.salaryCovered ? "Use existing salary" : "Discuss terms",!string.IsNullOrWhiteSpace(o.name),true)) y.AcceptPitch(o);
-                if (YearButton(317,308,176,"Decline")) y.Decline(o);
-                return;
-            }
-            if (o.invite && !y.Data.chapterDeals)
-            {
-                Line(26,167,960,$"Chapter deals required. Research by the end of week {o.expires}.",18,true);
-                if (YearButton(26,230,210,"Research")) yearTab=7;
-                if (YearButton(254,230,210,"Decline")) y.Decline(o);
-                return;
-            }
-            if (o.renewal && y.Title(o.source).NeedsArc)
-            {
-                if (YearButton(26,182,350,"Choose the next arc first")) { SelectTitle(y.Title(o.source)); yearTab=0; }
-                return;
-            }
-            if (YearButton(26,151,259,"Agreement    "+AgreementLabel(b.kind)+"   ▾",!b.submitted,agreementMenu))
-            {
-                agreementMenu=!agreementMenu; scheduleMenu=false;
-            }
-            bool hasSchedule=b.kind is not (ContractKind.OneShot or ContractKind.Salary);
-            if (hasSchedule && YearButton(26,197,259,"Release    "+Cycles[(int)b.cycle]+"   ▾",!o.renewal && !b.submitted,scheduleMenu))
-            {
-                scheduleMenu=!scheduleMenu; agreementMenu=false;
-            }
-            if (agreementMenu || scheduleMenu && hasSchedule)
-            {
-                int entries=agreementMenu ? 5 : 3;
-                if (!Hot(Dir(26,151,259,83)) && ClickedOutside(Dir(298,144,302,entries*44+12)))
-                {
-                    DismissPublishingLayer();
-                    return;
-                }
-                PanelCard(298,144,302,entries*44+12);
-                for(int i=0;i<entries;i++)
-                {
-                    var kind=agreementMenu ? (ContractKind)i : b.kind;
-                    var cycle=agreementMenu ? kind==ContractKind.OneShot ? ReleaseCycle.OneShot :
-                        b.cycle==ReleaseCycle.OneShot ? ReleaseCycle.Weekly : b.cycle : (ReleaseCycle)i;
-                    bool selectable=y.Unlocked(kind) && !b.submitted &&
-                        (kind!=ContractKind.OneShot || !(o.invite || o.renewal || o.contest));
-                    bool selected=agreementMenu ? b.kind==kind : b.cycle==cycle;
-                    if (YearButton(309,153+44*i,280,agreementMenu ? AgreementLabel(kind) : Cycles[i],selectable,selected))
-                    {
-                        if (!selected) y.SetTerms(o,kind,cycle);
-                        agreementMenu=scheduleMenu=false;
-                        return;
-                    }
-                }
-                return;
-            }
-            string key=o.id+b.kind+b.cycle+b.attempts;
-            if (offerId!=key) { offerId=key; amount=(b.price/100m).ToString("0.00"); term=b.length.ToString(); }
-            bool salary=b.kind==ContractKind.Salary;
-            Line(26,244,982,$"Requested pay   {Cash(b.ask)}     {AgreementLabel(o.primary)} preferred     {AgreementLabel(o.alternate)} second",16,true);
-            Line(26,281,238,b.kind==ContractKind.WholeTitle ? "Per chapter ($)" : "Total offer ($)");
-            amount=DirInput(Dir(26,314,238,40),amount,12,"Compensation");
-            bool adjustable=salary || b.kind==ContractKind.PerChapter;
-            if (adjustable)
-            {
-                Line(285,281,270,$"{(salary ? "Weeks" : "Chapters")}   {b.request}");
-                term=DirInput(Dir(285,314,192,40),term,5,"Length");
-            }
-            else Line(285,315,202,b.kind==ContractKind.PerArc ? $"Arc   {b.request} chapters" :
-                b.kind==ContractKind.OneShot ? "One chapter" : "Full manga",16,true);
-            Line(498,315,511,o.contest ? $"Round {o.round+1} of 3   •   {o.bids.Count} bidders" :
-                b.attempts==2 ? "Final offer must score at least 100." : $"{3-b.attempts} offers remaining",16,true);
-            Line(26,365,973,o.feedback ?? "An accepted offer reserves the agreed payment schedule.");
-            bool valid=decimal.TryParse(amount,out decimal price) && price>=0 && price<=1000000000;
-            if (YearButton(26,422,260,b.submitted ? "Bid submitted" : "Submit offer",valid && !b.submitted,true))
-            {
-                bool result=int.TryParse(term,out int length) && y.Submit(o,(long)decimal.Round(price*100,0,MidpointRounding.AwayFromZero),length);
-                Feedback(result,o.feedback ?? "Offer submitted.");
-            }
-            if (YearButton(302,422,214,o.contest ? "Withdraw" : "Decline")) y.Decline(o);
+            Line(27,87,960,"A staffed editor with an open slot can bring a pitch at the end of each month.",17);
+            Line(27,124,960,"Recruit more staff or assign a complete workstation in a reachable office.",16);
+            int i=0;
+            foreach (var e in editors.Take(6))
+                Line(27,181+39*i++,970,$"{e.name}     {y.Free(e)} of {e.Slots} slots free     "+
+                    (y.CanWork(e) ? $"{y.PitchChance(e):P0} monthly chance" : "Workstation needed"),16,true);
+            if (YearButton(26,431,180,"Recruit staff")) OpenHiring();
         }
 
         int Stepper(int x,int y,int width,string label,int value,int min,int max)
@@ -380,13 +286,15 @@ namespace MyMangaPublisher.Offices
             }
         }
 
+        static string LeaveDuration(Employee e) => e.LeaveWeeks==1 ? "1 week left" : $"{e.LeaveWeeks} weeks left";
+
         void People(FirstYear y)
         {
             var game=office.World;
             var employees=game.Employees.Values.Where(e=>e.employer==game.Player.id).OrderBy(e=>e.RosterOrder).ToArray();
             int start=Page(employees.Length,4);
             Line(25,25,722,$"{employees.Length} employees     {Cash(y.WeeklyWages)} next payroll",19,true);
-            Line(25,69,980,"Complete a desk with a chair and computer in a room with a door. Marketing also needs a phone and fax.",15);
+            Line(25,69,980,"Complete a desk with a chair and computer in a reachable room. Marketing also needs a phone and fax.",15);
             for(int i=0;i<4 && start+i<employees.Length;i++)
             {
                 int x=25+i%2*498,pos=106+i/2*158;
@@ -396,6 +304,12 @@ namespace MyMangaPublisher.Offices
                 Line(x+70,pos+10,243,e.name,18,true);
                 Chip(Dir(x+320,pos+10,154,28),KindOf(e));
                 Line(x+70,pos+40,385,$"Level {e.level}    Tier {e.tier}    {Cash(e.salaryCents)} per week",15,true);
+                if (e.paidLeave)
+                {
+                    Line(x+13,pos+68,453,$"Paid leave    {LeaveDuration(e)}    Stress {e.stress:0.#}",15,true);
+                    Line(x+13,pos+102,453,"Work resumes automatically after recovery.",14);
+                    continue;
+                }
                 Line(x+13,pos+68,453,e.raiseRequest>0 ? "Raise requested   "+Cash(e.raiseRequest)+" per week" :
                     e.role==Role.Editor ? $"{e.mainGenre}    {y.Free(e)} slots free" : $"Skill {e.Average(e.role):0.0}",14);
                 if (e.raiseRequest>0)

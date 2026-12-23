@@ -50,6 +50,7 @@ namespace MyMangaPublisher.Offices
             if (buildSide != null) Object.Destroy(buildSide);
             if (buildEdge != null) Object.Destroy(buildEdge);
             if (playSymbol != null) Object.Destroy(playSymbol);
+            foreach (var ring in qualityRings.Values) Object.Destroy(ring);
             if (passionIcon != null) Object.Destroy(passionIcon);
             if (burningPassionIcon != null) Object.Destroy(burningPassionIcon);
             if (face != null) Object.Destroy(face);
@@ -72,6 +73,41 @@ namespace MyMangaPublisher.Offices
             float inset = Mathf.Max(1,Mathf.Round(thickness));
             Box(outer,edge,radius);
             Box(Inset(outer,inset),fill,Mathf.Max(0,radius-inset));
+        }
+
+        GUIStyle scrollHandle;
+
+        // Measure in rows so resizing keeps the same notices visible.
+        public float ScrollRows(Rect view,float offset,int count,int visible,float scale)
+        {
+            if (count<=visible) return 0;
+            float limit=count-visible;
+            var ev=Event.current;
+            if (GUI.enabled && view.Contains(ev.mousePosition) && ev.type==EventType.ScrollWheel && ev.delta.y!=0)
+            {
+                offset+=Mathf.Sign(ev.delta.y);
+                ev.Use();
+            }
+
+            // Keep the full grab area even though only a narrow track is painted.
+            var hit=new Rect(view.xMax-18*scale,view.y,18*scale,view.height);
+            float height=Mathf.Max(15*scale,hit.height*visible/count);
+            scrollHandle ??= new GUIStyle(GUIStyle.none);
+            scrollHandle.fixedHeight=height;
+            scrollHandle.fixedWidth=hit.width;
+            // Keep the thumb visible behind a dialog without claiming a control ID.
+            offset=Mathf.Clamp(offset,0,limit);
+            if (GUI.enabled) offset=GUI.VerticalSlider(hit,offset,0,limit,GUIStyle.none,scrollHandle);
+            float center=hit.center.x;
+            var track=new Rect(center-2*scale,hit.y,4*scale,hit.height);
+            var thumb=new Rect(center-5*scale,hit.y+(hit.height-height)*offset/limit,10*scale,height);
+            Color color=PaperStyle ? Tab : (Card.grayscale<.45f ? Trim : Tab);
+            Box(track,Color.Lerp(Card,PaperStyle ? Trim : Edge,.75f),2*scale);
+            Box(thumb,hit.Contains(ev.mousePosition) ? Color.Lerp(color,Ink,.3f) : color,5*scale);
+            for (int i=-1;i<=1;i+=2)
+                Box(new Rect(center-2.5f*scale,thumb.center.y+(i*1.5f-.5f)*scale,5*scale,scale),
+                    PaperStyle ? Trim : Card);
+            return offset;
         }
 
         // Repeat a single column of the menu's dot pattern along each edge.
@@ -202,21 +238,46 @@ namespace MyMangaPublisher.Offices
             Slice(r, playSymbol, reverse ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1), color);
         }
 
-        public void SkillLabel(Rect area, string name, float size, Color ink, Passion passion)
+        // Rasterize each percentage once to avoid drawing many tiny aliased line segments per pitch.
+        readonly System.Collections.Generic.Dictionary<int,Texture2D> qualityRings=new();
+        public void QualityRing(Rect area,int score,Color tone)
+        {
+            if (score<=0 || Event.current.type!=EventType.Repaint) return;
+            if (!qualityRings.TryGetValue(score,out var ring))
+            {
+                const int size=32;
+                ring=new Texture2D(size,size,TextureFormat.RGBA32,true) { wrapMode=TextureWrapMode.Clamp };
+                for (int y=0;y<size;y++)
+                for (int x=0;x<size;x++)
+                {
+                    float dx=x+.5f-size/2,dy=y+.5f-size/2;
+                    float progress=Mathf.Repeat(Mathf.Atan2(dx,dy)/(2*Mathf.PI),1);
+                    float alpha=Mathf.Clamp01(3-Mathf.Abs(Mathf.Sqrt(dx*dx+dy*dy)-13.5f));
+                    ring.SetPixel(x,y,new Color(1,1,1,progress<score*.01f ? alpha : 0));
+                }
+                ring.Apply(true,true);
+                qualityRings.Add(score,ring);
+            }
+            Texture(area,ring,tone);
+        }
+
+        public void SkillLabel(Rect area, string name, float size, Color ink, Passion passion, bool leading=false)
         {
             if (Event.current.type != EventType.Repaint) return;
             bool burning = passion == Passion.BurningPassion;
             bool show = burning || passion == Passion.Passion;
             float side = burning ? size : size * .86f;
             float gap = size * .24f;
-            if (show) area.width -= side + gap;
-            Text(area, name, size, ink, false, TextAnchor.MiddleLeft, false);
+            float left=area.x;
+            if (show && leading) area.xMin+=side+gap;
+            else if (show) area.width-=side+gap;
+            Text(area, name, size, ink, false, TextAnchor.MiddleLeft, leading);
             if (!show) return;
             ref var icon = ref (burning ? ref burningPassionIcon : ref passionIcon);
             if (icon == null) icon = FlameOutline(burning);
-            float left = area.x + Mathf.Min(area.width, label.CalcSize(content).x) + gap;
+            if (!leading) left = area.x + Mathf.Min(area.width, label.CalcSize(content).x) + gap;
             Texture(new Rect(left,area.center.y-side/2,side,side), icon,
-                burning ? new Color32(207,65,31,255) : new Color32(239,145,25,255));
+                leading ? ink : burning ? new Color32(207,65,31,255) : new Color32(239,145,25,255));
         }
 
         // Cache both outlines across the roster and publishing cards.

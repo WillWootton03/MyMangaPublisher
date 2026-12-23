@@ -17,7 +17,7 @@ The simulation checks series events each tick, staff and research weekly, monthl
   - an editor eureka or slump
 
   Each independent editor, research project or marketer event has equal odds of a positive or negative outcome. Projects get research inspiration or a dead zone, and marketers get a high or slump. Approved breaks, illness and writer’s block recover 10 stress per paused week unless mandatory burnout takes priority at 7.
-- **[Break requests](../Events.md#monthly-break-requests) (player only, month end).** Check each eligible mangaka once using settled stress. This check is separate from weekly event selection.
+- **[Break requests](../Events.md#monthly-break-requests) (player only, month end).** Check each eligible mangaka once using settled stress. Skip optional requests during editor leave and paused weeks. Persist pending title IDs across reloads. This check is separate from weekly event selection.
 - **World events (all publishers, year end).** These follow the **economy setting**:
   - **Historical** applies scheduled moments, such as the 1991 bubble burst or the 2020 pandemic.
   - **Dynamic** rolls for a boom or recession, plus a 15% chance of a readership or research event for January–June.

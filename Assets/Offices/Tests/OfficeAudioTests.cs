@@ -45,6 +45,58 @@ namespace MyMangaPublisher.Offices.Tests
             Assert.AreEqual(.92f, loudest, .0001f);
         }
 
+        [TestCase(0)]
+        [TestCase(25)]
+        [TestCase(50)]
+        [TestCase(100)]
+        public void TotalScalesTheLimitedStereoMixWithoutChangingPeakDetection(int percent)
+        {
+            var reference = new OfficeLimiter();
+            var master = new OfficeLimiter();
+            for (int block=0; block<4; block++)
+            {
+                var data=new float[512];
+                for (int i=0; i<data.Length; i+=2)
+                {
+                    data[i]=i%100==0 ? 4f : .1f;
+                    data[i+1]=-.5f*data[i];
+                }
+                var expected=(float[])data.Clone();
+                reference.Process(expected,2);
+                master.Process(data,2,percent);
+                for (int i=0; i<data.Length; i++)
+                    Assert.AreEqual(expected[i]*percent/100f,data[i],.00001f);
+            }
+        }
+
+        [Test]
+        public void TotalMuteKeepsTheStreamMovingAndRestoresTheCurrentMix()
+        {
+            var master=new OfficeLimiter();
+            var data=new float[512];
+            float[] Block(float input,int total)
+            {
+                System.Array.Fill(data,input);
+                master.Process(data,1,total);
+                return data;
+            }
+            Assert.AreEqual(.3375f,Block(.125f,100).Last(),.00001f);
+            var fade=Block(.125f,0);
+            Assert.Greater(fade.First(),fade.Last());
+            Assert.AreEqual(0,fade.Last(),.00001f);
+            Assert.True(Block(.25f,0).All(sample=>sample==0));
+            Assert.AreEqual(.675f,Block(.25f,100).Last(),.00001f);
+        }
+
+        [Test]
+        public void InboxChimeReferencesTheFreeSoundsRecording()
+        {
+            var clip=Resources.Load<GameAudioLibrary>("GameAudioLibrary").inboxChime;
+            Assert.NotNull(clip);
+            Assert.AreEqual("Assets/FreeSounds/music_box_chime_quick.wav",AssetDatabase.GetAssetPath(clip));
+            Assert.Greater(clip.samples,0);
+        }
+
         [Test]
         public void OnlyMySoundsAreIncludedAndEachClipIsAddressable()
         {

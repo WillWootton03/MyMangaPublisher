@@ -33,7 +33,9 @@ namespace MyMangaPublisher.Gameplay
         [NonSerialized] internal Employee editorCache;
         [NonSerialized] internal Mangaka artistCache;
         public int startWeek, dueWeek, lastReleaseWeek, workWeeks, pausedWeeks;
-        public bool completed, burnout;
+        public bool completed, burnout, approvedBreak;
+        public int illnessRiskThrough;
+        public bool PausedForRecovery => burnout || approvedBreak || interruptedWeeks>0;
         public bool hasIntervened;
         public int target, totalQuality;
         public double progress, popularity;
@@ -155,7 +157,7 @@ namespace MyMangaPublisher.Gameplay
             ReleaseCycle cycle, int length, int firstWeek)
         {
             if (string.IsNullOrWhiteSpace(name) || firstWeek<=lastWeek || (CurrentTick>0 && firstWeek<=TickWeek)) throw new ArgumentException("Check the title and start week.");
-            if (editor==null || !Guid.TryParse(editor.employer,out var employer) ||
+            if (editor==null || editor.paidLeave || !Guid.TryParse(editor.employer,out var employer) ||
                 !game.Publishers.TryGetValue(employer,out var publisher) || !publisher.IsPlayer)
                 throw new ArgumentException("Select a player editor.");
             CheckEditor(editor,publisher.id);
@@ -182,6 +184,7 @@ namespace MyMangaPublisher.Gameplay
         public void Assign(MangaTitle title, Employee editor)
         {
             if (!active.Contains(title)) throw new InvalidOperationException("Title is not active.");
+            if (editor?.paidLeave==true || !title.vacant && Editor(title).paidLeave) return;
             CheckEditor(editor,title.publisherId);
             if (game.Year!=null && title.editorId!=editor.id && game.Year.Reserved(editor)>0 &&
                 game.Year.Free(editor)==0) return;
@@ -283,12 +286,15 @@ namespace MyMangaPublisher.Gameplay
                 if (title.vacant) { title.pausedWeeks++; continue; }
                 var artist = Artist(title);
                 var editor = Editor(title);
+                if (title.hitBurnout && !title.burnout) game.Relations.Change(editor,artist,-5);
                 bool interrupted = title.interruptedWeeks>0;
                 if (interrupted) title.interruptedWeeks--;
-                if (title.burnout || interrupted || title.activePace==WorkPace.Break || title.budget==0)
+                bool approved=title.approvedBreak;
+                title.approvedBreak=false;
+                if (title.burnout || interrupted || approved || title.activePace==WorkPace.Break || title.budget==0)
                 {
                     title.pausedWeeks++;
-                    if (title.burnout || interrupted) Recover(title,artist,10);
+                    if (title.burnout || interrupted || approved) Recover(title,artist,10);
                     if (title.hitBurnout) title.burnout=true;
                     continue;
                 }
@@ -304,7 +310,7 @@ namespace MyMangaPublisher.Gameplay
             foreach (var pair in assignments)
             {
                 int n = ChapterProduction.Overload(pair.Key,pair.Value);
-                if (n==0) continue;
+                if (n==0 || pair.Key.paidLeave) continue;
                 pair.Key.stress = Math.Min(100,pair.Key.stress+n*(n+3)*.5f);
                 game.Relations.Change(pair.Key,game.Publishers[Guid.Parse(pair.Key.employer)],-1);
             }

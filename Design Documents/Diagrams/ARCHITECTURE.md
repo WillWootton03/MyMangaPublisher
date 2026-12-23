@@ -458,7 +458,7 @@ flowchart TD
   ROLE -->|editor| U["<b>Editors</b><br/>apply team leadership changes first"]
   ROLE -->|marketer| AM["<b>Marketing</b><br/>suspend and unassign campaigns"]
   ROLE -->|researcher| AR["<b>Research</b><br/>stop only their contribution"]
-  W3 --> ROLE
+  W3 --> WL["Keep assignments and pay<br/>pause work for four weeks<br/>resume after recovery"]
   U --> V{"Team delegates<br/>reassignment?"}
   V -->|no| V1["Game pauses<br/>player reassigns or hires"]
   V -->|yes| V2["Lead reassigns<br/>auto-hires if enabled"]

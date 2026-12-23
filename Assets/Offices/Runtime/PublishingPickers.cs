@@ -37,6 +37,7 @@ namespace MyMangaPublisher.Offices
         {
             if (researchChoice!=null) researchChoice=null;
             else if(agreementMenu || scheduleMenu) agreementMenu=scheduleMenu=false;
+            else if (openPitch!=null) ClosePitch();
             else if (filterDraft!=null) filterDraft = null;
             else if (choosingOrder) choosingOrder = false;
             else if (picking!=PublishPick.Closed) picking = PublishPick.Closed;

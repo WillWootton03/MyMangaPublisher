@@ -18,6 +18,44 @@ namespace MyMangaPublisher.Offices.Tests
         }
 
         [Test]
+        public void ResearchWheelFitsNewBranchesAndTiersWithoutMovingProjectsByHand()
+        {
+            var branches=new List<BuildMenu.ResearchBranch>(BuildMenu.ResearchBranches);
+            var original=new BuildMenu.ResearchLayout(branches);
+            AssertResearchSpacing(original);
+
+            branches.Add(new BuildMenu.ResearchBranch("Staff",BuildMenuSkin.Icon.Chair,2,"Training"));
+            var expanded=new BuildMenu.ResearchLayout(branches);
+            Assert.AreEqual(original.nodes.Length+1,expanded.nodes.Length);
+            Assert.AreEqual(original.tiers,expanded.tiers);
+            Assert.AreEqual(original.sectors.Length,expanded.sectors.Length);
+            AssertResearchSpacing(expanded);
+
+            int last=original.tiers+1;
+            branches.Add(new BuildMenu.ResearchBranch("Production",BuildMenuSkin.Icon.Nib,1,last,"Proofreading"));
+            var taller=new BuildMenu.ResearchLayout(branches);
+            Assert.AreEqual(last,taller.tiers);
+            Assert.AreEqual(expanded.nodes.Length+last,taller.nodes.Length);
+            Assert.Greater(taller.Outer,original.Outer);
+            AssertResearchSpacing(taller);
+        }
+
+        static void AssertResearchSpacing(BuildMenu.ResearchLayout layout)
+        {
+            for(int i=0;i<layout.nodes.Length;i++)
+            {
+                var node=layout.nodes[i];
+                float radius=node.position.magnitude;
+                Assert.AreEqual(layout.TierRadius(node.tier),radius,.001f);
+                Assert.Greater(layout.RingRadius(node.tier)-radius,16);
+                if(node.tier>1) Assert.Greater(radius-layout.RingRadius(node.tier-1),16);
+                for(int j=0;j<i;j++)
+                    Assert.Greater(Vector2.Distance(node.position,layout.nodes[j].position),32,
+                        node.track+" overlaps "+layout.nodes[j].track);
+            }
+        }
+
+        [Test]
         public void RoomAndStructureTabsHaveSeparateOrderedCards()
         {
             var rooms = BuildMenu.RoomCards(catalogue);

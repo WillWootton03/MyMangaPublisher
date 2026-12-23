@@ -163,7 +163,7 @@ If the market sold zero copies, return **0% for everyone**. The [Dominate achiev
 
 🟡 <span style="color:#FFEB3B;background-color:#161B22"><strong>Light · Balancing</strong></span> **Empty market.** Check how often zero-sales windows interrupt Dominate streaks, especially in small markets. Flag false leaders or an unexplained empty chart.
 
-The [monthly report](Calendar%20and%20Simulation.md#reports) uses that share and ranks the player’s five best-selling titles by copies in the closing four-week month. Sum releases by title for this list only. Rank individual releases for [one-shot eligibility](Contracts.md#one-shot-catalog-and-serialization). [Prestige](Prestige%20and%20Progression.md#prestige-points) uses settled revenue. Trends use copies.
+The [monthly recap](Calendar%20and%20Simulation.md#reports) uses the closing four weeks for both market share and the five best-selling titles by copies. Sum actual revenue at each release price per title. Annual recaps combine the closed months by title before ranking, and show the top earner in place of the share chart. Keep the trailing 12 weeks for competition and achievements. Rank individual releases for [one-shot eligibility](Contracts.md#one-shot-catalog-and-serialization). [Prestige](Prestige%20and%20Progression.md#prestige-points) uses settled revenue. Trends use copies.
 
 ## Top 50 rankings
 

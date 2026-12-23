@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace MyMangaPublisher.Offices
 {
-    // Only the curated folder is included in the runtime library.
+    // The inbox cue is a single explicit reference outside the curated music and effects folders.
     public sealed class GameAudioLibrary : ScriptableObject
     {
         [Serializable]
@@ -18,6 +18,7 @@ namespace MyMangaPublisher.Offices
         public const string Folder = "Assets/GameAssets/Audio/My Sounds";
         public const string Songs = Folder + "/My Songs";
         public Track[] personalTracks = Array.Empty<Track>();
+        public AudioClip inboxChime;
         public AudioClip[] effects = Array.Empty<AudioClip>();
         Dictionary<string, AudioClip> byId;
 
